@@ -275,23 +275,31 @@ function choosology_lite_ending_panel_html(mysqli $db, int $advid, int $screenid
 	if (function_exists('choosology_record_ending_find')) {
 		$progress = choosology_record_ending_find($db, $advid, $screenid);
 		$found = (int) ($progress['found'] ?? 0);
-		$more = !empty($progress['more']);
+		$total = (int) ($progress['total'] ?? 0);
 	} else {
 		$found = 1;
-		$more = false;
+		$total = 0;
 	}
 	$foundLabel = $found === 1
 		? 'You have catalogued <strong>1</strong> end screen in this experiment.'
 		: 'You have catalogued <strong>' . $found . '</strong> end screens in this experiment.';
-	$moreHtml = $more
-		? '<p>Lab note: additional terminal outcomes remain unclassified.</p>'
-		: '<p>Lab note: every known terminal outcome in this experiment has been logged (or none remain).</p>';
+	$outcomeNote = function_exists('choosology_ending_outcome_note')
+		? choosology_ending_outcome_note($found, $total)
+		: '';
+	$moreHtml = $outcomeNote === ''
+		? ''
+		: '<p>' . htmlspecialchars($outcomeNote, ENT_QUOTES, 'UTF-8') . '</p>';
 
 	$html = '<fieldset class="lite-ending" role="status">';
 	$html .= '<legend class="lite-ending-legend"><span class="lite-ending-pill">END NODE</span></legend>';
 	$html .= '<p>This path through the experiment terminates here.</p>';
 	$html .= '<p>' . $foundLabel . '</p>';
 	$html .= $moreHtml;
+	if (!function_exists('choosology_ending_comments_html')) {
+		require_once __DIR__ . '/ending-helpers.php';
+	}
+	$html .= choosology_ending_tabs_html($db, $advid, $screenid, 'lite');
+	$html .= choosology_ending_comments_html($db, $advid, $screenid);
 	$html .= '<p class="lite-muted">Rating and comments are available in <a href="' .
 		htmlspecialchars(choosology_classic_url('view/' . $advid), ENT_QUOTES, 'UTF-8') .
 		'">Classic view</a>.</p>';

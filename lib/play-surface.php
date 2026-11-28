@@ -127,7 +127,7 @@ function choosology_author_public_profile(mysqli $db, string $name): ?array
 		 FROM advs a
 		 WHERE a.user='$escStored' AND $discovery
 		 ORDER BY COALESCE(a.published, a.edited) DESC, a.id DESC
-		 LIMIT 40"
+		 LIMIT 20"
 	);
 	if ($listRes) {
 		while ($row = mysqli_fetch_assoc($listRes)) {
@@ -177,4 +177,49 @@ function choosology_author_stats_line(array $profile): string
 		$line .= ' · no ratings yet';
 	}
 	return $line;
+}
+
+/**
+ * Up to five home-slideshow cards. Each card opens that experiment in a new tab.
+ */
+function choosology_author_experiment_cards_html(array $profile, string $surface): string
+{
+	if (!function_exists('buildAdvFlag')) {
+		require_once dirname(__DIR__) . '/buildadvflag.php';
+	}
+	if (!function_exists('choosology_classic_url') || !function_exists('choosology_lite_url')) {
+		require_once __DIR__ . '/lite-helpers.php';
+	}
+	$experiments = $profile['experiments'] ?? array();
+	if (!is_array($experiments) || $experiments === array()) {
+		return '';
+	}
+	$viewer = (string) ($_SESSION['user'] ?? '');
+	$imageRoot = function_exists('choosology_site_url') ? choosology_site_url('images/') : '/images/';
+	$cards = '';
+	$shown = 0;
+	foreach ($experiments as $exp) {
+		if ($shown >= 5) {
+			break;
+		}
+		$id = (int) ($exp['id'] ?? 0);
+		if ($id < 1) {
+			continue;
+		}
+		$href = $surface === 'lite'
+			? choosology_lite_url('view.php?id=' . $id)
+			: choosology_classic_url('view/' . $id);
+		$html = buildAdvFlag($id, $viewer, 0, false, $href);
+		if (!is_string($html) || $html === '') {
+			continue;
+		}
+		$html = str_replace('src="images/', 'src="' . $imageRoot, $html);
+		$html = str_replace("src='images/", "src='" . $imageRoot, $html);
+		$cards .= $html;
+		$shown++;
+	}
+	if ($cards === '') {
+		return '';
+	}
+	return '<div class="featuredslides author-experiments">' . $cards . '</div>';
 }

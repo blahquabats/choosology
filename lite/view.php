@@ -222,7 +222,7 @@ choosology_lite_guide_panel('view', $guideNext);
 
 		<p class="lite-btn-row lite-read-nav">
 			<?php if (choosology_play_show_start_over($sid, $begin)) { ?>
-			<a class="lite-btn" href="<?php echo htmlspecialchars($startUrl, ENT_QUOTES, 'UTF-8'); ?>">← Start over</a>
+			<a class="lite-btn lite-start-over" href="<?php echo htmlspecialchars($startUrl, ENT_QUOTES, 'UTF-8'); ?>">← Start over</a>
 			<?php } ?>
 			<?php if ($returnUrl !== '') { ?>
 				<a class="lite-btn" href="<?php echo htmlspecialchars($returnUrl, ENT_QUOTES, 'UTF-8'); ?>">← Return to previous screen</a>

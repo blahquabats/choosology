@@ -42,17 +42,6 @@ $safeName = htmlspecialchars($profile['name'], ENT_QUOTES, 'UTF-8');
 			<?php } ?>
 		</div>
 		<p class="author-stats"><?php echo htmlspecialchars(choosology_author_stats_line($profile), ENT_QUOTES, 'UTF-8'); ?></p>
-		<?php if ($profile['experiments']) { ?>
-			<ul class="author-experiments">
-				<?php foreach ($profile['experiments'] as $exp) {
-					$title = $exp['title'] !== '' ? $exp['title'] : ('Experiment #' . $exp['id']);
-					$href = '#/view/' . (int) $exp['id'];
-					?>
-					<li>
-						<a href="<?php echo htmlspecialchars($href, ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars($title, ENT_QUOTES, 'UTF-8'); ?></a>
-					</li>
-				<?php } ?>
-			</ul>
-		<?php } ?>
+		<?php echo choosology_author_experiment_cards_html($profile, 'classic'); ?>
 	</article>
 </div>

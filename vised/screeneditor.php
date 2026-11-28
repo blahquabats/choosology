@@ -49,8 +49,7 @@ echo "<style>
 }
 #editscreenwindow.editscreenopen
 {
-    overflow-x: hidden;
-    overflow-y: auto;
+    overflow: hidden;
     box-sizing: border-box;
 }
 .screeneditor-maintext
@@ -245,10 +244,12 @@ echo $editor_body_html."
 
 <div class='screeneditor-label'>Connected Screens:</div><br/>";
 
+$connectionCount = 0;
 for($c = 1; $c <= 8; $c++)
 {
     if($screen["choice$c"] != "")
     {
+        $connectionCount++;
         $choice = explode("|Q-D-|", $screen["choice$c"]);
         $choice_label = htmlspecialchars_decode(htmlspecialchars_decode((string)($choice[0] ?? '')));
         $targetId = isset($choice[1]) ? (string) $choice[1] : '';
@@ -266,6 +267,9 @@ for($c = 1; $c <= 8; $c++)
         
         ";
     }
+}
+if ($connectionCount === 0) {
+    echo "<p class='screeneditor-noconnections'>No connections yet. Create additional screens and connect from the Visual Editor.</p>";
 }
 
 $savedLabel = choosology_last_saved_label($screen['edited'] ?? '');
@@ -450,6 +454,7 @@ var choicePromise = tinymce.init(Object.assign({}, baseInit, {
 
 Promise.all([bodyPromise, choicePromise]).then(function () {
     alertready();
+    if (typeof visedFitScreenEditor === "function") visedFitScreenEditor();
 }).catch(function (err) {
     if (window.console) console.error(err);
     alertready();

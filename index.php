@@ -43,7 +43,7 @@
     <meta charset="utf-8" />
     <title>Choosology</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jquery-ui@1.10.4/themes/base/jquery-ui.css" />
-    <link rel="stylesheet" href="style/choosology.css?v=authorprof1" />
+    <link rel="stylesheet" href="style/choosology.css?v=editorfit1" />
     <link rel="stylesheet" href="style/jquery.minicolors.css" />
     <script src="scripts/jquery.js"></script>
     <script>
@@ -68,12 +68,12 @@
     <script src="scripts/jquery-dateFormat.js"></script>
     <script src="scripts/jquery-minicolors/jquery.minicolors.min.js"></script>
     <script src="scripts/lib/choosology-utils.js?v=clic4"></script>
-    <script src="scripts/choosology.js?v=savestamp1"></script>
+    <script src="scripts/choosology.js?v=ending2"></script>
     <!-- Konva 10.3.0 UMD (official npm konva.min.js). jsDelivr mirrors npm; cdnjs /ajax/libs/konva/10.x/konva.min.js was 404 when checked — swap to cdnjs when they publish this version. -->
     <script src="https://cdn.jsdelivr.net/npm/konva@10.3.0/konva.min.js" crossorigin="anonymous"></script>
     <script src="scripts/sammy.js"></script>
     
-    <script src='scripts/index.js?v=author1'></script>
+    <script src='scripts/index.js?v=age1'></script>
     <script src='scripts/messages.js?v=clic4'></script>
     <script src='scripts/clipboard.js?v=clip8'></script>
     <script src='scripts/office.js?v=admin1'></script>
@@ -260,6 +260,10 @@ $liteBtnDismissed = choosology_lite_btn_dismissed();
 		<form id="signup-form" class="signup-form" action="ajax/signup.php" method="post" novalidate>
 			<p class="signup-lede">Submit an application for Choosology Lab access. Approved applicants receive access immediately.</p>
 			<p class="signup-privacy"><strong>Email policy:</strong> we will never send mail you do not ask for.</p>
+			<p class="signup-privacy">Choosology does not create accounts for anyone under 13. A 13-year-old may sign up.</p>
+
+			<label class="signup-label" for="signup-age">Age</label>
+			<input type="number" id="signup-age" name="age" class="signup-input" min="1" max="120" inputmode="numeric" autocomplete="off" required>
 
 			<label class="signup-label" for="signup-name">Lab handle</label>
 			<input type="text" id="signup-name" name="name" class="signup-input" maxlength="45" autocomplete="username" required>

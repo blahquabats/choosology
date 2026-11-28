@@ -137,6 +137,14 @@ a.view-sidebar-author
     display: none !important;
 }
 
+#firstscreen.is-ending-highlight
+{
+    outline: 2px solid #d97706;
+    outline-offset: 2px;
+    box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.45);
+    background: rgba(255, 247, 237, 0.95);
+}
+
 .view-sidebar-nav
 {
     display: flex;
@@ -806,6 +814,74 @@ body.choosology-screen-loading #lastscreen
 }
 .ending-panel .commentsdiv:not(.hidecomments) {
   margin-top: 8px;
+}
+
+.ending-panel-notice .ending-comments
+{
+    clear: both;
+    margin: 10px 0 0;
+    padding-top: 8px;
+    border-top: 1px solid currentColor;
+    text-align: left;
+}
+
+.ending-tabs
+{
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 10px 0 0;
+}
+
+.ending-tab
+{
+    appearance: none;
+    margin: 0;
+    padding: 4px 8px;
+    border: 1px solid #604b91;
+    border-left: 4px solid #4b3b77;
+    border-radius: 0 5px 5px 0;
+    background: rgba(255, 255, 255, 0.9);
+    color: #302454;
+    font-family: Consolas, "Courier New", Courier, monospace;
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.ending-tabs
+{
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 10px 0 0;
+}
+
+.ending-tab
+{
+    appearance: none;
+    margin: 0;
+    padding: 4px 8px;
+    border: 1px solid #604b91;
+    border-left: 4px solid #4b3b77;
+    border-radius: 0 5px 5px 0;
+    background: rgba(255, 255, 255, 0.9);
+    color: #302454;
+    font-family: Consolas, "Courier New", Courier, monospace;
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.ending-comment
+{
+    margin: 0 0 8px;
+    font-size: 0.95rem;
+    line-height: 1.45;
 }
 
 /* Comment composer: actions row with submit aligned right, matching .choice buttons */

@@ -508,6 +508,111 @@
         
     }
     
+    function visedEditorParent(el)
+    {
+        var node = el.parentElement;
+        while (node && node !== document.documentElement) {
+            var style = window.getComputedStyle(node);
+            if (style.position !== "static" || style.transform !== "none" || style.filter !== "none" || style.perspective !== "none") {
+                return node;
+            }
+            node = node.parentElement;
+        }
+        return document.body;
+    }
+
+    function visedNodeAnchor(box)
+    {
+        var rect = box.getClientRect({ skipShadow: true });
+        var stageRect = stage.container().getBoundingClientRect();
+        var el = document.getElementById("editscreenwindow");
+        var parent = visedEditorParent(el);
+        var parentRect = parent.getBoundingClientRect();
+        return {
+            left: stageRect.left - parentRect.left + rect.x,
+            top: stageRect.top - parentRect.top + rect.y,
+            width: rect.width || 184,
+            height: rect.height || 54
+        };
+    }
+
+    function visedEditorCoverEl()
+    {
+        return document.getElementById("editadvwindow") || document.getElementById("visedcontainer");
+    }
+
+    function visedHoldEditorScroll(hold)
+    {
+        var win = document.getElementById("editadvwindow");
+        if (!win) return;
+        win.style.overflow = hold ? "hidden" : "";
+    }
+
+    function visedEditorFrame(box)
+    {
+        var n = visedNodeAnchor(box);
+        var coverEl = visedEditorCoverEl();
+        var el = document.getElementById("editscreenwindow");
+        var parent = visedEditorParent(el);
+        var parentRect = parent.getBoundingClientRect();
+        var cover = coverEl ? coverEl.getBoundingClientRect() : parentRect;
+        var left = cover.left - parentRect.left;
+        var top = cover.top - parentRect.top;
+        var openW = Math.max(1, cover.width);
+        var openH = Math.max(1, cover.height);
+        return {
+            left: left,
+            top: top,
+            openW: openW,
+            openH: openH,
+            originX: (n.left + n.width / 2) - left,
+            originY: (n.top + n.height / 2) - top,
+            scaleX: Math.max(0.05, n.width / openW),
+            scaleY: Math.max(0.05, n.height / openH)
+        };
+    }
+
+    function visedSnapEditorToCanvas()
+    {
+        var coverEl = visedEditorCoverEl();
+        var ed = document.getElementById("editscreenwindow");
+        if (!coverEl || !ed) return;
+        var c = coverEl.getBoundingClientRect();
+        var e = ed.getBoundingClientRect();
+        var left = parseFloat(ed.style.left) || 0;
+        var top = parseFloat(ed.style.top) || 0;
+        var width = parseFloat(ed.style.width) || e.width;
+        var height = parseFloat(ed.style.height) || e.height;
+        ed.style.left = (left + (c.left - e.left)) + "px";
+        ed.style.top = (top + (c.top - e.top)) + "px";
+        ed.style.width = (width + (c.width - e.width)) + "px";
+        ed.style.height = (height + (c.height - e.height)) + "px";
+    }
+
+    function visedFitScreenEditor()
+    {
+        var ed = document.getElementById("editscreenwindow");
+        if (!ed || !ed.classList.contains("editscreenopen")) return;
+        ed.style.overflow = "hidden";
+        var box = ed.querySelector(".tox-tinymce");
+        var iframe = box ? box.querySelector("iframe") : null;
+        if (!box || !iframe) return;
+        var extra = ed.scrollHeight - ed.clientHeight;
+        if (extra <= 1) return;
+        var boxH = box.getBoundingClientRect().height;
+        var frameH = iframe.getBoundingClientRect().height;
+        var nextBox = Math.max(200, boxH - extra);
+        var shrink = boxH - nextBox;
+        box.style.height = nextBox + "px";
+        iframe.style.height = Math.max(80, frameH - shrink) + "px";
+        extra = ed.scrollHeight - ed.clientHeight;
+        if (extra > 1) {
+            nextBox = Math.max(200, nextBox - extra);
+            box.style.height = nextBox + "px";
+            iframe.style.height = Math.max(80, (parseFloat(iframe.style.height) || frameH) - extra) + "px";
+        }
+    }
+
     function editScreen(box)
     {
         if (typeof closeAdvSettings === "function") {
@@ -518,58 +623,78 @@
         var id = box.id();
         var idstuff = id.split("_");
         if(idstuff[0]!="box") return false;
-        
-        //alert(id);
-        es.css("left", box.x());
-        es.css("top", box.y());
-        es.show();//dClass("editscreenopen");
-        
-       // alert(es.parent().attr("class"));
-        es.switchClass("editscreenclosed", "editscreenopen", 400, "linear", function(){
+
+        visedHoldEditorScroll(true);
+        var frame = visedEditorFrame(box);
+        es.data("editorFrame", frame);
+        es.removeClass("editscreenclosed").addClass("editscreenopen");
+        es.css({
+            margin: 0,
+            left: frame.left + "px",
+            top: frame.top + "px",
+            width: frame.openW + "px",
+            height: frame.openH + "px",
+            minWidth: 0,
+            transformOrigin: frame.originX + "px " + frame.originY + "px",
+            transform: "scale(" + frame.scaleX + "," + frame.scaleY + ")",
+            transition: "none",
+            overflow: "hidden"
+        });
+        es.show();
+        es[0].offsetWidth;
+        es.css({
+            transition: "transform 400ms linear",
+            transform: "scale(1, 1)"
+        });
+        window.setTimeout(function () {
+            es.css({ transform: "none", transition: "", overflow: "hidden" });
+            visedSnapEditorToCanvas();
             ensureTinyMCE(function () {
                 var screenUrl = "vised/screeneditor.php?screenid=" + encodeURIComponent(idstuff[1]);
                 if (window.choosologyTryDraft) screenUrl += "&try=1";
                 es.load(screenUrl);
                 resetView();
             });
-        });
-        es.animate({
-            top: "0",
-            left: "0"
-            }, {
-             duration: 400,
-             easing: "linear",
-             queue: false
-            });
-   
-        /*es.effect("size",  {to: { width: 800, height: 400 }}, 1000, function(){
-            es.addClass("editscreenopen");
-        } );*/
-        
+        }, 400);
     }
     
     function closeScreenEditor(boxid)
     {
         var es = $("#editscreenwindow");
         var bg = boxgroups["box_"+boxid];
-        var by = bg.y();
-        var bx = bg.x();
         if (window.tinymce && typeof tinymce.remove === "function") {
             try { tinymce.remove(); } catch (e) { /* ignore */ }
         }
-        $("#editorcontents").empty();  
-        es.animate({
-            top: by,
-            left: bx
-            }, {
-             duration: 400,
-             easing: "linear",
-             queue: false
-            });
-        es.switchClass("editscreenopen", "editscreenclosed", 400, "linear", function(){
+        $("#editorcontents").empty();
+        var frame = (bg && typeof visedEditorFrame === "function") ? visedEditorFrame(bg) : es.data("editorFrame");
+        if (!frame) {
+            visedHoldEditorScroll(false);
+            es.hide();
+            return;
+        }
+        es.css({
+            margin: 0,
+            left: frame.left + "px",
+            top: frame.top + "px",
+            width: frame.openW + "px",
+            height: frame.openH + "px",
+            transformOrigin: frame.originX + "px " + frame.originY + "px",
+            transform: "scale(1, 1)",
+            transition: "none",
+            overflow: "hidden"
+        });
+        es[0].offsetWidth;
+        es.css({
+            transition: "transform 400ms linear",
+            transform: "scale(" + frame.scaleX + "," + frame.scaleY + ")"
+        });
+        window.setTimeout(function () {
             $("#screenal").show();
             es.hide();
-        });
+            visedHoldEditorScroll(false);
+            es.css({ transform: "none", transition: "", width: "", height: "", left: "", top: "" });
+            es.removeClass("editscreenopen").addClass("editscreenclosed");
+        }, 400);
 
         resetView();
     }

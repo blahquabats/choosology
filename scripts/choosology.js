@@ -319,16 +319,19 @@ function loadCommentsResponse(response)
          document.getElementById('CAcommentsnextpage'+id).innerHTML='';
          document.getElementById('CAcommentslastpage'+id).innerHTML='';
          document.getElementById('CAcommentscountfull'+id).innerHTML='';
-         document.getElementById('CAcommentsholder'+id).innerHTML='';
-         for (var i in comments)
+         var holder = document.getElementById('CAcommentsholder'+id);
+         if (holder) holder.innerHTML='';
+         for (var ci = 0; ci < comments.length; ci++)
          {
-            if(!comments[i].firstChild) continue;
-            document.getElementById('CAcommentsholder'+id).innerHTML += comments[i].firstChild.data;
+            if(!comments[ci] || !comments[ci].firstChild) continue;
+            if (holder) holder.innerHTML += comments[ci].firstChild.data;
          }
          
           if(num !== 0) document.getElementById('CAcommentscountbegin'+id).innerHTML=1+((page-1)*pagesize)+' to ';
-          if(page > 1) var _sc=(document.querySelector(".CAcomments[data-ca-board='"+id+"']")||{getAttribute:function(){return 0;}}).getAttribute('data-screen')||0;
-          document.getElementById('CAcommentslastpage'+id).innerHTML='<small><a onclick="loadComments(\''+id+'\', '+(page-1)+', '+_sc+')"><- Newer</a></small>';
+          if(page > 1) {
+            var _sc=(document.querySelector(".CAcomments[data-ca-board='"+id+"']")||{getAttribute:function(){return 0;}}).getAttribute('data-screen')||0;
+            document.getElementById('CAcommentslastpage'+id).innerHTML='<small><a onclick="loadComments(\''+id+'\', '+(page-1)+', '+_sc+')"><- Newer</a></small>';
+          }
 
      if(num == 0)
       {

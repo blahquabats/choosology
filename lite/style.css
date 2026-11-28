@@ -607,9 +607,42 @@ button.lite-btn:active {
 	margin: 0.35rem 0;
 }
 
+.ending-comments {
+	margin-top: 0.6rem;
+	text-align: left;
+}
+
+.ending-tabs {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	margin: 0.5rem 0;
+}
+
+.ending-tab {
+	display: inline-block;
+	padding: 3px 8px;
+	border: 2px solid var(--lite-shadow);
+	background: var(--lite-face);
+	color: var(--lite-navy);
+	font-weight: bold;
+	text-decoration: none;
+}
+
+.ending-comment {
+	margin: 0 0 0.5rem;
+}
+
 .lite-choices-reveal--ending[open] .lite-ending {
 	border: 2px solid var(--lite-navy);
 	box-shadow: 0 0 0 2px #d97706;
+}
+
+.lite-read:has(.lite-choices-reveal--ending[open]) .lite-start-over {
+	outline: 2px solid #d97706;
+	outline-offset: 2px;
+	box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.45);
+	background: #fff4d6;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -986,4 +1019,189 @@ a.login-signup-link {
 
 .author-stats {
 	font-weight: bold;
+}
+
+.author-experiments.featuredslides {
+	width: 100%;
+	max-width: none;
+	min-width: 0;
+	height: auto;
+	overflow: visible;
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+	margin-top: 0.75rem;
+}
+
+.author-experiments .author-exp-hit {
+	position: absolute;
+	inset: 0;
+	z-index: 4;
+}
+
+.author-experiments .slidefolder {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	align-items: stretch;
+	gap: 6px;
+	box-sizing: border-box;
+	width: 100%;
+	height: auto;
+	margin: 0;
+	padding: 10px;
+	border: 1px solid #b5c6da;
+	border-radius: 6px;
+	box-shadow: 0 2px 6px rgba(15, 23, 42, 0.1);
+	text-decoration: none;
+	color: inherit;
+	cursor: pointer;
+	background-clip: padding-box;
+}
+
+.author-experiments .slideinfo {
+	position: relative;
+	width: 100%;
+	margin: 0;
+	min-height: 82px;
+	padding: 6px 10px 7px 8px;
+	box-sizing: border-box;
+	text-align: left;
+	border-radius: 4px;
+	display: flex;
+	flex-direction: column;
+}
+
+.author-experiments .slideinfo.slideinfo--no-icon {
+	min-height: 0;
+	padding: 6px 10px 7px 10px;
+}
+
+.author-experiments .slideinfo .advflagicon {
+	position: absolute;
+	left: 6px;
+	top: 6px;
+	width: 70px;
+	height: 70px;
+	object-fit: contain;
+	border-radius: 4px;
+	background: rgba(0, 0, 0, 0.06);
+}
+
+.author-experiments .slideinfo .slideinfo-inner {
+	padding-left: 82px;
+	min-width: 0;
+	width: 100%;
+	box-sizing: border-box;
+	display: flex;
+	flex-direction: column;
+	gap: 3px;
+}
+
+.author-experiments .slideinfo.slideinfo--no-icon .slideinfo-inner {
+	padding-left: 0;
+}
+
+.author-experiments .slideinfo-toprow,
+.author-experiments .slideinfo-byline-row {
+	display: flex;
+	justify-content: space-between;
+	gap: 10px;
+	width: 100%;
+}
+
+.author-experiments .slideinfo-titlewrap {
+	flex: 1 1 auto;
+	min-width: 0;
+	font-weight: 700;
+}
+
+.author-experiments .slideinfo-date {
+	margin-left: auto;
+	white-space: nowrap;
+	font-family: "Courier New", Courier, monospace;
+	font-size: 0.72rem;
+}
+
+.author-experiments .advflagrating {
+	position: static;
+	flex: 0 0 auto;
+	max-width: 40%;
+	text-align: center;
+}
+
+.author-experiments .starsholder {
+	position: relative;
+	width: 105px;
+	height: 20px;
+	margin-left: auto;
+	margin-right: auto;
+}
+
+.author-experiments .star {
+	position: relative;
+	float: left;
+	width: auto;
+}
+
+.author-experiments .avgstar {
+	position: absolute;
+	width: 0%;
+	overflow: hidden;
+	top: 0;
+	left: 0;
+}
+
+.author-experiments .oneslide.oneslide-teaser {
+	position: relative;
+	top: auto;
+	left: auto;
+	right: auto;
+	width: 100%;
+	height: auto;
+	margin: 0;
+	padding: 8px 12px 10px;
+	border-radius: 6px;
+	box-sizing: border-box;
+	display: flex;
+	flex-direction: column;
+	overflow: hidden;
+	z-index: 1;
+}
+
+.author-experiments .oneslide.oneslide-teaser .slidetitle {
+	position: relative;
+	width: 100%;
+	height: auto;
+	margin: 0;
+	padding: 0;
+	font-size: 0.92rem;
+	line-height: 1.5;
+}
+
+.author-experiments .expnotes-header {
+	display: flex;
+	margin: 0 0 7px;
+	padding-bottom: 5px;
+	border-bottom: 1px solid rgba(40, 116, 166, 0.28);
+}
+
+.author-experiments .expnotes {
+	display: inline-block;
+	padding: 2px 7px;
+	border: 1px solid #2874a6;
+	border-radius: 3px;
+	background: rgba(255, 255, 255, 0.84);
+	color: #134056;
+	font-family: "Courier New", Courier, monospace;
+	font-size: 0.64rem;
+	font-weight: 700;
+	letter-spacing: 0.12em;
+	text-transform: uppercase;
+}
+
+.author-experiments .expnotes-body {
+	text-align: left;
+	font-size: 0.9rem;
+	line-height: 1.5;
 }

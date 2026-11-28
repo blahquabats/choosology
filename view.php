@@ -168,7 +168,7 @@ $out = "
 
     <meta charset='utf-8' />
 
-        <link rel='stylesheet' href='style/view.css?v=playauthor1' /><link rel='stylesheet' href='style/choosology.css?v=authorprof1' />
+        <link rel='stylesheet' href='style/view.css?v=endingtabs1' /><link rel='stylesheet' href='style/choosology.css?v=editornode1' />
         <link rel='stylesheet' href='https://cdn.jsdelivr.net/npm/jquery-ui@1.10.4/themes/base/jquery-ui.css' />
       <style>
         .choice
@@ -236,7 +236,7 @@ $text.
 
 <button type='button' class='theater-exit' id='theater_exit' hidden title='Return to normal view'>Exit theater</button>
 
-    <script src='scripts/view.js?v=playauthor1'></script>
+    <script src='scripts/view.js?v=ending1'></script>
 ";
 //<div style='$choicestyling;$box;$border' class='commentsholder'>See comments...</div>
 //    <script src='jquery.js'></script>

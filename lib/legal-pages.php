@@ -6,7 +6,11 @@
 
 function choosology_terms_body_html(): string
 {
+	if (!function_exists('choosology_signup_under13_policy')) {
+		require_once __DIR__ . '/signup-helpers.php';
+	}
 	$items = array(
+		choosology_signup_under13_policy(),
 		'Lawful adult material is allowed. An experiment with adult material needs a content warning, and readers see it only after they log in and opt in. Users choose what they read. Otherwise Choosology is as permissive as the law allows. Illegal content is not allowed. The administrator may remove illegal content or content that is missing a required warning.',
 		'<b>Sexual content involving minors.</b> Sexual content involving anyone under 18 is prohibited, including photographs, drawings, and other depictions that sexually exploit a minor. That material will be removed and reported as required by law.',
 		'An author can mark an experiment private so it is not listed and is shared only with people they give access, which limits ordinary dissemination. Marking it private does not hide it from legal process or a valid complaint, and it does not protect the author if the material breaks the law. The submitting user is responsible for any consequences, legal or otherwise, of the material they upload to the site.',
@@ -29,11 +33,14 @@ function choosology_terms_body_html(): string
 
 function choosology_privacy_body_html(string $termsHref): string
 {
+	if (!function_exists('choosology_signup_under13_policy')) {
+		require_once __DIR__ . '/signup-helpers.php';
+	}
 	$href = htmlspecialchars($termsHref, ENT_QUOTES, 'UTF-8');
 	$parts = array(
 		'Choosology respects the privacy of its customers and visitors. If you wish to be removed from our database, or have any questions about the operation of our website, please write to admin@choosology.com.',
 		'<b>Personal Data:</b> Our website collects names, email addresses, and other personal information from customers and visitors only when voluntarily submitted via one of our online forms, such as our registration form. This data is used by Choosology to run accounts and reset passwords. Choosology does not sell, rent, or package personal information to marketers or data brokers. Information is shared only with service providers who run the site, including the web host DreamHost, when the law requires it, to protect the site or its users, or when the user asks. Customers can edit their personal information from My Office, then profile. A user can remove their profile by re-entering their password. This cannot be undone. It removes the account, login, uploaded images, ratings, and experiments from being findable. Their comments stay visible as "[deleted]" by "[deleted user]". An unfindable placeholder remains so other people\'s activity, and later messages, still have a target. Registrants can also un-register by writing to the email address above.',
-		'<b>Users Under 13:</b> Users under the age of 13 may not register without parental consent. Parents who wish to give consent should be aware that this site contains user-submitted content which may be inappropriate. While under-13 users may not view adventures marked as "Restricted," there is no guarantee that this measure will hide all objectionable material. To give consent, a parent or guardian should send an email to admin@choosology.com with the username and email address desired for the account. The account will be marked as an "under-13" account, limiting the user\'s ability to see Restricted adventures. Allow up to two days for account creation. Once created, parents or guardians may request for the account to be deleted at any time. If the user turns 13, the parent or guardian may request to remove the "under-13" marker from the account.',
+		'<b>Age:</b> ' . choosology_signup_under13_policy(),
 		'<b>User-Submitted Content:</b> Due to the nature of the site, Choosology stores user-submitted creative content. We make no claim of ownership or editorial rights over this material, <b>except</b> the right to remove or hide material insofar as it violates the <a href="' . $href . '">Terms and Conditions</a> agreed to when registering. An author can mark an experiment private so it is not listed and is shared only with people they give access, which limits ordinary dissemination. Marking it private does not hide it from legal process or a valid complaint, and it does not protect the author if the material breaks the law. The user is responsible for legal trouble, personal issues, book deals, or any other consequences, positive or negative, arising from the material\'s publication on this site, private or not.',
 		'<b>Non-Personal Data:</b> Our website also collects non-personal data through the use of server-based "session variables," which we use to achieve important site functionality, including the recognition of logged-in users and the temporary access of visitors to private experiments. In order to identify users as they proceed through the site, our website also uses "cookies" (small files stored by your browser on your hard drive); thus, logging in or reading a private experiment requires a browser that accepts "cookies."',
 		'Our web server also records IP addresses from all visitors to our site. An IP address is a number that is automatically assigned to your computer when you use the Internet. An IP address can be connected to an account when the person is logged in, and is also used to operate and troubleshoot the site.',

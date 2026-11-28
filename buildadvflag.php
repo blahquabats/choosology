@@ -1,6 +1,6 @@
 <?php
 
-function buildAdvFlag($id, $user, $mini = 0, $applyBrowseAdvTone = false)
+function buildAdvFlag($id, $user, $mini = 0, $applyBrowseAdvTone = false, string $openHref = '')
 {
     /* Explicit columns only: SELECT * from a join makes duplicate names (e.g. description) overwrite in mysqli_fetch_assoc */
     $query = "SELECT
@@ -169,19 +169,37 @@ function buildAdvFlag($id, $user, $mini = 0, $applyBrowseAdvTone = false)
         return $out;
     }
     $slideInfoClass = $pic ? 'slideinfo' : 'slideinfo slideinfo--no-icon';
-    $out = "
-    <div class='slidefolder' style = \"background-color: $bg; $bgpic\">
+    $openHref = trim($openHref);
+    if ($openHref !== '') {
+        /* The card stays a div, like the home slideshow. A cover link sits over it
+           so a click opens the experiment without splitting the slide when the
+           notes themselves contain a link. */
+        $hrefAttr = htmlspecialchars($openHref, ENT_QUOTES, 'UTF-8');
+        $out = "
+    <div class='slidefolder author-exp-card' style=\"background-color: $bg; $bgpic\">
+    <a class='author-exp-hit' href=\"$hrefAttr\" target=\"_blank\" rel=\"noopener noreferrer\" aria-label=\"Open this experiment\"></a>";
+        $titleHtml = "<span class='link'>$title</span>";
+        $byHtml = "<span class='link'>{$r['advuser']}</span>";
+        $cardClose = "</div>";
+    } else {
+        $out = "
+    <div class='slidefolder' style = \"background-color: $bg; $bgpic\">";
+        $titleHtml = "<a class='link' onclick=\"location.href='#/view/$id'\">$title</a>";
+        $byHtml = "<a class='link' onclick=\"location.href='#/mystuff/$id'\">{$r['advuser']}</a>";
+        $cardClose = "</div>";
+    }
+    $out .= "
 
     <div class='$slideInfoClass' style='$pagestyle; $titlestyle'>";
     if($pic) $out .= "<img class='advflagicon' src=\"" . htmlspecialchars($pic, ENT_QUOTES, 'UTF-8') . "\" alt=\"\" />";
     $out .= "<div class='slideinfo-inner'>
     <div class='slideinfo-toprow'>
-    <div class='slideinfo-titlewrap'><a class='link' onclick=\"location.href='#/view/$id'\">$title</a></div>
+    <div class='slideinfo-titlewrap'>$titleHtml</div>
     <div class='advflagrating'>$rating</div>
     </div>
     <div class='slideinfo-meta'>
     <div class='slideinfo-byline-row'>
-    <small class='slideinfo-byline'>by <a class='link' onclick=\"location.href='#/mystuff/$id'\">{$r['advuser']}</a></small>";
+    <small class='slideinfo-byline'>by $byHtml</small>";
     if ($dateline !== '') {
         $out .= "<small class='slideinfo-date'>" . htmlspecialchars($dateline, ENT_QUOTES, 'UTF-8') . "</small>";
     }
@@ -200,9 +218,9 @@ function buildAdvFlag($id, $user, $mini = 0, $applyBrowseAdvTone = false)
     <div class='expnotes-body'>$desc</div>
     </div>
     </div>
-    </div>
 
     ";
+    $out .= $cardClose;
 
     return $out;
 }

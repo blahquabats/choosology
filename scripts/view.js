@@ -267,6 +267,7 @@ function resetChoiceReveal($box)
         .removeClass("is-revealed is-expanding is-ending-revealed is-ending-flair")
         .addClass("is-collapsed")
         .css({ height: "", overflow: "" });
+    $("#firstscreen").removeClass("is-ending-highlight");
     $cover.attr("aria-expanded", "false");
     $meat.attr("aria-hidden", "true");
     $meat.find(".commentsdiv").addClass("hidecomments");
@@ -362,6 +363,8 @@ function revealChoices($box, opts)
             triggerEndingFlair($box, $choices);
         }
     }
+
+    $("#firstscreen").toggleClass("is-ending-highlight", isEnding);
 
     if (isEnding) {
         checkComments(true);

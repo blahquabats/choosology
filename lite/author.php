@@ -49,16 +49,7 @@ choosology_lite_header(array('title' => $profile['name'], 'active' => 'browse'))
 		<?php } ?>
 	</div>
 	<p class="author-stats"><?php echo htmlspecialchars(choosology_author_stats_line($profile), ENT_QUOTES, 'UTF-8'); ?></p>
-	<?php if ($profile['experiments']) { ?>
-		<ul class="lite-list author-experiments">
-			<?php foreach ($profile['experiments'] as $exp) {
-				$title = $exp['title'] !== '' ? $exp['title'] : ('Experiment #' . $exp['id']);
-				$href = choosology_lite_url('view.php?id=' . (int) $exp['id']);
-				?>
-				<li><a href="<?php echo htmlspecialchars($href, ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars($title, ENT_QUOTES, 'UTF-8'); ?></a></li>
-			<?php } ?>
-		</ul>
-	<?php } ?>
+	<?php echo choosology_author_experiment_cards_html($profile, 'lite'); ?>
 </fieldset>
 <?php
 choosology_lite_footer();

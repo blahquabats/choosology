@@ -1338,10 +1338,7 @@ a.lab-feed-item:hover
 
 #editscreenwindow
 {
-    margin-top: 100px;
-    margin-right:65px;
-    margin-left:0px;
-    margin-bottom:75px; 
+    margin: 0;
     border:1px solid black;
     background-color: #ffffff;
     position: absolute;
@@ -1350,6 +1347,8 @@ a.lab-feed-item:hover
     border-radius: 4px;
     display: none;
     z-index: 20;
+    box-sizing: border-box;
+    min-width: 0;
 }
 
 #editscreenwindowcontents
@@ -1359,22 +1358,16 @@ a.lab-feed-item:hover
 
 .editscreenclosed
 {
-    width:160px;
-    height:34px;
-    
-    overflow: auto;
+    width:184px;
+    height:54px;
+    overflow: hidden;
 }
 
 .editscreenopen
 {
-    height: -moz-calc(100% - 160px);
-    height: -webkit-calc(100% - 160px);
-    height: calc(100% - 160px);
-    width: -moz-calc(100% - 80px);
-    width: -webkit-calc(100% - 80px);
-    width: calc(100% - 80px);
-    min-width: 760px;
     display: block;
+    min-width: 0;
+    overflow: hidden;
 }
 
 .vised-toolbar
@@ -5196,6 +5189,61 @@ ui-tabs: The outer container of the tabs. This element will additionally have a 
       letter-spacing: 0.12em;
   }
 
+  #vised_try_preview::before,
+  #vised_try_save::before
+  {
+      content: none;
+      display: none;
+      margin: 0;
+      padding: 0;
+      border: 0;
+  }
+
+  #savescreen.fakebutton
+  {
+      float: none;
+      height: auto;
+      margin: 8px 0 8px 50px;
+      padding: 6px 10px;
+      border: 1px solid #604b91;
+      border-left: 4px solid #4b3b77;
+      border-radius: 0 5px 5px 0;
+      background: rgba(255, 255, 255, 0.9);
+      color: #302454;
+      font-family: Consolas, "Courier New", Courier, monospace;
+      font-size: 0.62rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      font-variant: normal;
+      cursor: pointer;
+  }
+
+  #savescreen.fakebutton.fgreen,
+  #savescreen.fakebutton:hover,
+  #savescreen.fakebutton.fgreen:hover
+  {
+      border-color: #604b91;
+      border-left-color: #4b3b77;
+      background: rgba(255, 255, 255, 0.9);
+      color: #302454;
+  }
+
+  #savescreen.fakebutton:hover,
+  #savescreen.fakebutton.fgreen:hover
+  {
+      background: #f4f0fb;
+      color: #1f1f2d;
+  }
+
+  .screeneditor-noconnections
+  {
+      margin: 8px 0 8px 50px;
+      font-family: Consolas, "Courier New", Courier, monospace;
+      font-size: 0.78rem;
+      color: #134056;
+  }
+
   .vised-toolbar .vised-settings-button:hover
   {
       border-color: #052e16;
@@ -5207,6 +5255,32 @@ ui-tabs: The outer container of the tabs. This element will additionally have a 
   #visedcontainer
   {
       overflow:hidden;
+  }
+
+  /* Toolbar and canvas share the visual editor. The canvas takes the leftover
+     height so the window never grows a scrollbar. */
+  #editadvwindow
+  {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+  }
+
+  #editadvwindow > .vised-toolbar
+  {
+      flex: 0 0 auto;
+  }
+
+  #editadvwindow > #visedcontainer
+  {
+      flex: 1 1 auto;
+      min-height: 0;
+      width: 100%;
+      height: auto;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      box-sizing: border-box;
   }
   
   /* My stuff */
@@ -10600,5 +10674,218 @@ label.restricted-check input
 .author-experiments
 {
     margin: 10px 0 0;
-    padding-left: 1.1rem;
+    padding-left: 0;
+}
+
+/* Author profile uses the home slideshow card, stacked, up to five. */
+.author-experiments.featuredslides
+{
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+    height: auto;
+    min-height: 0;
+    overflow: visible;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.author-experiments .author-exp-hit
+{
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+}
+
+.author-experiments .slidefolder
+{
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+    box-sizing: border-box;
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    margin: 0;
+    padding: 10px;
+    border: 1px solid #b5c6da;
+    border-radius: 6px;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.1);
+    text-decoration: none;
+    color: inherit;
+    cursor: pointer;
+}
+
+.author-experiments .slideinfo
+{
+    position: relative;
+    left: auto;
+    top: auto;
+    width: 100%;
+    margin: 0;
+    min-height: 82px;
+    padding: 6px 10px 7px 8px;
+    box-sizing: border-box;
+    text-align: left !important;
+    border-radius: 4px;
+    display: flex;
+    flex-direction: column;
+}
+
+.author-experiments .slideinfo.slideinfo--no-icon
+{
+    min-height: 0;
+    padding: 6px 10px 7px 10px;
+}
+
+.author-experiments .slideinfo .advflagicon
+{
+    position: absolute;
+    left: 6px;
+    top: 6px;
+    width: 70px;
+    height: 70px;
+    object-fit: contain;
+    border-radius: 4px;
+    background: rgba(0, 0, 0, 0.06);
+}
+
+.author-experiments .slideinfo .slideinfo-inner
+{
+    padding-left: 82px;
+    min-width: 0;
+    width: 100%;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.author-experiments .slideinfo.slideinfo--no-icon .slideinfo-inner
+{
+    padding-left: 0;
+}
+
+.author-experiments .slideinfo-toprow,
+.author-experiments .slideinfo-byline-row
+{
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    width: 100%;
+    min-width: 0;
+}
+
+.author-experiments .slideinfo-titlewrap
+{
+    flex: 1 1 auto;
+    min-width: 0;
+    font-weight: 700;
+}
+
+.author-experiments .slideinfo-date
+{
+    margin-left: auto;
+    white-space: nowrap;
+    font-family: Consolas, "Courier New", Courier, monospace;
+    font-size: 0.72rem;
+}
+
+.author-experiments .advflagrating
+{
+    position: static;
+    flex: 0 0 auto;
+    max-width: 40%;
+    text-align: center;
+}
+
+.author-experiments .starsholder
+{
+    position: relative;
+    width: 105px;
+    height: 20px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.author-experiments .star
+{
+    position: relative;
+    float: left;
+    width: auto;
+}
+
+.author-experiments .avgstar
+{
+    position: absolute;
+    width: 0%;
+    overflow: hidden;
+    top: 0;
+    left: 0;
+}
+
+.author-experiments .oneslide.oneslide-teaser
+{
+    position: relative;
+    top: auto;
+    left: auto;
+    right: auto;
+    width: 100%;
+    height: auto !important;
+    margin: 0;
+    padding: 8px 12px 10px;
+    border-radius: 6px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    z-index: 1;
+}
+
+.author-experiments .oneslide.oneslide-teaser .slidetitle
+{
+    position: relative;
+    width: 100%;
+    height: auto;
+    top: auto;
+    left: auto;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+    font-size: 0.92rem;
+    line-height: 1.5;
+}
+
+.author-experiments .expnotes-header
+{
+    display: flex;
+    margin: 0 0 7px;
+    padding-bottom: 5px;
+    border-bottom: 1px solid rgba(40, 116, 166, 0.28);
+}
+
+.author-experiments .expnotes
+{
+    display: inline-block;
+    padding: 2px 7px;
+    border: 1px solid #2874a6;
+    border-radius: 3px;
+    background: rgba(255, 255, 255, 0.84);
+    color: #134056;
+    font-family: Consolas, "Courier New", Courier, monospace;
+    font-size: 0.64rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+.author-experiments .expnotes-body
+{
+    text-align: left;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    overflow-wrap: break-word;
 }

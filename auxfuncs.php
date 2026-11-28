@@ -884,13 +884,10 @@ function choosology_build_ending_panel_html(mysqli $db, int $advid, int $screeni
 		? 'You have catalogued <strong>1</strong> end screen in this experiment.'
 		: 'You have catalogued <strong>' . $found . '</strong> end screens in this experiment.';
 
-	if ($total <= 0) {
-		$moreHtml = '';
-	} elseif ($more) {
-		$moreHtml = '<p class="ending-panel-progress-more">Lab note: additional terminal outcomes remain unclassified.</p>';
-	} else {
-		$moreHtml = '<p class="ending-panel-progress-done">Lab note: every terminal outcome in this experiment has been logged.</p>';
-	}
+	$outcomeNote = choosology_ending_outcome_note($found, $total);
+	$moreHtml = $outcomeNote === ''
+		? ''
+		: '<p class="ending-panel-progress-more">' . htmlspecialchars($outcomeNote, ENT_QUOTES, 'UTF-8') . '</p>';
 
 	$loggedIn = !empty($name) || !empty($_SESSION['user']);
 	$ratePrompt = $loggedIn
@@ -901,11 +898,15 @@ function choosology_build_ending_panel_html(mysqli $db, int $advid, int $screeni
 	$html .= '<fieldset class="ending-panel-notice">';
 	$html .= '<legend class="ending-panel-legend"><span class="ending-panel-pill">END NODE</span></legend>';
 	$html .= '<p class="ending-panel-lede">This path through the experiment terminates here.</p>';
-	$html .= '</fieldset>';
-	$html .= '<div class="ending-panel-progress">';
 	$html .= '<p class="ending-panel-progress-count">' . $foundLabel . '</p>';
-	$html .= $moreHtml;
-	$html .= '</div>';
+	$html .= choosology_ending_tabs_html($db, $advid, $screenid, 'classic');
+	$html .= choosology_ending_comments_html($db, $advid, $screenid);
+	$html .= '</fieldset>';
+	if ($moreHtml !== '') {
+		$html .= '<div class="ending-panel-progress">';
+		$html .= $moreHtml;
+		$html .= '</div>';
+	}
 	$html .= '<div class="ending-panel-rate">';
 	$html .= '<p class="ending-panel-rate-label">' . htmlspecialchars($ratePrompt, ENT_QUOTES, 'UTF-8') . '</p>';
 	$html .= assembleRating($advid, false);

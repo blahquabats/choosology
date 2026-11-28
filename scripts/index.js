@@ -389,6 +389,7 @@ $(function() {
                 var $submit = $("#signup-submit");
                 var $status = $("#signup-status");
                 var payload = {
+                    age: $.trim($("#signup-age").val()),
                     name: $.trim($("#signup-name").val()),
                     email: $.trim($("#signup-email").val()),
                     pass1: $("#signup-pass1").val(),
@@ -409,6 +410,9 @@ $(function() {
                     dataType: "json"
                 }).done(function(res) {
                     if (!res || !res.ok) {
+                        if (res && res.code === "under13") {
+                            $("#signup-age, #signup-name, #signup-email, #signup-pass1, #signup-pass2").val("");
+                        }
                         $status.addClass("signup-status--error").text((res && res.error) ? res.error : "Application rejected.");
                         $.ajax({
                             type: "GET",
