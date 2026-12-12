@@ -3,3 +3,5 @@
 * text=auto
 # Shell scripts must stay LF so bash (cloud VM, Git Bash) can run them.
 *.sh text eol=lf
+# Batch files must stay CRLF for cmd.exe.
+*.cmd text eol=crlf

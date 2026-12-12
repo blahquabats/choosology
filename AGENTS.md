@@ -10,13 +10,13 @@ Choosology is a legacy flat-file PHP web application (interactive "choose your o
 
 | Environment | Web server | Database | Notes |
 | --- | --- | --- | --- |
-| **Local (Windows): dev + staging** | Apache serving this folder (`.htaccess` rewrite rules) | MySQL/MariaDB on the PC; credentials in git-ignored `connect.local.php` | The owner's main workspace. The same local site is used for development and for pre-release checks before uploading to production. Claude Code runs shell commands through Git Bash here: use forward-slash paths, and `php`/`composer`/`npm` from PATH. No `sudo`/`mariadb` service commands. Machine-specific notes (site URL, PHP/MySQL paths) belong in git-ignored `CLAUDE.local.md`. |
+| **Local (Windows): dev + staging** | PHP's built-in server (`php -S 127.0.0.1:8000` with `router.php`) from a portable PHP 8.3 | Portable MariaDB 10.11 on `127.0.0.1:3306`; credentials in git-ignored `connect.local.php` | The owner's main workspace; the same local site is used for development and for pre-release checks before uploading to production. The runtime (PHP, MariaDB, HeidiSQL, logs) lives outside the repo in `%LOCALAPPDATA%\choosology-runtime` (override with `CHOOSOLOGY_RUNTIME`); start both services with `scripts\local-dev-start.cmd` (safe to rerun; from Git Bash: `cmd.exe //c scripts\\local-dev-start.cmd`). `php` is not on PATH: use the runtime's `php\php.exe`. Claude Code runs shell commands through Git Bash here: forward-slash paths, no `sudo`/`mariadb` service commands. Machine-specific notes belong in git-ignored `CLAUDE.local.md`. |
 | **Cloud (Claude Code on the web)** | `php -S 0.0.0.0:8000 -t <repo> router.php`, started in the background at session start | MariaDB via `mysqld_safe` (no systemd), started at session start | Ubuntu 24.04 VM. See "Cloud sessions" below. |
 | **Production** | DreamHost (Apache + `.htaccess`) | DreamHost MySQL | Deployed by uploading from the local folder. Never change production config or data from an agent session. |
 
-`router.php` makes PHP's built-in server behave like the `.htaccess` rules (site root and unknown paths → `/index.php#/home`); Apache ignores it. PHP fatal errors/warnings from `php -S` go to its stderr/log, not a file in the repo.
+`router.php` makes PHP's built-in server (local and cloud) behave like DreamHost's `.htaccess` rules (site root and unknown paths → `/index.php#/home`); Apache ignores it. PHP fatal errors/warnings from `php -S` go to its stderr/log, not a file in the repo.
 
-HTTP-level tests (Integration smoke, Workflow) expect the app at `http://127.0.0.1:8000`. Locally, start `php -S 127.0.0.1:8000 router.php` from the repo root alongside Apache while running them; in cloud sessions it is already running.
+HTTP-level tests (Integration smoke, Workflow) expect the app at `http://127.0.0.1:8000`, which is where both the local and cloud servers listen.
 
 Line endings: the repo stores LF (`.gitattributes`); Windows checkouts may be CRLF. Keep `*.sh` files LF.
 
