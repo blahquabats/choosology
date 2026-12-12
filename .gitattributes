@@ -1,0 +1,5 @@
+# Store text as LF in the repo; Windows checkouts may use CRLF locally
+# without every file showing as modified.
+* text=auto
+# Shell scripts must stay LF so bash (cloud VM, Git Bash) can run them.
+*.sh text eol=lf

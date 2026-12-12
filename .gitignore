@@ -6,3 +6,8 @@ connect.local.php
 /vendor/
 /node_modules/
 /tests/.phpunit.cache/
+
+# Claude Code personal files
+CLAUDE.local.md
+.claude/settings.local.json
+.claude/.deps.sha256

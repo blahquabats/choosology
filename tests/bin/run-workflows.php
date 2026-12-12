@@ -6,7 +6,7 @@
  * Usage:
  *   php tests/bin/run-workflows.php
  *   php tests/bin/run-workflows.php --only=lite_login_browse_play_ending,classic_login_play_ending
- *   php tests/bin/run-workflows.php --out=/opt/cursor/artifacts/workflow-metrics.json
+ *   php tests/bin/run-workflows.php --out=/tmp/workflow-metrics.json
  */
 declare(strict_types=1);
 

@@ -1,25 +1,35 @@
 # AGENTS.md
 
-## Cursor Cloud specific instructions
+Project instructions for coding agents. Claude Code loads this file through `CLAUDE.md` (`@AGENTS.md`).
 
-Choosology is a legacy flat-file PHP web application (interactive "choose your own adventure" authoring site). Files are served directly (e.g. `index.php`, `home.php`, `view.php`); there is no build step, no framework, and no dependency manager (JS libraries are vendored under `scripts/`). Stack: PHP 8.3 CLI + `mysqli` + **GD** extensions, MariaDB 10.11 (MySQL 8 compatible), served in dev via PHP's built-in server.
+Choosology is a legacy flat-file PHP web application (interactive "choose your own adventure" authoring site). Files are served directly (e.g. `index.php`, `home.php`, `view.php`); there is no build step, no framework, and no dependency manager for runtime code (JS libraries are vendored under `scripts/`; Composer/npm are only for tests). Stack: PHP 8.3 + `mysqli` + **GD** extensions, MariaDB 10.11 / MySQL 8.
 
-**PHP GD (`php8.3-gd`) is required for image uploads.** Without it, `ajax/uploadresource.php` refuses uploads (older builds fell back to copying the full image into `thumbs/`, which made UI icons enormous). If thumbs were already created without GD, rebuild them with `php scripts/regenerate_thumbs.php` (optional `--user=SomeName`).
+**PHP GD is required for image uploads.** Without it, `ajax/uploadresource.php` refuses uploads (older builds fell back to copying the full image into `thumbs/`, which made UI icons enormous). If thumbs were already created without GD, rebuild them with `php scripts/regenerate_thumbs.php` (optional `--user=SomeName`).
 
-### Services
+### Environments
 
-| Service | How to run (dev) | Notes |
-| --- | --- | --- |
-| MariaDB (database `choosology`) | Start via `sudo mysqld_safe` in a tmux session; connect check: `sudo mariadb -e "SELECT VERSION();"` | No systemd in the container, so `service`/`systemctl` do not work. The data dir and `choosology` DB (imported schema + a local `choosology`/`choosology` TCP user) persist in the VM snapshot; you only need to (re)start the daemon. |
-| PHP dev web server | `php -S 0.0.0.0:8000 -t /workspace /workspace/router.php` in a tmux session, then open `http://127.0.0.1:8000/index.php` | Runs the whole app; no build needed. The router sends the site root and unknown paths to `/index.php#/home`. PHP fatal errors/warnings print to the server's stderr (the tmux pane), not a file. |
+| Environment | Web server | Database | Notes |
+| --- | --- | --- | --- |
+| **Local (Windows): dev + staging** | Apache serving this folder (`.htaccess` rewrite rules) | MySQL/MariaDB on the PC; credentials in git-ignored `connect.local.php` | The owner's main workspace. The same local site is used for development and for pre-release checks before uploading to production. Claude Code runs shell commands through Git Bash here: use forward-slash paths, and `php`/`composer`/`npm` from PATH. No `sudo`/`mariadb` service commands. Machine-specific notes (site URL, PHP/MySQL paths) belong in git-ignored `CLAUDE.local.md`. |
+| **Cloud (Claude Code on the web)** | `php -S 0.0.0.0:8000 -t <repo> router.php`, started in the background at session start | MariaDB via `mysqld_safe` (no systemd), started at session start | Ubuntu 24.04 VM. See "Cloud sessions" below. |
+| **Production** | DreamHost (Apache + `.htaccess`) | DreamHost MySQL | Deployed by uploading from the local folder. Never change production config or data from an agent session. |
 
-Both services are long-running: start each in its own tmux session (e.g. `mariadb`, `php-dev`) so they survive across commands. Do not put service startup in the update/`install` script.
+`router.php` makes PHP's built-in server behave like the `.htaccess` rules (site root and unknown paths → `/index.php#/home`); Apache ignores it. PHP fatal errors/warnings from `php -S` go to its stderr/log, not a file in the repo.
 
-**Cloud Agents:** packages belong in environment `install` (`scripts/cloud-agent-install.sh`); MariaDB + `php -S 0.0.0.0:8000 -t /workspace /workspace/router.php` (+ IPv6 localhost forward) belong in environment `start` (`scripts/cloud-agent-start.sh`). After a successful environment build is Saved/activated, new agents skip reinstall and auto-start services — you should not need to apt-install PHP every session.
+HTTP-level tests (Integration smoke, Workflow) expect the app at `http://127.0.0.1:8000`. Locally, start `php -S 127.0.0.1:8000 router.php` from the repo root alongside Apache while running them; in cloud sessions it is already running.
+
+Line endings: the repo stores LF (`.gitattributes`); Windows checkouts may be CRLF. Keep `*.sh` files LF.
+
+### Cloud sessions (Claude Code on the web)
+
+- The environment's **Setup script** is `scripts/claude-cloud-setup.sh` (PHP 8.3 + extensions, MariaDB, Composer). It is cached with the environment snapshot, so new sessions don't reinstall packages. Network access should be **Full**: the editor loads jQuery UI / jQuery Cycle / Konva / minicolors from public CDNs, and Composer/npm need their registries.
+- Every session start/resume runs `scripts/claude-session-start.sh` (via `.claude/settings.json`; it exits immediately outside the cloud). It starts MariaDB, creates the `choosology` DB + `choosology`/`choosology` user and imports schema + seeds when empty, writes `connect.local.php`, runs `composer install` / `npm install` when lockfiles changed, and starts `php -S` on :8000. It is idempotent: if a service died, rerun `bash scripts/claude-session-start.sh`. Logs: `/tmp/choosology-mysqld.log`, `/tmp/choosology-php.log`, `/tmp/choosology-deps.log`.
+- Health check: `curl -s -o /dev/null -w '%{http_code}' 'http://127.0.0.1:8000/index.php?stay=1'` should print `200`.
+- For browser-level checks, use the app at `http://127.0.0.1:8000/index.php` (Classic) and `/lite/` (Lite).
 
 ### Database
 
-- Connection config resolves in `db-config.php` as: defaults → `connect.local.php` (git-ignored) → `CHOOSOLOGY_DB_*` env vars. Local dev uses `connect.local.php` pointing at `127.0.0.1` with user/password `choosology`/`choosology`. If `connect.local.php` is missing, recreate it from `connect.local.php.example` (host `127.0.0.1`, user/pass `choosology`).
+- Connection config resolves in `db-config.php` as: defaults → `connect.local.php` (git-ignored) → `CHOOSOLOGY_DB_*` env vars. Cloud sessions use `connect.local.php` pointing at `127.0.0.1` with user/password `choosology`/`choosology`. If `connect.local.php` is missing, recreate it from `connect.local.php.example` (host `127.0.0.1`, user/pass `choosology`).
 - `connect.php` dies with HTTP 503 if the DB is unreachable — if pages 503, MariaDB is not running.
 - Schema lives in `choosology-schema.sql` but it is **UTF-16 LE**; import it converted, e.g. `iconv -f UTF-16LE -t UTF-8 choosology-schema.sql | sudo mariadb choosology`. Optional seeds: `sql/news_setup.sql` (news articles) and `sql/updates_setup.sql` (one-line patch notes for the Home/News feeds).
 - Uploaded pictures/resources are written to the filesystem under `storage/pics` (configured via `pics_root` in `connect.local.php`); this dir is git-ignored.
@@ -58,6 +68,6 @@ Shared reader/author logic belongs in `lib/` so Classic and Lite do not diverge.
 - **PHPUnit** (PHP) and **Jest** (JS) are configured. See `tests/README.md`.
   - Install: `composer install` and `npm install` (needs `php8.3-xml` / `ext-dom` for PHPUnit).
   - Unit: `./vendor/bin/phpunit --testsuite Unit` and `npm test`.
-  - Integration: `bash tests/bin/prepare-test-db.sh` then `./vendor/bin/phpunit --testsuite Integration` (uses DB `choosology_test`; HTTP smoke tests need the PHP server on `:8000`).
+  - Integration: `bash tests/bin/prepare-test-db.sh` then `./vendor/bin/phpunit --testsuite Integration` (uses DB `choosology_test`; `prepare-test-db.sh` uses `sudo mariadb`, so on Windows create/import `choosology_test` with your local MySQL client instead; HTTP smoke tests need the PHP server on `:8000`).
   - Workflows (Classic + Lite multi-step, with click/time metrics): server on `:8000` + seeded public adventure, then `./vendor/bin/phpunit --testsuite Workflow` or `php tests/bin/run-workflows.php` (see `tests/README.md`).
 - For a syntax "lint", run `php -l` over the PHP files (all files outside `oldstuff/` currently pass), e.g. `find . -name '*.php' -not -path './oldstuff/*' -exec php -l {} \;`.
