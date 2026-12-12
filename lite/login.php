@@ -43,6 +43,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 			session_regenerate_id(true);
 			$_SESSION['user'] = $row['name'];
 			$_SESSION['usertype'] = $row['usertype'];
+			choosology_guide_arm_first_login($db, $row);
 			if ($remember && function_exists('makeCookies')) {
 				if (function_exists('eatCookies')) {
 					eatCookies((string) $row['name']);

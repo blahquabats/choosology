@@ -307,6 +307,14 @@ label.sel:before {
     color: #333333;
 }
 
+.navbutton.guide-target
+{
+    outline: 4px solid #c4a35a;
+    outline-offset: 3px;
+    box-shadow: 0 0 0 6px rgba(196, 163, 90, 0.45);
+    z-index: 30;
+}
+
 .fakebackground
 {
     position:absolute;
@@ -5258,12 +5266,23 @@ ui-tabs: The outer container of the tabs. This element will additionally have a 
   }
 
   /* Toolbar and canvas share the visual editor. The canvas takes the leftover
-     height so the window never grows a scrollbar. */
+     height so the window never grows a scrollbar.
+     display:flex must not live on the hidden window: it overrides
+     .genericwindow { display:none } and leaves the editor's spinner
+     covering every Classic page. Flex applies only after the window is shown. */
   #editadvwindow
   {
-      display: flex;
       flex-direction: column;
       overflow: hidden;
+  }
+
+  #editadvwindow[style*="display: block"],
+  #editadvwindow[style*="display:block"],
+  #editadvwindow[style*="display: flex"],
+  #editadvwindow[style*="display:flex"]
+  {
+      display: flex !important;
+      flex-direction: column;
   }
 
   #editadvwindow > .vised-toolbar

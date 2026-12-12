@@ -16,7 +16,7 @@ final class GuideHelpersTest extends TestCase
 		$events = choosology_guide_event_registry();
 		$this->assertArrayHasKey('feature_first_seen', $events);
 		$features = choosology_guide_feature_registry();
-		foreach (array('graph_editor', 'ledger', 'clipboard', 'view') as $key) {
+		foreach (array('graph_editor', 'ledger', 'clipboard', 'view', 'first_login') as $key) {
 			$this->assertArrayHasKey($key, $features);
 			$this->assertNotSame('', $features[$key]['label']);
 		}
@@ -221,6 +221,51 @@ final class GuideHelpersTest extends TestCase
 
 		$bad = choosology_guide_apply_choice($interaction, $progress, 'done', $now);
 		$this->assertFalse($bad['ok']);
+	}
+
+	public function testFirstLoginTourEndsWithThreeChoices(): void
+	{
+		$rows = choosology_guide_interaction_seed();
+		$tour = null;
+		foreach ($rows as $row) {
+			if (($row['key'] ?? '') === 'first_login_tour') {
+				$tour = $row;
+				break;
+			}
+		}
+		$this->assertIsArray($tour);
+		$tour['enabled'] = true;
+		$beats = $tour['beats'];
+		$last = $beats[count($beats) - 1];
+		$this->assertSame('choose', $last['id']);
+		$ids = choosology_guide_beat_choice_ids($last);
+		$this->assertSame(array('start_writing', 'start_reading', 'leave_alone'), $ids);
+
+		$mascot = $this->mascot('lab', 'unused');
+		$progress = array('status' => 'in_progress', 'beat_id' => 'choose');
+		$offer = choosology_guide_present($tour, $mascot, $progress, array(
+			'feature' => 'the lab',
+			'feature_key' => 'first_login',
+			'user' => 'Ada',
+			'surface' => 'classic',
+		));
+		$this->assertIsArray($offer);
+		$labels = array();
+		foreach ($offer['beat']['choices'] as $choice) {
+			$labels[] = $choice['label'];
+		}
+		$this->assertSame(array('start writing', 'start reading', 'please leave me alone'), $labels);
+		$this->assertSame('', $offer['beat']['highlight']);
+
+		$now = strtotime('2026-12-05 12:00:00');
+		$write = choosology_guide_apply_choice($tour, $progress, 'start_writing', $now);
+		$this->assertSame('completed', $write['status']);
+		$this->assertSame('#/mystuff/experiments', choosology_guide_choice_destination('start_writing', 'classic'));
+		$this->assertSame('#/browse', choosology_guide_choice_destination('start_reading', 'classic'));
+
+		$alone = choosology_guide_apply_choice($tour, $progress, 'leave_alone', $now);
+		$this->assertSame('dismissed', $alone['status']);
+		$this->assertSame('', choosology_guide_choice_destination('leave_alone', 'classic'));
 	}
 
 	public function testRenderPanelEscapesTextAndUsesTheme(): void

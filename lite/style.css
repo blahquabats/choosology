@@ -795,6 +795,13 @@ button.lite-btn:active {
 	flex-wrap: wrap;
 	gap: 0.35rem;
 }
+.lite-menubar a.guide-target {
+	outline: 3px solid #c4a35a;
+	outline-offset: 2px;
+	background: #f4ecd8;
+	position: relative;
+	z-index: 2;
+}
 .guide-panel--lite .guide-choice {
 	font: inherit;
 	background: var(--lite-face);

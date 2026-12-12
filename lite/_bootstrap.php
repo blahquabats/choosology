@@ -34,14 +34,14 @@ function choosology_lite_bootstrap(): void
 }
 
 /**
- * @param array{title?:string,active?:string} $opts
+ * @param array{title?:string,active?:string,guide_feature?:string} $opts
  */
 function choosology_lite_header(array $opts = array()): void
 {
 	$title = (string) ($opts['title'] ?? 'Choosology 3.1');
 	$active = (string) ($opts['active'] ?? '');
 	$pageTitle = $title === 'Choosology 3.1' ? $title : ($title . ' — Choosology 3.1');
-	$css = htmlspecialchars(choosology_site_url('lite/style.css?v=endingtabs1'), ENT_QUOTES, 'UTF-8');
+	$css = htmlspecialchars(choosology_site_url('lite/style.css?v=guidetour1'), ENT_QUOTES, 'UTF-8');
 	$home = htmlspecialchars(choosology_lite_url('index.php'), ENT_QUOTES, 'UTF-8');
 	$browse = htmlspecialchars(choosology_lite_url('browse.php'), ENT_QUOTES, 'UTF-8');
 	$news = htmlspecialchars(choosology_lite_url('news.php'), ENT_QUOTES, 'UTF-8');
@@ -61,9 +61,25 @@ function choosology_lite_header(array $opts = array()): void
 		}
 	}
 
-	$nav = static function (string $key, string $href, string $label) use ($active): string {
+	$guideOffer = null;
+	$guideFeature = trim((string) ($opts['guide_feature'] ?? ''));
+	if ($guideFeature !== '' && function_exists('choosology_guide_signal')) {
+		global $db;
+		if ($db instanceof mysqli) {
+			$guideOffer = choosology_guide_signal($db, $guideFeature, 'lite');
+		}
+	}
+	$guideHighlight = is_array($guideOffer) ? (string) ($guideOffer['beat']['highlight'] ?? '') : '';
+
+	$nav = static function (string $key, string $href, string $label) use ($active, $guideHighlight): string {
 		$cur = ($active === $key) ? ' aria-current="page"' : '';
-		return '<a href="' . $href . '"' . $cur . '>' . htmlspecialchars($label, ENT_QUOTES, 'UTF-8') . '</a>';
+		$target = $key === 'ledger' ? 'office' : $key;
+		$guideAttr = '';
+		if (in_array($target, array('home', 'news', 'browse', 'office'), true)) {
+			$cls = ($guideHighlight === $target) ? ' class="guide-target"' : '';
+			$guideAttr = $cls . ' data-guide-target="' . $target . '"';
+		}
+		return '<a href="' . $href . '"' . $guideAttr . $cur . '>' . htmlspecialchars($label, ENT_QUOTES, 'UTF-8') . '</a>';
 	};
 
 	echo '<!DOCTYPE html>' . "\n";
@@ -102,6 +118,12 @@ function choosology_lite_header(array $opts = array()): void
 		echo $nav('login', $login, 'Sign in') . "\n";
 	}
 	echo '</nav>' . "\n";
+	if (is_array($guideOffer)) {
+		echo choosology_guide_render_panel($guideOffer, 'lite', array(
+			'action' => choosology_lite_url('guide.php'),
+			'next' => 'index.php',
+		));
+	}
 	if ($user !== '') {
 		echo '<p class="lite-userbox">Signed in as <strong>' . htmlspecialchars($user, ENT_QUOTES, 'UTF-8') . '</strong>';
 		if ($scripFmt !== '') {

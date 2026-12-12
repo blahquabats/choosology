@@ -26,12 +26,30 @@
 		return window.CHOOSOLOGY_GUIDE !== 0 && window.CHOOSOLOGY_GUIDE !== "0";
 	}
 
+	function clearHighlight() {
+		$(".guide-target").removeClass("guide-target");
+	}
+
+	function applyHighlight(target) {
+		clearHighlight();
+		target = String(target || "");
+		if (!target) {
+			return;
+		}
+		var $el = $('[data-guide-target="' + target.replace(/"/g, "") + '"]');
+		if ($el.length) {
+			$el.addClass("guide-target");
+		}
+	}
+
 	function paint(html) {
 		$("#guide_panel").remove();
+		clearHighlight();
 		if (!html) {
 			return;
 		}
 		$("body").append(html);
+		applyHighlight($("#guide_panel").attr("data-highlight"));
 	}
 
 	function clearFeature(feature) {
@@ -71,21 +89,37 @@
 			return;
 		}
 		$panel.find("[data-guide-choice]").prop("disabled", true);
-		post({ action: "respond", interaction_key: key, choice: choice }).done(function (res) {
+		post({ action: "respond", interaction_key: key, choice: choice, surface: "classic" }).done(function (res) {
 			if (res && res.ok && res.offer && res.offer.html) {
 				paint(res.offer.html);
 				return;
 			}
 			$panel.remove();
+			clearHighlight();
+			if (res && res.goto) {
+				var dest = String(res.goto);
+				if (dest.charAt(0) === "#") {
+					window.location.hash = dest;
+				} else if (dest) {
+					window.location.href = dest;
+				}
+			}
 		}).fail(function () {
 			$panel.find("[data-guide-choice]").prop("disabled", false);
 		});
+	});
+
+	$(function () {
+		if (window.CHOOSOLOGY_FIRST_LOGIN === 1 || window.CHOOSOLOGY_FIRST_LOGIN === "1") {
+			signal("first_login");
+		}
 	});
 
 	window.ChoosologyGuide = {
 		signal: signal,
 		close: function () {
 			$("#guide_panel").remove();
+			clearHighlight();
 		}
 	};
 })(window, jQuery);

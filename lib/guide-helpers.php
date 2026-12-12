@@ -49,6 +49,10 @@ function choosology_guide_feature_registry(): array
 			'label' => 'playing an experiment',
 			'surfaces' => array('classic', 'lite'),
 		),
+		'first_login' => array(
+			'label' => 'the lab',
+			'surfaces' => array('classic', 'lite'),
+		),
 	);
 }
 
@@ -227,6 +231,65 @@ function choosology_guide_interaction_seed(): array
 					'pose' => 'explain',
 					'body' => 'Each box is a screen. Draw a choice from one screen to the next, then open a screen to write what the reader sees.',
 					'choices' => array('done'),
+				),
+			),
+		),
+		array(
+			'key' => 'first_login_tour',
+			'title' => 'First login tour of the side buttons',
+			'event_key' => 'feature_first_seen',
+			'feature_key' => 'first_login',
+			'surface' => 'both',
+			'audience' => 'logged_in',
+			'mascot_key' => '',
+			'frequency' => 'once',
+			'priority' => 10,
+			'enabled' => 1,
+			'beats' => array(
+				array(
+					'id' => 'home',
+					'role' => 'explain',
+					'pose' => 'explain',
+					'highlight' => 'home',
+					'body' => 'Home is the front of the lab. Featured experiments and recent notes start here.',
+					'choices' => array('next'),
+				),
+				array(
+					'id' => 'news',
+					'role' => 'explain',
+					'pose' => 'explain',
+					'highlight' => 'news',
+					'body' => 'News is the board for lab notes and updates.',
+					'choices' => array('next'),
+				),
+				array(
+					'id' => 'browse',
+					'role' => 'explain',
+					'pose' => 'explain',
+					'highlight' => 'browse',
+					'body' => 'Browse is the catalog of experiments. This is where you start reading.',
+					'choices' => array('next'),
+				),
+				array(
+					'id' => 'office',
+					'role' => 'explain',
+					'pose' => 'explain',
+					'highlight' => 'office',
+					'body' => 'My Office is your desk. This is where you start writing a new experiment.',
+					'body_lite' => 'Ledger is your record on this screen. A new experiment is started from My Office in Classic.',
+					'choices' => array('next'),
+				),
+				array(
+					'id' => 'choose',
+					'role' => 'explain',
+					'pose' => 'offer',
+					'highlight' => '',
+					'body' => 'That is the row of buttons. Where do you want to go?',
+					'choices' => array(
+						array('id' => 'start_writing', 'label' => 'start writing'),
+						array('id' => 'start_reading', 'label' => 'start reading'),
+						array('id' => 'leave_alone', 'label' => 'please leave me alone'),
+					),
 				),
 			),
 		),
@@ -607,6 +670,9 @@ function choosology_guide_choice_label(array $mascot, string $choiceId): string
 		'later' => 'Later',
 		'done' => 'Got it',
 		'next' => 'Next',
+		'start_writing' => 'start writing',
+		'start_reading' => 'start reading',
+		'leave_alone' => 'please leave me alone',
 	);
 	return $fallback[$choiceId] ?? $choiceId;
 }
@@ -617,14 +683,136 @@ function choosology_guide_choice_effect(string $choiceId): string
 		case 'accept':
 		case 'next':
 		case 'done':
+		case 'start_writing':
+		case 'start_reading':
 			return 'advance';
 		case 'later':
 			return 'snooze';
 		case 'decline':
+		case 'leave_alone':
 			return 'dismiss';
 		default:
 			return '';
 	}
+}
+
+/**
+ * Where a finished tour choice should send the reader. Empty means stay put.
+ */
+function choosology_guide_choice_destination(string $choiceId, string $surface): string
+{
+	$surface = choosology_guide_surface_normalize($surface);
+	if ($choiceId === 'start_writing') {
+		if ($surface === 'lite') {
+			if (!function_exists('choosology_site_url')) {
+				return '/index.php?stay=1#/mystuff/experiments';
+			}
+			return choosology_site_url('index.php') . '?stay=1#/mystuff/experiments';
+		}
+		return '#/mystuff/experiments';
+	}
+	if ($choiceId === 'start_reading') {
+		if ($surface === 'lite') {
+			if (!function_exists('choosology_site_url')) {
+				require_once dirname(__DIR__) . '/paths-config.php';
+			}
+			if (!function_exists('choosology_lite_url')) {
+				require_once __DIR__ . '/lite-helpers.php';
+			}
+			return choosology_lite_url('browse.php');
+		}
+		return '#/browse';
+	}
+	return '';
+}
+
+/**
+ * Arm the first-login tour for this session.
+ *
+ * A progress reset deletes the seen rows, so the next login runs the tour again.
+ * A normal later login still has those rows, a finished tour does too, and an
+ * opt-out (including "please leave me alone") keeps the guide switched off.
+ *
+ * @param array<string, mixed> $userRow
+ */
+function choosology_guide_arm_first_login(mysqli $db, array $userRow): void
+{
+	choosology_guide_ensure_schema($db);
+	$name = trim((string) ($userRow['name'] ?? ''));
+	if ($name === '') {
+		unset($_SESSION['choosology_first_login']);
+		return;
+	}
+	if (!choosology_guide_enabled_for_user($db, $name)) {
+		unset($_SESSION['choosology_first_login']);
+		return;
+	}
+	$subject = 'u:' . $name;
+	$seen = choosology_guide_has_seen($db, $subject, 'first_login', 'classic')
+		|| choosology_guide_has_seen($db, $subject, 'first_login', 'lite');
+	if ($seen) {
+		unset($_SESSION['choosology_first_login']);
+		return;
+	}
+	$_SESSION['choosology_first_login'] = 1;
+}
+
+/**
+ * @param array<string, mixed> $beat
+ * @return list<string>
+ */
+function choosology_guide_beat_choice_ids(array $beat): array
+{
+	$ids = array();
+	$choices = $beat['choices'] ?? array();
+	if (!is_array($choices)) {
+		return $ids;
+	}
+	foreach ($choices as $choice) {
+		if (is_array($choice)) {
+			$id = trim((string) ($choice['id'] ?? ''));
+		} else {
+			$id = trim((string) $choice);
+		}
+		if ($id !== '') {
+			$ids[] = $id;
+		}
+	}
+	$broken = $ids !== array();
+	foreach ($ids as $id) {
+		if (strpos($id, 'object Object') === false) {
+			$broken = false;
+			break;
+		}
+	}
+	if ($broken && (string) ($beat['id'] ?? '') === 'choose') {
+		return array('start_writing', 'start_reading', 'leave_alone');
+	}
+	return $ids;
+}
+
+/**
+ * @param array<string, mixed> $beat
+ * @param array<string, mixed> $mascot
+ */
+function choosology_guide_beat_choice_label(array $beat, array $mascot, string $choiceId): string
+{
+	$choices = $beat['choices'] ?? array();
+	if (is_array($choices)) {
+		foreach ($choices as $choice) {
+			if (!is_array($choice)) {
+				continue;
+			}
+			if ((string) ($choice['id'] ?? '') !== $choiceId) {
+				continue;
+			}
+			$label = trim((string) ($choice['label'] ?? ''));
+			if ($label !== '') {
+				return $label;
+			}
+		}
+	}
+	return choosology_guide_choice_label($mascot, $choiceId);
 }
 
 /**
@@ -794,23 +982,27 @@ function choosology_guide_present(array $interaction, array $mascot, ?array $pro
 		return null;
 	}
 	$role = (string) ($beat['role'] ?? 'offer_help');
-	$body = (string) ($beat['body'] ?? '');
+	$surface = choosology_guide_surface_normalize((string) ($vars['surface'] ?? 'classic'));
+	if ($surface === 'lite' && trim((string) ($beat['body_lite'] ?? '')) !== '') {
+		$body = (string) $beat['body_lite'];
+	} else {
+		$body = (string) ($beat['body'] ?? '');
+	}
 	$vars['name'] = (string) ($mascot['display_name'] ?? '');
 	$vars['body'] = $body;
 	$text = choosology_guide_resolve_line($mascot, $role, $body, $vars);
-	$choiceIds = $beat['choices'] ?? array();
-	if (!is_array($choiceIds)) {
-		$choiceIds = array();
-	}
 	$choices = array();
-	foreach ($choiceIds as $choiceId) {
-		$choiceId = (string) $choiceId;
+	foreach (choosology_guide_beat_choice_ids($beat) as $choiceId) {
 		if (choosology_guide_choice_effect($choiceId) === '') {
 			continue;
 		}
+		$label = choosology_guide_beat_choice_label($beat, $mascot, $choiceId);
+		if ($label === '' || strpos($label, 'object Object') !== false) {
+			$label = choosology_guide_choice_label($mascot, $choiceId);
+		}
 		$choices[] = array(
 			'id' => $choiceId,
-			'label' => choosology_guide_choice_label($mascot, $choiceId),
+			'label' => $label,
 		);
 	}
 	if (!$choices) {
@@ -841,6 +1033,7 @@ function choosology_guide_present(array $interaction, array $mascot, ?array $pro
 		'beat' => array(
 			'id' => (string) ($beat['id'] ?? ''),
 			'text' => $text,
+			'highlight' => (string) ($beat['highlight'] ?? ''),
 			'choices' => $choices,
 		),
 	);
@@ -861,10 +1054,7 @@ function choosology_guide_apply_choice(array $interaction, array $progress, stri
 	if (!$beat) {
 		return array('ok' => false, 'error' => 'That step is no longer available.');
 	}
-	$allowed = array();
-	foreach (($beat['choices'] ?? array()) as $id) {
-		$allowed[] = (string) $id;
-	}
+	$allowed = choosology_guide_beat_choice_ids($beat);
 	if (!in_array($choiceId, $allowed, true)) {
 		return array('ok' => false, 'error' => 'That choice is not available.');
 	}
@@ -942,6 +1132,7 @@ function choosology_guide_render_panel(array $offer, string $mode = 'classic', a
 	$portrait = (string) ($offer['mascot']['portrait_url'] ?? '');
 	$feature = (string) ($offer['feature'] ?? '');
 	$key = (string) ($offer['interaction_key'] ?? '');
+	$highlight = (string) ($offer['beat']['highlight'] ?? '');
 	$esc = static function (string $value): string {
 		return htmlspecialchars($value, ENT_QUOTES, 'UTF-8');
 	};
@@ -972,6 +1163,7 @@ function choosology_guide_render_panel(array $offer, string $mode = 'classic', a
 		. '</div>';
 	$attrs = ' id="guide_panel" class="guide-panel guide-panel--' . $mode . '" style="' . $esc($style) . '"'
 		. ' data-feature="' . $esc($feature) . '" data-interaction="' . $esc($key) . '"'
+		. ($highlight !== '' ? (' data-highlight="' . $esc($highlight) . '"') : '')
 		. ' role="region" aria-label="' . $esc($name) . '"';
 	if ($mode === 'lite') {
 		$action = $esc((string) ($opts['action'] ?? ''));
@@ -1168,19 +1360,21 @@ function choosology_guide_has_candidate(array $interactions, string $event, stri
  * @param array<string, mixed>|null $progress
  * @return array<string, mixed>|null
  */
-function choosology_guide_offer_from(array $interaction, array $mascots, ?array $progress, string $userName): ?array
+function choosology_guide_offer_from(array $interaction, array $mascots, ?array $progress, string $userName, string $varsSurface = 'classic'): ?array
 {
 	$mascot = choosology_guide_pick_mascot($mascots, (string) ($interaction['mascot_key'] ?? ''));
 	if (!$mascot) {
 		return null;
 	}
 	$feature = (string) ($interaction['feature_key'] ?? '');
+	$surface = choosology_guide_surface_normalize((string) ($varsSurface ?? 'classic'));
 	$vars = array(
 		'feature' => choosology_guide_feature_label($feature),
 		'feature_key' => $feature,
 		'user' => $userName,
 		'name' => (string) ($mascot['display_name'] ?? ''),
 		'body' => '',
+		'surface' => $surface,
 	);
 	return choosology_guide_present($interaction, $mascot, $progress, $vars);
 }
@@ -1201,6 +1395,9 @@ function choosology_guide_signal(mysqli $db, string $feature, string $surface): 
 		return null;
 	}
 	if (!choosology_guide_enabled($db)) {
+		return null;
+	}
+	if ($feature === 'first_login' && empty($_SESSION['choosology_first_login'])) {
 		return null;
 	}
 	$surface = choosology_guide_surface_normalize($surface);
@@ -1230,12 +1427,16 @@ function choosology_guide_signal(mysqli $db, string $feature, string $surface): 
 	$mascots = choosology_guide_load_mascots($db);
 	$key = (string) $picked['key'];
 	$prog = $progress[$key] ?? null;
-	$offer = choosology_guide_offer_from($picked, $mascots, is_array($prog) ? $prog : null, $userName);
+	$offer = choosology_guide_offer_from($picked, $mascots, is_array($prog) ? $prog : null, $userName, $surface);
 	if (!$offer) {
 		return null;
 	}
 	if (!$already) {
 		choosology_guide_mark_seen($db, $subject, $feature, $surface);
+		if ($feature === 'first_login') {
+			$other = $surface === 'lite' ? 'classic' : 'lite';
+			choosology_guide_mark_seen($db, $subject, $feature, $other);
+		}
 	}
 	if (!is_array($prog) || (string) ($prog['status'] ?? '') === 'snoozed') {
 		choosology_guide_save_progress($db, $subject, $key, 'offered', (string) $offer['beat']['id'], null);
@@ -1246,14 +1447,15 @@ function choosology_guide_signal(mysqli $db, string $feature, string $surface): 
 /**
  * @return array{ok:bool, error?:string, offer:?array, feature:string}
  */
-function choosology_guide_respond(mysqli $db, string $interactionKey, string $choiceId): array
+function choosology_guide_respond(mysqli $db, string $interactionKey, string $choiceId, string $surface = 'classic'): array
 {
-	$empty = array('ok' => false, 'error' => 'That choice is not available.', 'offer' => null, 'feature' => '');
+	$surface = choosology_guide_surface_normalize($surface);
+	$empty = array('ok' => false, 'error' => 'That choice is not available.', 'offer' => null, 'feature' => '', 'goto' => '');
 	if (!choosology_guide_key_ok($interactionKey) || choosology_guide_choice_effect($choiceId) === '') {
 		return $empty;
 	}
 	if (!choosology_guide_enabled($db)) {
-		return array('ok' => true, 'offer' => null, 'feature' => '');
+		return array('ok' => true, 'offer' => null, 'feature' => '', 'goto' => '');
 	}
 	choosology_guide_ensure_schema($db);
 	$interactions = choosology_guide_load_interactions($db);
@@ -1279,6 +1481,7 @@ function choosology_guide_respond(mysqli $db, string $interactionKey, string $ch
 			'ok' => true,
 			'offer' => null,
 			'feature' => (string) ($interaction['feature_key'] ?? ''),
+			'goto' => '',
 		);
 	}
 	$applied = choosology_guide_apply_choice($interaction, $prog, $choiceId, time());
@@ -1288,6 +1491,7 @@ function choosology_guide_respond(mysqli $db, string $interactionKey, string $ch
 			'error' => (string) ($applied['error'] ?? 'That choice is not available.'),
 			'offer' => null,
 			'feature' => (string) ($interaction['feature_key'] ?? ''),
+			'goto' => '',
 		);
 	}
 	choosology_guide_save_progress(
@@ -1299,18 +1503,29 @@ function choosology_guide_respond(mysqli $db, string $interactionKey, string $ch
 		$applied['snooze_until'] ?? null
 	);
 	$feature = (string) ($interaction['feature_key'] ?? '');
+	$goto = '';
+	if (!empty($applied['finished'])) {
+		$goto = choosology_guide_choice_destination($choiceId, $surface);
+		if ($choiceId === 'leave_alone') {
+			choosology_guide_set_enabled($db, false);
+		}
+		if ($feature === 'first_login') {
+			unset($_SESSION['choosology_first_login']);
+		}
+	}
 	if (!empty($applied['finished']) || (string) ($applied['status'] ?? '') === 'snoozed') {
-		return array('ok' => true, 'offer' => null, 'feature' => $feature);
+		return array('ok' => true, 'offer' => null, 'feature' => $feature, 'goto' => $goto);
 	}
 	$mascots = choosology_guide_load_mascots($db);
 	$userName = !empty($_SESSION['user']) ? trim((string) $_SESSION['user']) : '';
 	$offer = choosology_guide_offer_from($interaction, $mascots, array(
 		'status' => (string) $applied['status'],
 		'beat_id' => (string) $applied['beat_id'],
-	), $userName);
+	), $userName, $surface);
 	return array(
 		'ok' => true,
 		'offer' => $offer,
 		'feature' => $feature,
+		'goto' => '',
 	);
 }

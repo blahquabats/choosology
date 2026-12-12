@@ -153,6 +153,14 @@ function choosology_signup_create_account(
 	@session_regenerate_id(true);
 	$_SESSION['user'] = $name;
 	$_SESSION['usertype'] = 0;
+	if (!function_exists('choosology_guide_arm_first_login')) {
+		require_once __DIR__ . '/guide-helpers.php';
+	}
+	choosology_guide_arm_first_login($db, array(
+		'name' => $name,
+		'joined' => date('Y-m-d H:i:s'),
+		'lastlogin' => date('Y-m-d H:i:s'),
+	));
 
 	if (!function_exists('choosology_datascrip_try_daily_login')) {
 		require_once __DIR__ . '/datascrip-helpers.php';

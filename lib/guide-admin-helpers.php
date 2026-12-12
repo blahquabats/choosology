@@ -160,7 +160,11 @@ function choosology_guide_admin_validate_interaction(array $input, array $mascot
 		$choices = array();
 		$choiceInput = is_array($rawBeat['choices'] ?? null) ? $rawBeat['choices'] : array();
 		foreach ($choiceInput as $choice) {
-			$choice = trim((string) $choice);
+			if (is_array($choice)) {
+				$choice = trim((string) ($choice['id'] ?? ''));
+			} else {
+				$choice = trim((string) $choice);
+			}
 			if (choosology_guide_choice_effect($choice) === '') {
 				$errors[] = 'Unknown beat choice: ' . $choice;
 				continue;

@@ -34,6 +34,10 @@ if (isset($_POST['loginsubmit']))
         $_SESSION['user'] = $result2['name'];
         $_SESSION['usertype'] = $result2['usertype'];
         $_SESSION['view_restricted'] = (int) ($result2['view_restricted'] ?? 0);
+        if (!function_exists('choosology_guide_arm_first_login')) {
+            require_once __DIR__ . '/../lib/guide-helpers.php';
+        }
+        choosology_guide_arm_first_login($db, $result2);
         $alluserinfo['newmessages'] = getNewMessages();
         choosology_datascrip_try_daily_login($db, (string) $result2['name']);
         echo $result2['name'];

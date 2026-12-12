@@ -66,7 +66,7 @@ if ! curl -sf --max-time 2 -o /dev/null http://127.0.0.1:8000/ >/dev/null 2>&1; 
 	if ss -ltn 2>/dev/null | grep -q ':8000 '; then
 		echo "[cloud-agent-start] port 8000 busy but not serving HTTP; leaving as-is"
 	elif ! tmux_has php-dev; then
-		tmux_new php-dev 'php -S 0.0.0.0:8000 -t /workspace'
+		tmux_new php-dev 'php -S 0.0.0.0:8000 -t /workspace /workspace/router.php'
 	fi
 	for _ in $(seq 1 30); do
 		if curl -sf --max-time 2 -o /dev/null http://127.0.0.1:8000/ >/dev/null 2>&1; then

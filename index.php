@@ -43,13 +43,14 @@
     <meta charset="utf-8" />
     <title>Choosology</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jquery-ui@1.10.4/themes/base/jquery-ui.css" />
-    <link rel="stylesheet" href="style/choosology.css?v=editorfit1" />
+    <link rel="stylesheet" href="style/choosology.css?v=editorfit2" />
     <link rel="stylesheet" href="style/jquery.minicolors.css" />
     <script src="scripts/jquery.js"></script>
     <script>
     window.CHOOSOLOGY_BASE = <?php echo json_encode($choosology_web_base, JSON_UNESCAPED_SLASHES); ?>;
     window.CHOOSOLOGY_DATE_FMT = <?php echo json_encode($choosology_date_fmt, JSON_UNESCAPED_SLASHES); ?>;
     window.CHOOSOLOGY_GUIDE = <?php echo $choosology_guide_on ? '1' : '0'; ?>;
+    window.CHOOSOLOGY_FIRST_LOGIN = <?php echo !empty($_SESSION['choosology_first_login']) ? '1' : '0'; ?>;
     function choosologyUrl(path) {
         path = String(path || '').replace(/^\//, '');
         var b = typeof window.CHOOSOLOGY_BASE === 'string' ? window.CHOOSOLOGY_BASE : '';
@@ -77,9 +78,9 @@
     <script src='scripts/messages.js?v=clic4'></script>
     <script src='scripts/clipboard.js?v=clip8'></script>
     <script src='scripts/office.js?v=admin1'></script>
-    <script src='scripts/guide.js?v=guide1'></script>
-    <script src='scripts/restricted.js?v=advfeature1'></script>
-    <script src='scripts/routes.js?v=author1'></script>
+    <script src='scripts/guide.js?v=guide2'></script>
+    <script src='scripts/restricted.js?v=guidetour1'></script>
+    <script src='scripts/routes.js?v=homehash1'></script>
     <script src='scripts/lite-suggest.js?v=2'></script>
 
 
@@ -96,20 +97,20 @@
 
 </div>
 
-<div class='navbutton red navdisabled' id='home_nav' onclick="location.href='#/home'">
+<div class='navbutton red navdisabled' id='home_nav' data-guide-target="home" onclick="location.href='#/home'">
     <?php echo icon("world", "64px"); ?><br />
     Home
 </div>
-<div class='navbutton green navdisabled' id="news_nav" onclick="location.href='#/news'">
+<div class='navbutton green navdisabled' id="news_nav" data-guide-target="news" onclick="location.href='#/news'">
     <?php echo icon("news", "64px"); ?><br />
     News
 </div>
-<div class='navbutton purple navdisabled' id="browse_nav" onclick="location.href='#/search'">
+<div class='navbutton purple navdisabled' id="browse_nav" data-guide-target="browse" onclick="location.href='#/search'">
     <?php echo icon("beaker", "64px"); ?><br />
     Browse
 </div>
 <?php if (!empty($_SESSION['user'])) { ?>
-<div class='navbutton orange navdisabled' id="mystuff_nav" onclick="location.href='#/mystuff'" >
+<div class='navbutton orange navdisabled' id="mystuff_nav" data-guide-target="office" onclick="location.href='#/mystuff'" >
     <?php echo icon("person", "64px"); ?><br />
     My&nbsp;Office
 </div>

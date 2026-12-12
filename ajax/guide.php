@@ -57,7 +57,8 @@ if ($action === 'respond') {
 	$result = choosology_guide_respond(
 		$db,
 		(string) ($data['interaction_key'] ?? ''),
-		(string) ($data['choice'] ?? '')
+		(string) ($data['choice'] ?? ''),
+		(string) ($data['surface'] ?? 'classic')
 	);
 	if (empty($result['ok'])) {
 		choosology_guide_json(array(
@@ -75,6 +76,7 @@ if ($action === 'respond') {
 		'ok' => 1,
 		'feature' => (string) ($result['feature'] ?? ''),
 		'offer' => $offer,
+		'goto' => (string) ($result['goto'] ?? ''),
 	));
 }
 

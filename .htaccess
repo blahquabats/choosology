@@ -1,0 +1,22 @@
+# DreamHost / Apache. PHP's built-in server ignores this file; router.php
+# does the same job locally. The hash is part of the redirect (NE keeps it
+# from being encoded as %23). Unknown paths, including unknown /lite/ paths,
+# land on Classic /index.php#/home.
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # http://choosology.com and http://choosology.com/ (and www the same way)
+    RewriteRule ^$ /index.php#/home [R=302,L,NE]
+
+    # Existing PHP endpoints, images, scripts, style, storage, and other files.
+    RewriteCond %{REQUEST_FILENAME} -f
+    RewriteRule ^ - [L]
+
+    # Real directories that are pages, such as /lite/.
+    RewriteCond %{REQUEST_FILENAME}/index.php -f [OR]
+    RewriteCond %{REQUEST_FILENAME}/index.html -f
+    RewriteCond %{REQUEST_FILENAME} -d
+    RewriteRule ^ - [L]
+
+    RewriteRule ^ /index.php#/home [R=302,L,NE]
+</IfModule>

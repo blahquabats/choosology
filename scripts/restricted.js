@@ -242,6 +242,15 @@
 		return poses;
 	}
 
+	function formatBeatChoices(choices) {
+		return (choices || []).map(function (choice) {
+			if (choice && typeof choice === "object") {
+				return String(choice.id || choice.label || "");
+			}
+			return String(choice == null ? "" : choice);
+		}).filter(Boolean).join(", ");
+	}
+
 	function beatRow(beat) {
 		beat = beat || {
 			id: "beat",
@@ -287,7 +296,7 @@
 			$("<textarea>").addClass("restricted-beat-body").attr("rows", 3).val(beat.body || "")
 		).appendTo($row);
 		$("<label>").text("Choices (comma separated) ").append(
-			$("<input>").addClass("restricted-beat-choices").val((beat.choices || []).join(", "))
+			$("<input>").addClass("restricted-beat-choices").val(formatBeatChoices(beat.choices))
 		).appendTo($row);
 		return $row;
 	}

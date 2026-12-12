@@ -11,7 +11,7 @@ $recentFeed = choosology_build_recent_feed($db, CHOOSOLOGY_HOME_FEED_LIMIT);
 require_once dirname(__DIR__) . '/lib/adventure-review-helpers.php';
 $featured = choosology_newly_featured_adventures($db, 10);
 
-choosology_lite_header(array('title' => 'Home', 'active' => 'home'));
+choosology_lite_header(array('title' => 'Home', 'active' => 'home', 'guide_feature' => 'first_login'));
 ?>
 <fieldset class="lite-panel">
 	<legend>Welcome</legend>

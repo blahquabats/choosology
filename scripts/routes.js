@@ -4,8 +4,8 @@
       
         sammy_app = $.sammy('#fakebackground', function() {
       
-        this.get('#/', function(context) {
-                showMenuOption("home");
+        this.get('#/', function() {
+                this.redirect('#/home');
         });
         this.get(/\#(.*)\/logout/, function(context) {
                 // splat is built-in regex-grabbing 
@@ -116,12 +116,17 @@
                     window.ChoosologyGuide.signal("graph_editor");
                 }
         });
+
+        /* No hash, an empty hash, or a hash this app does not handle. */
+        this.notFound = function() {
+                this.setLocation('#/home');
+        };
       
       
         });
       
         $(function() {
-          sammy_app.run('#/');
+          sammy_app.run('#/home');
         });
               
       })(jQuery);// JavaScript Document
