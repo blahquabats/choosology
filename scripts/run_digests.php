@@ -1,5 +1,6 @@
 #!/usr/bin/env php
 <?php
+if (PHP_SAPI !== 'cli') { http_response_code(403); exit('Command-line only.'); }
 /**
  * CLI: send due adventure activity digests.
  * Usage: php scripts/run_digests.php [username]

@@ -14,3 +14,5 @@ CLAUDE.local.md
 
 # Backups and uploads never go in git
 *.zip
+deploy/deploy.local.conf
+*.bundle

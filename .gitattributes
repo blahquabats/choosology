@@ -5,3 +5,25 @@
 *.sh text eol=lf
 # Batch files must stay CRLF for cmd.exe.
 *.cmd text eol=crlf
+# Not deployed: git archive (deploy/deploy.sh) leaves these out of releases.
+/tests/ export-ignore
+/oldstuff/ export-ignore
+/deploy/ export-ignore
+/sql/ export-ignore
+/.claude/ export-ignore
+/CLAUDE.md export-ignore
+/AGENTS.md export-ignore
+/router.php export-ignore
+/htaccess.txt export-ignore
+/choosology-schema.sql export-ignore
+/connect.local.php.example export-ignore
+/composer.json export-ignore
+/composer.lock export-ignore
+/package.json export-ignore
+/package-lock.json export-ignore
+/phpunit.xml export-ignore
+/scripts/claude-cloud-setup.sh export-ignore
+/scripts/claude-session-start.sh export-ignore
+/scripts/local-dev-start.cmd export-ignore
+/.gitattributes export-ignore
+/.gitignore export-ignore

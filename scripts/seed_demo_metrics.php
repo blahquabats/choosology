@@ -1,4 +1,5 @@
 <?php
+if (PHP_SAPI !== 'cli') { http_response_code(403); exit('Command-line only.'); }
 /**
  * Seed demo experiment metrics for local Results / clipboard previews.
  *

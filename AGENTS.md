@@ -10,15 +10,24 @@ Choosology is a legacy flat-file PHP web application (interactive "choose your o
 
 | Environment | Web server | Database | Notes |
 | --- | --- | --- | --- |
-| **Local (Windows): dev + staging** | PHP's built-in server (`php -S 127.0.0.1:8000` with `router.php`) from a portable PHP 8.3 | Portable MariaDB 10.11 on `127.0.0.1:3306`; credentials in git-ignored `connect.local.php` | The owner's main workspace; the same local site is used for development and for pre-release checks before uploading to production. The runtime (PHP, MariaDB, HeidiSQL, logs) lives outside the repo in `%LOCALAPPDATA%\choosology-runtime` (override with `CHOOSOLOGY_RUNTIME`); start both services with `scripts\local-dev-start.cmd` (safe to rerun; from Git Bash: `cmd.exe //c scripts\\local-dev-start.cmd`). `php` is not on PATH: use the runtime's `php\php.exe`. Claude Code runs shell commands through Git Bash here: forward-slash paths, no `sudo`/`mariadb` service commands. Machine-specific notes belong in git-ignored `CLAUDE.local.md`. |
+| **Local (Windows): dev** | PHP's built-in server (`php -S 127.0.0.1:8000` with `router.php`) from a portable PHP 8.3 | Portable MariaDB 10.11 on `127.0.0.1:3306`; credentials in git-ignored `connect.local.php` | The owner's main workspace. The runtime (PHP, MariaDB, HeidiSQL, logs) lives outside the repo in `%LOCALAPPDATA%\choosology-runtime` (override with `CHOOSOLOGY_RUNTIME`); start both services with `scripts\local-dev-start.cmd` (safe to rerun; from Git Bash: `cmd.exe //c scripts\\local-dev-start.cmd`). `php` is not on PATH: use the runtime's `php\php.exe`. Claude Code runs shell commands through Git Bash here: forward-slash paths, no `sudo`/`mariadb` service commands. Machine-specific notes belong in git-ignored `CLAUDE.local.md`. |
 | **Cloud (Claude Code on the web)** | `php -S 0.0.0.0:8000 -t <repo> router.php`, started in the background at session start | MariaDB via `mysqld_safe` (no systemd), started at session start | Ubuntu 24.04 VM. See "Cloud sessions" below. |
-| **Production** | DreamHost (Apache + `.htaccess`) | DreamHost MySQL | Deployed by uploading from the local folder. Never change production config or data from an agent session. |
+| **Staging** | DreamHost `staging.choosology.com` (same server type and PHP version as production) | Its own DreamHost MySQL DB (`choosology_staging`), refreshed from production with `deploy/deploy.sh refresh-staging` | The pre-release check. `env` = `staging`: not indexed, gated by `staging_key`, email only to `mail_redirect_to`. |
+| **Production** | DreamHost (Apache + `.htaccess`, PHP via FastCGI) | DreamHost MySQL 8 | Deployed only with `deploy/deploy.sh production`, which ships the exact commit already on staging. Never change production config or data from an agent session. |
 
 `router.php` makes PHP's built-in server (local and cloud) behave like DreamHost's `.htaccess` rules (site root and unknown paths → `/index.php#/home`); Apache ignores it. PHP fatal errors/warnings from `php -S` go to its stderr/log, not a file in the repo.
 
 HTTP-level tests (Integration smoke, Workflow) expect the app at `http://127.0.0.1:8000`, which is where both the local and cloud servers listen.
 
 Line endings: the repo stores LF (`.gitattributes`); Windows checkouts may be CRLF. Keep `*.sh` files LF.
+
+### Configuration and secrets
+
+No credentials live in the repository. `lib/site-config.php` merges a per-site config file **outside the web root** (on DreamHost: `~/choosology-config/<site dir>.php`) and the git-ignored `connect.local.php` (local dev, cloud sessions); `CHOOSOLOGY_*` env vars override. Without a database host the site refuses to connect (it never falls back to production). The `env` key (`production` / `staging` / `dev`, default `dev`) controls behaviour: outside production, email goes only to `mail_redirect_to` (or is logged and skipped), and DB error details are shown; staging is `noindex` and gated by `staging_key`. Send email only through `choosology_send_mail()`.
+
+### Deploying
+
+`deploy/deploy.sh` (Git Bash): `staging [REF]` -> verify on https://staging.choosology.com -> `production`. Only committed files ship; paths marked `export-ignore` in `.gitattributes` (tests, docs, SQL dumps, dev tooling) never reach the server, so add new dev-only files there. The server checks PHP syntax with DreamHost's PHP, shows new/changed/deleted files for confirmation, snapshots the live code (`rollback`), and never touches `pics/`, `storage/` or `connect.local.php`. Setup and details: `deploy/README.md`. Agents may run `diff` and `status`, but must not run `staging`, `production`, `rollback` or `refresh-staging` without the owner's explicit go-ahead. CLI scripts in `scripts/*.php` must start with the `PHP_SAPI !== 'cli'` guard because they are deployed inside the web root.
 
 ### Cloud sessions (Claude Code on the web)
 

@@ -1,4 +1,5 @@
 <?php
+if (PHP_SAPI !== 'cli') { http_response_code(403); exit('Command-line only.'); }
 /**
  * Placeholder portraits for built-in mascot packs.
  * Requires PHP GD. Safe to re-run (overwrites).

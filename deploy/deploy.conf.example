@@ -1,0 +1,11 @@
+# Copy to deploy/deploy.local.conf (git-ignored) and fill in.
+# SSH login for the DreamHost shell user that owns the sites (key-based login recommended).
+DEPLOY_SSH="abombmcgee@choosology.com"
+# Web directories, relative to that user's home directory.
+PROD_DIR="choosology.com"
+STAGING_DIR="staging.choosology.com"
+# PHP the site runs on (match the version set for the domains in the DreamHost panel).
+PHP_BIN="/usr/local/bin/php-8.3"
+# Extra server-only paths that deploys must never delete or overwrite (comma-separated;
+# a trailing / means a whole folder). Always protected: pics/ storage/ .well-known/ .dh-diag stats/ connect.local.php
+PROTECT_EXTRA=""

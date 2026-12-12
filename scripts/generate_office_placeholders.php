@@ -1,4 +1,5 @@
 <?php
+if (PHP_SAPI !== 'cli') { http_response_code(403); exit('Command-line only.'); }
 /**
  * Generate simple placeholder PNGs for My Office décor / trinkets / trophy bay.
  * Requires PHP GD. Safe to re-run (overwrites).

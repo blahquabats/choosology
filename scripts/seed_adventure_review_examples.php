@@ -1,4 +1,5 @@
 <?php
+if (PHP_SAPI !== 'cli') { http_response_code(403); exit('Command-line only.'); }
 /**
  * Seed example adventures into the Classic Admin Adventure Review queue,
  * each with a generated cover image (and matching thumbnail).
