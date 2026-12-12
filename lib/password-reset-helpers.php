@@ -97,7 +97,7 @@ function choosology_password_reset_send_email(string $name, string $email, strin
 		. 'From: ' . $from . "\r\n"
 		. 'Reply-To: ' . $from . "\r\n"
 		. 'X-Mailer: Choosology';
-	return (bool) @mail($email, '=?UTF-8?B?' . base64_encode($subject) . '?=', $body, $headers);
+	return choosology_send_mail($email, $subject, $body, $headers);
 }
 
 /**

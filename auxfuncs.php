@@ -860,7 +860,7 @@ function choosology_send_welcome_email(string $name, string $email): bool
 		. 'From: ' . $from . "\r\n"
 		. 'Reply-To: ' . $from . "\r\n"
 		. 'X-Mailer: Choosology';
-	return (bool) @mail($email, '=?UTF-8?B?' . base64_encode($subject) . '?=', $body, $headers);
+	return choosology_send_mail($email, $subject, $body, $headers);
 }
 
 /* choosology_choice_delimiter(), choosology_screen_is_ending(): lib/choosology-core.php */

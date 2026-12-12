@@ -1,20 +1,22 @@
 <?php
 /**
- * Local overrides for database connection (optional).
+ * Local site config (git-ignored). Copy to connect.local.php in this folder.
+ * Servers (DreamHost production / staging) use a file OUTSIDE the web root instead;
+ * see lib/site-config.php and deploy/README.md.
  *
- * 1. Copy this file to connect.local.php in the same directory.
- * 2. Adjust host (and user/password if your local MySQL differs).
- * 3. Do not commit connect.local.php if it contains secrets (see .gitignore).
- *
- * Example for local MySQL:
+ * There are no database defaults in code: without host/user/password the site refuses to connect.
  */
-
 return [
+	'env' => 'dev',                 // 'dev' | 'staging' | 'production'
 	'host' => '127.0.0.1',
-	// 'user' => 'root',
-	// 'password' => '',
+	'user' => 'choosology',
+	'password' => 'choosology',
+	// 'database' => 'choosology',  // main app DB name (default 'choosology')
 
-	// Local picture storage (see paths-config.php). Use forward slashes or doubled backslashes on Windows.
-	// 'pics_root' => 'C:/Apache24/htdocs/choosology/storage/pics',
-	// 'pics_universal' => 'C:/Apache24/htdocs/choosology/storage/pics/universal',
+	// Local picture storage (see paths-config.php). Forward slashes work on Windows too.
+	'pics_root' => __DIR__ . '/storage/pics',
+	// 'pics_universal' => __DIR__ . '/storage/pics/universal',
+
+	// Outside production, emails are only sent if redirected here (otherwise logged and skipped).
+	// 'mail_redirect_to' => 'you@example.com',
 ];

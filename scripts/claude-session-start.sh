@@ -64,6 +64,7 @@ if [ ! -f connect.local.php ]; then
 	cat > connect.local.php <<PHP
 <?php
 return [
+	'env' => 'dev',
 	'host' => '127.0.0.1',
 	'user' => 'choosology',
 	'password' => 'choosology',

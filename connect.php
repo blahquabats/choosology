@@ -1,29 +1,39 @@
 <?php
 require_once __DIR__ . '/db-config.php';
 
+choosology_staging_gate();
+
 $s = choosology_db_settings('choosology');
+
+/** Stop with a 503; details only outside production. */
+function choosology_db_bootstrap_fail(string $detail): void
+{
+	if (choosology_wants_json_error_response()) {
+		choosology_exit_json_error(503, 'database_connection', 'Could not connect to the database.');
+	}
+	http_response_code(503);
+	if (choosology_is_production()) {
+		die('<p><strong>The lab is temporarily unavailable.</strong> Please try again shortly.</p>');
+	}
+	die(
+		'<p><strong>Could not connect to the database.</strong></p>'
+		. '<p><code>' . htmlspecialchars($detail, ENT_QUOTES, 'UTF-8') . '</code></p>'
+		. '<p>Database settings come from the site config file outside the web root, the optional git-ignored <code>connect.local.php</code> in this folder, or <code>CHOOSOLOGY_DB_*</code> environment variables (see <code>lib/site-config.php</code>). For local dev, copy <code>connect.local.php.example</code> to <code>connect.local.php</code>.</p>'
+	);
+}
+
+if ($s['host'] === '') {
+	error_log('[choosology] database is not configured (no host); see lib/site-config.php');
+	choosology_db_bootstrap_fail('Database is not configured for this copy of the site (no host set).');
+}
 try {
 	$db = mysqli_connect($s['host'], $s['user'], $s['password'], $s['database']);
 } catch (mysqli_sql_exception $e) {
-	if (choosology_wants_json_error_response()) {
-		choosology_exit_json_error(503, 'database_connection', 'Could not connect to the database.');
-	}
-	http_response_code(503);
-	$detail = htmlspecialchars($e->getMessage(), ENT_QUOTES, 'UTF-8');
-	$host = htmlspecialchars((string) $s['host'], ENT_QUOTES, 'UTF-8');
-	die(
-		'<p><strong>Could not connect to the database.</strong></p>'
-		. '<p><code>' . $detail . '</code></p>'
-		. '<p>Configured host: <code>' . $host . '</code> (see <code>db-config.php</code>, optional <code>connect.local.php</code>, or <code>CHOOSOLOGY_DB_*</code> environment variables).</p>'
-		. '<p>If you see <strong>actively refused</strong>, nothing is accepting TCP on that host/port: start MySQL/MariaDB locally, or point <code>host</code> at a reachable server. For local dev, add <code>connect.local.php</code> in this folder returning an array with <code>host</code>, <code>user</code>, and <code>password</code>.</p>'
-	);
+	error_log('[choosology] database connection failed: ' . $e->getMessage());
+	choosology_db_bootstrap_fail($e->getMessage() . ' (host: ' . $s['host'] . ')');
 }
 if (!$db) {
-	if (choosology_wants_json_error_response()) {
-		choosology_exit_json_error(503, 'database_connection', 'Could not connect to the database.');
-	}
-	http_response_code(503);
-	die('no db');
+	choosology_db_bootstrap_fail('mysqli_connect returned no connection (host: ' . $s['host'] . ')');
 }
 
 mysqli_set_charset($db, 'utf8mb4');

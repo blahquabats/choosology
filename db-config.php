@@ -3,36 +3,35 @@
  * Database connection settings for Choosology.
  *
  * Resolution order (each step overrides the previous):
- * 1. Defaults (production / DreamHost remote host)
- * 2. Optional connect.local.php in this directory (overrides host / user / password only;
- *    default database name still comes from connect.php vs connect1.php unless
- *    CHOOSOLOGY_DB_DATABASE is set)
- * 3. Environment variables (CHOOSOLOGY_DB_*), e.g. from Apache SetEnv or the system
- *
- * Set CHOOSOLOGY_DB_HOST=127.0.0.1 (or localhost) for local MySQL without editing PHP files.
+ * 1. No defaults: an unconfigured copy has an empty host and refuses to connect
+ *    (so dev, tests and fresh clones can never fall back to the production database).
+ * 2. Site config (lib/site-config.php): the server config file outside the web root, then
+ *    the optional git-ignored connect.local.php. Keys host / user / password, and
+ *    `database` for the main app database only (requested default 'choosology').
+ * 3. Environment variables (CHOOSOLOGY_DB_*).
  *
  * CHOOSOLOGY_JSON_ERRORS=1 forces JSON (instead of HTML) for database bootstrap failures in connect.php.
  */
 
+require_once __DIR__ . '/lib/site-config.php';
+
 function choosology_db_settings(string $defaultDatabase): array
 {
 	$cfg = [
-		'host' => 'mysql.cyocyoa.com',
-		'user' => 'luser',
-		'password' => 'l_jU65TaA3',
+		'host' => '',
+		'user' => '',
+		'password' => '',
 		'database' => $defaultDatabase,
 	];
 
-	$localPath = __DIR__ . DIRECTORY_SEPARATOR . 'connect.local.php';
-	if (is_readable($localPath)) {
-		$local = include $localPath;
-		if (is_array($local)) {
-			foreach (['host', 'user', 'password'] as $k) {
-				if (array_key_exists($k, $local)) {
-					$cfg[$k] = $local[$k];
-				}
-			}
+	$site = choosology_config();
+	foreach (['host', 'user', 'password'] as $k) {
+		if (array_key_exists($k, $site)) {
+			$cfg[$k] = (string) $site[$k];
 		}
+	}
+	if ($defaultDatabase === 'choosology' && !empty($site['database'])) {
+		$cfg['database'] = (string) $site['database'];
 	}
 
 	$envKeys = [

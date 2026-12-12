@@ -11,3 +11,6 @@ connect.local.php
 CLAUDE.local.md
 .claude/settings.local.json
 .claude/.deps.sha256
+
+# Backups and uploads never go in git
+*.zip
