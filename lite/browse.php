@@ -23,7 +23,7 @@ if ($titleQ !== '') {
 }
 switch ($which) {
 	case 'tr':
-		$where .= " AND a.rating NOT IN ('NA','') AND a.rating IS NOT NULL";
+		$where .= " AND a.rating NOT IN ('NA','') AND a.rating IS NOT NULL AND " . choosology_top_rated_min_sql('a');
 		$order = 'CAST(a.rating AS DECIMAL(4,2)) DESC, a.id DESC';
 		break;
 	case 're':
@@ -49,6 +49,7 @@ if ($page > $totalPages) {
 }
 
 $listSql = "SELECT a.id AS aid, a.title, a.user, a.rating, a.description, a.play_starts,
+	" . choosology_rating_count_sql('a') . " AS rating_count,
 	COALESCE(a.published, a.created) AS shown
 	FROM advs a
 	INNER JOIN advscreens s ON s.id = a.`begin`
@@ -95,13 +96,17 @@ choosology_lite_header(array('title' => 'Browse', 'active' => 'browse'));
 					$title = 'Experiment #' . $id;
 				}
 				$by = htmlspecialchars((string) ($row['user'] ?? ''), ENT_QUOTES, 'UTF-8');
-				$rating = htmlspecialchars((string) ($row['rating'] ?? 'NA'), ENT_QUOTES, 'UTF-8');
+				$ratingRaw = (string) ($row['rating'] ?? '');
+				$countLabel = choosology_rating_count_label((int) ($row['rating_count'] ?? 0));
+				$rating = ($ratingRaw === '' || $ratingRaw === 'NA' || $countLabel === '')
+					? 'not rated'
+					: 'rating ' . htmlspecialchars($ratingRaw, ENT_QUOTES, 'UTF-8') . ' (' . htmlspecialchars($countLabel, ENT_QUOTES, 'UTF-8') . ')';
 				$plays = (int) ($row['play_starts'] ?? 0);
 				$href = htmlspecialchars(choosology_lite_url('view.php?id=' . $id), ENT_QUOTES, 'UTF-8');
 				?>
 				<li>
 					<a href="<?php echo $href; ?>"><?php echo htmlspecialchars($title, ENT_QUOTES, 'UTF-8'); ?></a>
-					<div class="lite-muted">by <?php echo $by; ?> · rating <?php echo $rating; ?> · plays <?php echo $plays; ?></div>
+					<div class="lite-muted">by <?php echo $by; ?> · <?php echo $rating; ?> · plays <?php echo $plays; ?></div>
 				</li>
 			<?php } ?>
 		</ul>

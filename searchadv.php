@@ -37,8 +37,8 @@ if(isset($_POST['which']))
     {
         case "tr":
             $title = "Top Rated";
-            $where = 'rating!=\"NA\" and rating !=\"\"';
-            $orderby = "rating desc";
+            $where = 'rating!=\"NA\" and rating !=\"\" and ' . choosology_top_rated_min_sql('a');
+            $orderby = "CAST(a.rating AS DECIMAL(4,2)) desc, a.id desc";
             break;
         case "fa":
             $title = "From The Archives";
@@ -78,7 +78,7 @@ if(isset($_POST['which']))
     if($which == "gs") // special case for general survey
     {
         $out = buildColumn("rp", "Recently Published", "", "COALESCE(a.published, a.created) desc", $limit, "more")."!@!@!";
-        $out .= buildColumn("tr", "Top Rated", 'rating!=\"NA\" and rating !=\"\"', "rating desc", $limit, "more")."!@!@!";
+        $out .= buildColumn("tr", "Top Rated", 'rating!=\"NA\" and rating !=\"\" and ' . choosology_top_rated_min_sql('a'), "CAST(a.rating AS DECIMAL(4,2)) desc, a.id desc", $limit, "more")."!@!@!";
         $out .= buildColumn("fa", "From The Archives", 'rating=\"NA\"', "rand()", $limit,"more");
         echo $out;
         exit;

@@ -172,7 +172,7 @@ function choosology_author_stats_line(array $profile): string
 	$count = (int) ($profile['rating_count'] ?? 0);
 	if ($count > 0 && isset($profile['rating_avg']) && $profile['rating_avg'] !== null) {
 		$line .= ' · average rating ' . number_format((float) $profile['rating_avg'], 1);
-		$line .= ' from ' . $count . ' rating' . ($count === 1 ? '' : 's');
+		$line .= ' (' . choosology_rating_count_label($count) . ')';
 	} else {
 		$line .= ' · no ratings yet';
 	}

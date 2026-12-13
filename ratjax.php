@@ -2,6 +2,7 @@
 
 header('Content-Type: text/xml');
 include ('connect.php');
+require_once __DIR__ . '/lib/choosology-core.php';
 if (!isset($_SESSION['user']))
 {
 	session_start();
@@ -71,6 +72,9 @@ if (mysqli_query($db, $ratquery))
   mysqli_query($db, $ratquery);
 	$perc = intval(($avgrate / 5) * 100);
 	echo "<rating>$avgrate</rating>";
+	$cr = mysqli_query($db, "SELECT COUNT(*) AS c FROM ratings WHERE adv=$id");
+	$crow = $cr ? mysqli_fetch_assoc($cr) : null;
+	echo "<countlabel>" . htmlspecialchars(choosology_rating_count_label((int) ($crow['c'] ?? 0)), ENT_XML1 | ENT_QUOTES, 'UTF-8') . "</countlabel>";
 	echo "<number>$perc</number>";
 	echo "<myrating>$rating</myrating>";
 }

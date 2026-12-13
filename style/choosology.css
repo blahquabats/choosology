@@ -10920,3 +10920,16 @@ label.restricted-check input
     line-height: 1.5;
     overflow-wrap: break-word;
 }
+
+/* Rounded rating count under the small stars on browse cards */
+.rating-count
+{
+    display: block;
+    margin-top: 1px;
+    font-size: 0.62rem;
+    line-height: 1.2;
+    letter-spacing: 0.02em;
+    text-transform: none;
+    white-space: nowrap;
+    opacity: 0.75;
+}

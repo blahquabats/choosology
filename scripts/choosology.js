@@ -117,7 +117,8 @@ function showAvgStars(id)
     {
         $(".avgstar"+(c+1)+"#stavg"+(c+1)+"-"+id).css({'width' : avg+"%"});
     }
-    $(".rateresponse"+id).html("Average rating: <b>"+oavg+"</b> stars");
+    var countLabel = $(".rateresponse"+id).attr("data-count-label") || "";
+    $(".rateresponse"+id).html("Average rating: <b>"+oavg+"</b> stars" + (countLabel ? " · " + $("<span>").text(countLabel).html() : ""));
 }
 
 function sendRating(stid,id,sid)
@@ -148,6 +149,9 @@ function sendRating(stid,id,sid)
         num = xml.find("number");
         id = id.text();
         $(".starsrating"+id).val(rating.text());
+        if (xml.find("countlabel").length) {
+            $(".rateresponse"+id).attr("data-count-label", xml.find("countlabel").text());
+        }
         
         $(".starsloading"+id).hide();
         showAvgStars(id);

@@ -211,3 +211,40 @@ function choosology_users_alter_with_relaxed_sql_mode(mysqli $db, string $alterS
 		}
 	}
 }
+
+/** Ratings a story needs before it can appear in Top Rated. */
+const CHOOSOLOGY_TOP_RATED_MIN_RATINGS = 5;
+
+/**
+ * Rounded rating count shown next to averages: exact counts are never displayed.
+ * 0 -> '' (no ratings), 1-9 -> 'fewer than 10 ratings', 10-49 -> '10–50 ratings',
+ * 50-99 -> '50–100 ratings', 100+ -> '100+ ratings'.
+ */
+function choosology_rating_count_label(int $count): string
+{
+	if ($count < 1) {
+		return '';
+	}
+	if ($count < 10) {
+		return 'fewer than 10 ratings';
+	}
+	if ($count < 50) {
+		return '10–50 ratings';
+	}
+	if ($count < 100) {
+		return '50–100 ratings';
+	}
+	return '100+ ratings';
+}
+
+/** SQL condition: the story (table alias $alias) has enough ratings for Top Rated. */
+function choosology_top_rated_min_sql(string $alias = 'a'): string
+{
+	return '(SELECT COUNT(*) FROM ratings rc WHERE rc.adv = ' . $alias . '.id) >= ' . CHOOSOLOGY_TOP_RATED_MIN_RATINGS;
+}
+
+/** SQL expression: number of ratings for the story (table alias $alias). */
+function choosology_rating_count_sql(string $alias = 'a'): string
+{
+	return '(SELECT COUNT(*) FROM ratings rc WHERE rc.adv = ' . $alias . '.id)';
+}

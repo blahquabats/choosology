@@ -481,6 +481,7 @@ function assembleRating($which, $readonly=true, $smallrat = 0)
     $rat = 0;
     $myrating = null;
     $avg = null;
+    $count = 0;
     if(!$which) return false;
     if(!$name) $readonly = true;
     $q = "select * from advs where id='$which'";
@@ -529,7 +530,13 @@ function assembleRating($which, $readonly=true, $smallrat = 0)
         }
     }
     if(!$rat) $rat=0;
-    if($smallrat) return makeStars($rat, 1);
+    $countLabel = choosology_rating_count_label((int) $count);
+    if($smallrat) {
+        return makeStars($rat, 1) . ($countLabel !== '' ? "<span class='rating-count'>" . htmlspecialchars($countLabel, ENT_QUOTES, 'UTF-8') . "</span>" : '');
+    }
+    if ($avg && $countLabel !== '' && strpos($avg, 'Average') === 0) {
+        $avg .= ' · ' . htmlspecialchars($countLabel, ENT_QUOTES, 'UTF-8');
+    }
     $ratdesc = '';
     if(!$myrating)
     {
@@ -542,7 +549,7 @@ function assembleRating($which, $readonly=true, $smallrat = 0)
     //return $noratingsoutput;
     if(!$avg) $avg="Not enough ratings";
     $id=$which;
-    $output= "<div class='rateresponse$id' style='margin-left:auto;margin-right:auto;width:auto;text-align:center;white-space:nowrap;font-size:8pt;'>$avg</div>";
+    $output= "<div class='rateresponse$id' data-count-label='" . htmlspecialchars($countLabel, ENT_QUOTES, 'UTF-8') . "' style='margin-left:auto;margin-right:auto;width:auto;text-align:center;white-space:nowrap;font-size:8pt;'>$avg</div>";
     $output.= "<div class='starsholder' id='starsholder$id'>
 	<input type='hidden' value='$rat' class='starsrating$id'>
 		<div class='loading starsloading$id'>&nbsp;</div>
