@@ -40,9 +40,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 				$data[$k] = $form[$k];
 			}
 		}
+		/* The Interface choice is saved only when it was changed, so saving anything else never records a preference. */
+		$uiChanged = isset($data['ui_mode']) && $data['ui_mode'] !== (string) ($form['ui_mode_initial'] ?? 'lite');
+		if (!$uiChanged) {
+			unset($data['ui_mode']);
+		}
 		$result = choosology_account_save($db, $user, $data);
 		if (!empty($result['ok'])) {
-			if (($result['ui_mode'] ?? '') === 'classic') {
+			if ($uiChanged && ($result['ui_mode'] ?? '') === 'classic') {
 				header('Location: ' . choosology_lite_url('switch.php?to=classic&next=' . rawurlencode('index.php#/mystuff')));
 				exit;
 			}
@@ -144,6 +149,7 @@ if ($error !== '') {
 	<label class="lite-check"><input type="checkbox" name="guide_enabled" value="1"<?php echo $guideOn ? ' checked' : ''; ?>> Lab guide offers help the first time I open a tool</label>
 
 	<p>Interface</p>
+	<input type="hidden" name="ui_mode_initial" value="lite">
 	<label class="lite-radio"><input type="radio" name="ui_mode" value="lite"<?php echo $uiMode === 'lite' ? ' checked' : ''; ?>> Lite (this layout)</label>
 	<label class="lite-radio"><input type="radio" name="ui_mode" value="classic"<?php echo $uiMode === 'classic' ? ' checked' : ''; ?>> Classic</label>
 	<p class="lite-muted">Choosing Classic saves your preference and opens Classic after you save.</p>

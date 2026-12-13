@@ -48,7 +48,7 @@ function choosology_lite_header(array $opts = array()): void
 	$ledger = htmlspecialchars(choosology_lite_url('ledger.php'), ENT_QUOTES, 'UTF-8');
 	$restricted = htmlspecialchars(choosology_lite_url('restricted.php'), ENT_QUOTES, 'UTF-8');
 	$login = htmlspecialchars(choosology_lite_url('login.php'), ENT_QUOTES, 'UTF-8');
-	$switchClassic = htmlspecialchars(choosology_lite_url('switch.php?to=classic'), ENT_QUOTES, 'UTF-8');
+	$switchClassic = htmlspecialchars(choosology_lite_url('switch.php?to=classic&next=' . rawurlencode(choosology_lite_classic_equivalent())), ENT_QUOTES, 'UTF-8');
 	$user = !empty($_SESSION['user']) ? (string) $_SESSION['user'] : '';
 	$scripFmt = '';
 	if ($user !== '') {
@@ -133,6 +133,45 @@ function choosology_lite_header(array $opts = array()): void
 		echo ' · My Office extras remain in <a href="' . htmlspecialchars(choosology_classic_url('mystuff'), ENT_QUOTES, 'UTF-8') . '">Classic</a>';
 		echo '</p>' . "\n";
 	}
+}
+
+/**
+ * The Classic page matching the current Lite page (for the "Classic view" link).
+ */
+function choosology_lite_classic_equivalent(): string
+{
+	$script = basename(str_replace('\\', '/', (string) ($_SERVER['SCRIPT_NAME'] ?? '')));
+	$id = (int) ($_GET['id'] ?? 0);
+	switch ($script) {
+		case 'view.php':
+			$route = $id > 0 ? '#/view/' . $id : '#/browse';
+			break;
+		case 'browse.php':
+			$route = '#/browse';
+			break;
+		case 'news.php':
+			$route = $id > 0 ? '#/news/' . $id : '#/news';
+			break;
+		case 'author.php':
+			$u = choosology_undo_connect_string_mutation((string) ($_GET['user'] ?? ''));
+			$route = $u !== '' ? '#/author/' . rawurlencode($u) : '#/home';
+			break;
+		case 'about.php':
+		case 'terms.php':
+		case 'privacy.php':
+			$route = '#/' . substr($script, 0, -4);
+			break;
+		case 'try.php':
+			$route = '#/try';
+			break;
+		case 'ledger.php':
+		case 'account.php':
+			$route = '#/mystuff';
+			break;
+		default:
+			$route = '#/home';
+	}
+	return choosology_site_url('index.php') . $route;
 }
 
 function choosology_lite_footer(): void

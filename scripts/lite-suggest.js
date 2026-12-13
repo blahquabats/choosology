@@ -42,6 +42,11 @@
 		return cookieGet('choosology_ui') === 'lite';
 	}
 
+	/* Someone who explicitly chose Classic (Lite's "Classic view" link, or the Interface setting). */
+	function explicitlyClassic() {
+		return cookieGet('choosology_ui') === 'classic';
+	}
+
 	function dismissed() {
 		try {
 			if (sessionStorage.getItem('choosology_lite_suggest_dismiss') === '1') {
@@ -139,7 +144,7 @@
 	}
 
 	function maybeSuggest() {
-		if (preferredIsLite() || dismissed()) {
+		if (preferredIsLite() || explicitlyClassic() || dismissed()) {
 			return;
 		}
 		if (smallViewport()) {

@@ -28,7 +28,11 @@ if ($to === 'lite') {
 	if ($next === '' || strpos($next, '/lite') !== false) {
 		$next = choosology_site_url('index.php') . '?stay=1#/home';
 	} elseif (strpos($next, 'stay=') === false && strpos($next, 'index.php') !== false) {
-		$next .= (strpos($next, '?') !== false ? '&' : '?') . 'stay=1';
+		/* Insert before any #route so it stays a query parameter. */
+		$hashPos = strpos($next, '#');
+		$path = $hashPos === false ? $next : substr($next, 0, $hashPos);
+		$hash = $hashPos === false ? '' : substr($next, $hashPos);
+		$next = $path . (strpos($path, '?') !== false ? '&' : '?') . 'stay=1' . $hash;
 	}
 }
 

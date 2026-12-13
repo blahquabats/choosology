@@ -9,11 +9,16 @@
     choosology_guide_ensure_schema($db);
     $choosology_date_fmt = choosology_date_format_preferred($db);
     $choosology_guide_on = choosology_guide_enabled($db) ? 1 : 0;
-    /* Site-wide Lite preference: Classic entry redirects unless explicitly staying. */
-    if (choosology_ui_preferred_mode($db) === 'lite' && empty($_GET['stay'])) {
-        header('Location: ' . choosology_lite_url('index.php'));
-        exit;
-    }
+    /*
+     * Lite routing happens in scripts/lite-route.js (top of <head>) so the hash route
+     * (#/view/123) survives: Lite preference, or a phone without an explicit Classic choice.
+     */
+    $choosology_ui_route = array(
+        'pref' => choosology_ui_preferred_mode($db),
+        'explicitClassic' => choosology_ui_cookie_get() === 'classic',
+        'stay' => !empty($_GET['stay']),
+        'base' => rtrim(choosology_web_base(), '/'),
+    );
     /* Web path to app root (empty when installed at domain root, e.g. "/choosology" in a subfolder). */
     $choosology_web_base = '';
     if (!empty($_SERVER['SCRIPT_NAME'])) {
@@ -41,6 +46,8 @@
      */
     ?>
     <meta charset="utf-8" />
+    <script>window.CHOOSOLOGY_UI = <?php echo json_encode($choosology_ui_route); ?>;</script>
+    <script src="scripts/lite-route.js?v=1"></script>
     <title>Choosology</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jquery-ui@1.10.4/themes/base/jquery-ui.css" />
     <link rel="stylesheet" href="style/choosology.css?v=litephone1" />
