@@ -58,8 +58,30 @@
 		cookieSet('choosology_ui_suggest_dismiss', '1', 7);
 	}
 
+	/*
+	 * Classic has no viewport tag (its fixed, full-window layout would be cut off at
+	 * phone width), so phones lay it out at ~980px and the media query alone never
+	 * matches there. Also check the physical screen of touch devices.
+	 */
 	function smallViewport() {
-		return window.matchMedia && window.matchMedia('(max-width: 720px)').matches;
+		if (window.matchMedia && window.matchMedia('(max-width: 720px)').matches) {
+			return true;
+		}
+		var touch = (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) || (navigator.maxTouchPoints || 0) > 0;
+		var s = window.screen || {};
+		var shortSide = Math.min(s.width || 9999, s.height || 9999);
+		return touch && shortSide <= 720;
+	}
+
+	/* Keep the banner readable when a phone shows Classic zoomed out. */
+	function phoneBannerStyle(el) {
+		var scale = (window.visualViewport && window.visualViewport.scale) || 1;
+		if (scale >= 0.95) {
+			var sw = (window.screen && window.screen.width) || 0;
+			scale = sw > 0 && window.innerWidth > sw ? sw / window.innerWidth : 1;
+		}
+		el.classList.add('lite-suggest--phone');
+		el.style.fontSize = Math.round(16 / Math.max(scale, 0.2)) + 'px';
 	}
 
 	function probeLatency(cb) {
@@ -101,6 +123,10 @@
 			'<a href="#" id="lite_suggest_dismiss">Dismiss</a>' +
 			'</div>';
 		var anchor = document.querySelector('.contentcontainer') || document.body;
+		if (smallViewport()) {
+			anchor = document.body;
+			phoneBannerStyle(el);
+		}
 		anchor.insertBefore(el, anchor.firstChild);
 		var dismiss = document.getElementById('lite_suggest_dismiss');
 		if (dismiss) {

@@ -9305,6 +9305,18 @@ body.clipboard-modal-open
     box-shadow: 2px 2px 0 rgba(0,0,0,0.15);
 }
 .lite-suggest a { color: #000080; font-weight: bold; }
+/* Phones: a full-width strip across the top of the page (font size set in lite-suggest.js). */
+.lite-suggest.lite-suggest--phone
+{
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 10000;
+    margin: 0;
+    max-width: none;
+    border-width: 0 0 2px 0;
+}
 .lite-suggest-actions
 {
     display: flex;

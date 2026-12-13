@@ -43,7 +43,7 @@
     <meta charset="utf-8" />
     <title>Choosology</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jquery-ui@1.10.4/themes/base/jquery-ui.css" />
-    <link rel="stylesheet" href="style/choosology.css?v=editorfit2" />
+    <link rel="stylesheet" href="style/choosology.css?v=litephone1" />
     <link rel="stylesheet" href="style/jquery.minicolors.css" />
     <script src="scripts/jquery.js"></script>
     <script>
@@ -81,7 +81,7 @@
     <script src='scripts/guide.js?v=guide2'></script>
     <script src='scripts/restricted.js?v=guidetour1'></script>
     <script src='scripts/routes.js?v=homehash1'></script>
-    <script src='scripts/lite-suggest.js?v=2'></script>
+    <script src='scripts/lite-suggest.js?v=3'></script>
 
 
 </head>
