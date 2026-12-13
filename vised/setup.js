@@ -301,6 +301,49 @@ var visedRingActions = [];
     graphPan.add(groupLabels);
     graphPan.add(groupMenuRoot);
 
+    /*
+     * Background graph lines. A screen card is 54px tall with a 2px border
+     * centred on its edge, so it covers 56px; with a 1px line that makes a
+     * 57px square. The grid is anchored on the default starting screen
+     * (window.CHOOSOLOGY_START_SCREEN, from lib/choosology-core.php): a card
+     * placed at x = 57i + offsetX + 2, y = 57j + offsetY + 2 sits exactly
+     * inside a row of cells, border to line.
+     */
+    var VISED_GRID = 57;
+    var visedGridStart = window.CHOOSOLOGY_START_SCREEN || { x: 37, y: 149 };
+    var visedGridOffsetX = (((visedGridStart.x - 2) % VISED_GRID) + VISED_GRID) % VISED_GRID;
+    var visedGridOffsetY = (((visedGridStart.y - 2) % VISED_GRID) + VISED_GRID) % VISED_GRID;
+    var visedGrid = new Konva.Shape({
+        id: "vised_grid",
+        listening: false,
+        perfectDrawEnabled: false,
+        sceneFunc: function (ctx) {
+            var c = ctx._context;
+            var left = -graphPan.x();
+            var top = -graphPan.y();
+            var w = stage.width();
+            var h = stage.height();
+            var x = Math.floor((left - visedGridOffsetX) / VISED_GRID) * VISED_GRID + visedGridOffsetX;
+            var y = Math.floor((top - visedGridOffsetY) / VISED_GRID) * VISED_GRID + visedGridOffsetY;
+            c.save();
+            c.beginPath();
+            for (; x <= left + w; x += VISED_GRID) {
+                c.moveTo(x + 0.5, top);
+                c.lineTo(x + 0.5, top + h);
+            }
+            for (; y <= top + h; y += VISED_GRID) {
+                c.moveTo(left, y + 0.5);
+                c.lineTo(left + w, y + 0.5);
+            }
+            c.lineWidth = 1;
+            c.strokeStyle = "rgba(36, 48, 68, 0.09)";
+            c.stroke();
+            c.restore();
+        }
+    });
+    graphPan.add(visedGrid);
+    visedGrid.moveToBottom();
+
     layers['bg'] = new Konva.Layer();
     layers['lines'] = groupLines;
     layers['boxes'] = groupBoxes;

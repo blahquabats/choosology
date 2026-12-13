@@ -44,12 +44,13 @@ if ($tryMode) {
 
 <div id="dummyholder" style="display:none"></div>
 <script>
+window.CHOOSOLOGY_START_SCREEN = { x: <?php echo (int) CHOOSOLOGY_START_SCREEN_X; ?>, y: <?php echo (int) CHOOSOLOGY_START_SCREEN_Y; ?> };
 var advid = "<?php echo htmlspecialchars((string) $id, ENT_QUOTES, 'UTF-8'); ?>";
 window.choosologyTryDraft = <?php echo $tryMode ? 'true' : 'false'; ?>;
 </script>
 
     <script src='vised/config.js?v=choicelabel1'></script>
-    <script src='vised/setup.js?v=stats3'></script>
+    <script src='vised/setup.js?v=grid1'></script>
     <script src='scripts/screen-autosave.js?v=1'></script>
     <script src='vised/vised.js?v=stats3'></script>
 
