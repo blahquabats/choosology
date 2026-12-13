@@ -37,6 +37,7 @@ function getScreenInfo($id)
     return $res[0];
 }
 
+$choosologyShareHtml = '';
 $tryMode = isset($_GET['try']) && (string) $_GET['try'] === '1';
 if ($tryMode) {
 	require_once __DIR__ . '/lib/try-draft.php';
@@ -61,8 +62,12 @@ if ($id === '' || !is_numeric($id)) {
 }
 $adv = getAdvInfo($id);
 require_once __DIR__ . '/lib/adventure-review-helpers.php';
+require_once __DIR__ . '/lib/share-helpers.php';
 if (!is_array($adv) || !choosology_adventure_can_view($adv, (string) ($_SESSION['user'] ?? ''))) {
 	die("No adventure found!");
+}
+if (choosology_story_is_shareable($adv)) {
+	$choosologyShareHtml = choosology_share_button_html((int) $id, trim(decode((string) ($adv['title'] ?? ''), 1)), 'choice view-sidebar-action view-share');
 }
 
 /** "Map" opens the graph editor; only useful for the owner when there is more than one active screen. */
@@ -168,7 +173,7 @@ $out = "
 
     <meta charset='utf-8' />
 
-        <link rel='stylesheet' href='style/view.css?v=endingtabs1' /><link rel='stylesheet' href='style/choosology.css?v=editornode1' />
+        <link rel='stylesheet' href='style/view.css?v=share1' />
         <link rel='stylesheet' href='https://cdn.jsdelivr.net/npm/jquery-ui@1.10.4/themes/base/jquery-ui.css' />
       <style>
         .choice
@@ -206,6 +211,7 @@ htmlspecialchars_decode($adv['title']).
 <button type='button' class='choice view-sidebar-action' id='theater_toggle' aria-pressed='false' title='Expand the adventure to fill the screen'>
     Theater mode
 </button>
+".$choosologyShareHtml."
 </div>
 </div>
 <div class='viewcol2'>

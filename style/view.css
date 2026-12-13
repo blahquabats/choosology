@@ -965,6 +965,15 @@ body.choosology-screen-loading #lastscreen
     margin-top: 4px;
 }
 
+/* Share is a link (works without JavaScript); match the sidebar buttons. */
+.view-sidebar a.view-sidebar-action.view-share
+{
+    margin-top: 4px;
+    text-align: center;
+    text-decoration: none;
+    color: inherit;
+}
+
 body.choosology-theater
 {
     overflow: hidden;

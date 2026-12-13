@@ -165,7 +165,16 @@ if ($from > 0) {
 	$guideNext .= '&from=' . $from;
 }
 
-choosology_lite_header(array('title' => $title, 'active' => 'browse'));
+require_once dirname(__DIR__) . '/lib/share-helpers.php';
+$headHtml = '';
+$shareHtml = '';
+if (empty($tryMode)) {
+	$headHtml = choosology_preview_meta_html(choosology_story_preview_meta($adv, (int) $id));
+	if (choosology_story_is_shareable($adv)) {
+		$shareHtml = choosology_share_button_html((int) $id, $title, 'lite-share');
+	}
+}
+choosology_lite_header(array('title' => $title, 'active' => 'browse', 'head_html' => $headHtml));
 choosology_lite_guide_panel('view', $guideNext);
 ?>
 <div class="lite-read" style="<?php echo htmlspecialchars($read['background'], ENT_QUOTES, 'UTF-8'); ?>">
@@ -178,6 +187,7 @@ choosology_lite_guide_panel('view', $guideNext);
 				Draft · not saved · by <?php echo choosology_author_byline_html($owner, 'lite'); ?>
 				<?php } else { ?>
 				Exp #<?php echo (int) $id; ?> · by <?php echo choosology_author_byline_html($owner, 'lite'); ?>
+				<?php if ($shareHtml !== '') { ?>· <?php echo $shareHtml; ?><?php } ?>
 				· <a href="<?php echo htmlspecialchars($structureUrl, ENT_QUOTES, 'UTF-8'); ?>">Structure (ASCII)</a>
 				<?php if ($sessionUser !== '' && $sessionUser === $owner) { ?>
 					· <a href="<?php echo htmlspecialchars($classicEdit, ENT_QUOTES, 'UTF-8'); ?>">Edit in Classic</a>
@@ -233,4 +243,7 @@ choosology_lite_guide_panel('view', $guideNext);
 </div>
 <script src="<?php echo htmlspecialchars(choosology_site_url('lite/play.js?v=choiceload1'), ENT_QUOTES, 'UTF-8'); ?>"></script>
 <?php
+if ($shareHtml !== '') {
+	echo '<script src="' . htmlspecialchars(choosology_site_url('scripts/share-story.js?v=2'), ENT_QUOTES, 'UTF-8') . '"></script>';
+}
 choosology_lite_footer();

@@ -89,6 +89,7 @@
     <script src='scripts/restricted.js?v=guidetour1'></script>
     <script src='scripts/routes.js?v=homehash1'></script>
     <script src='scripts/lite-suggest.js?v=3'></script>
+    <script src='scripts/share-story.js?v=2'></script>
 
 
 </head>

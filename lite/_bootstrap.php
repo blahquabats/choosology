@@ -34,7 +34,7 @@ function choosology_lite_bootstrap(): void
 }
 
 /**
- * @param array{title?:string,active?:string,guide_feature?:string} $opts
+ * @param array{title?:string,active?:string,guide_feature?:string,head_html?:string} $opts
  */
 function choosology_lite_header(array $opts = array()): void
 {
@@ -88,6 +88,9 @@ function choosology_lite_header(array $opts = array()): void
 	echo '<meta charset="utf-8">' . "\n";
 	echo '<meta name="viewport" content="width=device-width, initial-scale=1">' . "\n";
 	echo '<title>' . htmlspecialchars($pageTitle, ENT_QUOTES, 'UTF-8') . '</title>' . "\n";
+	if (!empty($opts['head_html'])) {
+		echo (string) $opts['head_html'];
+	}
 	echo '<link rel="stylesheet" href="' . $css . '">' . "\n";
 	echo '</head>' . "\n";
 	echo '<body>' . "\n";
