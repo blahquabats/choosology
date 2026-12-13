@@ -21,15 +21,27 @@ function buildAdvFlag($id, $user, $mini = 0, $applyBrowseAdvTone = false, string
         a.titlestyle,
         a.box,
         a.borderwidth,
-        a.border
+        a.border,
+        a.read_words_total,
+        a.read_words_play,
+        a.read_endings
     FROM advs a
     INNER JOIN advscreens s ON s.id = a.`begin`
     WHERE a.id = '$id'
     AND (a.avail IN ('public', 'restricted') OR a.user = '$user')";
+    global $db;
+    if (!function_exists('choosology_story_metrics_text')) {
+        require_once __DIR__ . '/lib/story-metrics.php';
+    }
+    if ($db instanceof mysqli) {
+        choosology_story_metrics_ensure_schema($db);
+    }
     $r = runquery_assoc($query);
     if (!is_array($r) || !isset($r[0])) {
         return '';
     }
+    $readTime = choosology_story_metrics_text($r[0]);
+    $readTimeHtml = htmlspecialchars($readTime, ENT_QUOTES, 'UTF-8');
     $r = $r[0];
     if (!function_exists('choosology_adventure_can_view')) {
         require_once __DIR__ . '/lib/adventure-review-helpers.php';
@@ -161,6 +173,9 @@ function buildAdvFlag($id, $user, $mini = 0, $applyBrowseAdvTone = false, string
         $out .= "</div>\n";
         $out .= "<hr class='miniflag-rule' />\n";
         $out .= "<div class='tinyrating'>$rating</div>\n";
+        if ($readTimeHtml !== '') {
+            $out .= "<div class='miniflag-readtime'>$readTimeHtml</div>\n";
+        }
         if ($descHtml !== '') {
             $out .= "<div class='miniflag-description'>$descHtml</div>\n";
         }
@@ -204,6 +219,9 @@ function buildAdvFlag($id, $user, $mini = 0, $applyBrowseAdvTone = false, string
     <small class='slideinfo-byline'>by $byHtml</small>";
     if ($dateline !== '') {
         $out .= "<small class='slideinfo-date'>" . htmlspecialchars($dateline, ENT_QUOTES, 'UTF-8') . "</small>";
+    }
+    if ($readTimeHtml !== '') {
+        $out .= "<small class='slideinfo-readtime'>$readTimeHtml</small>";
     }
     $out .= "
     </div>";

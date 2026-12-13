@@ -4630,6 +4630,27 @@ ui-tabs: The outer container of the tabs. This element will additionally have a 
     min-width: 0;
 }
 
+/* Length · shape labels (lib/story-metrics.php). */
+.slideinfo-readtime
+{
+    flex-basis: 100%;
+    text-align: right;
+    font-family: Consolas, "Courier New", Courier, monospace;
+    font-size: 0.72rem;
+    font-weight: 600;
+    font-style: normal;
+    letter-spacing: 0.03em;
+    opacity: 0.85;
+}
+
+.miniflag-readtime
+{
+    font-family: Consolas, "Courier New", Courier, monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.03em;
+    opacity: 0.8;
+}
+
 .slideinfo-date
 {
     margin-left: auto;

@@ -119,6 +119,16 @@
     opacity: 0.8;
 }
 
+.view-sidebar-readtime
+{
+    margin: 4px 0 0;
+    font-family: Consolas, "Courier New", Courier, monospace;
+    font-size: 0.68rem;
+    letter-spacing: 0.04em;
+    line-height: 1.35;
+    opacity: 0.8;
+}
+
 .view-sidebar-author
 {
     font-weight: 700;

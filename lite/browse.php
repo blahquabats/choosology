@@ -48,7 +48,10 @@ if ($page > $totalPages) {
 	$offset = ($page - 1) * $perPage;
 }
 
+require_once dirname(__DIR__) . '/lib/story-metrics.php';
+choosology_story_metrics_ensure_schema($db);
 $listSql = "SELECT a.id AS aid, a.title, a.user, a.rating, a.description, a.play_starts,
+	a.read_words_total, a.read_words_play, a.read_endings,
 	" . choosology_rating_count_sql('a') . " AS rating_count,
 	COALESCE(a.published, a.created) AS shown
 	FROM advs a
@@ -102,11 +105,12 @@ choosology_lite_header(array('title' => 'Browse', 'active' => 'browse'));
 					? 'not rated'
 					: 'rating ' . htmlspecialchars($ratingRaw, ENT_QUOTES, 'UTF-8') . ' (' . htmlspecialchars($countLabel, ENT_QUOTES, 'UTF-8') . ')';
 				$plays = (int) ($row['play_starts'] ?? 0);
+				$readTime = choosology_story_metrics_text($row);
 				$href = htmlspecialchars(choosology_lite_url('view.php?id=' . $id), ENT_QUOTES, 'UTF-8');
 				?>
 				<li>
 					<a href="<?php echo $href; ?>"><?php echo htmlspecialchars($title, ENT_QUOTES, 'UTF-8'); ?></a>
-					<div class="lite-muted">by <?php echo $by; ?> · <?php echo $rating; ?> · plays <?php echo $plays; ?></div>
+					<div class="lite-muted">by <?php echo $by; ?><?php echo $readTime !== '' ? ' · ' . htmlspecialchars($readTime, ENT_QUOTES, 'UTF-8') : ''; ?> · <?php echo $rating; ?> · plays <?php echo $plays; ?></div>
 				</li>
 			<?php } ?>
 		</ul>

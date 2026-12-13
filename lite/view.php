@@ -182,6 +182,12 @@ choosology_lite_guide_panel('view', $guideNext);
 				Draft · not saved · by <?php echo choosology_author_byline_html($owner, 'lite'); ?>
 				<?php } else { ?>
 				Exp #<?php echo (int) $id; ?> · by <?php echo choosology_author_byline_html($owner, 'lite'); ?>
+				<?php
+				if (!function_exists('choosology_story_metrics_text')) {
+					require_once dirname(__DIR__) . '/lib/story-metrics.php';
+				}
+				$liteReadTime = choosology_story_metrics_text($adv);
+				if ($liteReadTime !== '') { ?>· <?php echo htmlspecialchars($liteReadTime, ENT_QUOTES, 'UTF-8'); ?><?php } ?>
 				<?php if ($shareHtml !== '') { ?>· <?php echo $shareHtml; ?><?php } ?>
 				· <a href="<?php echo htmlspecialchars($structureUrl, ENT_QUOTES, 'UTF-8'); ?>">Structure (ASCII)</a>
 				<?php if ($sessionUser !== '' && $sessionUser === $owner) { ?>

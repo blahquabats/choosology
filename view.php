@@ -195,6 +195,10 @@ if ($choices === '') {
 $offset = "top: -".$adv['borderwidth']."px; left: -".$adv['borderwidth']."px";
 /* The author can turn the choice blind off (Experiment Settings); choices then show at once. */
 $blindOn = empty($tryMode) ? choosology_choice_blind_on($adv) : true;
+if (!function_exists('choosology_story_metrics_text')) {
+	require_once __DIR__ . '/lib/story-metrics.php';
+}
+$choosologyReadTime = empty($tryMode) ? choosology_story_metrics_text($adv) : '';
 $choicesState = $blindOn ? 'is-collapsed' : 'is-revealed';
 $choicesBlindAttr = $blindOn ? '1' : '0';
 $coverExpanded = $blindOn ? 'false' : 'true';
@@ -210,7 +214,7 @@ $out = "
 
     <meta charset='utf-8' />
 
-        <link rel='stylesheet' href='style/view.css?v=share1' />
+        <link rel='stylesheet' href='style/view.css?v=readtime1' />
         <link rel='stylesheet' href='https://cdn.jsdelivr.net/npm/jquery-ui@1.10.4/themes/base/jquery-ui.css' />
       <style>
         .choice
@@ -234,6 +238,7 @@ $bg;'>
 htmlspecialchars_decode($adv['title']).
 "</h2>
 <p class='view-sidebar-byline'>by ".choosology_author_byline_html((string) ($adv['user'] ?? ''), 'classic')."</p>
+".($choosologyReadTime !== '' ? "<p class='view-sidebar-readtime'>" . htmlspecialchars($choosologyReadTime, ENT_QUOTES, 'UTF-8') . "</p>" : "")."
 </div>
 <div class='view-sidebar-nav' role='navigation' aria-label='Experiment navigation'>
 <div class='choice view-sidebar-action".(choosology_play_show_start_over($sid, $adv['begin'] ?? '') ? '' : ' is-opening-screen')."' id='firstscreen' data-begin='".htmlspecialchars((string) ($adv['begin'] ?? ''), ENT_QUOTES, 'UTF-8')."' onclick=\"goToScreen('".$adv['begin']."', $sid,1,this)\">

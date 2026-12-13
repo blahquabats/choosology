@@ -272,6 +272,14 @@ if (empty($review['ok'])) {
 	exit;
 }
 
+/* Measure length and shape when the story is published, and on every settings
+   save while it is listed (edits to a listed story are live until working
+   copies exist; then only publishing will measure). */
+if ($avail === 'public' || $avail === 'restricted') {
+	require_once __DIR__ . '/../lib/story-metrics.php';
+	choosology_story_metrics_update($db, (int) $advid);
+}
+
 if ($avail === 'public' || $avail === 'restricted') {
 	require_once __DIR__ . '/../lib/clipboard-helpers.php';
 	choosology_award_achievement($db, $user, 'field_release');
