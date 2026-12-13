@@ -80,8 +80,8 @@ try {
 			1,
 			'$now',
 			'$escAdv',
-			100,
-			100,
+			" . CHOOSOLOGY_START_SCREEN_X . ",
+			" . CHOOSOLOGY_START_SCREEN_Y . ",
 			0,
 			0
 		)";

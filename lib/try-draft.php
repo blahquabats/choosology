@@ -1,4 +1,6 @@
 <?php
+require_once __DIR__ . '/choosology-core.php';
+
 /**
  * Anonymous "Try it yourself" draft.
  * Lives in the PHP session only and never writes to the database
@@ -56,7 +58,7 @@ function choosology_try_draft_blank(): array
 			'bgpic' => '',
 		),
 		'screens' => array(
-			'1' => choosology_try_blank_screen('1', 'Start', 140, 120, 'This is the first screen of your draft.'),
+			'1' => choosology_try_blank_screen('1', 'Start', CHOOSOLOGY_START_SCREEN_X, CHOOSOLOGY_START_SCREEN_Y, 'This is the first screen of your draft.'),
 		),
 	);
 }
@@ -342,7 +344,7 @@ function choosology_try_screen_payload(array $draft, string $screenId): array
 	if (!isset($draft['screens'][$screenId]) || !choosology_try_screen_is_active($draft['screens'][$screenId])) {
 		$screenId = (string) ($adv['begin'] ?? '1');
 	}
-	$screen = $draft['screens'][$screenId] ?? choosology_try_blank_screen('1', 'Start', 140, 120, '');
+	$screen = $draft['screens'][$screenId] ?? choosology_try_blank_screen('1', 'Start', CHOOSOLOGY_START_SCREEN_X, CHOOSOLOGY_START_SCREEN_Y, '');
 	$text = (string) ($screen['text'] ?? '');
 	$body = nl2br($text) . "<br/><div class='spacebox'>&emsp;</div>";
 	$bgColor = (string) ($screen['screenbgcolor'] ?? '');

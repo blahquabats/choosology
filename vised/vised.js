@@ -787,12 +787,7 @@
     }
 
     function formatPanCoord(n) {
-        var rounded = Math.round(n);
-        var neg = rounded < 0;
-        var body = String(Math.abs(rounded));
-        if (body.length > 5) body = body.slice(0, 5);
-        while (body.length < 5) body = " " + body;
-        return (neg ? "-" : " ") + body;
+        return String(Math.round(n) || 0);
     }
 
     /* Screens on the canvas and the words in their text, for the status panel. */
@@ -868,7 +863,7 @@
 
     function refreshPanReadout() {
         if (typeof statusPanText === "undefined" || !statusPanText || typeof graphPan === "undefined") return;
-        statusPanText.text("x " + formatPanCoord(graphPan.x()) + "   y " + formatPanCoord(graphPan.y()));
+        statusPanText.text("x " + formatPanCoord(graphPan.x()) + "  y " + formatPanCoord(graphPan.y()));
         refreshOffscreenArrows();
         if (layers['bg']) layers['bg'].batchDraw();
     }
@@ -1003,17 +998,18 @@
             lineTop = lineTop + statusStatsText.height() + 4;
             rightEdge = Math.max(rightEdge, 16 + statusStatsText.getTextWidth());
         }
-        statusPanText.x(16);
+        /* Crosshair first, then the coordinates. */
+        var panLeft = 16;
+        if (typeof statusOrigin !== "undefined" && statusOrigin) {
+            statusOrigin.x(16 + 8);
+            statusOrigin.y(lineTop + statusPanText.height() / 2);
+            panLeft = 16 + 22;
+        }
+        statusPanText.x(panLeft);
         statusPanText.y(lineTop);
         statusPanText.width(null);
         statusPanText.wrap("none");
-        var panRight = 16 + statusPanText.getTextWidth();
-        if (typeof statusOrigin !== "undefined" && statusOrigin) {
-            statusOrigin.x(panRight + 14);
-            statusOrigin.y(lineTop + statusPanText.height() / 2);
-            panRight = panRight + 24;
-        }
-        var width = Math.max(rightEdge, panRight, 16 + 168) + 16;
+        var width = Math.max(rightEdge, 16 + 168) + 16;
         var height = statusPanText.y() + statusPanText.height() + 12;
         statusPillBg.width(width);
         statusPillBg.height(Math.max(height, 58));
@@ -1040,7 +1036,7 @@
         statusPillBg.fill(fill);
         statusPillBg.stroke(stroke);
         if (typeof statusPanText !== "undefined" && statusPanText && typeof graphPan !== "undefined") {
-            statusPanText.text("x " + formatPanCoord(graphPan.x()) + "   y " + formatPanCoord(graphPan.y()));
+            statusPanText.text("x " + formatPanCoord(graphPan.x()) + "  y " + formatPanCoord(graphPan.y()));
         }
         layoutStatusPill();
         applyModeOutline();

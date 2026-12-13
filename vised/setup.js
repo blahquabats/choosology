@@ -463,7 +463,7 @@ var visedRingActions = [];
     });
     var statusPanText = new Konva.Text({
         id: "status_pan_text",
-        text: "x      0   y      0",
+        text: "x 0  y 0",
         x: 16,
         y: 40,
         fontSize: 12,
