@@ -918,6 +918,10 @@ function choosology_build_ending_panel_html(mysqli $db, int $advid, int $screeni
 	$html .= '<p class="ending-panel-rate-label">' . htmlspecialchars($ratePrompt, ENT_QUOTES, 'UTF-8') . '</p>';
 	$html .= assembleRating($advid, false);
 	$html .= '</div>';
+	if (!function_exists('choosology_story_end_suggestions_html')) {
+		require_once __DIR__ . '/lib/story-suggestions.php';
+	}
+	$html .= choosology_story_end_suggestions_html($db, $advid, choosology_story_author($db, $advid), 'classic');
 	$html .= '<hr class="ending-panel-rule" />';
 	$html .= '<div class="commentsdiv hidecomments commentsdiv-' . (int) $screenid . '">';
 	$comments = new commentArea('adv' . $advid, true, false, $screenid);

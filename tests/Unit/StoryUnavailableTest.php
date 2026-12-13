@@ -4,6 +4,7 @@ declare(strict_types=1);
 use PHPUnit\Framework\TestCase;
 
 require_once CHOOSOLOGY_ROOT . '/lib/story-unavailable.php';
+require_once CHOOSOLOGY_ROOT . '/lib/story-suggestions.php';
 
 final class StoryUnavailableTest extends TestCase
 {
@@ -48,5 +49,21 @@ final class StoryUnavailableTest extends TestCase
 		foreach (array('private experiment', 'not found', 'deleted', 'held') as $word) {
 			$this->assertStringNotContainsString($word, strtolower($a));
 		}
+	}
+
+	public function testPicksCanLeaveOutTheAuthor(): void
+	{
+		$html = choosology_story_picks_html($this->picks(), 'classic', false);
+		$this->assertStringNotContainsString('by alex', $html);
+		$this->assertStringContainsString('story-picks--icons', $html);
+		$this->assertStringContainsString('story-picks-icon is-empty', $html);
+		$this->assertSame('', choosology_story_picks_html(array(), 'classic'));
+	}
+
+	public function testLitePicksLinkToLiteStoryPagesWithoutIcons(): void
+	{
+		$html = choosology_story_picks_html($this->picks(), 'lite');
+		$this->assertStringNotContainsString('<img', $html);
+		$this->assertStringNotContainsString('story-picks--icons', $html);
 	}
 }

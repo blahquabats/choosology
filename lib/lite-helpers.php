@@ -300,6 +300,10 @@ function choosology_lite_ending_panel_html(mysqli $db, int $advid, int $screenid
 	}
 	$html .= choosology_ending_tabs_html($db, $advid, $screenid, 'lite');
 	$html .= choosology_ending_comments_html($db, $advid, $screenid);
+	if (!function_exists('choosology_story_end_suggestions_html')) {
+		require_once __DIR__ . '/story-suggestions.php';
+	}
+	$html .= choosology_story_end_suggestions_html($db, $advid, choosology_story_author($db, $advid), 'lite');
 	$html .= '<p class="lite-muted">Rating and comments are available in <a href="' .
 		htmlspecialchars(choosology_classic_url('view/' . $advid), ENT_QUOTES, 'UTF-8') .
 		'">Classic view</a>.</p>';

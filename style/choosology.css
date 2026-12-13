@@ -11029,27 +11029,39 @@ label.restricted-check input
     margin: 0.45rem 0;
 }
 
-.story-unavailable-list
+.story-unavailable .story-picks
+{
+    margin: 0.3rem 0 0.6rem;
+}
+
+/* Story suggestion lists (lib/story-suggestions.php): unavailable notice and end screens. */
+.story-picks
 {
     margin: 0.3rem 0 0.6rem 1.2rem;
     padding: 0;
+    text-align: left;
 }
 
-.story-unavailable-list li
+.story-picks li
 {
     margin: 0.2rem 0;
 }
 
-.story-unavailable-list li.has-icon
+.story-picks--icons
 {
+    margin-left: 0;
     list-style: none;
+}
+
+.story-picks--icons li
+{
     display: flex;
     align-items: center;
     gap: 0.6rem;
-    margin: 0.4rem 0 0.4rem -1.2rem;
+    margin: 0.4rem 0;
 }
 
-.story-unavailable-icon
+.story-picks-icon
 {
     flex: 0 0 auto;
     display: block;
@@ -11061,13 +11073,13 @@ label.restricted-check input
     background: #fff;
 }
 
-.story-unavailable-icon.is-empty
+.story-picks-icon.is-empty
 {
     border-style: dashed;
     background: rgba(255, 255, 255, 0.5);
 }
 
-.story-unavailable-icon img
+.story-picks-icon img
 {
     display: block;
     width: 100%;
@@ -11075,8 +11087,26 @@ label.restricted-check input
     object-fit: cover;
 }
 
-.story-unavailable-by
+.story-picks-by
 {
-    color: #5b5b6b;
+    opacity: 0.75;
     font-size: 0.85em;
+}
+
+.ending-panel-more
+{
+    margin: 10px 0 4px;
+}
+
+.ending-panel-more .story-picks
+{
+    display: inline-block;
+    max-width: 100%;
+    margin: 0 auto 8px;
+    font-size: 0.9rem;
+}
+
+.ending-panel-more
+{
+    text-align: center;
 }

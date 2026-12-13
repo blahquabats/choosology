@@ -7,46 +7,16 @@
  * story exists. A few public stories are suggested instead.
  */
 
-require_once __DIR__ . '/choosology-core.php';
+require_once __DIR__ . '/story-suggestions.php';
 
 /**
  * Up to $limit random public stories that can be played, excluding $excludeId.
- *
- * 'pic' is the icon's thumbnail URL, or '' when there is none or its file is missing.
  *
  * @return list<array{id:int,title:string,user:string,pic:string}>
  */
 function choosology_story_unavailable_suggestions(mysqli $db, int $excludeId = 0, int $limit = 3): array
 {
-	if (!function_exists('choosology_adventure_discovery_sql')) {
-		require_once __DIR__ . '/adventure-review-helpers.php';
-	}
-	$limit = max(1, min(6, $limit));
-	$where = choosology_adventure_discovery_sql('a');
-	$res = mysqli_query(
-		$db,
-		"SELECT a.id, a.title, a.user, a.pic FROM advs a
-		 INNER JOIN advscreens s ON s.id = a.`begin` AND IFNULL(s.deleted, 0) NOT IN (1, '1')
-		 WHERE $where AND a.id <> " . (int) $excludeId . "
-		 ORDER BY RAND() LIMIT $limit"
-	);
-	$out = array();
-	while ($res && ($row = mysqli_fetch_assoc($res))) {
-		$title = trim(decode((string) ($row['title'] ?? ''), 1));
-		$pic = '';
-		$picId = trim((string) ($row['pic'] ?? ''));
-		if ($picId !== '' && function_exists('getPicUrl') && function_exists('choosology_adv_pic_usable_for_display')
-			&& choosology_adv_pic_usable_for_display($picId)) {
-			$pic = getPicUrl($picId, true);
-		}
-		$out[] = array(
-			'id' => (int) $row['id'],
-			'title' => $title !== '' ? $title : 'Untitled experiment',
-			'user' => (string) ($row['user'] ?? ''),
-			'pic' => $pic,
-		);
-	}
-	return $out;
+	return choosology_story_suggestions($db, array($excludeId), $limit);
 }
 
 /**
@@ -59,11 +29,6 @@ function choosology_story_unavailable_html(string $surface, array $suggestions, 
 	$lite = $surface === 'lite';
 	$esc = function (string $s): string {
 		return htmlspecialchars($s, ENT_QUOTES, 'UTF-8');
-	};
-	$storyUrl = function (int $id) use ($lite): string {
-		return $lite && function_exists('choosology_lite_url')
-			? choosology_lite_url('view.php?id=' . $id)
-			: '#/view/' . $id;
 	};
 	$browseUrl = $lite && function_exists('choosology_lite_url') ? choosology_lite_url('browse.php') : '#/browse';
 
@@ -80,33 +45,7 @@ function choosology_story_unavailable_html(string $surface, array $suggestions, 
 		}
 	}
 	if ($suggestions) {
-		$html .= '<p>Try one of these instead:</p><ul class="story-unavailable-list">';
-		/* Classic shows story icons when any suggestion has one (an empty frame
-		   for the rest keeps the titles lined up); Lite stays text-only. */
-		$withIcons = false;
-		if (!$lite) {
-			foreach ($suggestions as $s) {
-				if ((string) ($s['pic'] ?? '') !== '') {
-					$withIcons = true;
-					break;
-				}
-			}
-		}
-		foreach ($suggestions as $s) {
-			$href = $esc($storyUrl((int) $s['id']));
-			$pic = (string) ($s['pic'] ?? '');
-			$icon = '';
-			if ($withIcons) {
-				$icon = '<a class="story-unavailable-icon' . ($pic === '' ? ' is-empty' : '') . '" href="' . $href . '" tabindex="-1" aria-hidden="true">'
-					. ($pic !== '' ? '<img src="' . $esc($pic) . '" alt="" loading="lazy" onerror="this.parentNode.classList.add(\'is-empty\'); this.remove();">' : '')
-					. '</a>';
-			}
-			$html .= '<li' . ($icon !== '' ? ' class="has-icon"' : '') . '>' . $icon
-				. '<span class="story-unavailable-pick"><a href="' . $href . '">' . $esc($s['title']) . '</a>'
-				. ($s['user'] !== '' ? ' <span class="story-unavailable-by">by ' . $esc($s['user']) . '</span>' : '')
-				. '</span></li>';
-		}
-		$html .= '</ul>';
+		$html .= '<p>Try one of these instead:</p>' . choosology_story_picks_html($suggestions, $surface);
 	}
 	$html .= '<p><a href="' . $esc($browseUrl) . '">Browse all experiments</a></p>';
 	$html .= $lite ? '</fieldset>' : '</div>';
