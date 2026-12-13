@@ -12,7 +12,9 @@ require_once __DIR__ . '/choosology-core.php';
 /**
  * Up to $limit random public stories that can be played, excluding $excludeId.
  *
- * @return list<array{id:int,title:string,user:string}>
+ * 'pic' is the icon's thumbnail URL, or '' when there is none or its file is missing.
+ *
+ * @return list<array{id:int,title:string,user:string,pic:string}>
  */
 function choosology_story_unavailable_suggestions(mysqli $db, int $excludeId = 0, int $limit = 3): array
 {
@@ -23,7 +25,7 @@ function choosology_story_unavailable_suggestions(mysqli $db, int $excludeId = 0
 	$where = choosology_adventure_discovery_sql('a');
 	$res = mysqli_query(
 		$db,
-		"SELECT a.id, a.title, a.user FROM advs a
+		"SELECT a.id, a.title, a.user, a.pic FROM advs a
 		 INNER JOIN advscreens s ON s.id = a.`begin` AND IFNULL(s.deleted, 0) NOT IN (1, '1')
 		 WHERE $where AND a.id <> " . (int) $excludeId . "
 		 ORDER BY RAND() LIMIT $limit"
@@ -31,10 +33,17 @@ function choosology_story_unavailable_suggestions(mysqli $db, int $excludeId = 0
 	$out = array();
 	while ($res && ($row = mysqli_fetch_assoc($res))) {
 		$title = trim(decode((string) ($row['title'] ?? ''), 1));
+		$pic = '';
+		$picId = trim((string) ($row['pic'] ?? ''));
+		if ($picId !== '' && function_exists('getPicUrl') && function_exists('choosology_adv_pic_usable_for_display')
+			&& choosology_adv_pic_usable_for_display($picId)) {
+			$pic = getPicUrl($picId, true);
+		}
 		$out[] = array(
 			'id' => (int) $row['id'],
 			'title' => $title !== '' ? $title : 'Untitled experiment',
 			'user' => (string) ($row['user'] ?? ''),
+			'pic' => $pic,
 		);
 	}
 	return $out;
@@ -43,7 +52,7 @@ function choosology_story_unavailable_suggestions(mysqli $db, int $excludeId = 0
 /**
  * The notice for Classic ('classic', inside the view window) or Lite ('lite').
  *
- * @param list<array{id:int,title:string,user:string}> $suggestions
+ * @param list<array{id:int,title:string,user:string,pic?:string}> $suggestions
  */
 function choosology_story_unavailable_html(string $surface, array $suggestions, bool $signedIn): string
 {
@@ -72,10 +81,30 @@ function choosology_story_unavailable_html(string $surface, array $suggestions, 
 	}
 	if ($suggestions) {
 		$html .= '<p>Try one of these instead:</p><ul class="story-unavailable-list">';
+		/* Classic shows story icons when any suggestion has one (an empty frame
+		   for the rest keeps the titles lined up); Lite stays text-only. */
+		$withIcons = false;
+		if (!$lite) {
+			foreach ($suggestions as $s) {
+				if ((string) ($s['pic'] ?? '') !== '') {
+					$withIcons = true;
+					break;
+				}
+			}
+		}
 		foreach ($suggestions as $s) {
-			$html .= '<li><a href="' . $esc($storyUrl((int) $s['id'])) . '">' . $esc($s['title']) . '</a>'
+			$href = $esc($storyUrl((int) $s['id']));
+			$pic = (string) ($s['pic'] ?? '');
+			$icon = '';
+			if ($withIcons) {
+				$icon = '<a class="story-unavailable-icon' . ($pic === '' ? ' is-empty' : '') . '" href="' . $href . '" tabindex="-1" aria-hidden="true">'
+					. ($pic !== '' ? '<img src="' . $esc($pic) . '" alt="" loading="lazy" onerror="this.parentNode.classList.add(\'is-empty\'); this.remove();">' : '')
+					. '</a>';
+			}
+			$html .= '<li' . ($icon !== '' ? ' class="has-icon"' : '') . '>' . $icon
+				. '<span class="story-unavailable-pick"><a href="' . $href . '">' . $esc($s['title']) . '</a>'
 				. ($s['user'] !== '' ? ' <span class="story-unavailable-by">by ' . $esc($s['user']) . '</span>' : '')
-				. '</li>';
+				. '</span></li>';
 		}
 		$html .= '</ul>';
 	}

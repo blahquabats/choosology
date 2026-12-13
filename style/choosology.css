@@ -11040,6 +11040,41 @@ label.restricted-check input
     margin: 0.2rem 0;
 }
 
+.story-unavailable-list li.has-icon
+{
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin: 0.4rem 0 0.4rem -1.2rem;
+}
+
+.story-unavailable-icon
+{
+    flex: 0 0 auto;
+    display: block;
+    width: 40px;
+    height: 40px;
+    border: 1px solid #c9b07a;
+    border-radius: 6px;
+    overflow: hidden;
+    background: #fff;
+}
+
+.story-unavailable-icon.is-empty
+{
+    border-style: dashed;
+    background: rgba(255, 255, 255, 0.5);
+}
+
+.story-unavailable-icon img
+{
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
 .story-unavailable-by
 {
     color: #5b5b6b;

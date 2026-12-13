@@ -10,7 +10,7 @@ final class StoryUnavailableTest extends TestCase
 	private function picks(): array
 	{
 		return array(
-			array('id' => 12, 'title' => 'Maze <of> the Phoenix', 'user' => 'alex'),
+			array('id' => 12, 'title' => 'Maze <of> the Phoenix', 'user' => 'alex', 'pic' => '/ajax/pic.php?id=5&thumb=1'),
 			array('id' => 40, 'title' => 'StarQuest', 'user' => ''),
 		);
 	}
@@ -24,6 +24,15 @@ final class StoryUnavailableTest extends TestCase
 		$this->assertStringContainsString('by alex', $html);
 		$this->assertStringContainsString('href="#/browse"', $html);
 		$this->assertStringContainsString('sign in', $html);
+	}
+
+	public function testClassicShowsIconsAndLiteDoesNot(): void
+	{
+		$classic = choosology_story_unavailable_html('classic', $this->picks(), true);
+		$this->assertStringContainsString('<img src="/ajax/pic.php?id=5&amp;thumb=1"', $classic);
+		$this->assertSame(1, substr_count($classic, '<img'));
+		$lite = choosology_story_unavailable_html('lite', $this->picks(), true);
+		$this->assertStringNotContainsString('<img', $lite);
 	}
 
 	public function testSignedInVisitorIsNotAskedToSignIn(): void
