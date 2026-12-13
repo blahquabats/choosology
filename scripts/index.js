@@ -302,6 +302,8 @@ $(function() {
                 $("#signup-form")[0].reset();
                 $("#signup-welcome").prop("checked", true);
                 $("#signup-newsletter").prop("checked", false);
+                $("#signup-keep-draft").prop("checked", true);
+                $("#signup-keep-draft-row").prop("hidden", true);
                 $("#signup-nonce").val("");
                 $("#signup-human-label").text("Human verification");
                 $("#signup-status").removeClass("signup-status--error").text("Preparing intake form…");
@@ -319,6 +321,7 @@ $(function() {
                     }
                     $("#signup-nonce").val(res.nonce || "");
                     $("#signup-human-label").text(res.prompt || "Human verification");
+                    $("#signup-keep-draft-row").prop("hidden", !res.has_draft);
                     $("#signup-status").removeClass("signup-status--error").text("");
                     $("#signup-name").trigger("focus");
                 }).fail(function() {
@@ -400,6 +403,9 @@ $(function() {
                     welcome_email: $("#signup-welcome").is(":checked") ? 1 : 0,
                     newsletter: $("#signup-newsletter").is(":checked") ? 1 : 0
                 };
+                if (!$("#signup-keep-draft-row").prop("hidden")) {
+                    payload.keep_draft = $("#signup-keep-draft").is(":checked") ? 1 : 0;
+                }
                 $submit.prop("disabled", true);
                 $status.removeClass("signup-status--error").text("Filing application…");
                 $.ajax({
@@ -431,6 +437,10 @@ $(function() {
                     choosologyCloseSignupModal();
                     if (window.ChoosologyClipboard && typeof ChoosologyClipboard.markForceAutoOpenOnNextLoad === "function") {
                         ChoosologyClipboard.markForceAutoOpenOnNextLoad();
+                    }
+                    if (res.draft_id) {
+                        /* Open the saved try-out draft in the editor after the reload. */
+                        location.hash = "#/edit/" + parseInt(res.draft_id, 10);
                     }
                     choosologyShowLoginReloadSpinner();
                 }).fail(function(xhr, status, err) {

@@ -43,7 +43,7 @@
 
     function choosologyTryAccountMessage()
     {
-        return "This draft stays in this browser session and is not saved to the lab. Create an account (Apply for lab access) to keep an experiment.";
+        return "This draft stays in this browser session and is not saved to the lab until you create an account (Apply for lab access) in this browser. Signing up keeps it as a private experiment.";
     }
 
     function adventureBoxPayload()

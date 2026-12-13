@@ -10,7 +10,7 @@ if (choosology_try_visitor_is_logged_in()) {
 
 $editor = choosology_site_url('index.php?stay=1') . '#/try';
 $preview = choosology_lite_url('view.php?try=1');
-$classicHome = choosology_classic_url('home');
+$signup = choosology_lite_url('signup.php');
 choosology_lite_header(array('title' => 'Try it yourself', 'active' => 'home'));
 ?>
 <fieldset class="lite-panel">
@@ -22,7 +22,7 @@ choosology_lite_header(array('title' => 'Try it yourself', 'active' => 'home'));
 		<a class="lite-btn" href="<?php echo htmlspecialchars($editor, ENT_QUOTES, 'UTF-8'); ?>">Open the visual editor</a>
 		<a class="lite-btn" href="<?php echo htmlspecialchars($preview, ENT_QUOTES, 'UTF-8'); ?>">Preview this draft</a>
 	</p>
-	<p class="lite-muted"><a href="<?php echo htmlspecialchars($classicHome, ENT_QUOTES, 'UTF-8'); ?>">Apply for lab access in Classic</a> when you want to keep an experiment.</p>
+	<p class="lite-muted"><a href="<?php echo htmlspecialchars($signup, ENT_QUOTES, 'UTF-8'); ?>">Apply for lab access</a> when you want to keep this draft.</p>
 </fieldset>
 <?php
 choosology_lite_footer();

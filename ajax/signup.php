@@ -6,6 +6,7 @@ ob_start();
 require_once __DIR__ . '/../connect.php';
 require_once __DIR__ . '/../auxfuncs.php';
 require_once __DIR__ . '/../lib/signup-helpers.php';
+require_once __DIR__ . '/../lib/try-draft-save.php';
 ob_end_clean();
 
 header('Content-Type: application/json; charset=utf-8');
@@ -70,7 +71,7 @@ if ($humanAnswer === '' || (int) $humanAnswer !== (int) $challenge['answer']) {
 }
 
 unset($_SESSION['signup_challenge']);
-choosology_signup_json(choosology_signup_create_account(
+$result = choosology_signup_create_account(
 	$db,
 	trim((string) ($data['name'] ?? '')),
 	trim((string) ($data['email'] ?? '')),
@@ -78,4 +79,13 @@ choosology_signup_json(choosology_signup_create_account(
 	(string) ($data['pass2'] ?? ''),
 	!empty($data['welcome_email']),
 	!empty($data['newsletter'])
-));
+);
+if (!empty($result['ok'])) {
+	/* An older form without the checkbox keeps the draft. */
+	$keepDraft = !array_key_exists('keep_draft', $data) || !empty($data['keep_draft']);
+	$draftId = choosology_try_draft_keep_after_signup($db, (string) $result['name'], $keepDraft);
+	if ($draftId > 0) {
+		$result['draft_id'] = $draftId;
+	}
+}
+choosology_signup_json($result);

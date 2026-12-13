@@ -1,7 +1,8 @@
 <?php
 /**
  * Anonymous "Try it yourself" draft.
- * Lives in the PHP session only. Never inserts or updates advs / advscreens.
+ * Lives in the PHP session only and never writes to the database
+ * (lib/try-draft-save.php keeps it as an experiment at signup).
  *
  * The screen ceiling matches the visual editor: eight outgoing choices is the
  * most one screen can have (choice1..choice8, and createChild refuses an
@@ -15,7 +16,7 @@ function choosology_try_screen_cap(): int
 
 function choosology_try_account_message(): string
 {
-	return 'This draft stays in this browser session and is not saved to the lab. Create an account (Apply for lab access) to keep an experiment.';
+	return 'This draft stays in this browser session and is not saved to the lab until you create an account (Apply for lab access) in this browser. Signing up keeps it as a private experiment.';
 }
 
 function choosology_try_cap_message(): string

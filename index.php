@@ -81,7 +81,7 @@
     <script src="https://cdn.jsdelivr.net/npm/konva@10.3.0/konva.min.js" crossorigin="anonymous"></script>
     <script src="scripts/sammy.js"></script>
     
-    <script src='scripts/index.js?v=age1'></script>
+    <script src='scripts/index.js?v=trysave1'></script>
     <script src='scripts/messages.js?v=clic4'></script>
     <script src='scripts/clipboard.js?v=clip8'></script>
     <script src='scripts/office.js?v=admin1'></script>
@@ -300,6 +300,11 @@ $liteBtnDismissed = choosology_lite_btn_dismissed();
 			<label class="signup-check">
 				<input type="checkbox" id="signup-welcome" name="welcome_email" checked>
 				<span>Send a single confirmation to this address.</span>
+			</label>
+
+			<label class="signup-check" id="signup-keep-draft-row" hidden>
+				<input type="checkbox" id="signup-keep-draft" name="keep_draft" checked>
+				<span>Keep my try-out draft as a private experiment.</span>
 			</label>
 
 			<label class="signup-check">

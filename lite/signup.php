@@ -6,6 +6,7 @@
 require_once __DIR__ . '/_bootstrap.php';
 choosology_lite_bootstrap();
 require_once dirname(__DIR__) . '/lib/signup-helpers.php';
+require_once dirname(__DIR__) . '/lib/try-draft-save.php';
 
 global $db;
 
@@ -50,7 +51,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 			);
 			if (!empty($result['ok'])) {
 				choosology_ui_save_preference($db, 'lite');
-				header('Location: ' . choosology_lite_url('index.php'));
+				$keepDraft = !empty($form['keep_draft']) || empty($form['draft_offered']);
+				$draftId = choosology_try_draft_keep_after_signup($db, (string) $result['name'], $keepDraft);
+				$landing = $draftId > 0
+					? choosology_lite_url('view.php?id=' . $draftId)
+					: choosology_lite_url('index.php');
+				header('Location: ' . $landing);
 				exit;
 			}
 			$error = (string) ($result['error'] ?? 'Application rejected.');
@@ -67,6 +73,7 @@ $_SESSION['signup_challenge'] = array(
 );
 $prompt = 'What is ' . $a . ' + ' . $b . '?';
 $nonce = (string) $_SESSION['signup_challenge']['nonce'];
+$hasDraft = choosology_try_session_draft_with_work() !== null;
 
 choosology_lite_header(array('title' => 'Lab application', 'active' => 'login'));
 ?>
@@ -92,6 +99,10 @@ choosology_lite_header(array('title' => 'Lab application', 'active' => 'login'))
 			<label for="lab_fax">Lab fax</label>
 			<input type="text" id="lab_fax" name="lab_fax" tabindex="-1" autocomplete="off">
 		</div>
+		<?php if ($hasDraft) { ?>
+		<input type="hidden" name="draft_offered" value="1">
+		<label><input type="checkbox" name="keep_draft" value="1" checked> Keep my try-out draft as a private experiment.</label>
+		<?php } ?>
 		<p><button type="submit" class="lite-btn">File application</button></p>
 	</form>
 	<p class="lite-muted"><a href="<?php echo htmlspecialchars(choosology_lite_url('login.php'), ENT_QUOTES, 'UTF-8'); ?>">Back to sign in</a></p>
