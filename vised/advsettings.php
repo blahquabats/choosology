@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/../connect.php';
 require_once __DIR__ . '/../auxfuncs.php';
+require_once __DIR__ . '/../lib/structure-templates.php';
 
 $advidRaw = isset($_GET['advid']) ? trim((string) $_GET['advid']) : '';
 if ($advidRaw === '' || !ctype_digit($advidRaw)) {
@@ -65,6 +66,8 @@ if (!in_array($digestNotify, array('off', 'daily', 'weekly'), true)) {
 	$digestNotify = 'off';
 }
 
+$structureLocked = count($screens) > 1;
+
 $iconPreviewUrl = ($picVal !== '' && ctype_digit($picVal)) ? getPicUrl((int) $picVal, true) : '';
 $bgPreviewUrl = $bgpicVal > 0 ? getPicUrl($bgpicVal, true) : '';
 ?>
@@ -108,6 +111,20 @@ $bgPreviewUrl = $bgpicVal > 0 ? getPicUrl($bgpicVal, true) : '';
 						echo "<option value=\"{$sid}\"{$sel}>#{$sid} — {$sname}</option>";
 					} ?>
 				</select>
+
+				<label class="advsettings-label" for="as_structure">Starting structure</label>
+				<div class="adv-structure-row">
+					<select id="as_structure" class="advsettings-input"<?php echo $structureLocked ? ' disabled' : ''; ?>>
+						<option value="">Choose…</option>
+						<?php foreach (choosology_structure_options() as $skey => $slabel) {
+							echo '<option value="' . htmlspecialchars($skey, ENT_QUOTES, 'UTF-8') . '">' . htmlspecialchars($slabel, ENT_QUOTES, 'UTF-8') . '</option>';
+						} ?>
+					</select>
+					<button type="button" class="adv-structure-apply" id="as_structure_apply"<?php echo $structureLocked ? ' disabled' : ''; ?>>Add</button>
+				</div>
+				<p class="adv-hint" id="as_structure_hint" data-locked-text="Only available while the experiment has one screen."><?php echo $structureLocked
+					? 'Only available while the experiment has one screen.'
+					: 'Adds blank screens and choices after your starting screen. Its text stays as it is.'; ?></p>
 			</div>
 		</div>
 	</div>
@@ -1122,6 +1139,58 @@ $bgPreviewUrl = $bgpicVal > 0 ? getPicUrl($bgpicVal, true) : '';
 		});
 
 		loadFromHidden();
+	})();
+
+	(function () {
+		var $sel = $("#as_structure");
+		var $btn = $("#as_structure_apply");
+		var $hint = $("#as_structure_hint");
+		function lock() {
+			$sel.prop("disabled", true);
+			$btn.prop("disabled", true);
+			$hint.text($hint.attr("data-locked-text"));
+		}
+		/* Screens added on the canvas but not saved yet also count. */
+		function canvasScreenCount() {
+			if (typeof boxgroups === "undefined" || !boxgroups) return 0;
+			var n = 0;
+			for (var k in boxgroups) {
+				if (Object.prototype.hasOwnProperty.call(boxgroups, k) && boxgroups[k] && !boxgroups[k].deleted) n++;
+			}
+			return n;
+		}
+		if (canvasScreenCount() > 1) lock();
+		$btn.on("click", function () {
+			var key = String($sel.val() || "");
+			if (!key) {
+				if (typeof showAlert === "function") showAlert("Choose a starting structure first.", "error");
+				return;
+			}
+			$btn.prop("disabled", true);
+			$.ajax({
+				type: "POST",
+				url: choosologyUrlSafe("ajax/applystructure.php"),
+				contentType: "application/json; charset=utf-8",
+				dataType: "json",
+				data: JSON.stringify({ advid: parseInt($("#as_advid").val(), 10) || 0, structure: key })
+			}).done(function (res) {
+				if (res && res.ok) {
+					lock();
+					if (typeof showAlert === "function") {
+						showAlert("Added " + res.added + " blank screens with " + res.endings + " endings.", "success");
+					}
+					if (typeof loadAdv === "function" && typeof advid !== "undefined") {
+						loadAdv(String(advid));
+					}
+					return;
+				}
+				$btn.prop("disabled", false);
+				if (typeof showAlert === "function") showAlert((res && res.error) ? res.error : "Could not add the structure.", "error");
+			}).fail(function () {
+				$btn.prop("disabled", false);
+				if (typeof showAlert === "function") showAlert("Could not add the structure.", "error");
+			});
+		});
 	})();
 
 	$("#as_save").on("click", function () {

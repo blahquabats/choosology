@@ -2449,6 +2449,43 @@ body.adv-picmodal-open
     max-width: 7rem;
 }
 
+.advsettings-dialog .adv-structure-row
+{
+    display: flex;
+    gap: 0.5rem;
+    align-items: stretch;
+}
+
+.advsettings-dialog .adv-structure-row select.advsettings-input
+{
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.advsettings-dialog .adv-structure-apply
+{
+    flex: 0 0 auto;
+    padding: 0.4rem 0.9rem;
+    border: 1px solid #98a6b8;
+    border-radius: 4px;
+    background: #eef2f6;
+    color: #0d2137;
+    font: inherit;
+    cursor: pointer;
+}
+
+.advsettings-dialog .adv-structure-apply:hover:not(:disabled)
+{
+    background: #dde5ee;
+}
+
+.advsettings-dialog .adv-structure-row select:disabled,
+.advsettings-dialog .adv-structure-apply:disabled
+{
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
 .advsettings-input,
 .advsettings-textarea
 {

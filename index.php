@@ -50,7 +50,7 @@
     <script src="scripts/lite-route.js?v=1"></script>
     <title>Choosology</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jquery-ui@1.10.4/themes/base/jquery-ui.css" />
-    <link rel="stylesheet" href="style/choosology.css?v=ratingcount1" />
+    <link rel="stylesheet" href="style/choosology.css?v=structure1" />
     <link rel="stylesheet" href="style/jquery.minicolors.css" />
     <script src="scripts/jquery.js"></script>
     <script>
