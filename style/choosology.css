@@ -5252,6 +5252,51 @@ ui-tabs: The outer container of the tabs. This element will additionally have a 
       box-shadow: none;
   }
 
+  /* Starting-structure picker in the graph editor toolbar. */
+  .vised-toolbar .vised-structure
+  {
+      display: inline-flex;
+      align-items: stretch;
+      gap: 6px;
+  }
+
+  .vised-toolbar .vised-structure-select
+  {
+      padding: 6px 8px;
+      border: 2px solid #14532d;
+      border-radius: 9px;
+      background: #f6fffa;
+      color: #14532d;
+      font-family: Consolas, "Courier New", Courier, monospace;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+  }
+
+  .vised-toolbar .vised-structure.is-locked .vised-structure-select
+  {
+      opacity: 0.45;
+      cursor: default;
+  }
+
+  .vised-toolbar .vised-structure-add::before
+  {
+      content: "+";
+      letter-spacing: 0;
+  }
+
+  .vised-toolbar .vised-settings-button.vised-structure-add.is-disabled,
+  .vised-toolbar .vised-settings-button.vised-structure-add.is-disabled:hover
+  {
+      opacity: 0.45;
+      cursor: default;
+      transform: none;
+      border-color: #14532d;
+      background: linear-gradient(165deg, #1f7a45 0%, #14532d 100%);
+      box-shadow: none;
+  }
+
   #vised_try_preview::before,
   #vised_try_save::before
   {
@@ -11109,4 +11154,13 @@ label.restricted-check input
 .ending-panel-more
 {
     text-align: center;
+}
+
+/* Experiment Settings: a single checkbox option on its own line. */
+.advsettings-check
+{
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
 }

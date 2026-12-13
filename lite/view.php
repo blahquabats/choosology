@@ -194,8 +194,15 @@ choosology_lite_guide_panel('view', $guideNext);
 			<?php echo $text; ?>
 		</div>
 
-		<?php $isTerminal = ($isEnding && $choices === array()); ?>
-		<details class="lite-choices-reveal lite-read-choices<?php echo $isTerminal ? ' lite-choices-reveal--ending' : ''; ?>">
+		<?php
+		$isTerminal = ($isEnding && $choices === array());
+		if (!function_exists('choosology_choice_blind_on')) {
+			require_once dirname(__DIR__) . '/lib/choice-blind.php';
+		}
+		/* The author can turn the choice blind off; the panel then starts open. */
+		$blindOn = empty($tryMode) ? choosology_choice_blind_on($adv) : true;
+		?>
+		<details class="lite-choices-reveal lite-read-choices<?php echo $isTerminal ? ' lite-choices-reveal--ending' : ''; ?><?php echo $blindOn ? '' : ' lite-choices-reveal--open'; ?>"<?php echo $blindOn ? '' : ' open'; ?>>
 			<summary class="lite-choices-summary lite-read-summary">
 				<span class="lite-choices-summary-label">Click to reveal choices</span>
 				<span class="lite-choices-summary-cue" aria-hidden="true">&#9662;</span>

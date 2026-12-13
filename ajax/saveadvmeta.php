@@ -195,6 +195,11 @@ $linkstyleMerged = choosology_style_set_font_family(htmlspecialchars_decode($lin
 $textstyleEsc = mysqli_real_escape_string($db, $textstyleMerged);
 $linkstyleEsc = mysqli_real_escape_string($db, $linkstyleMerged);
 
+require_once __DIR__ . '/../lib/choice-blind.php';
+choosology_choice_blind_ensure_schema($db);
+/* Missing from an older form: keep the blind on. */
+$choiceBlind = array_key_exists('choice_blind', $data) ? (empty($data['choice_blind']) ? 0 : 1) : 1;
+
 $digestNotify = isset($data['digest_notify']) ? strtolower(trim((string) $data['digest_notify'])) : 'off';
 if (!in_array($digestNotify, array('off', 'daily', 'weekly'), true)) {
 	$digestNotify = 'off';
@@ -241,6 +246,7 @@ $q = "UPDATE advs SET
 	textstyle = '$textstyleEsc',
 	linkstyle = '$linkstyleEsc',
 	digest_notify = '$digestEsc',
+	choice_blind = '$choiceBlind',
 	edited = NOW()
 	$publishedSet
 	WHERE id = '$escAdvid' AND user = '$escUser' LIMIT 1";

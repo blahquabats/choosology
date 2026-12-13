@@ -818,9 +818,57 @@
         return { screens: screens, words: words };
     }
 
+    /* The toolbar's starting-structure picker works only while there is one screen. */
+    function visedRefreshStructurePicker(st) {
+        var $wrap = $("#vised_structure");
+        if (!$wrap.length) return;
+        var locked = st.screens !== 1;
+        var chosen = String($("#vised_structure_select").val() || "") !== "";
+        $("#vised_structure_select").prop("disabled", locked);
+        $wrap.toggleClass("is-locked", locked);
+        $("#vised_structure_add")
+            .toggleClass("is-disabled", locked || !chosen)
+            .attr("aria-disabled", (locked || !chosen) ? "true" : "false");
+        $wrap.attr("title", locked
+            ? "Starting structures can only be added while the experiment has one screen."
+            : "Adds blank screens and choices after the starting screen. Its text stays as it is.");
+    }
+
+    function visedApplyStructure() {
+        var key = String($("#vised_structure_select").val() || "");
+        var $btn = $("#vised_structure_add");
+        if (!key || $btn.hasClass("is-disabled")) return;
+        $btn.addClass("is-disabled").attr("aria-disabled", "true");
+        $("#visedloader").show();
+        $.ajax({
+            type: "POST",
+            url: choosologyUrl("ajax/applystructure.php"),
+            contentType: "application/json; charset=utf-8",
+            dataType: "json",
+            data: JSON.stringify({ advid: parseInt(advid, 10) || 0, structure: key })
+        }).done(function (res) {
+            if (res && res.ok) {
+                $("#vised_structure_select").val("");
+                if (typeof showAlert === "function") {
+                    showAlert("Added " + res.added + " blank screens with " + res.endings + " endings.", "success");
+                }
+                loadAdv(advid);
+                return;
+            }
+            $("#visedloader").hide();
+            if (typeof showAlert === "function") showAlert((res && res.error) ? res.error : "Could not add the structure.", "error");
+            visedRefreshStats();
+        }).fail(function () {
+            $("#visedloader").hide();
+            if (typeof showAlert === "function") showAlert("Could not add the structure.", "error");
+            visedRefreshStats();
+        });
+    }
+
     function visedRefreshStats() {
         if (typeof statusStatsText === "undefined" || !statusStatsText) return;
         var st = visedGraphStats();
+        visedRefreshStructurePicker(st);
         statusStatsText.text(st.screens + (st.screens === 1 ? " screen" : " screens")
             + " \u00b7 " + st.words.toLocaleString() + (st.words === 1 ? " word" : " words"));
         layoutStatusPill();
@@ -1908,6 +1956,10 @@ function drawPath(box1, box2)
     loadAdv(advid);
 
     visedRefreshUndo();
+    $(document).off("change.visedstructure").on("change.visedstructure", "#vised_structure_select", function () {
+        visedRefreshStats();
+    });
+    $(document).off("click.visedstructure").on("click.visedstructure", "#vised_structure_add", visedApplyStructure);
     $(document).off("click.visedundo").on("click.visedundo", "#vised_undo", function () {
         if (!visedUndo() && typeof showAlert === "function") {
             showAlert("Nothing to undo.", "warning");

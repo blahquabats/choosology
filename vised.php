@@ -2,6 +2,7 @@
 require_once("connect.php");
 require_once("auxfuncs.php");
 require_once __DIR__ . "/lib/try-draft.php";
+require_once __DIR__ . "/lib/structure-templates.php";
 
 $tryMode = isset($_GET['try']) && (string) $_GET['try'] === '1';
 if ($tryMode) {
@@ -31,6 +32,15 @@ if ($tryMode) {
 <?php } else { ?>
 	<span class='fakebutton vised-settings-button' id='vised_opensettings'>Experiment settings…</span>
 	<span class='fakebutton vised-settings-button vised-undo-button is-disabled' id='vised_undo' role='button' tabindex='0' aria-disabled='true'>Undo</span>
+	<span class='vised-structure' id='vised_structure' title='Adds blank screens and choices after the starting screen. Its text stays as it is. Only while the experiment has one screen.'>
+		<select id='vised_structure_select' class='vised-structure-select' aria-label='Starting structure'>
+			<option value=''>Starting structure…</option>
+<?php foreach (choosology_structure_options() as $skey => $slabel) { ?>
+			<option value='<?php echo htmlspecialchars($skey, ENT_QUOTES, 'UTF-8'); ?>'><?php echo htmlspecialchars($slabel, ENT_QUOTES, 'UTF-8'); ?></option>
+<?php } ?>
+		</select>
+		<span class='fakebutton vised-settings-button vised-structure-add is-disabled' id='vised_structure_add' role='button' tabindex='0' aria-disabled='true'>Add</span>
+	</span>
 <?php } ?>
 </div>
 <div id='visedcontainer' class='intabs'>
@@ -52,5 +62,5 @@ window.choosologyTryDraft = <?php echo $tryMode ? 'true' : 'false'; ?>;
     <script src='vised/config.js?v=choicelabel1'></script>
     <script src='vised/setup.js?v=grid1'></script>
     <script src='scripts/screen-autosave.js?v=1'></script>
-    <script src='vised/vised.js?v=stats3'></script>
+    <script src='vised/vised.js?v=structbar1'></script>
 

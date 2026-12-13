@@ -1220,3 +1220,9 @@ a.login-signup-link {
 .story-picks-by {
 	color: var(--lite-muted);
 }
+
+/* Story with the choice blind turned off: open from the start, no reveal animation. */
+.lite-choices-reveal--open .lite-choices-body,
+.lite-choices-reveal--open .lite-ending {
+	animation: none !important;
+}

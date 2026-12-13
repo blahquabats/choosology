@@ -271,6 +271,15 @@ function resetChoiceReveal($box)
     $cover.attr("aria-expanded", "false");
     $meat.attr("aria-hidden", "true");
     $meat.find(".commentsdiv").addClass("hidecomments");
+    /* Blind turned off for this story: show the new screen's choices at once. */
+    if (choicesUnblinded($box)) {
+        revealChoices($box, { animate: false, flair: false, force: true });
+    }
+}
+
+function choicesUnblinded($box)
+{
+    return String($box.find(".choices").first().attr("data-blind")) === "0";
 }
 
 function triggerEndingFlair($box, $choices)
@@ -382,6 +391,9 @@ function bindChoiceReveal($box)
 
 silenceBrokenImages(".advcanvas");
 bindChoiceReveal($(".choicecontainer"));
+if (choicesUnblinded($(".choicecontainer"))) {
+    revealChoices($(".choicecontainer"), { animate: false, flair: false, force: true });
+}
 initTheaterMode();
 
 /**

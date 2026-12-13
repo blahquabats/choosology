@@ -14,7 +14,8 @@ describe("Click-to-reveal choices and ending flair", () => {
     expect(src).toContain("Click to reveal choices");
     expect(src).toContain("is-collapsed");
     expect(src).toMatch(/<button[^>]+class=['"]choicecover['"]/);
-    expect(src).toContain("aria-expanded='false'");
+    expect(src).toContain("aria-expanded='$coverExpanded'");
+    expect(src).toContain("data-blind='$choicesBlindAttr'");
     expect(src).toContain("aria-controls='choicemeat'");
   });
 
@@ -159,5 +160,18 @@ describe("Click-to-reveal choices and ending flair", () => {
     );
     expect(litePhp).not.toContain("You have reached an end");
     expect(litePhp).not.toContain("Terminal outcome");
+  });
+
+  test("A story with the blind turned off shows its choices at once (Classic + Lite)", () => {
+    const js = fs.readFileSync(path.join(__dirname, "../../scripts/view.js"), "utf8");
+    const view = fs.readFileSync(path.join(__dirname, "../../view.php"), "utf8");
+    const lite = fs.readFileSync(path.join(__dirname, "../../lite/view.php"), "utf8");
+    const reset = js.slice(js.indexOf("function resetChoiceReveal"), js.indexOf("function triggerEndingFlair"));
+    expect(reset).toContain("choicesUnblinded($box)");
+    expect(reset).toContain("force: true");
+    expect(view).toContain("choosology_choice_blind_on($adv)");
+    expect(view).toContain("$blindOn ? 'is-collapsed' : 'is-revealed'");
+    expect(lite).toContain("choosology_choice_blind_on($adv)");
+    expect(lite).toContain("lite-choices-reveal--open");
   });
 });

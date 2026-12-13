@@ -23,6 +23,7 @@ try to be self-sufficient? (migrate to mobile easily)
 require_once("connect.php");
 require_once("auxfuncs.php");
 require_once __DIR__ . '/lib/play-surface.php';
+require_once __DIR__ . '/lib/choice-blind.php';
 
 function getAdvInfo($id)
 {
@@ -192,6 +193,11 @@ if ($choices === '') {
 }
 
 $offset = "top: -".$adv['borderwidth']."px; left: -".$adv['borderwidth']."px";
+/* The author can turn the choice blind off (Experiment Settings); choices then show at once. */
+$blindOn = empty($tryMode) ? choosology_choice_blind_on($adv) : true;
+$choicesState = $blindOn ? 'is-collapsed' : 'is-revealed';
+$choicesBlindAttr = $blindOn ? '1' : '0';
+$coverExpanded = $blindOn ? 'false' : 'true';
 //$choices = "hey look choices";
 $text = choosology_omit_unreachable_pic_images(
 	htmlspecialchars_decode(htmlspecialchars_decode((string) ($screen['text'] ?? '')))
@@ -253,12 +259,12 @@ $text.
 "<br/>&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;</div></span>
 
     <div class='choicecontainer'>
-        <div class='choices adv-play-choices is-collapsed' style='$box;$border;'>
-            <button type='button' class='choicecover' aria-expanded='false' aria-controls='choicemeat'>
+        <div class='choices adv-play-choices $choicesState' data-blind='$choicesBlindAttr' style='$box;$border;'>
+            <button type='button' class='choicecover' aria-expanded='$coverExpanded' aria-controls='choicemeat'>
                 <span class='choicecover-label'>Click to reveal choices</span>
                 <span class='choicecover-cue' aria-hidden='true'>&#9662;</span>
             </button>
-        <div id='choicemeat' class='choicemeat' aria-hidden='true'>
+        <div id='choicemeat' class='choicemeat' aria-hidden='" . ($blindOn ? 'true' : 'false') . "'>
         $choices
         </div>
         </div>
@@ -273,7 +279,7 @@ $text.
 
 <button type='button' class='theater-exit' id='theater_exit' hidden title='Return to normal view'>Exit theater</button>
 
-    <script src='scripts/view.js?v=ending1'></script>
+    <script src='scripts/view.js?v=blind1'></script>
 ";
 //<div style='$choicestyling;$box;$border' class='commentsholder'>See comments...</div>
 //    <script src='jquery.js'></script>
