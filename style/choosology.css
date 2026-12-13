@@ -10988,3 +10988,60 @@ label.restricted-check input
     white-space: nowrap;
     opacity: 0.75;
 }
+
+/* "That experiment isn't available" in the Classic view window (lib/story-unavailable.php). */
+.story-unavailable
+{
+    max-width: 34rem;
+    margin: 3rem auto;
+    padding: 1.4rem 1.6rem 1.2rem;
+    border: 2px solid #8a6d3b;
+    border-radius: 10px;
+    background: #fff8dc;
+    color: #2b2b3a;
+    font-size: 0.95rem;
+    line-height: 1.45;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+}
+
+.story-unavailable-pill
+{
+    display: inline-block;
+    margin: 0 0 0.6rem;
+    padding: 2px 8px;
+    border: 1px solid #8a6d3b;
+    border-radius: 999px;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    color: #6b4f1d;
+}
+
+.story-unavailable-title
+{
+    margin: 0 0 0.5rem;
+    font-size: 1.25rem;
+}
+
+.story-unavailable p
+{
+    margin: 0.45rem 0;
+}
+
+.story-unavailable-list
+{
+    margin: 0.3rem 0 0.6rem 1.2rem;
+    padding: 0;
+}
+
+.story-unavailable-list li
+{
+    margin: 0.2rem 0;
+}
+
+.story-unavailable-by
+{
+    color: #5b5b6b;
+    font-size: 0.85em;
+}

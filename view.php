@@ -56,15 +56,31 @@ if ($tryMode) {
 	}
 	$screen = $draft['screens'][$sid];
 } else {
-$id = $_GET['id'] ?? '';
-if ($id === '' || !is_numeric($id)) {
-	die("No adventure found!");
-}
-$adv = getAdvInfo($id);
 require_once __DIR__ . '/lib/adventure-review-helpers.php';
 require_once __DIR__ . '/lib/share-helpers.php';
+require_once __DIR__ . '/lib/story-unavailable.php';
+
+/* Malformed, unknown, removed or not-yours links all get the same notice. */
+function choosology_classic_story_unavailable(int $id): void
+{
+	global $db;
+	echo choosology_story_unavailable_html(
+		'classic',
+		choosology_story_unavailable_suggestions($db, $id),
+		!empty($_SESSION['user'])
+	);
+	exit;
+}
+
+$idRaw = trim((string) ($_GET['id'] ?? ''));
+if ($idRaw === '' || !ctype_digit($idRaw) || (int) $idRaw < 1) {
+	choosology_classic_story_unavailable(0);
+}
+$id = (string) (int) $idRaw;
+$advRows = runquery_assoc("SELECT * FROM advs WHERE id = '" . (int) $id . "' LIMIT 1");
+$adv = is_array($advRows) && isset($advRows[0]) ? $advRows[0] : null;
 if (!is_array($adv) || !choosology_adventure_can_view($adv, (string) ($_SESSION['user'] ?? ''))) {
-	die("No adventure found!");
+	choosology_classic_story_unavailable((int) $id);
 }
 if (choosology_story_is_shareable($adv)) {
 	$choosologyShareHtml = choosology_share_button_html((int) $id, trim(decode((string) ($adv['title'] ?? ''), 1)), 'choice view-sidebar-action view-share');
@@ -82,13 +98,28 @@ if (!empty($_SESSION['user']) && (string) $_SESSION['user'] === (string) ($adv['
 	}
 }
 
-if (!empty($_GET['screen'])) {
-	$sid = $_GET['screen'];
-} else {
-	$sid = $adv['begin'];
+/* A screen that is not part of this story (or was deleted) falls back to the start. */
+$screen = null;
+$sid = '';
+$screenParam = trim((string) ($_GET['screen'] ?? ''));
+if ($screenParam !== '' && ctype_digit($screenParam)) {
+	$rows = runquery_assoc("SELECT * FROM advscreens WHERE id = '" . (int) $screenParam . "' AND advused = '" . (int) $id . "' AND IFNULL(deleted,0) NOT IN (1, '1') LIMIT 1");
+	if (is_array($rows) && isset($rows[0])) {
+		$screen = $rows[0];
+		$sid = (string) (int) $screenParam;
+	}
 }
-if (!$sid) die ("Can't find page information!");
-$screen = getScreenInfo($sid);
+if ($screen === null) {
+	$sid = (string) (int) ($adv['begin'] ?? 0);
+	$rows = (int) $sid > 0
+		? runquery_assoc("SELECT * FROM advscreens WHERE id = '" . (int) $sid . "' AND advused = '" . (int) $id . "' LIMIT 1")
+		: false;
+	if (!is_array($rows) || !isset($rows[0])) {
+		choosology_classic_story_unavailable((int) $id);
+	}
+	$screen = $rows[0];
+	unset($_GET['screen']);
+}
 }
 
 /* Count a play start once per adventure per PHP session (initial load / begin screen). */

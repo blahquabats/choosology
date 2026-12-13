@@ -24,55 +24,50 @@ if ($tryMode) {
 	$from = isset($_GET['from']) ? (string) $_GET['from'] : '';
 	$sessionUser = '';
 } else {
-$id = isset($_GET['id']) ? (int) $_GET['id'] : 0;
-if ($id < 1) {
+require_once dirname(__DIR__) . '/lib/adventure-review-helpers.php';
+require_once dirname(__DIR__) . '/lib/story-unavailable.php';
+$sessionUser = (string) ($_SESSION['user'] ?? '');
+
+/* Malformed, unknown, removed or not-yours links all get the same notice (and a 404). */
+$liteUnavailable = function (int $id) use ($db, $sessionUser): void {
 	http_response_code(404);
-	choosology_lite_header(array('title' => 'Not found', 'active' => 'browse'));
-	echo '<fieldset class="lite-panel"><legend>Error</legend><p>No experiment specified.</p>';
-	echo '<p><a href="' . htmlspecialchars(choosology_lite_url('browse.php'), ENT_QUOTES, 'UTF-8') . '">Back to Browse</a></p></fieldset>';
+	choosology_lite_header(array('title' => 'Not available', 'active' => 'browse'));
+	echo choosology_story_unavailable_html('lite', choosology_story_unavailable_suggestions($db, $id), $sessionUser !== '');
 	choosology_lite_footer();
 	exit;
+};
+
+$idRaw = trim((string) ($_GET['id'] ?? ''));
+if ($idRaw === '' || !ctype_digit($idRaw) || (int) $idRaw < 1) {
+	$liteUnavailable(0);
 }
+$id = (int) $idRaw;
 
 $advRows = runquery_assoc("SELECT * FROM advs WHERE id = '$id' LIMIT 1");
 $adv = is_array($advRows) && $advRows ? $advRows[0] : null;
-if (!$adv) {
-	http_response_code(404);
-	choosology_lite_header(array('title' => 'Not found', 'active' => 'browse'));
-	echo '<fieldset class="lite-panel"><legend>Error</legend><p>Experiment not found.</p></fieldset>';
-	choosology_lite_footer();
-	exit;
-}
-
-require_once dirname(__DIR__) . '/lib/adventure-review-helpers.php';
-$sessionUser = (string) ($_SESSION['user'] ?? '');
-$canView = choosology_adventure_can_view($adv, $sessionUser);
-if (!$canView) {
-	http_response_code(403);
-	choosology_lite_header(array('title' => 'Private', 'active' => 'browse'));
-	echo '<fieldset class="lite-panel"><legend>Private experiment</legend>';
-	echo '<p>This experiment is not public. Sign in as the owner, or open it in Classic if you have access.</p>';
-	echo '</fieldset>';
-	choosology_lite_footer();
-	exit;
+if (!$adv || !choosology_adventure_can_view($adv, $sessionUser)) {
+	$liteUnavailable($id);
 }
 
 $begin = (int) ($adv['begin'] ?? 0);
-$sid = isset($_GET['screen']) ? (int) $_GET['screen'] : $begin;
-if ($sid < 1) {
-	$sid = $begin;
-}
 $from = isset($_GET['from']) ? (int) $_GET['from'] : 0;
 
-$screenRows = runquery_assoc("SELECT * FROM advscreens WHERE id = '$sid' LIMIT 1");
-$screen = is_array($screenRows) && $screenRows ? $screenRows[0] : null;
-if (!$screen || (string) ($screen['advused'] ?? '') !== (string) $id) {
-	http_response_code(404);
-	choosology_lite_header(array('title' => 'Screen missing', 'active' => 'browse'));
-	echo '<fieldset class="lite-panel"><legend>Error</legend><p>Screen not found in this experiment.</p>';
-	echo '<p><a href="' . htmlspecialchars(choosology_lite_url('view.php?id=' . $id), ENT_QUOTES, 'UTF-8') . '">Start over</a></p></fieldset>';
-	choosology_lite_footer();
-	exit;
+/* A screen that is not part of this story (or was deleted) falls back to the start. */
+$screen = null;
+$sid = isset($_GET['screen']) && ctype_digit((string) $_GET['screen']) ? (int) $_GET['screen'] : 0;
+if ($sid > 0) {
+	$screenRows = runquery_assoc("SELECT * FROM advscreens WHERE id = '$sid' AND advused = '$id' AND IFNULL(deleted,0) NOT IN (1, '1') LIMIT 1");
+	$screen = is_array($screenRows) && $screenRows ? $screenRows[0] : null;
+}
+if (!$screen) {
+	$sid = $begin;
+	$screenRows = $begin > 0 ? runquery_assoc("SELECT * FROM advscreens WHERE id = '$begin' AND advused = '$id' LIMIT 1") : false;
+	$screen = is_array($screenRows) && $screenRows ? $screenRows[0] : null;
+	if (!$screen) {
+		$liteUnavailable($id);
+	}
+	$from = 0;
+	unset($_GET['screen']);
 }
 
 /* Play start once per adv per session when on begin. */
