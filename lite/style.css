@@ -1212,3 +1212,7 @@ a.login-signup-link {
 	font-size: 0.9rem;
 	line-height: 1.5;
 }
+
+/* My Account */
+.lite-account-facts { margin: 0.25rem 0 0.5rem 1.25rem; padding: 0; }
+.lite-account-pic { max-width: 96px; max-height: 96px; border: 2px inset #c0c0c0; }

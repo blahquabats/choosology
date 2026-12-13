@@ -233,5 +233,4 @@ choosology_lite_guide_panel('view', $guideNext);
 </div>
 <script src="<?php echo htmlspecialchars(choosology_site_url('lite/play.js?v=choiceload1'), ENT_QUOTES, 'UTF-8'); ?>"></script>
 <?php
-choosology_lite_guide_form($guideNext);
 choosology_lite_footer();

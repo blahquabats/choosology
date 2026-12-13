@@ -75,5 +75,4 @@ choosology_lite_guide_panel('ledger', 'ledger.php' . ($page > 1 ? ('?page=' . $p
 </fieldset>
 <?php
 choosology_lite_date_format_form('ledger.php' . ($page > 1 ? ('?page=' . $page) : ''));
-choosology_lite_guide_form('ledger.php' . ($page > 1 ? ('?page=' . $page) : ''));
 choosology_lite_footer();
