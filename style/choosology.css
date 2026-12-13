@@ -11185,3 +11185,16 @@ label.restricted-check input
     gap: 6px;
     cursor: pointer;
 }
+
+/* Shape icons beside the shape label (lib/story-metrics.php). */
+.story-shape
+{
+    white-space: nowrap;
+}
+
+.story-shape-icon
+{
+    display: inline-block;
+    vertical-align: -3px;
+    margin-right: 3px;
+}

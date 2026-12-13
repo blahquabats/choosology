@@ -94,4 +94,29 @@ final class StoryMetricsTest extends TestCase
 		$this->assertSame('< 3 min · Wide', choosology_story_metrics_text(array('read_words_total' => 2000, 'read_words_play' => 400, 'read_endings' => 5)));
 		$this->assertSame('', choosology_story_metrics_text(array()));
 	}
+
+	public function testEachShapeHasAClassicAndAPixelIcon(): void
+	{
+		foreach (array('Linear', 'Branching', 'Wide', 'Sprawling', 'Looping') as $shape) {
+			$classic = choosology_story_shape_icon_svg($shape, 'classic');
+			$lite = choosology_story_shape_icon_svg($shape, 'lite');
+			$this->assertStringContainsString('aria-hidden="true"', $classic, $shape);
+			$this->assertStringContainsString('viewBox="0 0 24 24"', $classic, $shape);
+			$this->assertStringContainsString('viewBox="0 0 12 12"', $lite, $shape);
+			$this->assertStringContainsString('crispEdges', $lite, $shape);
+		}
+		$this->assertSame('', choosology_story_shape_icon_svg('Nonsense', 'classic'));
+		/* The looping icons have no arrowhead: a plain ring with three dots, and a rounded pixel ring. */
+		$this->assertStringNotContainsString('<path', choosology_story_shape_icon_svg('Looping', 'classic'));
+		$this->assertStringNotContainsString('M2 2', choosology_story_shape_icon_svg('Looping', 'lite'));
+	}
+
+	public function testHtmlKeepsTheShapeWordBesideTheIcon(): void
+	{
+		$adv = array('read_words_total' => 2000, 'read_words_play' => 400, 'read_endings' => 5);
+		$html = choosology_story_metrics_html($adv, 'lite');
+		$this->assertStringStartsWith('&lt; 3 min · <span class="story-shape"><svg', $html);
+		$this->assertStringEndsWith('</svg>Wide</span>', $html);
+		$this->assertSame('', choosology_story_metrics_html(array(), 'classic'));
+	}
 }

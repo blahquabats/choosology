@@ -1226,3 +1226,14 @@ a.login-signup-link {
 .lite-choices-reveal--open .lite-ending {
 	animation: none !important;
 }
+
+/* Pixel shape icons (lib/story-metrics.php). */
+.story-shape {
+	white-space: nowrap;
+}
+
+.story-shape-icon--pixel {
+	display: inline-block;
+	vertical-align: -1px;
+	margin-right: 3px;
+}

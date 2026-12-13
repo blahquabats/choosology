@@ -1186,3 +1186,15 @@ body.choosology-theater .theater-exit[hidden]
     }
 }
 
+
+.view-sidebar-readtime .story-shape
+{
+    white-space: nowrap;
+}
+
+.view-sidebar-readtime .story-shape-icon
+{
+    display: inline-block;
+    vertical-align: -3px;
+    margin-right: 3px;
+}

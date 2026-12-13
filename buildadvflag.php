@@ -40,8 +40,7 @@ function buildAdvFlag($id, $user, $mini = 0, $applyBrowseAdvTone = false, string
     if (!is_array($r) || !isset($r[0])) {
         return '';
     }
-    $readTime = choosology_story_metrics_text($r[0]);
-    $readTimeHtml = htmlspecialchars($readTime, ENT_QUOTES, 'UTF-8');
+    $readTimeHtml = choosology_story_metrics_html($r[0], 'classic');
     $r = $r[0];
     if (!function_exists('choosology_adventure_can_view')) {
         require_once __DIR__ . '/lib/adventure-review-helpers.php';

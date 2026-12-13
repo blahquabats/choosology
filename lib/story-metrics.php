@@ -281,3 +281,81 @@ function choosology_story_metrics_update(mysqli $db, int $advid): ?array
 		. ', read_measured_at = NOW() WHERE id = ' . (int) $advid . ' LIMIT 1');
 	return $m;
 }
+
+/**
+ * Small icon for a shape label, drawn in the text colour. Classic uses line
+ * and dot glyphs on a 24-unit grid (shown at 16px); Lite uses pixel art on a
+ * 12-pixel grid (shown at actual size). Each icon is a tiny map of the
+ * story: the start on the left, endings on the right. Decorative only: the
+ * shape word always follows it.
+ */
+function choosology_story_shape_icon_svg(string $shape, string $surface): string
+{
+	if ($surface === 'lite') {
+		$pixels = array(
+			'Linear' => 'M0 5h2v1h-2zM5 5h2v1h-2zM10 5h2v1h-2zM0 6h12v1h-12z',
+			'Branching' => 'M9 1h2v1h-2zM8 2h3v1h-3zM7 3h1v1h-1zM6 4h1v1h-1zM0 5h2v1h-2zM5 5h1v1h-1zM0 6h5v1h-5zM5 7h1v1h-1zM6 8h1v1h-1zM7 9h1v1h-1zM9 9h2v1h-2zM8 10h3v1h-3z',
+			'Wide' => 'M4 1h8v1h-8zM4 2h1v1h-1zM4 3h1v1h-1zM4 4h8v1h-8zM0 5h2v1h-2zM4 5h1v1h-1zM0 6h5v1h-5zM4 7h8v1h-8zM4 8h1v1h-1zM4 9h1v1h-1zM4 10h8v1h-8z',
+			'Sprawling' => 'M6 1h6v1h-6zM3 2h4v1h-4zM3 3h1v1h-1zM6 3h6v1h-6zM3 4h1v1h-1zM0 5h2v1h-2zM3 5h1v1h-1zM0 6h4v1h-4zM3 7h1v1h-1zM3 8h1v1h-1zM6 8h6v1h-6zM3 9h4v1h-4zM6 10h6v1h-6z',
+			'Looping' => 'M3 2h6v1h-6zM2 3h1v7h-1zM9 3h1v7h-1zM3 9h6v1h-6z',
+		);
+		if (!isset($pixels[$shape])) {
+			return '';
+		}
+		return '<svg class="story-shape-icon story-shape-icon--pixel" width="12" height="12" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><path d="' . $pixels[$shape] . '" fill="currentColor"/></svg>';
+	}
+
+	$glyphs = array(
+		'Linear' => array(array(array(3, 12, 21, 12)), array(array(3, 12), array(12, 12), array(21, 12))),
+		'Branching' => array(
+			array(array(3, 12, 11, 12), array(11, 12, 20, 5), array(11, 12, 20, 19)),
+			array(array(3, 12), array(20, 5), array(20, 19)),
+		),
+		'Wide' => array(
+			array(array(3, 12, 9, 12), array(9, 12, 20, 3), array(9, 12, 20, 9), array(9, 12, 20, 15), array(9, 12, 20, 21)),
+			array(array(3, 12), array(20, 3), array(20, 9), array(20, 15), array(20, 21)),
+		),
+		'Sprawling' => array(
+			array(array(2, 12, 10, 6), array(2, 12, 10, 18), array(10, 6, 21, 3), array(10, 6, 21, 9), array(10, 18, 21, 15), array(10, 18, 21, 21)),
+			array(array(2, 12), array(10, 6), array(10, 18), array(21, 3), array(21, 9), array(21, 15), array(21, 21)),
+		),
+		'Looping' => array(array(), array(array(12, 4), array(18.9, 16), array(5.1, 16))),
+	);
+	if (!isset($glyphs[$shape])) {
+		return '';
+	}
+	$svg = '<svg class="story-shape-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false">'
+		. '<g stroke="currentColor" stroke-width="2.1" stroke-linecap="round" fill="none">';
+	if ($shape === 'Looping') {
+		$svg .= '<circle cx="12" cy="12" r="8"/>';
+	}
+	foreach ($glyphs[$shape][0] as $l) {
+		$svg .= '<line x1="' . $l[0] . '" y1="' . $l[1] . '" x2="' . $l[2] . '" y2="' . $l[3] . '"/>';
+	}
+	$svg .= '</g><g fill="currentColor">';
+	foreach ($glyphs[$shape][1] as $d) {
+		$svg .= '<circle cx="' . $d[0] . '" cy="' . $d[1] . '" r="2.1"/>';
+	}
+	return $svg . '</g></svg>';
+}
+
+/**
+ * "< 3 min · [icon] Branching" as HTML for Classic ('classic') or Lite
+ * ('lite'), or '' if the story was never measured.
+ */
+function choosology_story_metrics_html(array $adv, string $surface): string
+{
+	$l = choosology_story_metrics_labels(
+		(int) ($adv['read_words_total'] ?? 0),
+		(int) ($adv['read_words_play'] ?? 0),
+		(int) ($adv['read_endings'] ?? 0)
+	);
+	if ($l['length'] === '') {
+		return '';
+	}
+	$esc = function (string $s): string {
+		return htmlspecialchars($s, ENT_QUOTES, 'UTF-8');
+	};
+	return $esc($l['length']) . ' · <span class="story-shape">'
+		. choosology_story_shape_icon_svg($l['shape'], $surface) . $esc($l['shape']) . '</span>';
+}
