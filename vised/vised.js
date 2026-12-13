@@ -701,11 +701,14 @@
     
     function deleteBox(box)
     {
-        var yn = confirm("Deleting this node will also remove all connections to other nodes! Continue? (Undo can bring it back.)");
-        if(!yn) return false;
-        
+        /* No confirmation: Undo brings the screen and its connections back. */
         var bn = box.name();
+        var deletedTitle = visedBoxTitle(bn);
         visedPushUndo(visedDeleteRecord(bn));
+        if (typeof showAlert === "function") {
+            var isMac = /Mac|iPhone|iPad/.test(navigator.platform || "");
+            showAlert("Deleted \u201c" + deletedTitle + "\u201d. Undo (" + (isMac ? "\u2318" : "Ctrl") + "+Z) brings it back.", "info");
+        }
         boxgroups[bn].deleted = 1;
         boxgroups[bn].opacity(.5);
         resetView();
