@@ -11,13 +11,14 @@
  * Only these numbers are stored (advs.read_*). The labels are worked out from
  * them when shown, so the thresholds below can change without re-measuring.
  *
- * Length, from P at CHOOSOLOGY_READ_WPM: Quick / Short / Medium / Long read.
+ * Length, from P at CHOOSOLOGY_READ_WPM: "< 3 min", "3–10 min", "10+ min".
  * Shape, from E and W / P (about how many playthroughs it takes to see
  * everything): Linear / Branching / Wide / Sprawling, or Looping for a story
  * with no reachable ending (then P is one pass through everything, P = W).
  *
  * Bands were set from the local library (Dec 2026, 188 listed stories): the
- * median playthrough is about 160 words, the 90th percentile about 680.
+ * median playthrough is about 160 words, the 90th percentile about 680, so
+ * anything under 3 minutes is one band: it is not worth splitting further.
  *
  * Schema: sql/story_metrics_setup.sql / choosology_story_metrics_ensure_schema().
  */
@@ -32,10 +33,9 @@ const CHOOSOLOGY_READ_WALK_STEPS = 200;
 function choosology_story_length_bands(): array
 {
 	return array(
-		'Quick read' => 1,
-		'Short read' => 3,
-		'Medium read' => 10,
-		'Long read' => PHP_INT_MAX,
+		'< 3 min' => 3,
+		'3–10 min' => 10,
+		'10+ min' => PHP_INT_MAX,
 	);
 }
 
@@ -214,7 +214,7 @@ function choosology_story_metrics_labels(int $wordsTotal, int $wordsPlay, int $e
 	return array('length' => $length, 'shape' => $shape, 'minutes' => $minutes);
 }
 
-/** "Short read · Branching" for an advs row, or '' if it was never measured. */
+/** "< 3 min · Branching" for an advs row, or '' if it was never measured. */
 function choosology_story_metrics_text(array $adv): string
 {
 	$l = choosology_story_metrics_labels(

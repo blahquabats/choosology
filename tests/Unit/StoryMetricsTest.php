@@ -28,7 +28,7 @@ final class StoryMetricsTest extends TestCase
 		$this->assertSame($m['words_total'], $m['words_play']);
 		$l = choosology_story_metrics_labels($m['words_total'], $m['words_play'], $m['endings']);
 		$this->assertSame('Linear', $l['shape']);
-		$this->assertSame('Short read', $l['length']); /* 504 words is about 2.2 minutes */
+		$this->assertSame('< 3 min', $l['length']); /* 504 words is about 2.2 minutes */
 	}
 
 	public function testBranchesCountReachableScreensOnlyAndIgnoreDeletedOnes(): void
@@ -84,13 +84,14 @@ final class StoryMetricsTest extends TestCase
 	public function testLabelsFollowTheBands(): void
 	{
 		$this->assertSame(array('length' => '', 'shape' => '', 'minutes' => 0.0), choosology_story_metrics_labels(0, 0, 0));
-		$this->assertSame('Quick read', choosology_story_metrics_labels(200, 100, 3)['length']);
-		$this->assertSame('Medium read', choosology_story_metrics_labels(5000, 1000, 3)['length']);
-		$this->assertSame('Long read', choosology_story_metrics_labels(9000, 3000, 3)['length']);
+		$this->assertSame('< 3 min', choosology_story_metrics_labels(200, 100, 3)['length']);
+		$this->assertSame('< 3 min', choosology_story_metrics_labels(1500, 600, 3)['length']);
+		$this->assertSame('3–10 min', choosology_story_metrics_labels(5000, 1000, 3)['length']);
+		$this->assertSame('10+ min', choosology_story_metrics_labels(9000, 3000, 3)['length']);
 		$this->assertSame('Branching', choosology_story_metrics_labels(200, 100, 3)['shape']);
 		$this->assertSame('Wide', choosology_story_metrics_labels(500, 100, 6)['shape']);
 		$this->assertSame('Sprawling', choosology_story_metrics_labels(900, 100, 12)['shape']);
-		$this->assertSame('Short read · Wide', choosology_story_metrics_text(array('read_words_total' => 2000, 'read_words_play' => 400, 'read_endings' => 5)));
+		$this->assertSame('< 3 min · Wide', choosology_story_metrics_text(array('read_words_total' => 2000, 'read_words_play' => 400, 'read_endings' => 5)));
 		$this->assertSame('', choosology_story_metrics_text(array()));
 	}
 }
