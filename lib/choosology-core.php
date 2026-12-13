@@ -84,6 +84,16 @@ function choosology_undo_connect_string_mutation(string $value): string
 }
 
 /**
+ * The editor puts a newline between block tags (</p>\n<p>). Play views run
+ * screen text through nl2br() for older plain-text screens, which would turn
+ * those into extra blank lines, so drop newlines that sit between two tags.
+ */
+function choosology_screen_html_trim_tag_newlines(string $html): string
+{
+	return (string) preg_replace('/>[ \t]*\r?\n[ \t\r\n]*</', '><', $html);
+}
+
+/**
  * Parse an urlencoded form body or query string into plain string fields.
  *
  * connect.php rewrites $_POST/$_GET with SQL and HTML escaping, which corrupts

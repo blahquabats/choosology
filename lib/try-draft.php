@@ -255,7 +255,8 @@ function choosology_try_save_screen(array $draft, string $id, string $name, stri
 	if ($name !== '') {
 		$draft['screens'][$id]['name'] = $name;
 	}
-	$draft['screens'][$id]['text'] = $text;
+	/* Same as choosology_screen_html_trim_tag_newlines(): no blank lines between editor paragraphs. */
+	$draft['screens'][$id]['text'] = (string) preg_replace('/>[ \t]*\r?\n[ \t\r\n]*</', '><', $text);
 	$draft['screens'][$id]['edited'] = date('Y-m-d H:i:s');
 	foreach ($choiceLabels as $slot => $label) {
 		$slot = (string) $slot;

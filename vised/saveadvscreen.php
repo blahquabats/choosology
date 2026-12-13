@@ -36,14 +36,19 @@ function addNew($name, $title)
     return $newid;
 }*/
 
+/* connect.php escapes $_POST (newlines become "\\n" and then a stray "n"),
+   so read what the editor sent from the raw body. */
+$rawBody = file_get_contents('php://input');
+$form = choosology_raw_form_fields($rawBody === false ? '' : $rawBody);
+
 $sid = isset($_POST['sid']) ? preg_replace('/\D/', '', (string) $_POST['sid']) : '';
 if ($sid === '') {
 	exit;
 }
-$content = choosology_undo_connect_string_mutation((string) ($_POST['content'] ?? ''));
+$content = choosology_screen_html_trim_tag_newlines((string) ($form['content'] ?? ''));
 $content = choosology_sanitize_screen_html_images($content);
 $content = mysqli_real_escape_string($db, $content);
-$screenlabel = choosology_undo_connect_string_mutation((string) ($_POST['screenlabel'] ?? ''));
+$screenlabel = (string) ($form['screenlabel'] ?? '');
 $screenlabel = trim(preg_replace('/\<br(\s*)?\/?\>/i', PHP_EOL, str_replace("\\n", "", $screenlabel)));
 $screenlabel = mysqli_real_escape_string($db, $screenlabel);
 
@@ -60,13 +65,13 @@ if ((string) ($screeninfo['user'] ?? '') !== (string) $user) {
 $q = "update advscreens set text = \"$content\", name = \"$screenlabel\" ";
 for ($c = 1; $c <= 8; $c++)
 {
-	if (empty($_POST['choice'.$c])) {
+	if (!isset($form['choice' . $c]) || $form['choice' . $c] === '') {
 		continue;
 	}
-	$choicetext = choosology_undo_connect_string_mutation((string) $_POST["choice$c"]);
+	$choicetext = (string) $form["choice$c"];
 	$choicetext = trim(preg_replace('/\<br(\s*)?\/?\>/i', PHP_EOL, str_replace("\\n", "", $choicetext)));
 	$choicetext = choosology_sanitize_screen_html_images($choicetext);
-	$cpid = mysqli_real_escape_string($db, choosology_undo_connect_string_mutation((string) ($_POST['choice'.$c.'id'] ?? '')));
+	$cpid = mysqli_real_escape_string($db, preg_replace('/\D/', '', (string) ($form['choice' . $c . 'id'] ?? '')));
 	$choice = mysqli_real_escape_string($db, html_entity_decode($choicetext . '|Q-D-|' . $cpid));
 	$q .= ", choice$c = \"$choice\"";
 }

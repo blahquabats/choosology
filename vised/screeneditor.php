@@ -124,10 +124,61 @@ font-size:small;
     
 }
 
-#savetime
+.screeneditor-savebar
 {
-    clear:left;
-    font-size: small;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    clear: left;
+}
+.screeneditor-savetime
+{
+    font-size: 11px;
+    color: #6b7280;
+}
+.screeneditor-savestatus
+{
+    font-size: 12px;
+    color: #4b5563;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+.screeneditor-savestatus:empty
+{
+    display: none;
+}
+.screeneditor-savestatus.is-saving::before
+{
+    content: '';
+    width: 12px;
+    height: 12px;
+    border: 2px solid rgba(75, 85, 99, 0.25);
+    border-top-color: #4b5563;
+    border-radius: 50%;
+    animation: screeneditor-spin 0.8s linear infinite;
+}
+.screeneditor-savestatus.is-dirty
+{
+    color: #6b7280;
+    font-style: italic;
+}
+.screeneditor-savestatus.is-saved
+{
+    color: #3f6b3f;
+}
+.screeneditor-savestatus.is-error
+{
+    color: #b42318;
+}
+@keyframes screeneditor-spin
+{
+    to { transform: rotate(360deg); }
+}
+@media (prefers-reduced-motion: reduce)
+{
+    .screeneditor-savestatus.is-saving::before { animation-duration: 2.4s; }
 }
 .choosology-imglib-overlay {
     position: fixed;
@@ -273,8 +324,9 @@ if ($connectionCount === 0) {
 }
 
 $savedLabel = choosology_last_saved_label($screen['edited'] ?? '');
-echo "<br/><div class='fakebutton fgreen' id = 'savescreen' >" . ($choosologyTryEditor ? "Update draft" : "Save") . "</div>
-<div id='savetime'>" . htmlspecialchars($savedLabel, ENT_QUOTES, 'UTF-8') . "</div>
+echo "<br/><div class='screeneditor-savebar'><div class='fakebutton fgreen' id = 'savescreen' >" . ($choosologyTryEditor ? "Update draft" : "Save") . "</div>
+<span id='savestatus' class='screeneditor-savestatus' role='status' aria-live='polite'></span>
+<span id='savetime' class='screeneditor-savetime'>" . htmlspecialchars($savedLabel, ENT_QUOTES, 'UTF-8') . "</span></div>
 
 
 <input type='hidden' id='screenid' value='$sid' />
@@ -303,7 +355,7 @@ function alertready()
 function updateSaveTime()
 {
     var nicedate = nicedatetime(new Date());
-    $("#savetime").html("Last Saved: "+nicedate);
+    $("#savetime").text("Last Saved: "+nicedate);
 }
 
 function choosologyUrlSafe(path) {
@@ -461,89 +513,255 @@ Promise.all([bodyPromise, choicePromise]).then(function () {
 });
 
 $(document).ready(function(){
-    $(".closewindow").on("click", function(){
-       closeScreenEditor("<?php echo $sid ?>"); 
+    var tryEditor = <?php echo $choosologyTryEditor ? 'true' : 'false'; ?>;
+    var isMac = /Mac|iPhone|iPad/.test(navigator.platform || "");
+    $("#savescreen").attr("title", "Save (" + (isMac ? "⌘" : "Ctrl") + "+S). Changes also save on their own a few seconds after you stop typing.");
+
+    var screenId = String($("#screenid").val());
+    var choiceTargets = {};
+    $(".choicetext").each(function () {
+        var cid = $(this).attr("id");
+        choiceTargets[cid] = $("#" + cid + "id").val();
     });
-    
-    $("#savescreen").on("click", function(){
-        var err = 0;
-        $(this).removeClass("fgreen");
-        var sid = $("#screenid").val();
-        var screenlabel = $("#screenlabel").text();
+
+    /* The editor is still on the page (not closed, not replaced by another page or screen). */
+    function alive() {
+        return $("#editorcontents").length > 0 && String($("#screenid").val()) === screenId;
+    }
+
+    /* Current screen state: label, body, and each choice label. */
+    function readState() {
         var ed = tinymce.get("bodytext");
-        var content = ed ? ed.getContent() : $("#bodytext").val();
-        var temparray = {};
-        
-        temparray["sid"] = sid;
-        temparray["content"] = content;
-        temparray["screenlabel"] = screenlabel;
-        
-        $(".choicetext").each(function(){
+        var state = {
+            label: $("#screenlabel").text(),
+            content: ed ? ed.getContent() : $("#bodytext").val(),
+            choices: {}
+        };
+        $(".choicetext").each(function () {
             var cid = $(this).attr("id");
             var choiceEd = tinymce.get(cid);
-            var ct = choiceEd ? choiceEd.getContent() : $(this).html();
-            if(!$(ct).text().trim()) 
-            {
-                err = "Choice labels cannot be empty!";
-                return false;
-            }
-            var cpointer = $("#"+cid+"id").val();
-            
-            temparray[cid] = ct;
-            temparray[cid+"id"] = cpointer;
-            
+            state.choices[cid] = choiceEd ? choiceEd.getContent() : $(this).html();
         });
-        if(err) 
-        {
-            alert(err);
-            $("#savescreen").addClass("fgreen");
-            return false;
+        return state;
+    }
+
+    var lastSaved = null;
+    var latest = null;
+    var autosave = null;
+
+    var savingSince = 0;
+    var statusTimer = null;
+    function setStatus(kind, text) {
+        var $s = $("#savestatus");
+        window.clearTimeout(statusTimer);
+        /* A fast save would only flash the spinner: keep it up briefly, then say "Saved". */
+        if (kind === "saved" && savingSince) {
+            var wait = Math.max(0, 450 - (Date.now() - savingSince));
+            savingSince = 0;
+            statusTimer = window.setTimeout(function () {
+                setStatus("saved", text);
+            }, wait);
+            return;
         }
-        
-        
-        var tryEditor = <?php echo $choosologyTryEditor ? 'true' : 'false'; ?>;
+        savingSince = kind === "saving" ? (savingSince || Date.now()) : 0;
+        $s.removeClass("is-saving is-dirty is-error is-saved").text(text || "");
+        if (kind) $s.addClass("is-" + kind);
+        if (kind === "saved") {
+            statusTimer = window.setTimeout(function () {
+                $s.removeClass("is-saved").text("");
+            }, 2000);
+        }
+    }
+
+    function emptyChoice(state) {
+        for (var cid in state.choices) {
+            if (Object.prototype.hasOwnProperty.call(state.choices, cid) && !$("<div>").html(state.choices[cid]).text().trim()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    function graphNeedsReload(state) {
+        if (state.label !== lastSaved.label) return true;
+        for (var cid in state.choices) {
+            if (state.choices[cid] !== lastSaved.choices[cid]) return true;
+        }
+        return false;
+    }
+
+    function postData(state) {
+        var data = { sid: screenId, content: state.content, screenlabel: state.label };
+        for (var cid in choiceTargets) {
+            if (Object.prototype.hasOwnProperty.call(choiceTargets, cid)) {
+                data[cid] = state.choices[cid];
+                data[cid + "id"] = choiceTargets[cid];
+            }
+        }
+        return data;
+    }
+
+    function tryPayload(state) {
+        return JSON.stringify({ op: "savetext", id: screenId, name: state.label, text: state.content, choices: state.choices });
+    }
+
+    function saved(state, done) {
+        var reload = graphNeedsReload(state);
+        lastSaved = state;
+        updateSaveTime();
+        done(true);
+        if (reload && typeof loadAdv === "function" && $("#visedcontainer").length) {
+            loadAdv(tryEditor ? "try" : "<?php echo htmlspecialchars((string) $advid, ENT_QUOTES, 'UTF-8'); ?>");
+        }
+    }
+
+    function saveState(raw, reason, done) {
+        var state = JSON.parse(raw);
+        if (emptyChoice(state)) {
+            var msg = "Choice labels cannot be empty!";
+            if (reason === "manual" && typeof showAlert === "function") showAlert(msg, "error");
+            done(false, false);
+            setStatus("error", "Not saved: a choice label is empty");
+            return;
+        }
+        $("#savescreen").removeClass("fgreen");
+        setStatus("saving", "Saving\u2026");
+        var req;
         if (tryEditor) {
-            var choiceLabels = {};
-            $(".choicetext").each(function () {
-                var cid = $(this).attr("id");
-                choiceLabels[cid] = temparray[cid] || "";
-            });
-            $.ajax({
+            req = $.ajax({
                 type: "POST",
                 url: choosologyUrlSafe("ajax/trydraft.php"),
                 contentType: "application/json; charset=UTF-8",
                 dataType: "json",
-                data: JSON.stringify({
-                    op: "savetext",
-                    id: sid,
-                    name: screenlabel,
-                    text: content,
-                    choices: choiceLabels
-                })
-            }).fail(function () {
-                if (typeof showAlert === "function") showAlert("Could not update the draft.", "error");
-                $("#savescreen").addClass("fgreen");
-            }).done(function () {
-                $("#savescreen").addClass("fgreen");
-                updateSaveTime();
-                if (typeof loadAdv === "function") loadAdv("try");
+                data: tryPayload(state)
             });
+        } else {
+            req = $.ajax({ type: "POST", url: choosologyUrlSafe("vised/saveadvscreen.php"), data: postData(state) });
+        }
+        req.done(function (response) {
+            $("#savescreen").addClass("fgreen");
+            var failed = tryEditor
+                ? !(response && response.ok)
+                : /^\s*Error/.test(String(response || ""));
+            if (failed) {
+                done(false, false);
+                setStatus("error", "Not saved");
+                if (reason === "manual" && typeof showAlert === "function") {
+                    showAlert(tryEditor ? "Could not update the draft." : String(response).replace(/^\s*Error:\s*/, ""), "error");
+                }
+                return;
+            }
+            saved(state, done);
+        }).fail(function () {
+            $("#savescreen").addClass("fgreen");
+            done(false, true);
+            setStatus("error", "Not saved (connection problem); will retry");
+            if (reason === "manual" && typeof showAlert === "function") showAlert("Could not save this screen.", "error");
+        });
+    }
+
+    function start() {
+        if (autosave || !alive()) return;
+        latest = readState();
+        lastSaved = latest;
+        autosave = ChoosologyAutosave.create({
+            snapshot: function () {
+                if (alive()) latest = readState();
+                return JSON.stringify(latest);
+            },
+            save: saveState,
+            idleMs: 3000,
+            maxWaitMs: 30000,
+            onState: function (state) {
+                if (state === "saving") setStatus("saving", "Saving\u2026");
+                else if (state === "dirty") setStatus("dirty", "Unsaved changes");
+                else if (state === "saved") setStatus($("#savestatus").hasClass("is-saving") ? "saved" : "", $("#savestatus").hasClass("is-saving") ? "Saved" : "");
+                /* "error": saveState already set the message. */
+            }
+        });
+        window.choosologyScreenAutosave = autosave;
+        wireEditor(tinymce.get("bodytext"));
+        $(".choicetext").each(function () { wireEditor(tinymce.get($(this).attr("id"))); });
+        $("#screenlabel").on("input", function () { autosave.changed(); });
+    }
+
+    function isSaveKey(e) {
+        return (e.ctrlKey || e.metaKey) && !e.altKey && (e.key === "s" || e.key === "S");
+    }
+
+    function wireEditor(ed) {
+        if (!ed || ed.__choosologyAutosave) return;
+        ed.__choosologyAutosave = true;
+        ed.on("input change undo redo keyup SetContent ExecCommand", function () {
+            if (autosave) autosave.changed();
+        });
+        /* The body editor is an iframe: its keys never reach the page's handler. */
+        ed.on("keydown", function (e) {
+            if (isSaveKey(e) && ed.id === "bodytext") {
+                e.preventDefault();
+                if (autosave) autosave.flush();
+            }
+        });
+    }
+
+    /* Start once TinyMCE has loaded the text, so its formatting isn't mistaken for an edit. */
+    Promise.all([bodyPromise, choicePromise]).then(start, start);
+
+    function teardown() {
+        if (autosave) autosave.stop();
+        $(document).off("keydown.screeneditor");
+        $(window).off("beforeunload.screeneditor hashchange.screeneditor");
+        if (window.choosologyScreenAutosave === autosave) window.choosologyScreenAutosave = null;
+    }
+
+    $(document).off("keydown.screeneditor").on("keydown.screeneditor", function (e) {
+        if (!isSaveKey(e) || !alive()) return;
+        e.preventDefault();
+        if (autosave) autosave.flush();
+    });
+
+    /* Leaving the page with unsaved text: send it without waiting. */
+    $(window).off("beforeunload.screeneditor").on("beforeunload.screeneditor", function () {
+        if (!autosave || !autosave.isDirty() || !navigator.sendBeacon || !latest || emptyChoice(latest)) return;
+        if (tryEditor) {
+            navigator.sendBeacon(choosologyUrlSafe("ajax/trydraft.php"), new Blob([tryPayload(latest)], { type: "application/json" }));
+        } else {
+            navigator.sendBeacon(choosologyUrlSafe("vised/saveadvscreen.php"), new URLSearchParams(postData(latest)));
+        }
+    });
+
+    /* Moving to another page of the site: save what was typed, then stop. */
+    $(window).off("hashchange.screeneditor").on("hashchange.screeneditor", function () {
+        if (!autosave) {
+            teardown();
             return;
         }
-         $.ajax({
-        type: "POST",
-        url: "vised/saveadvscreen.php",
-        data: temparray,
-        }).error(function(){
-            showAlert("error", "error");
-            $("#savescreen").addClass("fgreen");
-        }).done(function(response){
-            $("#savescreen").addClass("fgreen");
-             updateSaveTime();
-             loadAdv("<?php echo htmlspecialchars((string) $advid, ENT_QUOTES, 'UTF-8'); ?>");
+        var a = autosave;
+        a.flushIfDirty(function () { a.stop(); });
+        $(document).off("keydown.screeneditor");
+        $(window).off("beforeunload.screeneditor hashchange.screeneditor");
+    });
+
+    $(".closewindow").on("click", function(){
+        var sid = "<?php echo htmlspecialchars((string) $sid, ENT_QUOTES, 'UTF-8'); ?>";
+        if (!autosave) {
+            teardown();
+            closeScreenEditor(sid);
+            return;
+        }
+        setStatus("saving", "Saving\u2026");
+        autosave.flushIfDirty(function (ok) {
+            if (!ok && !window.confirm("This screen has changes that could not be saved. Close it anyway and lose them?")) {
+                return;
+            }
+            teardown();
+            closeScreenEditor(sid);
         });
     });
-    
+
+    $("#savescreen").on("click", function(){
+        if (autosave) autosave.flush();
+    });
 });
 })();
 </script>
