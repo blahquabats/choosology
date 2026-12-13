@@ -34,7 +34,9 @@ function buildAdvFlag($id, $user, $mini = 0, $applyBrowseAdvTone = false, string
     if (!function_exists('choosology_adventure_can_view')) {
         require_once __DIR__ . '/lib/adventure-review-helpers.php';
     }
-    if (!choosology_adventure_can_view($r, (string) $user)) {
+    /* The query aliases the owner as advuser; the check reads 'user'. Without this,
+       authors who are not admins could not see their own unpublished experiments. */
+    if (!choosology_adventure_can_view(array_merge($r, array('user' => (string) ($r['advuser'] ?? ''))), (string) $user)) {
         return '';
     }
     $pic = getPicUrl($r['advpic'], true);

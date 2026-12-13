@@ -124,8 +124,10 @@ foreach ($r as $adv)
 <script>
     $(".ms_e_newexperiment, .editadvbutton, .deleteadvbutton").off("click");
     
-    $("#ms_e_newexperiment_submit").on("click", function(){
-        makeNewExperiment("Untitled Experiment", { openSettings: true });
+    /* This page can be loaded twice (the hidden tab strip and the My Office room),
+       so "#ms_e_newexperiment_submit" picks the hidden copy. Delegate by class instead. */
+    $(document).off("click.msnewexp").on("click.msnewexp", ".ms-e-new-experiment-button", function(){
+        makeNewExperiment("Untitled Experiment", { openSettings: true, button: this });
     });
     
     $(".miniflag").on("click", function(e){ // setup click to view

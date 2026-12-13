@@ -471,6 +471,52 @@ var visedRingActions = [];
         fill: "#243044",
         listening: false
     });
+    var statusStatsText = new Konva.Text({
+        id: "status_stats_text",
+        text: "",
+        x: 16,
+        y: 40,
+        fontSize: 12,
+        fontFamily: 'Consolas, "Courier New", monospace',
+        fill: "#243044",
+        listening: false
+    });
+    /* Crosshair button beside the coordinates: pans the graph back to 0, 0. */
+    var statusOrigin = new Konva.Group({
+        id: "status_origin",
+        name: "status_origin",
+        x: 0,
+        y: 0
+    });
+    var statusOriginHit = new Konva.Rect({
+        x: -9,
+        y: -9,
+        width: 18,
+        height: 18,
+        cornerRadius: 4,
+        fill: "rgba(36, 48, 68, 0.001)"
+    });
+    statusOrigin.add(statusOriginHit);
+    statusOrigin.add(new Konva.Circle({ radius: 5, stroke: "#243044", strokeWidth: 1.4, listening: false }));
+    statusOrigin.add(new Konva.Circle({ radius: 1.4, fill: "#243044", listening: false }));
+    statusOrigin.add(new Konva.Line({ points: [-8, 0, -5, 0], stroke: "#243044", strokeWidth: 1.4, listening: false }));
+    statusOrigin.add(new Konva.Line({ points: [5, 0, 8, 0], stroke: "#243044", strokeWidth: 1.4, listening: false }));
+    statusOrigin.add(new Konva.Line({ points: [0, -8, 0, -5], stroke: "#243044", strokeWidth: 1.4, listening: false }));
+    statusOrigin.add(new Konva.Line({ points: [0, 5, 0, 8], stroke: "#243044", strokeWidth: 1.4, listening: false }));
+    statusOrigin.on("click tap", function (e) {
+        e.cancelBubble = true;
+        if (typeof visedPanToOrigin === "function") visedPanToOrigin();
+    });
+    statusOrigin.on("mouseenter", function () {
+        statusOriginHit.fill("rgba(36, 48, 68, 0.12)");
+        document.body.style.cursor = "pointer";
+        if (layers['bg']) layers['bg'].batchDraw();
+    });
+    statusOrigin.on("mouseleave", function () {
+        statusOriginHit.fill("rgba(36, 48, 68, 0.001)");
+        document.body.style.cursor = (mode && mode.cursor) || "default";
+        if (layers['bg']) layers['bg'].batchDraw();
+    });
     var statusCancel = new Konva.Group({
         id: "status_pill_cancel",
         name: "status_pill_cancel",
@@ -509,7 +555,9 @@ var visedRingActions = [];
     });
     statusPill.add(statusPillBg);
     statusPill.add(statusPillText);
+    statusPill.add(statusStatsText);
     statusPill.add(statusPanText);
+    statusPill.add(statusOrigin);
     statusPill.add(statusCancel);
 
     layers['bg'].add(statusPill);

@@ -184,6 +184,7 @@
             }
             refreshAllConnectionDots();
             if (typeof refreshOffscreenArrows === "function") refreshOffscreenArrows();
+            visedRefreshStats();
             $("#visedloader").hide();
             if (typeof window.__konvaPatternImagesRedraw === 'function') {
                 window.__konvaPatternImagesRedraw();
@@ -747,6 +748,7 @@
 //        layers['lines'].remove
         delete lines[bn];
         refreshAllConnectionDots();
+        visedRefreshStats();
         saveAdventure();
         
         //layers['lines'].draw();
@@ -791,6 +793,77 @@
         if (body.length > 5) body = body.slice(0, 5);
         while (body.length < 5) body = " " + body;
         return (neg ? "-" : " ") + body;
+    }
+
+    /* Screens on the canvas and the words in their text, for the status panel. */
+    function visedTextWordCount(html) {
+        if (!html) return 0;
+        /* A space before each tag keeps "</p><p>" from joining two words. */
+        var doc = new DOMParser().parseFromString(String(html).replace(/</g, " <"), "text/html");
+        var text = doc.body ? doc.body.textContent : "";
+        /* Older screens store their markup entity-encoded once more. */
+        if (/<[a-z!\/]/i.test(text)) {
+            doc = new DOMParser().parseFromString(text.replace(/</g, " <"), "text/html");
+            text = doc.body ? doc.body.textContent : "";
+        }
+        var m = String(text).match(/\S+/g);
+        return m ? m.length : 0;
+    }
+
+    function visedGraphStats() {
+        var screens = 0;
+        var words = 0;
+        for (var k in boxgroups) {
+            if (!Object.prototype.hasOwnProperty.call(boxgroups, k) || !boxgroups[k] || boxgroups[k].deleted) continue;
+            screens++;
+            if (k.substr(0, 4) === "box_" && currinfo['screens'] && currinfo['screens'][k.substr(4)]) {
+                words += visedTextWordCount(currinfo['screens'][k.substr(4)]['text']);
+            }
+        }
+        return { screens: screens, words: words };
+    }
+
+    function visedRefreshStats() {
+        if (typeof statusStatsText === "undefined" || !statusStatsText) return;
+        var st = visedGraphStats();
+        statusStatsText.text(st.screens + (st.screens === 1 ? " screen" : " screens")
+            + " \u00b7 " + st.words.toLocaleString() + (st.words === 1 ? " word" : " words"));
+        layoutStatusPill();
+    }
+    window.visedRefreshStats = visedRefreshStats;
+
+    /* The screen editor saved new text for one screen. */
+    window.visedScreenTextSaved = function (sid, html) {
+        if (currinfo['screens'] && currinfo['screens'][sid]) {
+            currinfo['screens'][sid]['text'] = html;
+        }
+        visedRefreshStats();
+    };
+
+    function visedPanToOrigin() {
+        if (typeof graphPan === "undefined") return;
+        var done = function () {
+            graphPan.position({ x: 0, y: 0 });
+            refreshPanReadout();
+            if (typeof layerScene !== "undefined") layerScene.batchDraw();
+        };
+        if (Math.round(graphPan.x()) === 0 && Math.round(graphPan.y()) === 0) {
+            done();
+            return;
+        }
+        try {
+            new Konva.Tween({
+                node: graphPan,
+                x: 0,
+                y: 0,
+                duration: 0.3,
+                easing: Konva.Easings.EaseInOut,
+                onUpdate: refreshPanReadout,
+                onFinish: done
+            }).play();
+        } catch (err) {
+            done();
+        }
     }
 
     function refreshPanReadout() {
@@ -922,10 +995,25 @@
             statusCancel.y(12);
             rightEdge = rightEdge + 16 + 72;
         }
+        var lineTop = sentenceBottom + 8;
+        if (typeof statusStatsText !== "undefined" && statusStatsText && statusStatsText.text()) {
+            statusStatsText.x(16);
+            statusStatsText.y(lineTop);
+            statusStatsText.wrap("none");
+            lineTop = lineTop + statusStatsText.height() + 4;
+            rightEdge = Math.max(rightEdge, 16 + statusStatsText.getTextWidth());
+        }
         statusPanText.x(16);
-        statusPanText.y(sentenceBottom + 8);
-        statusPanText.width(168);
-        var width = Math.max(rightEdge, 16 + 168) + 16;
+        statusPanText.y(lineTop);
+        statusPanText.width(null);
+        statusPanText.wrap("none");
+        var panRight = 16 + statusPanText.getTextWidth();
+        if (typeof statusOrigin !== "undefined" && statusOrigin) {
+            statusOrigin.x(panRight + 14);
+            statusOrigin.y(lineTop + statusPanText.height() / 2);
+            panRight = panRight + 24;
+        }
+        var width = Math.max(rightEdge, panRight, 16 + 168) + 16;
         var height = statusPanText.y() + statusPanText.height() + 12;
         statusPillBg.width(width);
         statusPillBg.height(Math.max(height, 58));
@@ -952,7 +1040,7 @@
         statusPillBg.fill(fill);
         statusPillBg.stroke(stroke);
         if (typeof statusPanText !== "undefined" && statusPanText && typeof graphPan !== "undefined") {
-            statusPanText.text("x " + Math.round(graphPan.x()) + "    y " + Math.round(graphPan.y()));
+            statusPanText.text("x " + formatPanCoord(graphPan.x()) + "   y " + formatPanCoord(graphPan.y()));
         }
         layoutStatusPill();
         applyModeOutline();
@@ -1736,6 +1824,7 @@ function drawPath(box1, box2)
             layers['lines'].draw();
             layers['boxes'].draw();
             if (typeof refreshAllConnectionDots === "function") refreshAllConnectionDots();
+            visedRefreshStats();
             /* The full save clears the deleted flag on the server, then reloads the graph. */
             saveAdventure();
             if (typeof showAlert === "function") {

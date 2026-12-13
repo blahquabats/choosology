@@ -609,6 +609,9 @@ $(document).ready(function(){
         var reload = graphNeedsReload(state);
         lastSaved = state;
         updateSaveTime();
+        if (typeof window.visedScreenTextSaved === "function") {
+            window.visedScreenTextSaved(screenId, state.content);
+        }
         done(true);
         if (reload && typeof loadAdv === "function" && $("#visedcontainer").length) {
             loadAdv(tryEditor ? "try" : "<?php echo htmlspecialchars((string) $advid, ENT_QUOTES, 'UTF-8'); ?>");

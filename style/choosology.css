@@ -5234,41 +5234,22 @@ ui-tabs: The outer container of the tabs. This element will additionally have a 
       letter-spacing: 0.12em;
   }
 
-  .vised-toolbar .vised-undo-button
+  /* Undo shares .vised-settings-button; only its tag and disabled state differ. */
+  .vised-toolbar .vised-undo-button::before
   {
-      float: none;
-      height: auto;
-      min-height: 0;
-      margin: 0;
-      padding: 8px 12px;
-      border: 2px solid #14532d;
-      border-radius: 9px;
-      color: #14532d;
-      background: #f3faf5;
-      font-family: Consolas, "Courier New", Courier, monospace;
-      font-size: 0.78rem;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      line-height: 1.2;
-      text-transform: uppercase;
-      font-variant: normal;
-      cursor: pointer;
+      content: "\21B6";
+      letter-spacing: 0;
   }
 
-  .vised-toolbar .vised-undo-button:hover
-  {
-      background: #e3f3e8;
-  }
-
-  .vised-toolbar .vised-undo-button.is-disabled
+  .vised-toolbar .vised-settings-button.vised-undo-button.is-disabled,
+  .vised-toolbar .vised-settings-button.vised-undo-button.is-disabled:hover
   {
       opacity: 0.45;
       cursor: default;
-  }
-
-  .vised-toolbar .vised-undo-button.is-disabled:hover
-  {
-      background: #f3faf5;
+      transform: none;
+      border-color: #14532d;
+      background: linear-gradient(165deg, #1f7a45 0%, #14532d 100%);
+      box-shadow: none;
   }
 
   #vised_try_preview::before,

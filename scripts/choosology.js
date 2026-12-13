@@ -425,7 +425,7 @@ function makeNewExperiment(title, options) {
         }
         return;
     }
-    var $btn = $("#ms_e_newexperiment_submit");
+    var $btn = options.button ? $(options.button) : $(".ms-e-new-experiment-button:visible");
     if ($btn.length) {
         $btn.css("pointer-events", "none").addClass("fgreen");
     }
