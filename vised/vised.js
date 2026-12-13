@@ -701,10 +701,11 @@
     
     function deleteBox(box)
     {
-        var yn = confirm("Deleting this node will also remove all connections to other nodes! Continue?");
+        var yn = confirm("Deleting this node will also remove all connections to other nodes! Continue? (Undo can bring it back.)");
         if(!yn) return false;
         
         var bn = box.name();
+        visedPushUndo(visedDeleteRecord(bn));
         boxgroups[bn].deleted = 1;
         boxgroups[bn].opacity(.5);
         resetView();
@@ -1028,7 +1029,7 @@
         lineOrPath(b1, b2);
         layers['lines'].draw();
         layers['boxes'].draw();
-        if (window.choosologyTryDraft) postTryDraft(false);
+        visedSaveQuietly();
         return false;
         // add to connto/connfrom
         
@@ -1043,6 +1044,10 @@
                 //showAlert("These screens aren't connected!", "warning");
                 return false;
         }
+        var removed = [];
+        if (connto[b1][b2]) removed.push(visedLinkRecord(b1, b2));
+        if (connfrom[b1][b2]) removed.push(visedLinkRecord(b2, b1));
+        visedPushUndo({ type: "unlink", links: removed });
         if(connto[b1][b2])
         {
             deleteLine(b1, b2);
@@ -1057,7 +1062,7 @@
         updateConnectionDots(b2);
         layers['lines'].draw();
         layers['boxes'].draw();
-        if (window.choosologyTryDraft) postTryDraft(false);
+        visedSaveQuietly();
         return true;
         // add to connto/connfrom
         
@@ -1568,6 +1573,185 @@ function drawPath(box1, box2)
 }
 
 
+    /*
+     * Save connections and positions without rebuilding the graph. Connecting,
+     * unlinking and dragging used to wait for the next new screen or delete
+     * to be saved. A new screen still being placed saves itself (with a
+     * reload, for its real id), so skip until it has.
+     */
+    var visedQuietTimer = null;
+    function visedSaveQuietly(delay)
+    {
+        window.clearTimeout(visedQuietTimer);
+        visedQuietTimer = window.setTimeout(function () {
+            for (var k in boxgroups) {
+                if (Object.prototype.hasOwnProperty.call(boxgroups, k) && k.substr(0, 3) === "new") return;
+            }
+            if (window.choosologyTryDraft) {
+                postTryDraft(false);
+                return;
+            }
+            $.ajax({
+                type: "POST",
+                url: choosologyUrl("vised/saveadv.php"),
+                data: adventureBoxPayload()
+            }).fail(function () {
+                if (typeof showAlert === "function") showAlert("Could not save the graph.", "error");
+            });
+        }, delay || 0);
+    }
+
+    /* ---- Undo for deleting a screen or removing a connection ---- */
+    var visedUndoStack = [];
+    var VISED_UNDO_LIMIT = 30;
+
+    function visedBoxLive(name)
+    {
+        return !!(boxgroups[name] && !boxgroups[name].deleted);
+    }
+
+    function visedBoxTitle(name)
+    {
+        var raw = (boxgroups[name] && boxgroups[name].title) ? String(boxgroups[name].title) : "screen";
+        raw = raw.replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim() || "screen";
+        return raw.length > 32 ? raw.slice(0, 31) + "\u2026" : raw;
+    }
+
+    function visedLinkRecord(from, to)
+    {
+        return {
+            from: from,
+            to: to,
+            label: (connto[from] && connto[from][to]) ? connto[from][to][1] : "",
+            index: connto[from] ? Object.keys(connto[from]).indexOf(to) : -1
+        };
+    }
+
+    function visedDeleteRecord(bn)
+    {
+        var rec = {
+            type: "delete",
+            box: bn,
+            title: boxgroups[bn].title,
+            x: boxgroups[bn].x(),
+            y: boxgroups[bn].y(),
+            links: []
+        };
+        for (var to in connto[bn]) {
+            if (Object.prototype.hasOwnProperty.call(connto[bn], to)) rec.links.push(visedLinkRecord(bn, to));
+        }
+        for (var from in connto) {
+            if (from !== bn && connto[from] && connto[from][bn]) rec.links.push(visedLinkRecord(from, bn));
+        }
+        return rec;
+    }
+
+    function visedPushUndo(rec)
+    {
+        if (!rec || (rec.type === "unlink" && !rec.links.length)) return;
+        rec.advid = String(advid);
+        visedUndoStack.push(rec);
+        if (visedUndoStack.length > VISED_UNDO_LIMIT) visedUndoStack.shift();
+        visedRefreshUndo();
+    }
+
+    function visedUndoLabel(rec)
+    {
+        if (rec.type === "delete") {
+            var t = String(rec.title || "screen").replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim() || "screen";
+            if (t.length > 32) t = t.slice(0, 31) + "\u2026";
+            return "Undo delete \u201c" + t + "\u201d";
+        }
+        if (rec.links.length) {
+            return "Undo unlink \u201c" + visedBoxTitle(rec.links[0].from) + "\u201d \u2192 \u201c" + visedBoxTitle(rec.links[0].to) + "\u201d";
+        }
+        return "Undo";
+    }
+
+    function visedRefreshUndo()
+    {
+        var $b = $("#vised_undo");
+        if (!$b.length) return;
+        var rec = visedUndoStack.length ? visedUndoStack[visedUndoStack.length - 1] : null;
+        var isMac = /Mac|iPhone|iPad/.test(navigator.platform || "");
+        $b.toggleClass("is-disabled", !rec).attr("aria-disabled", rec ? "false" : "true");
+        $b.attr("title", rec
+            ? visedUndoLabel(rec) + " (" + (isMac ? "\u2318" : "Ctrl") + "+Z)"
+            : "Nothing to undo. Deleting a screen or removing a connection can be undone.");
+    }
+
+    /* Put a connection back where it was in the list of choices. */
+    function visedRestoreLink(link)
+    {
+        var from = link.from;
+        var to = link.to;
+        if (!visedBoxLive(from) || !visedBoxLive(to)) return false;
+        if (!connto[from]) connto[from] = [];
+        if (!connfrom[to]) connfrom[to] = [];
+        if (connto[from][to]) return true;
+        if (countConns(from) >= 8) return false;
+        var keys = Object.keys(connto[from]);
+        var at = (link.index >= 0 && link.index <= keys.length) ? link.index : keys.length;
+        var rebuilt = [];
+        for (var i = 0; i <= keys.length; i++) {
+            if (i === at) rebuilt[to] = [to, link.label];
+            if (i < keys.length) rebuilt[keys[i]] = connto[from][keys[i]];
+        }
+        connto[from] = rebuilt;
+        connfrom[to][from] = [from, link.label];
+        if (!lines[from]) lines[from] = [];
+        lineOrPath(from, to);
+        updateConnectionDots(from);
+        updateConnectionDots(to);
+        return true;
+    }
+
+    function visedUndo()
+    {
+        var rec = visedUndoStack.pop();
+        visedRefreshUndo();
+        if (!rec) return false;
+        if (rec.advid !== String(advid)) {
+            visedUndoStack = [];
+            visedRefreshUndo();
+            return false;
+        }
+        if (modename !== "normal" || menuup) resetView();
+        var skipped = 0;
+        if (rec.type === "delete") {
+            var bn = rec.box;
+            if (boxgroups[bn]) {
+                boxgroups[bn].deleted = 0;
+                boxgroups[bn].opacity(1);
+            } else {
+                makeRect(bn, rec.x, rec.y, rec.title);
+            }
+            if (!lines[bn]) lines[bn] = [];
+            for (var i = 0; i < rec.links.length; i++) {
+                if (!visedRestoreLink(rec.links[i])) skipped++;
+            }
+            layers['lines'].draw();
+            layers['boxes'].draw();
+            if (typeof refreshAllConnectionDots === "function") refreshAllConnectionDots();
+            /* The full save clears the deleted flag on the server, then reloads the graph. */
+            saveAdventure();
+            if (typeof showAlert === "function") {
+                showAlert("Restored \u201c" + visedBoxTitle(bn) + "\u201d" + (skipped ? " (" + skipped + " connection(s) could not be put back)" : "") + ".", skipped ? "warning" : "success");
+            }
+            return true;
+        }
+        for (var j = 0; j < rec.links.length; j++) {
+            if (!visedRestoreLink(rec.links[j])) skipped++;
+        }
+        layers['lines'].draw();
+        layers['boxes'].draw();
+        visedSaveQuietly();
+        if (typeof showAlert === "function") {
+            showAlert(skipped ? "That connection could not be put back (a screen is gone or already has eight choices)." : "Connection restored.", skipped ? "warning" : "success");
+        }
+        return true;
+    }
+
     function saveAdventure()
     {
         $("#visedloader").show();
@@ -1634,6 +1818,25 @@ function drawPath(box1, box2)
         });*/
         
     loadAdv(advid);
+
+    visedRefreshUndo();
+    $(document).off("click.visedundo").on("click.visedundo", "#vised_undo", function () {
+        if (!visedUndo() && typeof showAlert === "function") {
+            showAlert("Nothing to undo.", "warning");
+        }
+    });
+    /* Ctrl/Cmd+Z on the graph. Typing in the screen editor or a form keeps its own undo. */
+    $(document).off("keydown.visedundo").on("keydown.visedundo", function (e) {
+        if (!(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey || (e.key !== "z" && e.key !== "Z")) return;
+        if (!$("#vised_undo").length || !$("#vised_undo").is(":visible")) return;
+        var t = e.target;
+        var tag = t && t.tagName;
+        if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (t && t.isContentEditable)) return;
+        if ($("#editscreenwindow").is(":visible") && $("#editorcontents").children().length) return;
+        if ($("#advsettingswindow").hasClass("advsettings-open")) return;
+        e.preventDefault();
+        visedUndo();
+    });
 
     $(document).on("click", "#vised_opensettings", function () {
         openAdvSettings();

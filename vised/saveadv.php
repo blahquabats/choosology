@@ -87,7 +87,8 @@ foreach ($boxgroups as $k => $p)
     }
     
     $q = "update advscreens set xpos = '{$p['x']}', ypos = '{$p['y']}'";
-    if($p['deleted']) $q .= ", deleted = '{$p['deleted']}' ";
+    /* A screen on the canvas without the flag is live: this is how Undo brings a deleted one back. */
+    $q .= ", deleted = '" . (!empty($p['deleted']) ? 1 : 0) . "' ";
     for ($ck = 1; $ck <= 8; $ck++)
         {
            if($p['connections'][$ck]) $q .= ", choice$ck = \"{$p['connections'][$ck]}\"";

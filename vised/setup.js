@@ -77,6 +77,7 @@ Konva.legacyTextRendering = true;
         protoboxgroup.on('dragend', function(e){
             skip=5;
             updateConnections(this.name());
+            if (typeof visedSaveQuietly === "function") visedSaveQuietly(600);
             if (typeof refreshOffscreenArrows === "function") refreshOffscreenArrows();
         });
         var protolabel = new Konva.Label({

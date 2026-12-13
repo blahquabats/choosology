@@ -26,9 +26,11 @@ if ($tryMode) {
 <?php if ($tryMode) { ?>
 	<span class='fakebutton vised-settings-button' id='vised_try_save'>Save experiment</span>
 	<a class='fakebutton vised-settings-button' id='vised_try_preview' href='#/try/play'>Preview</a>
+	<span class='fakebutton vised-undo-button is-disabled' id='vised_undo' role='button' tabindex='0' aria-disabled='true'>Undo</span>
 	<p class='try-draft-note'>Session draft only. Eight screens maximum. Nothing is written to an account.</p>
 <?php } else { ?>
 	<span class='fakebutton vised-settings-button' id='vised_opensettings'>Experiment settings…</span>
+	<span class='fakebutton vised-undo-button is-disabled' id='vised_undo' role='button' tabindex='0' aria-disabled='true'>Undo</span>
 <?php } ?>
 </div>
 <div id='visedcontainer' class='intabs'>
@@ -47,7 +49,7 @@ window.choosologyTryDraft = <?php echo $tryMode ? 'true' : 'false'; ?>;
 </script>
 
     <script src='vised/config.js?v=choicelabel1'></script>
-    <script src='vised/setup.js?v=choicelabel1'></script>
+    <script src='vised/setup.js?v=undo1'></script>
     <script src='scripts/screen-autosave.js?v=1'></script>
-    <script src='vised/vised.js?v=trysave1'></script>
+    <script src='vised/vised.js?v=undo1'></script>
 
