@@ -52,7 +52,7 @@ function choosology_structure_plan(string $key, int $startX, int $startY): ?arra
 	if ($shape === null) {
 		return null;
 	}
-	$colStep = 250;
+	$colStep = 220;
 	$rowStep = 70;
 	$nodes = array('start' => array('name' => '', 'x' => $startX, 'y' => 0, 'children' => array(), 'ending' => false, 'depth' => 0));
 	$level = array('start');
