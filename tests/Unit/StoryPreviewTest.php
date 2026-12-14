@@ -44,4 +44,24 @@ final class StoryPreviewTest extends TestCase
 		$this->assertStringContainsString('class="lite-preview"', $html);
 		$this->assertStringContainsString('href="/index.php#/edit/42?a=1&amp;b=2">Edit in Classic</a>', $html);
 	}
+
+	public function testAuthorPreviewIsTheAuthorOnly(): void
+	{
+		$this->assertTrue(choosology_story_is_author_preview($this->adv('public'), 'Ada'));
+		$this->assertFalse(choosology_story_is_author_preview($this->adv('public'), 'Bob'));
+		$this->assertFalse(choosology_story_is_author_preview($this->adv('public'), ''));
+	}
+
+	public function testStampSaysReadThroughsArentCounted(): void
+	{
+		$this->assertStringContainsString("Your read-throughs aren't counted.", choosology_story_preview_html($this->adv('none'), 'Ada', '#/edit/1'));
+	}
+
+	public function testRatingCountsLeaveOutTheAuthor(): void
+	{
+		require_once CHOOSOLOGY_ROOT . '/lib/choosology-core.php';
+		$this->assertSame('(SELECT COUNT(*) FROM ratings rc WHERE rc.adv = a.id AND rc.who <> a.user)', choosology_rating_count_sql('a'));
+		$this->assertStringStartsWith(choosology_rating_count_sql('x') . ' >= ', choosology_top_rated_min_sql('x'));
+		$this->assertSame('NOT EXISTS (SELECT 1 FROM advs au WHERE au.id = r.adv AND au.user = r.who)', choosology_not_author_sql('r', 'who'));
+	}
 }

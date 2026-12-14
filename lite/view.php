@@ -70,9 +70,11 @@ if (!$screen) {
 	unset($_GET['screen']);
 }
 
-/* Play start once per adv per session when on begin. */
+/* Play start once per adv per session when on begin; an author's own preview never counts. */
+require_once dirname(__DIR__) . '/lib/story-preview.php';
+$isAuthorPreview = choosology_story_is_author_preview($adv, $sessionUser);
 $isBeginLoad = !isset($_GET['screen']) || (string) ($_GET['screen'] ?? '') === (string) $begin;
-if ($isBeginLoad) {
+if ($isBeginLoad && !$isAuthorPreview) {
 	if (!isset($_SESSION['play_counted']) || !is_array($_SESSION['play_counted'])) {
 		$_SESSION['play_counted'] = array();
 	}
@@ -212,7 +214,7 @@ choosology_lite_guide_panel('view', $guideNext);
 			require_once dirname(__DIR__) . '/lib/choice-blind.php';
 		}
 		/* The author can turn the choice blind off; the panel then starts open. */
-		$blindOn = empty($tryMode) ? choosology_choice_blind_on($adv) : true;
+		$blindOn = empty($tryMode) ? (choosology_choice_blind_on($adv) && empty($isAuthorPreview)) : true;
 		/* Coming back from the rating form: keep the end screen open. */
 		if (isset($_GET['rated'])) {
 			$blindOn = false;

@@ -5,6 +5,8 @@
  * Expects connect.php / $db already available.
  */
 
+require_once __DIR__ . '/lib/choosology-core.php';
+
 /**
  * Resolve a username from id or name. Returns null if not found / ambiguous.
  */
@@ -425,8 +427,8 @@ function choosology_run_adventure_digests(?string $onlyOwner = null): int
 
 		$rRes = mysqli_query(
 			$db,
-			"SELECT COUNT(*) AS c, ROUND(AVG(rating),2) AS avg_r FROM ratings
-			 WHERE adv = $advid"
+			"SELECT COUNT(*) AS c, ROUND(AVG(r.rating),2) AS avg_r FROM ratings r
+			 WHERE r.adv = $advid AND " . choosology_not_author_sql('r', 'who')
 		);
 		// Ratings table has no timestamp — include current aggregate + count of ratings by who
 		// Use ending_finds / paths if available for "activity"; keep ratings summary always
@@ -437,8 +439,8 @@ function choosology_run_adventure_digests(?string $onlyOwner = null): int
 		// New ending finds in window (proxy for playthrough activity)
 		$eRes = mysqli_query(
 			$db,
-			"SELECT COUNT(*) AS c FROM ending_finds
-			 WHERE adv = $advid AND found_at > $sinceSql"
+			"SELECT COUNT(*) AS c FROM ending_finds ef
+			 WHERE ef.adv = $advid AND ef.found_at > $sinceSql AND " . choosology_not_author_sql('ef', 'uname')
 		);
 		$endingCount = 0;
 		if ($eRes) {

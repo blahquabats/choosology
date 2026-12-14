@@ -7,14 +7,27 @@
 require_once __DIR__ . '/choosology-core.php';
 
 /**
+ * Readers' ratings only: the author's own (made while previewing) never count.
+ *
  * @return array{average:float,count:int}
  */
 function choosology_rating_summary(mysqli $db, int $advid): array
 {
-	$res = mysqli_query($db, 'SELECT AVG(rating) AS a, COUNT(*) AS c FROM ratings WHERE adv = ' . (int) $advid);
+	$res = mysqli_query($db, 'SELECT AVG(r.rating) AS a, COUNT(*) AS c FROM ratings r WHERE r.adv = ' . (int) $advid . ' AND ' . choosology_not_author_sql('r', 'who'));
 	$row = $res ? mysqli_fetch_assoc($res) : null;
 	$count = (int) ($row['c'] ?? 0);
 	return array('average' => $count > 0 ? round((float) $row['a'], 1) : 0.0, 'count' => $count);
+}
+
+/** Whether $user wrote the experiment (authors can't rate their own). */
+function choosology_rating_is_author(mysqli $db, string $user, int $advid): bool
+{
+	if ($user === '') {
+		return false;
+	}
+	$res = mysqli_query($db, 'SELECT user FROM advs WHERE id = ' . (int) $advid . ' LIMIT 1');
+	$row = $res ? mysqli_fetch_assoc($res) : null;
+	return is_array($row) && (string) ($row['user'] ?? '') === $user;
 }
 
 /** The signed-in reader's own rating for a story, or 0. */
@@ -58,6 +71,9 @@ function choosology_rating_save(mysqli $db, string $user, int $advid, int $scree
 		return array('ok' => 0, 'error' => 'That experiment isn\'t available.');
 	}
 	$owner = (string) ($adv['user'] ?? '');
+	if ($owner !== '' && $owner === $user) {
+		return array('ok' => 0, 'error' => 'Ratings come from readers, so you can\'t rate your own experiment.');
+	}
 	if (choosology_rating_mine($db, $user, $advid) > 0) {
 		$stmt = mysqli_prepare($db, 'UPDATE ratings SET rating = ? WHERE adv = ? AND who = ?');
 		if ($stmt) {
@@ -102,6 +118,10 @@ function choosology_lite_rating_form_html(mysqli $db, int $advid, int $screenid,
 	}
 	if ($user === '') {
 		$html .= '<p>' . $esc($summary) . '. <a href="' . $esc(choosology_lite_url('login.php')) . '">Sign in</a> to rate this experiment.</p>';
+		return $html . '</div>';
+	}
+	if (choosology_rating_is_author($db, $user, $advid)) {
+		$html .= '<p class="lite-muted">' . $esc($summary) . ' · Ratings come from readers; your preview isn\'t counted.</p>';
 		return $html . '</div>';
 	}
 	if (empty($_SESSION['lite_rate_token'])) {

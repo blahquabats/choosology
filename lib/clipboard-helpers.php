@@ -548,7 +548,7 @@ function choosology_clipboard_experiment_metrics(mysqli $db, string $uname): arr
 		try {
 			$er = mysqli_query(
 				$db,
-				"SELECT COUNT(*) AS c FROM ending_finds WHERE adv = $advid"
+				"SELECT COUNT(*) AS c FROM ending_finds ef WHERE ef.adv = $advid AND " . choosology_not_author_sql('ef', 'uname')
 			);
 			if ($er && ($erow = mysqli_fetch_assoc($er))) {
 				$endingFinds = (int) ($erow['c'] ?? 0);
@@ -557,7 +557,7 @@ function choosology_clipboard_experiment_metrics(mysqli $db, string $uname): arr
 			$endingFinds = 0;
 		}
 		$ratings = 0;
-		$rr = @mysqli_query($db, "SELECT COUNT(*) AS c FROM ratings WHERE adv = $advid");
+		$rr = @mysqli_query($db, "SELECT COUNT(*) AS c FROM ratings r WHERE r.adv = $advid AND " . choosology_not_author_sql('r', 'who'));
 		if ($rr && ($rrow = mysqli_fetch_assoc($rr))) {
 			$ratings = (int) ($rrow['c'] ?? 0);
 		}

@@ -111,7 +111,7 @@ function choosology_author_public_profile(mysqli $db, string $name): ?array
 		"SELECT COUNT(r.rating) AS c, AVG(r.rating) AS a
 		 FROM ratings r
 		 INNER JOIN advs a ON a.id = r.adv
-		 WHERE a.user='$escStored' AND $discovery"
+		 WHERE a.user='$escStored' AND r.who <> a.user AND $discovery"
 	);
 	if ($rateRes && ($row = mysqli_fetch_assoc($rateRes))) {
 		$ratingCount = (int) ($row['c'] ?? 0);

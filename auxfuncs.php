@@ -494,15 +494,21 @@ function assembleRating($which, $readonly=true, $smallrat = 0)
     if (($advRow['user'] ?? '') === $name) {
         $readonly = true;
     }
-    $q = "select * from ratings where adv='$which'";
+    /* Readers' ratings only: the author's own (made while previewing) never count. */
+    $escAuthor = mysqli_real_escape_string($db, (string) ($advRow['user'] ?? ''));
+    $q = "select * from ratings where adv='$which' and who <> '$escAuthor'";
     $r = mysqli_query($db, $q);
-    if ($r && $res = mysqli_fetch_array($r))
+    if (!$r || !($res = mysqli_fetch_array($r)))
     {
-        // ratings table uses owner (experiment owner), not user
-        if (($res['who'] ?? '') === ($res['owner'] ?? ''))
+        $storedRating = (string) ($advRow['rating'] ?? '');
+        if ($storedRating !== '' && $storedRating !== 'NA')
         {
-            $readonly=true;
+            mysqli_query($db, "update advs set rating='NA' where id=" . (int) $which . " limit 1");
         }
+        $res = null;
+    }
+    if ($res)
+    {
         $count = 0;
         $sum = 0;
         do {
@@ -898,9 +904,11 @@ function choosology_build_ending_panel_html(mysqli $db, int $advid, int $screeni
 		: '<p class="ending-panel-progress-more">' . htmlspecialchars($outcomeNote, ENT_QUOTES, 'UTF-8') . '</p>';
 
 	$loggedIn = !empty($name) || !empty($_SESSION['user']);
-	$ratePrompt = $loggedIn
-		? 'Rate this experiment'
-		: 'Log in to rate this experiment';
+	$viewer = (string) ($_SESSION['user'] ?? '');
+	$isAuthor = $viewer !== '' && choosology_ending_viewer_is_author($db, $advid, $viewer);
+	$ratePrompt = $isAuthor
+		? 'Readers rate here; your preview isn\'t counted'
+		: ($loggedIn ? 'Rate this experiment' : 'Log in to rate this experiment');
 
 	$html = '<div class="ending-panel" role="status" aria-label="End of experiment">';
 	$html .= '<fieldset class="ending-panel-notice">';

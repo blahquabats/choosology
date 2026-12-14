@@ -32,6 +32,17 @@ function choosology_story_preview_state(array $adv, string $viewer): ?array
 }
 
 /**
+ * True when the viewer is the experiment's author: previews skip every stat
+ * (plays, ending finds, ratings, DataScrip) and the choice blind.
+ *
+ * @param array<string,mixed> $adv
+ */
+function choosology_story_is_author_preview(array $adv, string $viewer): bool
+{
+	return choosology_story_preview_state($adv, $viewer) !== null;
+}
+
+/**
  * The stamp's markup, or '' when the viewer is not the author.
  *
  * @param array<string,mixed> $adv
@@ -52,6 +63,7 @@ function choosology_story_preview_html(array $adv, string $viewer, string $editU
 	return '<div class="' . $cls . '" role="status">'
 		. '<span class="' . $cls . '-tag">Preview</span>'
 		. '<span class="' . $cls . '-state"><strong>' . $h($p['state']) . '</strong> · ' . $h($p['note']) . '</span>'
+		. '<span class="' . $cls . '-note">Your read-throughs aren\'t counted.</span>'
 		. '<a class="' . $cls . '-edit' . ($ui === 'classic' ? ' choice view-sidebar-action' : '') . '" href="' . $h($editUrl) . '">' . $editLabel . '</a>'
 		. '</div>';
 }

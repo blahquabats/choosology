@@ -21,7 +21,7 @@ final class RatingCountTest extends TestCase
 	public function testTopRatedNeedsFiveRatings(): void
 	{
 		$this->assertSame(5, CHOOSOLOGY_TOP_RATED_MIN_RATINGS);
-		$this->assertSame('(SELECT COUNT(*) FROM ratings rc WHERE rc.adv = a.id) >= 5', choosology_top_rated_min_sql('a'));
+		$this->assertSame('(SELECT COUNT(*) FROM ratings rc WHERE rc.adv = a.id AND rc.who <> a.user) >= 5', choosology_top_rated_min_sql('a'));
 	}
 
 	public function testAuthorLineUsesRoundedCount(): void

@@ -58,6 +58,17 @@ function choosology_adventure_ending_ids(mysqli $db, int $advid): array
 	}));
 }
 
+/** Whether $user wrote the experiment $advid. */
+function choosology_ending_viewer_is_author(mysqli $db, int $advid, string $user): bool
+{
+	if ($advid < 1 || $user === '') {
+		return false;
+	}
+	$res = mysqli_query($db, 'SELECT user FROM advs WHERE id = ' . $advid . ' LIMIT 1');
+	$row = $res ? mysqli_fetch_assoc($res) : null;
+	return is_array($row) && (string) ($row['user'] ?? '') === $user;
+}
+
 /**
  * Record that the current visitor found an ending; return progress for the UI.
  *
@@ -85,6 +96,9 @@ function choosology_record_ending_find(mysqli $db, int $advid, int $screenid): a
 	if (!empty($_SESSION['user'])) {
 		$user = (string) $_SESSION['user'];
 	}
+	/* An author previewing their own experiment: track finds for this visit only,
+	   never saved or rewarded, so previews don't count toward any stats. */
+	$isAuthor = $user !== '' && choosology_ending_viewer_is_author($db, $advid, $user);
 
 	if ($user !== '') {
 		choosology_ensure_ending_finds_table($db);
@@ -105,7 +119,7 @@ function choosology_record_ending_find(mysqli $db, int $advid, int $screenid): a
 
 	if ($screenid > 0 && isset($endingSet[$screenid])) {
 		$_SESSION['ending_finds'][$advid][$screenid] = 1;
-		if ($user !== '') {
+		if ($user !== '' && !$isAuthor) {
 			$escUser = mysqli_real_escape_string($db, $user);
 			@mysqli_query(
 				$db,

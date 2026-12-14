@@ -90,6 +90,8 @@ if (choosology_story_is_shareable($adv)) {
 /* The author previewing their own experiment sees a "Preview" stamp with its state and a way back to the editor. */
 require_once __DIR__ . '/lib/story-preview.php';
 $choosologyPreviewHtml = choosology_story_preview_html($adv, (string) ($_SESSION['user'] ?? ''), '#/edit/' . (int) $id, 'classic');
+/* Previews skip every stat (plays, ending finds, ratings, DataScrip) and the choice blind. */
+$isAuthorPreview = empty($tryMode) && choosology_story_is_author_preview($adv, (string) ($_SESSION['user'] ?? ''));
 
 /* A screen that is not part of this story (or was deleted) falls back to the start. */
 $screen = null;
@@ -117,7 +119,7 @@ if ($screen === null) {
 
 /* Count a play start once per adventure per PHP session (initial load / begin screen). */
 $isBeginLoad = empty($_GET['screen']) || (string) ($_GET['screen'] ?? '') === (string) ($adv['begin'] ?? '');
-if ($isBeginLoad) {
+if ($isBeginLoad && empty($isAuthorPreview)) {
 	if (session_status() === PHP_SESSION_NONE) {
 		@session_start();
 	}
@@ -186,7 +188,7 @@ if ($choices === '') {
 
 $offset = "top: -".$adv['borderwidth']."px; left: -".$adv['borderwidth']."px";
 /* The author can turn the choice blind off (Experiment Settings); choices then show at once. */
-$blindOn = empty($tryMode) ? choosology_choice_blind_on($adv) : true;
+$blindOn = empty($tryMode) ? (choosology_choice_blind_on($adv) && empty($isAuthorPreview)) : true;
 if (!function_exists('choosology_story_metrics_text')) {
 	require_once __DIR__ . '/lib/story-metrics.php';
 }

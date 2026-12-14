@@ -1337,3 +1337,8 @@ a.login-signup-link {
 .lite-preview-edit {
 	margin-left: auto;
 }
+
+.lite-preview-note {
+	color: #404040;
+	font-style: italic;
+}

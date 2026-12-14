@@ -251,14 +251,24 @@ function choosology_rating_count_label(int $count): string
 	return '100+ ratings';
 }
 
+/**
+ * SQL condition: the row in $table (with an `adv` column) was not made by that
+ * experiment's author. Authors previewing their own story never count toward its
+ * stats, so their ratings and ending finds are left out of every count.
+ */
+function choosology_not_author_sql(string $table, string $userColumn): string
+{
+	return 'NOT EXISTS (SELECT 1 FROM advs au WHERE au.id = ' . $table . '.adv AND au.user = ' . $table . '.' . $userColumn . ')';
+}
+
 /** SQL condition: the story (table alias $alias) has enough ratings for Top Rated. */
 function choosology_top_rated_min_sql(string $alias = 'a'): string
 {
-	return '(SELECT COUNT(*) FROM ratings rc WHERE rc.adv = ' . $alias . '.id) >= ' . CHOOSOLOGY_TOP_RATED_MIN_RATINGS;
+	return choosology_rating_count_sql($alias) . ' >= ' . CHOOSOLOGY_TOP_RATED_MIN_RATINGS;
 }
 
-/** SQL expression: number of ratings for the story (table alias $alias). */
+/** SQL expression: number of readers' ratings for the story (table alias $alias); the author's own don't count. */
 function choosology_rating_count_sql(string $alias = 'a'): string
 {
-	return '(SELECT COUNT(*) FROM ratings rc WHERE rc.adv = ' . $alias . '.id)';
+	return '(SELECT COUNT(*) FROM ratings rc WHERE rc.adv = ' . $alias . '.id AND rc.who <> ' . $alias . '.user)';
 }
