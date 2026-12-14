@@ -82,7 +82,7 @@
     <script src="scripts/vendor/konva-10.3.0/konva.min.js"></script>
     <script src="scripts/sammy.js"></script>
     
-    <script src='scripts/index.js?v=trysave1'></script>
+    <script src='scripts/index.js?v=preview1'></script>
     <script src='scripts/messages.js?v=clic4'></script>
     <script src='scripts/clipboard.js?v=clip8'></script>
     <script src='scripts/office.js?v=admin1'></script>

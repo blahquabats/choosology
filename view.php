@@ -87,17 +87,9 @@ if (choosology_story_is_shareable($adv)) {
 	$choosologyShareHtml = choosology_share_button_html((int) $id, trim(decode((string) ($adv['title'] ?? ''), 1)), 'choice view-sidebar-action view-share');
 }
 
-/** "Map" opens the graph editor; only useful for the owner when there is more than one active screen. */
-$showExpMap = false;
-if (!empty($_SESSION['user']) && (string) $_SESSION['user'] === (string) ($adv['user'] ?? '')) {
-	$escAdvid = mysqli_real_escape_string($db, (string) $id);
-	$cnt = runquery_assoc(
-		"SELECT COUNT(*) AS c FROM advscreens WHERE advused = '$escAdvid' AND IFNULL(deleted,0) NOT IN (1, '1')"
-	);
-	if ($cnt && (int) ($cnt[0]['c'] ?? 0) > 1) {
-		$showExpMap = true;
-	}
-}
+/* The author previewing their own experiment sees a "Preview" stamp with its state and a way back to the editor. */
+require_once __DIR__ . '/lib/story-preview.php';
+$choosologyPreviewHtml = choosology_story_preview_html($adv, (string) ($_SESSION['user'] ?? ''), '#/edit/' . (int) $id, 'classic');
 
 /* A screen that is not part of this story (or was deleted) falls back to the start. */
 $screen = null;
@@ -217,7 +209,7 @@ $out = "
 
     <meta charset='utf-8' />
 
-        <link rel='stylesheet' href='style/view.css?v=noscrollx1' />
+        <link rel='stylesheet' href='style/view.css?v=preview1' />
         <link rel='stylesheet' href='scripts/vendor/jquery-ui-1.10.4/themes/base/jquery-ui.min.css' />
       <style>
         .choice
@@ -234,6 +226,7 @@ $out = "
 <div class='advcanvas' style='display:block;
 $bg;'>
 <div class='viewcol1 view-sidebar' style='$box;$border;' >
+".(empty($tryMode) ? $choosologyPreviewHtml : '')."
 <div class='view-sidebar-meta'>
 <p class='view-sidebar-exp-id'>Exp #: ".htmlspecialchars((string) $id, ENT_QUOTES, 'UTF-8')."</p>
 ".($image !== '' ? "<div class='view-sidebar-icon'>".$image."</div>" : "")."
@@ -247,9 +240,6 @@ htmlspecialchars_decode($adv['title']).
 <div class='choice view-sidebar-action".(choosology_play_show_start_over($sid, $adv['begin'] ?? '') ? '' : ' is-opening-screen')."' id='firstscreen' data-begin='".htmlspecialchars((string) ($adv['begin'] ?? ''), ENT_QUOTES, 'UTF-8')."' onclick=\"goToScreen('".$adv['begin']."', $sid,1,this)\">
     &larr; Start over
 </div>
-".($showExpMap ? "<div class='choice view-sidebar-action' id='mapbutton' data-advid='".htmlspecialchars((string) $id, ENT_QUOTES, 'UTF-8')."'>
-    Map
-</div>" : "")."
 <div class='choice view-sidebar-action' id='lastscreen'>
     &larr; Return to previous screen
 </div>

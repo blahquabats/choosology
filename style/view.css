@@ -1228,3 +1228,51 @@ body.choosology-theater .theater-exit[hidden]
     vertical-align: -3px;
     margin-right: 3px;
 }
+
+/* ===== Preview stamp: the author viewing their own experiment (lib/story-preview.php) =====
+   Fixed lab colours, so it reads the same whatever the story's own palette. */
+.view-sidebar .view-preview
+{
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+    margin: 0 0 12px;
+    padding: 8px 8px 9px;
+    border: 2px dashed #b45309;
+    border-radius: 4px;
+    background: repeating-linear-gradient(-45deg, #fff8e6 0 8px, #fdf0cf 8px 16px);
+    color: #3b2a10;
+    text-align: center;
+}
+
+.view-preview-tag
+{
+    align-self: center;
+    padding: 2px 8px;
+    border-radius: 2px;
+    background: #b45309;
+    color: #fff;
+    font: 700 0.72rem/1.2 Consolas, "Courier New", Courier, monospace;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+}
+
+.view-preview-state
+{
+    font: 400 0.72rem/1.35 Consolas, "Courier New", Courier, monospace;
+}
+
+.view-sidebar a.view-preview-edit.view-sidebar-action.choice
+{
+    background: #fffdf6;
+    border: 1px solid #b45309 !important;
+    color: #7c2d12;
+    text-decoration: none;
+}
+
+.view-sidebar a.view-preview-edit.view-sidebar-action.choice:hover
+{
+    border-width: 1px !important;
+    background: #fff;
+}

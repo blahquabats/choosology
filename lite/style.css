@@ -1310,3 +1310,30 @@ a.login-signup-link {
 	left: auto;
 	right: 0;
 }
+
+/* Preview stamp: the author viewing their own experiment (lib/story-preview.php). */
+.lite-preview {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 4px 10px;
+	margin: 0 0 10px;
+	padding: 4px 6px;
+	border: 1px dashed #000;
+	background: #ffffe1;
+	color: #000;
+	font-size: 13px;
+}
+
+.lite-preview-tag {
+	padding: 0 6px;
+	background: #000080;
+	color: #fff;
+	font: bold 12px/18px "Courier New", monospace;
+	letter-spacing: 2px;
+	text-transform: uppercase;
+}
+
+.lite-preview-edit {
+	margin-left: auto;
+}

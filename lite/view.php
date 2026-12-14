@@ -174,6 +174,12 @@ choosology_lite_guide_panel('view', $guideNext);
 ?>
 <div class="lite-read" style="<?php echo htmlspecialchars($read['background'], ENT_QUOTES, 'UTF-8'); ?>">
 	<article class="lite-read-sheet" style="<?php echo htmlspecialchars($read['panel'], ENT_QUOTES, 'UTF-8'); ?>">
+		<?php
+		if (empty($tryMode) && $classicEdit !== '') {
+			require_once dirname(__DIR__) . '/lib/story-preview.php';
+			echo choosology_story_preview_html($adv, $sessionUser, $classicEdit, 'lite');
+		}
+		?>
 		<header class="lite-read-head">
 			<?php echo $iconHtml; ?>
 			<h1 class="lite-read-title"<?php echo $read['title'] !== '' ? ' style="' . htmlspecialchars($read['title'], ENT_QUOTES, 'UTF-8') . '"' : ''; ?>><?php echo $read['title_html']; ?></h1>
@@ -193,9 +199,6 @@ choosology_lite_guide_panel('view', $guideNext);
 				if ($liteReadTime !== '') { ?>· <?php echo $liteReadTime; ?><?php } ?>
 				<?php if ($shareHtml !== '') { ?>· <?php echo $shareHtml; ?><?php } ?>
 				· <a href="<?php echo htmlspecialchars($structureUrl, ENT_QUOTES, 'UTF-8'); ?>">Structure (ASCII)</a>
-				<?php if ($sessionUser !== '' && $sessionUser === $owner) { ?>
-					· <a href="<?php echo htmlspecialchars($classicEdit, ENT_QUOTES, 'UTF-8'); ?>">Edit in Classic</a>
-				<?php } ?>
 				<?php } ?>
 			</p>
 		</header>
