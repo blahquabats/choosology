@@ -217,7 +217,7 @@ $out = "
 
     <meta charset='utf-8' />
 
-        <link rel='stylesheet' href='style/view.css?v=hints1' />
+        <link rel='stylesheet' href='style/view.css?v=noscrollx1' />
         <link rel='stylesheet' href='scripts/vendor/jquery-ui-1.10.4/themes/base/jquery-ui.min.css' />
       <style>
         .choice

@@ -224,15 +224,19 @@ a.view-sidebar-author
 }
 
 .text { 
+  /* Spans from the sidebar to the panel's right edge (capped at 1000px) so the
+     story never makes the panel scroll sideways. */
   position: absolute; 
   left: 0; 
+  right: 0;
   top: 50px; 
   width: auto; 
+  max-width: 1000px;
   height: auto; 
     
   display: block; 
   border-spacing: 10px;
-  padding-right:100px;
+  padding-right: 24px;
   margin-left:255px;
   margin-right:0px;
   overflow: hidden;
@@ -243,7 +247,8 @@ a.view-sidebar-author
   overflow:visible;
   
   max-width:1000px;
-  min-width:500px;
+  min-width: 0;
+  overflow-wrap: break-word;
     margin-bottom: 20px;
 }
 
@@ -251,7 +256,14 @@ a.view-sidebar-author
   background-color:white;   
   padding:10px;
   border-radius: 4px;
-  
+  /* A wide table scrolls inside the panel instead of widening the page. */
+  overflow-x: auto;
+}
+
+.text #innards img
+{
+    max-width: 100%;
+    height: auto;
 }
 
 .text .choicecontainer {
@@ -1144,7 +1156,7 @@ body.choosology-theater #viewwindow .text
     top: 24px;
     margin-left: 230px;
     padding-right: 48px;
-    max-width: none;
+    max-width: 1100px;
 }
 
 body.choosology-theater #viewwindow .text #innards
