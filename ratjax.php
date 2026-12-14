@@ -17,71 +17,23 @@ else
 	exit;
 }
 
-function assembleRating($which)
-{
-	global $db;
-	$q = "select rating from ratings where adv=$which";
-	$r = mysqli_query($db, $q);
-	if ($r && $res = mysqli_fetch_array($r))
-	{
-		$count = 0;
-		$sum = 0;
-		do {
-			$sum += $res['rating'];
-			$count++;
-		} while ($res = mysqli_fetch_array($r));
-		$rat = round($sum / $count, 1);
-		$perc = intval(($rat / 5) * 100);
+/* Saving goes through lib/rating-helpers.php (shared with Lite's rating form). */
+require_once __DIR__ . '/lib/rating-helpers.php';
 
-		if ($count < 1)
-			return false;
-		return $rat;
-	}
-	else
-		return false;
-}
-
-
-$id = intval($_GET['adv']);
-$sid = intval($_GET['screen']);
-$rating = intval($_GET['rating']);
+$id = intval($_GET['adv'] ?? 0);
+$sid = intval($_GET['screen'] ?? 0);
+$rating = intval($_GET['rating'] ?? 0);
 echo "<response>";
-
-$q = "select * from ratings where who=\"$user\" and adv=$id";
-$r = mysqli_query($db, $q);
-if ($r && mysqli_fetch_array($r))
-{
-	$ratquery = "update ratings set rating=$rating where adv=$id and `who`=\"$user\"";
-}
-else
-{
-    $q = "select user from advs where id=$id";
-    $r = mysqli_query($db, $q);
-    $res = mysqli_fetch_array($r);
-    $owner = $res['user'];
-	$ratquery = "insert into ratings (adv,who,rating, screen, owner) values ($id,\"$user\",$rating, $sid, \"$owner\")";
-}
-if (mysqli_query($db, $ratquery))
-{
+$res = choosology_rating_save($db, (string) $user, $id, $sid, $rating);
+if (!empty($res['ok'])) {
+	$avgrate = (float) $res['average'];
 	echo "<success>1</success>";
 	echo "<advid>$id</advid>";
-	$avgrate = assembleRating($id);
-	if (!$avgrate)
-		$avgrate = 0;
-	$ratquery = "update advs set rating=\"$avgrate\" where id='$id'";
-  mysqli_query($db, $ratquery);
-	$perc = intval(($avgrate / 5) * 100);
 	echo "<rating>$avgrate</rating>";
-	$cr = mysqli_query($db, "SELECT COUNT(*) AS c FROM ratings WHERE adv=$id");
-	$crow = $cr ? mysqli_fetch_assoc($cr) : null;
-	echo "<countlabel>" . htmlspecialchars(choosology_rating_count_label((int) ($crow['c'] ?? 0)), ENT_XML1 | ENT_QUOTES, 'UTF-8') . "</countlabel>";
-	echo "<number>$perc</number>";
+	echo "<countlabel>" . htmlspecialchars(choosology_rating_count_label((int) $res['count']), ENT_XML1 | ENT_QUOTES, 'UTF-8') . "</countlabel>";
+	echo "<number>" . intval(($avgrate / 5) * 100) . "</number>";
 	echo "<myrating>$rating</myrating>";
-}
-else
+} else {
 	echo "<success>0</success>";
-
-
+}
 echo "</response>";
-
-?>

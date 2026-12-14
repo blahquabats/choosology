@@ -207,6 +207,10 @@ choosology_lite_guide_panel('view', $guideNext);
 		}
 		/* The author can turn the choice blind off; the panel then starts open. */
 		$blindOn = empty($tryMode) ? choosology_choice_blind_on($adv) : true;
+		/* Coming back from the rating form: keep the end screen open. */
+		if (isset($_GET['rated'])) {
+			$blindOn = false;
+		}
 		?>
 		<details class="lite-choices-reveal lite-read-choices<?php echo $isTerminal ? ' lite-choices-reveal--ending' : ''; ?><?php echo $blindOn ? '' : ' lite-choices-reveal--open'; ?>"<?php echo $blindOn ? '' : ' open'; ?>>
 			<summary class="lite-choices-summary lite-read-summary">

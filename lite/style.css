@@ -1237,3 +1237,15 @@ a.login-signup-link {
 	vertical-align: -1px;
 	margin-right: 3px;
 }
+
+/* Rating form on Lite end screens (lib/rating-helpers.php). */
+.lite-rate form {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	flex-wrap: wrap;
+	margin: 8px 0 2px;
+}
+.lite-rate p {
+	margin: 4px 0 8px;
+}

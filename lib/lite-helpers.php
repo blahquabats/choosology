@@ -303,8 +303,12 @@ function choosology_lite_ending_panel_html(mysqli $db, int $advid, int $screenid
 	if (!function_exists('choosology_story_end_suggestions_html')) {
 		require_once __DIR__ . '/story-suggestions.php';
 	}
+	if (!function_exists('choosology_lite_rating_form_html')) {
+		require_once __DIR__ . '/rating-helpers.php';
+	}
+	$html .= choosology_lite_rating_form_html($db, $advid, $screenid, isset($_GET['from']) ? (int) $_GET['from'] : 0);
 	$html .= choosology_story_end_suggestions_html($db, $advid, choosology_story_author($db, $advid), 'lite');
-	$html .= '<p class="lite-muted">Rating and comments are available in <a href="' .
+	$html .= '<p class="lite-muted">Comments are available in <a href="' .
 		htmlspecialchars(choosology_classic_url('view/' . $advid), ENT_QUOTES, 'UTF-8') .
 		'">Classic view</a>.</p>';
 	$html .= '</fieldset>';
