@@ -8,8 +8,8 @@ final class RatingCountTest extends TestCase
 	public function testRoundedLabels(): void
 	{
 		$this->assertSame('', choosology_rating_count_label(0));
-		$this->assertSame('fewer than 10 ratings', choosology_rating_count_label(1));
-		$this->assertSame('fewer than 10 ratings', choosology_rating_count_label(9));
+		$this->assertSame('< 10 ratings', choosology_rating_count_label(1));
+		$this->assertSame('< 10 ratings', choosology_rating_count_label(9));
 		$this->assertSame('10–50 ratings', choosology_rating_count_label(10));
 		$this->assertSame('10–50 ratings', choosology_rating_count_label(49));
 		$this->assertSame('50–100 ratings', choosology_rating_count_label(50));

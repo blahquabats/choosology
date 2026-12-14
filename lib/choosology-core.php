@@ -231,7 +231,7 @@ const CHOOSOLOGY_TOP_RATED_MIN_RATINGS = 5;
 
 /**
  * Rounded rating count shown next to averages: exact counts are never displayed.
- * 0 -> '' (no ratings), 1-9 -> 'fewer than 10 ratings', 10-49 -> '10–50 ratings',
+ * 0 -> '' (no ratings), 1-9 -> '< 10 ratings', 10-49 -> '10–50 ratings',
  * 50-99 -> '50–100 ratings', 100+ -> '100+ ratings'.
  */
 function choosology_rating_count_label(int $count): string
@@ -240,7 +240,7 @@ function choosology_rating_count_label(int $count): string
 		return '';
 	}
 	if ($count < 10) {
-		return 'fewer than 10 ratings';
+		return '< 10 ratings';
 	}
 	if ($count < 50) {
 		return '10–50 ratings';

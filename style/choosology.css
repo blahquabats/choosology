@@ -11198,3 +11198,50 @@ label.restricted-check input
     vertical-align: -3px;
     margin-right: 3px;
 }
+
+/*
+ * Card ratings: stars and the rating count on one line, centred on each
+ * other. The legacy holder is 12px tall but each floated star is taller
+ * (an inline image plus line height), so the count used to wrap beside the
+ * stars' lower edge.
+ */
+.tinyrating
+{
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 2px 6px;
+}
+
+.tinyrating .tinystarsholder
+{
+    display: flex;
+    flex: 0 0 auto;
+    gap: 1px;
+    width: auto;
+    height: 11px;
+    margin: 0;
+}
+
+.tinyrating .tinystarsholder .star
+{
+    float: none;
+    line-height: 0;
+}
+
+.tinyrating .tinystarsholder .star img
+{
+    display: block;
+}
+
+.tinyrating .rating-count
+{
+    display: inline;
+    margin: 0;
+    line-height: 1;
+}
+
+.tinyrating .tinystarsholder-norating
+{
+    line-height: 11px;
+}
