@@ -7,7 +7,7 @@ require_once("auxfuncs.php");
 	<div class="browse-program-head">
 		<div class="browse-program-head-inner">
 			<p class="browse-program-eyebrow">Lab directory <span class="browse-program-eyebrow-tag">public catalog</span></p>
-			<h2 class="browse-program-title">Browse experiments</h2>
+			<h2 class="browse-program-title">Browse <?php echo choosology_hint('experiments', 'experiments'); ?></h2>
 		</div>
 	</div>
 

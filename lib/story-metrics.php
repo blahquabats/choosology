@@ -359,3 +359,32 @@ function choosology_story_metrics_html(array $adv, string $surface): string
 	return $esc($l['length']) . ' · <span class="story-shape">'
 		. choosology_story_shape_icon_svg($l['shape'], $surface) . $esc($l['shape']) . '</span>';
 }
+
+/**
+ * Clarifying line for a story's length and shape label (story pages only).
+ */
+function choosology_story_metrics_hint_text(array $adv): string
+{
+	$l = choosology_story_metrics_labels(
+		(int) ($adv['read_words_total'] ?? 0),
+		(int) ($adv['read_words_play'] ?? 0),
+		(int) ($adv['read_endings'] ?? 0)
+	);
+	if ($l['length'] === '') {
+		return '';
+	}
+	$lengths = array(
+		'< 3 min' => 'One playthrough takes under 3 minutes.',
+		'3–10 min' => 'One playthrough takes 3 to 10 minutes.',
+		'10+ min' => 'One playthrough takes 10 minutes or more.',
+	);
+	$shapes = array(
+		'Linear' => 'Linear: one path from start to finish.',
+		'Branching' => 'Branching: a few paths; a couple of readings show most of it.',
+		'Wide' => 'Wide: many paths; it takes several readings to see everything.',
+		'Sprawling' => 'Sprawling: a great many paths and endings to explore.',
+		'Looping' => 'Looping: no ending; the paths circle back on themselves.',
+	);
+	return trim(($lengths[$l['length']] ?? '') . ' ' . ($shapes[$l['shape']] ?? ''));
+}
+

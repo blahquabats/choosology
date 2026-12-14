@@ -67,7 +67,7 @@ if (!is_array($rows)) {
 choosology_lite_header(array('title' => 'Browse', 'active' => 'browse'));
 ?>
 <fieldset class="lite-panel">
-	<legend>Browse experiments</legend>
+	<legend>Browse <?php echo choosology_hint('experiments', 'experiments'); ?></legend>
 	<form class="lite-form" method="get" action="<?php echo htmlspecialchars(choosology_lite_url('browse.php'), ENT_QUOTES, 'UTF-8'); ?>">
 		<label for="lite_which">Show</label>
 		<select id="lite_which" name="which">

@@ -291,7 +291,10 @@ function choosology_lite_ending_panel_html(mysqli $db, int $advid, int $screenid
 		: '<p>' . htmlspecialchars($outcomeNote, ENT_QUOTES, 'UTF-8') . '</p>';
 
 	$html = '<fieldset class="lite-ending" role="status">';
-	$html .= '<legend class="lite-ending-legend"><span class="lite-ending-pill">END NODE</span></legend>';
+	if (!function_exists('choosology_hint')) {
+		require_once __DIR__ . '/hints.php';
+	}
+	$html .= '<legend class="lite-ending-legend"><span class="lite-ending-pill">END NODE</span>' . choosology_hint('end_node') . '</legend>';
 	$html .= '<p>This path through the experiment terminates here.</p>';
 	$html .= '<p>' . $foundLabel . '</p>';
 	$html .= $moreHtml;

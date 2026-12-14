@@ -126,7 +126,25 @@
     font-size: 0.68rem;
     letter-spacing: 0.04em;
     line-height: 1.35;
-    opacity: 0.8;
+    position: relative;
+    /* Muted by colour, not opacity, so the hint tooltip stays solid. */
+    color: color-mix(in srgb, currentColor 80%, transparent);
+}
+
+/* The tooltip is anchored to the whole line and kept inside the sidebar,
+   which sits under the story panel. */
+
+.view-sidebar-readtime .hint
+{
+    position: static;
+}
+
+.view-sidebar-readtime .hint-text
+{
+    left: 0;
+    right: 0;
+    width: auto;
+    max-width: none;
 }
 
 .view-sidebar-author

@@ -11245,3 +11245,90 @@ label.restricted-check input
 {
     line-height: 11px;
 }
+
+/* Plain-text hints (lib/hints.php): a "?" beside a term; hover or tap shows the line. */
+.hint
+{
+    position: relative;
+    white-space: nowrap;
+    cursor: help;
+    outline: none;
+}
+
+.hint-mark
+{
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: 12px;
+    height: 12px;
+    margin-left: 2px;
+    border: 1px solid currentColor;
+    border-radius: 50%;
+    font: 700 9px/1 Consolas, "Courier New", monospace;
+    letter-spacing: 0;
+    text-transform: none;
+    vertical-align: 1px;
+    opacity: 0.55;
+}
+
+.hint--bare .hint-mark
+{
+    margin-left: 4px;
+}
+
+.hint:hover .hint-mark,
+.hint:focus .hint-mark
+{
+    opacity: 1;
+}
+
+.hint:focus-visible .hint-mark
+{
+    outline: 2px solid currentColor;
+    outline-offset: 1px;
+}
+
+.hint-text
+{
+    position: absolute;
+    left: 0;
+    top: calc(100% + 6px);
+    z-index: 10050;
+    width: max-content;
+    max-width: 240px;
+    padding: 6px 8px;
+    white-space: normal;
+    text-align: left;
+    font: 400 12px/1.4 "Trebuchet MS", Arial, sans-serif;
+    letter-spacing: normal;
+    text-transform: none;
+    color: #2b2b3a;
+    background: #fff8dc;
+    border: 1px solid #8a6d3b;
+    border-radius: 4px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+    clip-path: inset(50%);
+    opacity: 0;
+    pointer-events: none;
+}
+
+.hint:hover .hint-text,
+.hint:focus .hint-text
+{
+    clip-path: none;
+    opacity: 1;
+}
+
+.hint--right .hint-text
+{
+    left: auto;
+    right: 0;
+}
+
+.login-signup-apply
+{
+    display: inline-flex;
+    align-items: center;
+}

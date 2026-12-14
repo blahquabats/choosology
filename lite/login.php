@@ -93,7 +93,7 @@ choosology_lite_header(array(
 			<label class="lite-check"><input type="checkbox" name="rememberlogin" value="1"> Remember me</label>
 			<p><button type="submit" class="lite-btn">Sign in</button></p>
 		</form>
-		<p class="lite-muted">Need an account? <a href="<?php echo htmlspecialchars(choosology_lite_url('signup.php'), ENT_QUOTES, 'UTF-8'); ?>">Apply for lab access</a>.</p>
+		<p class="lite-muted">Need an account? <a href="<?php echo htmlspecialchars(choosology_lite_url('signup.php'), ENT_QUOTES, 'UTF-8'); ?>">Apply for lab access</a><?php echo choosology_hint('lab_access'); ?>.</p>
 		<p class="lite-muted"><a href="<?php echo htmlspecialchars(choosology_lite_url('forgot.php'), ENT_QUOTES, 'UTF-8'); ?>">Forgot credentials?</a></p>
 	<?php } ?>
 </fieldset>

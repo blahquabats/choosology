@@ -199,6 +199,9 @@ if (!function_exists('choosology_story_metrics_text')) {
 	require_once __DIR__ . '/lib/story-metrics.php';
 }
 $choosologyReadTime = empty($tryMode) ? choosology_story_metrics_html($adv, 'classic') : '';
+if ($choosologyReadTime !== '') {
+	$choosologyReadTime .= choosology_hint_html(choosology_story_metrics_hint_text($adv));
+}
 $choicesState = $blindOn ? 'is-collapsed' : 'is-revealed';
 $choicesBlindAttr = $blindOn ? '1' : '0';
 $coverExpanded = $blindOn ? 'false' : 'true';
@@ -214,7 +217,7 @@ $out = "
 
     <meta charset='utf-8' />
 
-        <link rel='stylesheet' href='style/view.css?v=shapeicon1' />
+        <link rel='stylesheet' href='style/view.css?v=hints1' />
         <link rel='stylesheet' href='https://cdn.jsdelivr.net/npm/jquery-ui@1.10.4/themes/base/jquery-ui.css' />
       <style>
         .choice

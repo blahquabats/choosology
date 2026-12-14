@@ -1249,3 +1249,64 @@ a.login-signup-link {
 .lite-rate p {
 	margin: 4px 0 8px;
 }
+
+/* Plain-text hints (lib/hints.php): a boxed "?" and a yellow help tip. */
+.hint {
+	position: relative;
+	white-space: nowrap;
+	cursor: help;
+	outline: none;
+}
+
+.hint-mark {
+	display: inline-block;
+	box-sizing: border-box;
+	width: 11px;
+	height: 11px;
+	margin-left: 2px;
+	border: 1px solid #404040;
+	background: #fff;
+	color: #000;
+	font: bold 9px/9px "Courier New", monospace;
+	text-align: center;
+	vertical-align: 1px;
+}
+
+.hint--bare .hint-mark {
+	margin-left: 4px;
+}
+
+.hint:focus-visible .hint-mark {
+	outline: 1px dotted #000;
+	outline-offset: 1px;
+}
+
+.hint-text {
+	position: absolute;
+	left: 0;
+	top: calc(100% + 4px);
+	z-index: 50;
+	width: max-content;
+	max-width: 240px;
+	padding: 3px 5px;
+	white-space: normal;
+	text-align: left;
+	font: normal 12px/1.35 Arial, Helvetica, sans-serif;
+	color: #000;
+	background: #ffffe1;
+	border: 1px solid #000;
+	clip-path: inset(50%);
+	opacity: 0;
+	pointer-events: none;
+}
+
+.hint:hover .hint-text,
+.hint:focus .hint-text {
+	clip-path: none;
+	opacity: 1;
+}
+
+.hint--right .hint-text {
+	left: auto;
+	right: 0;
+}

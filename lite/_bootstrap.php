@@ -41,7 +41,7 @@ function choosology_lite_header(array $opts = array()): void
 	$title = (string) ($opts['title'] ?? 'Choosology 3.1');
 	$active = (string) ($opts['active'] ?? '');
 	$pageTitle = $title === 'Choosology 3.1' ? $title : ($title . ' — Choosology 3.1');
-	$css = htmlspecialchars(choosology_site_url('lite/style.css?v=rate1'), ENT_QUOTES, 'UTF-8');
+	$css = htmlspecialchars(choosology_site_url('lite/style.css?v=hints1'), ENT_QUOTES, 'UTF-8');
 	$home = htmlspecialchars(choosology_lite_url('index.php'), ENT_QUOTES, 'UTF-8');
 	$browse = htmlspecialchars(choosology_lite_url('browse.php'), ENT_QUOTES, 'UTF-8');
 	$news = htmlspecialchars(choosology_lite_url('news.php'), ENT_QUOTES, 'UTF-8');
@@ -130,7 +130,7 @@ function choosology_lite_header(array $opts = array()): void
 	if ($user !== '') {
 		echo '<p class="lite-userbox">Signed in as <strong>' . htmlspecialchars($user, ENT_QUOTES, 'UTF-8') . '</strong>';
 		if ($scripFmt !== '') {
-			echo ' <span class="lite-scrip" title="Balance">' . $scripFmt . '</span>';
+			echo ' <span class="lite-scrip">' . $scripFmt . choosology_hint('datascrip') . '</span>';
 		}
 		echo '<br><a href="' . htmlspecialchars(choosology_lite_url('account.php'), ENT_QUOTES, 'UTF-8') . '">My Account</a>';
 		echo ' · My Office extras remain in <a href="' . htmlspecialchars(choosology_classic_url('mystuff'), ENT_QUOTES, 'UTF-8') . '">Classic</a>';

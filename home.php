@@ -28,8 +28,8 @@ $res = choosology_newly_featured_adventures($db, 10);
             <h2 id="home-copy-01-heading" class="home-visually-hidden">About Choosology Labs</h2>
             <p>
                 Here at Choosology Labs, we're at the forefront of interactive storytelling technology.
-                Our Choosologists discover new elements of fiction, efficient exposition, and novel uses for the written word.
-                Sign in above for your workstation, or browse experiments and lab notes below.
+                Our <?php echo choosology_hint('choosologists', 'Choosologists'); ?> discover new elements of fiction, efficient exposition, and novel uses for the written word.
+                Sign in above for your workstation, or browse <?php echo choosology_hint('experiments', 'experiments'); ?> and lab notes below.
             </p>
             <div class="home-copy-actions">
                 <a class="home-copy-action" href="#/browse">Browse experiments</a>

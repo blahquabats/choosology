@@ -5,6 +5,7 @@ require_once __DIR__ . DIRECTORY_SEPARATOR . 'lib' . DIRECTORY_SEPARATOR . 'choo
 require_once __DIR__ . DIRECTORY_SEPARATOR . 'lib' . DIRECTORY_SEPARATOR . 'pic-list-helpers.php';
 require_once __DIR__ . DIRECTORY_SEPARATOR . 'lib' . DIRECTORY_SEPARATOR . 'ending-helpers.php';
 require_once __DIR__ . DIRECTORY_SEPARATOR . 'lib' . DIRECTORY_SEPARATOR . 'clipboard-helpers.php';
+require_once __DIR__ . DIRECTORY_SEPARATOR . 'lib' . DIRECTORY_SEPARATOR . 'hints.php';
 require_once __DIR__ . DIRECTORY_SEPARATOR . 'messagesfunc.php';
 require_once("authent.php");
 require_once("comments.php");
@@ -903,7 +904,7 @@ function choosology_build_ending_panel_html(mysqli $db, int $advid, int $screeni
 
 	$html = '<div class="ending-panel" role="status" aria-label="End of experiment">';
 	$html .= '<fieldset class="ending-panel-notice">';
-	$html .= '<legend class="ending-panel-legend"><span class="ending-panel-pill">END NODE</span></legend>';
+	$html .= '<legend class="ending-panel-legend"><span class="ending-panel-pill">END NODE</span>' . choosology_hint('end_node') . '</legend>';
 	$html .= '<p class="ending-panel-lede">This path through the experiment terminates here.</p>';
 	$html .= '<p class="ending-panel-progress-count">' . $foundLabel . '</p>';
 	$html .= choosology_ending_tabs_html($db, $advid, $screenid, 'classic');

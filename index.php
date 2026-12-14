@@ -50,7 +50,7 @@
     <script src="scripts/lite-route.js?v=1"></script>
     <title>Choosology</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jquery-ui@1.10.4/themes/base/jquery-ui.css" />
-    <link rel="stylesheet" href="style/choosology.css?v=stars1" />
+    <link rel="stylesheet" href="style/choosology.css?v=hints1" />
     <link rel="stylesheet" href="style/jquery.minicolors.css" />
     <script src="scripts/jquery.js"></script>
     <script>
@@ -166,7 +166,7 @@ $liteBtnDismissed = choosology_lite_btn_dismissed();
 	        echo "</div>\n";
 	        echo "<div class='loginbox-actions'><div class='rememberme'><input type='checkbox' name='rememberlogin' id='rememberlogin'> <label for='rememberlogin'>Remember me</label></div>";
 	        echo "<button type='button' id='loginsubmit'>Sign in</button></div>\n";
-	        echo "<div class='login-signup-row'><button type='button' class='login-signup-link' id='opensignup'>Apply for lab access</button>";
+	        echo "<div class='login-signup-row'><span class='login-signup-apply'><button type='button' class='login-signup-link' id='opensignup'>Apply for lab access</button>" . choosology_hint('lab_access') . "</span>";
 	        echo "<button type='button' class='login-signup-link' id='openforgot'>Forgot credentials?</button></div>\n";
 	        echo "</div>\n";
 	    }
@@ -182,7 +182,7 @@ $liteBtnDismissed = choosology_lite_btn_dismissed();
 	        $mailIcon = htmlspecialchars(choosology_site_url('images/icons/linecons-black/mail.png'), ENT_QUOTES, 'UTF-8');
 	        echo "<div class='msg-login-row msg-login-row--compact'>";
 	        echo "<span class='msg-login-as'>Logged in as " . htmlspecialchars((string) $_SESSION['user'], ENT_QUOTES, 'UTF-8') . "</span>";
-	        echo "<span class='msg-login-scrip' title='Balance'><strong class='msg-login-scrip-amt'>{$scripFmtHtml}</strong></span>";
+	        echo "<span class='msg-login-scrip'><strong class='msg-login-scrip-amt'>{$scripFmtHtml}</strong>" . choosology_hint('datascrip', '', 'right') . "</span>";
 	        echo "<button type='button' class='msg-login-notify msg-login-icon-btn ms-clipboard-btn' id='clipboard_office_btn' title='Open clipboard' aria-label='Open clipboard'>";
 	        echo "<img class='msg-login-icon' src='{$clipIcon}' alt='' width='16' height='14' decoding='async'>";
 	        echo "</button>";

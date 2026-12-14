@@ -187,6 +187,9 @@ choosology_lite_guide_panel('view', $guideNext);
 					require_once dirname(__DIR__) . '/lib/story-metrics.php';
 				}
 				$liteReadTime = choosology_story_metrics_html($adv, 'lite');
+				if ($liteReadTime !== '') {
+					$liteReadTime .= choosology_hint_html(choosology_story_metrics_hint_text($adv));
+				}
 				if ($liteReadTime !== '') { ?>· <?php echo $liteReadTime; ?><?php } ?>
 				<?php if ($shareHtml !== '') { ?>· <?php echo $shareHtml; ?><?php } ?>
 				· <a href="<?php echo htmlspecialchars($structureUrl, ENT_QUOTES, 'UTF-8'); ?>">Structure (ASCII)</a>
