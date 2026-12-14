@@ -49,9 +49,9 @@
     <script>window.CHOOSOLOGY_UI = <?php echo json_encode($choosology_ui_route); ?>;</script>
     <script src="scripts/lite-route.js?v=1"></script>
     <title>Choosology</title>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jquery-ui@1.10.4/themes/base/jquery-ui.css" />
+    <link rel="stylesheet" href="scripts/vendor/jquery-ui-1.10.4/themes/base/jquery-ui.min.css" />
     <link rel="stylesheet" href="style/choosology.css?v=hints1" />
-    <link rel="stylesheet" href="style/jquery.minicolors.css" />
+    <link rel="stylesheet" href="scripts/vendor/minicolors-2.1.12/jquery.minicolors.css" />
     <script src="scripts/jquery.js"></script>
     <script>
     window.CHOOSOLOGY_BASE = <?php echo json_encode($choosology_web_base, JSON_UNESCAPED_SLASHES); ?>;
@@ -70,15 +70,14 @@
         return b + '/' + path;
     }
     </script>
-    <!-- jquery-ui: use code.jquery.com JS (browser IIFE). jsDelivr npm build uses require("jquery") and breaks without a bundler. -->
-    <script src="https://code.jquery.com/ui/1.10.4/jquery-ui.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.cycle/3.0.3/jquery.cycle.all.min.js"></script>
+    <!-- Third-party libraries are vendored under scripts/vendor/ (versions and hashes: scripts/vendor/README.md). -->
+    <script src="scripts/vendor/jquery-ui-1.10.4/jquery-ui.min.js"></script>
+    <script src="scripts/vendor/jquery.cycle-3.0.3/jquery.cycle.all.min.js"></script>
     <script src="scripts/jquery-dateFormat.js"></script>
-    <script src="scripts/jquery-minicolors/jquery.minicolors.min.js"></script>
+    <script src="scripts/vendor/minicolors-2.1.12/jquery.minicolors.min.js"></script>
     <script src="scripts/lib/choosology-utils.js?v=clic4"></script>
     <script src="scripts/choosology.js?v=newexp1"></script>
-    <!-- Konva 10.3.0 UMD (official npm konva.min.js). jsDelivr mirrors npm; cdnjs /ajax/libs/konva/10.x/konva.min.js was 404 when checked — swap to cdnjs when they publish this version. -->
-    <script src="https://cdn.jsdelivr.net/npm/konva@10.3.0/konva.min.js" crossorigin="anonymous"></script>
+    <script src="scripts/vendor/konva-10.3.0/konva.min.js"></script>
     <script src="scripts/sammy.js"></script>
     
     <script src='scripts/index.js?v=trysave1'></script>

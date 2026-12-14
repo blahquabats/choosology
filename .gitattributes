@@ -5,6 +5,8 @@
 *.sh text eol=lf
 # Batch files must stay CRLF for cmd.exe.
 *.cmd text eol=crlf
+# Vendored libraries are kept byte-for-byte as published (hashes in scripts/vendor/README.md).
+/scripts/vendor/** -text
 # Not deployed: git archive (deploy/deploy.sh) leaves these out of releases.
 /tests/ export-ignore
 /oldstuff/ export-ignore
