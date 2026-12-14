@@ -1,7 +1,7 @@
 
-    /** TinyMCE: cdnjs serves correct JS MIME type; jsDelivr /npm/ path can be text/plain (blocked with nosniff). */
-    var CHOOSOLOGY_TINYMCE_BASE = 'https://cdnjs.cloudflare.com/ajax/libs/tinymce/7.6.1';
-    var CHOOSOLOGY_TINYMCE_CDN = CHOOSOLOGY_TINYMCE_BASE + '/tinymce.min.js';
+    /** TinyMCE is vendored under scripts/vendor/tinymce-7.6.1 (base URL set in index.php). */
+    var CHOOSOLOGY_TINYMCE_BASE = window.CHOOSOLOGY_TINYMCE_BASE || '/scripts/vendor/tinymce-7.6.1';
+    var CHOOSOLOGY_TINYMCE_SRC = CHOOSOLOGY_TINYMCE_BASE + '/tinymce.min.js';
     window.__choosologyTinyMceBaseUrl = CHOOSOLOGY_TINYMCE_BASE;
     window.__choosologyTinyQueue = window.__choosologyTinyQueue || [];
     function ensureTinyMCE(callback) {
@@ -14,9 +14,8 @@
         if (window.__choosologyTinyLoading) return;
         window.__choosologyTinyLoading = true;
         var s = document.createElement('script');
-        s.src = CHOOSOLOGY_TINYMCE_CDN;
+        s.src = CHOOSOLOGY_TINYMCE_SRC;
         s.async = true;
-        s.crossOrigin = 'anonymous';
         s.onload = function () {
             window.__choosologyTinyLoading = false;
             var q = window.__choosologyTinyQueue.splice(0);
@@ -28,7 +27,7 @@
             window.__choosologyTinyLoading = false;
             window.__choosologyTinyQueue = [];
             if (typeof showAlert === 'function') {
-                showAlert('Could not load the text editor (TinyMCE). Check your network or CDN.', 'error');
+                showAlert('Could not load the text editor. Reload the page and try again.', 'error');
             }
         };
         document.head.appendChild(s);

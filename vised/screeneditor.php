@@ -470,7 +470,7 @@ var baseInit = {
     font_size_formats: "12px 14px 16px 18px 20px 24px 28px 32px 36px 48px",
     base_url: (typeof window.__choosologyTinyMceBaseUrl === "string" && window.__choosologyTinyMceBaseUrl)
         ? window.__choosologyTinyMceBaseUrl
-        : "https://cdnjs.cloudflare.com/ajax/libs/tinymce/7.6.1",
+        : (window.CHOOSOLOGY_TINYMCE_BASE || "/scripts/vendor/tinymce-7.6.1"),
     suffix: ".min"
 };
 

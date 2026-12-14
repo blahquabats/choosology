@@ -88,7 +88,7 @@ npm test
 ## Out of scope (for now)
 
 - Full Konva/graph editor (`vised/`)
-- TinyMCE / CDN editor chrome
+- TinyMCE editor chrome (the vendored files themselves are checked by `VendoredLibrariesTest`)
 - Full Sammy SPA navigation in jsdom
 - File-upload binary paths (require GD + multipart fixtures)
 

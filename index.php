@@ -69,6 +69,8 @@
         }
         return b + '/' + path;
     }
+    /* TinyMCE is vendored (only the parts the editors use); see scripts/vendor/README.md. */
+    window.CHOOSOLOGY_TINYMCE_BASE = choosologyUrl('scripts/vendor/tinymce-7.6.1');
     </script>
     <!-- Third-party libraries are vendored under scripts/vendor/ (versions and hashes: scripts/vendor/README.md). -->
     <script src="scripts/vendor/jquery-ui-1.10.4/jquery-ui.min.js"></script>

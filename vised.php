@@ -62,5 +62,5 @@ window.choosologyTryDraft = <?php echo $tryMode ? 'true' : 'false'; ?>;
     <script src='vised/config.js?v=choicelabel1'></script>
     <script src='vised/setup.js?v=grid1'></script>
     <script src='scripts/screen-autosave.js?v=1'></script>
-    <script src='vised/vised.js?v=structbar1'></script>
+    <script src='vised/vised.js?v=tinylocal1'></script>
 

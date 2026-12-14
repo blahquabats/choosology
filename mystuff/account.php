@@ -169,7 +169,7 @@ $uiMode = choosology_ui_normalize((string) ($account['ui_mode'] ?? 'classic'));
 		return path ? ("/" + path) : "/";
 	}
 
-	var tinyBase = "https://cdnjs.cloudflare.com/ajax/libs/tinymce/7.6.1";
+	var tinyBase = window.CHOOSOLOGY_TINYMCE_BASE || acctUrl("scripts/vendor/tinymce-7.6.1");
 	var initialAboutHtml = <?php echo json_encode((string) ($account['about'] ?? ''), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;
 	var accountCleanState = null;
 	var accountTouched = false;
@@ -251,7 +251,6 @@ $uiMode = choosology_ui_normalize((string) ($account['ui_mode'] ?? 'classic'));
 		var s = document.createElement("script");
 		s.src = tinyBase + "/tinymce.min.js";
 		s.async = true;
-		s.crossOrigin = "anonymous";
 		s.onload = function () {
 			var q = window.__choosologyAccountTinyQueue || [];
 			window.__choosologyAccountTinyQueue = [];
@@ -284,6 +283,8 @@ $uiMode = choosology_ui_normalize((string) ($account['ui_mode'] ?? 'classic'));
 			selector: "#acct_about",
 			base_url: tinyBase,
 			suffix: ".min",
+			license_key: "gpl",
+			promotion: false,
 			menubar: false,
 			branding: false,
 			height: 230,
