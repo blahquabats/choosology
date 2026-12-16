@@ -36,7 +36,9 @@ final class VisitorSignInStripTest extends TestCase
 		$this->assertStringContainsString('window.choosologyOpenSignIn', $js);
 		$this->assertStringContainsString("a[href='#/signin']", $js);
 		$this->assertStringContainsString("this.get('#/signin'", $this->src('scripts/routes.js'));
-		$this->assertStringContainsString('<a href="#/signin">Sign in</a> above', $this->src('home.php'));
+		$home = str_replace("\r\n", "\n", $this->src('home.php'));
+		$this->assertStringContainsString("<?php if (empty(\$_SESSION['user'])) { ?>\n                <a href=\"#/signin\">Sign in</a> above", $home);
+		$this->assertStringContainsString('Your workstation is in <a href="#/mystuff">My Office</a>', $home);
 		$this->assertStringContainsString("case 'login.php':\n\t\t\t\$route = '#/signin';", str_replace("\r\n", "\n", $this->src('lite/_bootstrap.php')));
 	}
 
