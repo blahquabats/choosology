@@ -148,19 +148,31 @@ a:visited { color: #000060; }
 	margin: 0.35rem 0 0.55rem;
 	display: flex;
 	flex-wrap: wrap;
-	gap: 0.2rem 0.85rem;
+	gap: 0.2rem 0.35rem;
 	font-size: 0.9rem;
 }
 
+/* Menu items highlight like a Windows 3.1 menu: the current page gets the
+   navy selection bar, hovering a pale blue one. */
 .lite-menubar a {
+	padding: 0.1rem 0.5rem;
 	text-decoration: none;
 	color: var(--lite-ink);
 }
 
-.lite-menubar a:hover,
+.lite-menubar a:hover {
+	background: #c8d4ee;
+	color: var(--lite-ink);
+}
+
 .lite-menubar a[aria-current="page"] {
-	text-decoration: underline;
-	color: var(--lite-navy);
+	background: var(--lite-navy);
+	color: var(--lite-title-text);
+}
+
+.lite-menubar a:focus-visible {
+	outline: 1px dotted var(--lite-ink);
+	outline-offset: 1px;
 }
 
 .lite-userbox {
