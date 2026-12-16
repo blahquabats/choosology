@@ -207,6 +207,11 @@ function initNewsComments($root) {
 $(function() {
             if ($("#tabswindow").length) {
             $( "#tabswindow" ).tabs({
+                /* Start with no panel open: otherwise jQuery UI opens the first tab
+                   (Experiments) on every signed-in page load, and that list flashes
+                   before the My Office room replaces it. loadTab() opens the room. */
+                collapsible: true,
+                active: false,
                 beforeLoad: function( event, ui ) {
                     ui.jqXHR.error(function() {
                         ui.panel.html(
@@ -646,8 +651,7 @@ function loadTab(loc, retryAfterShow)
         }
         return;
     }
-    tabs.tabs("option", "active", which);
-    try { tabs.tabs("load", which); } catch (err2) { /* ignore */ }
+    choosologyOpenOfficePanel(tabs, which);
 
     /* Direct hash loads can select before the My Office window finishes showing; retry once after the show/refresh cycle. */
     if (!retryAfterShow) return;
@@ -659,9 +663,19 @@ function loadTab(loc, retryAfterShow)
         /* A room that already loaded may have a hotspot open; reloading would close it. */
         if (tabs.find(".ui-tabs-panel").eq(which).find(".ms-room-page").length) return;
         try { tabs.tabs("refresh"); } catch (err3) { /* ignore */ }
-        tabs.tabs("option", "active", which);
-        try { tabs.tabs("load", which); } catch (err4) { /* ignore */ }
+        choosologyOpenOfficePanel(tabs, which);
     }, configmenu.duration + 450);
+}
+
+/* Open the room panel with exactly one request: selecting a tab already loads it,
+   so only reload when it is the open tab already. */
+function choosologyOpenOfficePanel(tabs, which)
+{
+    if (tabs.tabs("option", "active") === which) {
+        try { tabs.tabs("load", which); } catch (err) { /* ignore */ }
+    } else {
+        tabs.tabs("option", "active", which);
+    }
 }
 
 function showMenuOption(which, param)
