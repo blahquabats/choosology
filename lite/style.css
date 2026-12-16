@@ -20,7 +20,18 @@
 
 * { box-sizing: border-box; }
 
-html { background: var(--lite-bg); }
+/* Always keep room for the vertical scrollbar, so the centred window doesn't
+   shift sideways between short pages (no scrollbar) and long ones. */
+html {
+	background: var(--lite-bg);
+	overflow-y: scroll;
+}
+@supports (scrollbar-gutter: stable) {
+	html {
+		overflow-y: auto;
+		scrollbar-gutter: stable;
+	}
+}
 
 body {
 	margin: 0;
