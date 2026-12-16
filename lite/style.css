@@ -147,9 +147,31 @@ a:visited { color: #000060; }
 	color: #7f1d1d;
 }
 
-.lite-mode-link {
+.lite-mode {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-end;
+	gap: 0.3rem;
+	text-align: right;
+}
+
+.lite-mode-note {
+	margin: 0.15rem 0 0;
+	color: var(--lite-muted);
+	font-size: 0.78rem;
+}
+
+.lite-mode-btn {
+	padding: 0.2rem 0.55rem;
 	font-size: 0.82rem;
 	white-space: nowrap;
+}
+
+@media (max-width: 560px) {
+	.lite-mode {
+		align-items: flex-start;
+		text-align: left;
+	}
 }
 
 .lite-menubar {

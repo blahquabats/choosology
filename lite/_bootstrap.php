@@ -41,7 +41,7 @@ function choosology_lite_header(array $opts = array()): void
 	$title = (string) ($opts['title'] ?? 'Choosology 3.1');
 	$active = (string) ($opts['active'] ?? '');
 	$pageTitle = $title === 'Choosology 3.1' ? $title : ($title . ' — Choosology 3.1');
-	$css = htmlspecialchars(choosology_site_url('lite/style.css?v=hintsup1'), ENT_QUOTES, 'UTF-8');
+	$css = htmlspecialchars(choosology_site_url('lite/style.css?v=modebtn1'), ENT_QUOTES, 'UTF-8');
 	$home = htmlspecialchars(choosology_lite_url('index.php'), ENT_QUOTES, 'UTF-8');
 	$browse = htmlspecialchars(choosology_lite_url('browse.php'), ENT_QUOTES, 'UTF-8');
 	$news = htmlspecialchars(choosology_lite_url('news.php'), ENT_QUOTES, 'UTF-8');
@@ -105,7 +105,8 @@ function choosology_lite_header(array $opts = array()): void
 	echo '<p class="lite-tag">Proprietary narrative application © 1986';
 	echo ' <span class="lite-legal"><a href="' . $termsUrl . '">Terms</a> · <a href="' . $privacyUrl . '">Privacy</a></span>';
 	echo '</p></div>' . "\n";
-	echo '<p class="lite-mode-link"><a href="' . $switchClassic . '" title="Full Classic Choosology interface">Classic view</a></p>' . "\n";
+	echo '<div class="lite-mode"><p class="lite-mode-note">You are on <strong>Choosology 3.1</strong> — the lean terminal UI.</p>'
+		. '<a class="lite-btn lite-mode-btn" href="' . $switchClassic . '" title="Full Classic Choosology interface">Switch to Classic View</a></div>' . "\n";
 	echo '</div>' . "\n";
 	echo '<nav class="lite-menubar" aria-label="Choosology 3.1">' . "\n";
 	echo $nav('home', $home, 'Home') . "\n";

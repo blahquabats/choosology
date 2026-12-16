@@ -16,7 +16,6 @@ choosology_lite_header(array('title' => 'Home', 'active' => 'home', 'guide_featu
 <fieldset class="lite-panel">
 	<legend>Welcome</legend>
 	<p>Here at Choosology Labs, <?php echo choosology_hint('choosologists', 'Choosologists'); ?> discover new elements of fiction through branching <?php echo choosology_hint('experiments', 'experiments'); ?>.</p>
-	<p class="lite-meta">You are on <strong>Choosology 3.1</strong> — the lean terminal UI.</p>
 	<p>
 		<a class="lite-btn" href="<?php echo htmlspecialchars(choosology_lite_url('browse.php'), ENT_QUOTES, 'UTF-8'); ?>">Browse experiments</a>
 		<a class="lite-btn" href="<?php echo htmlspecialchars(choosology_lite_url('news.php'), ENT_QUOTES, 'UTF-8'); ?>">Lab notes</a>
