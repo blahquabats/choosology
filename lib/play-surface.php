@@ -108,7 +108,7 @@ function choosology_author_public_profile(mysqli $db, string $name): ?array
 	$ratingCount = 0;
 	$rateRes = mysqli_query(
 		$db,
-		"SELECT COUNT(r.rating) AS c, AVG(r.rating) AS a
+		"SELECT COUNT(r.rating) AS c, SUM(r.rating * " . choosology_rating_weight_sql('r') . ") / SUM(" . choosology_rating_weight_sql('r') . ") AS a
 		 FROM ratings r
 		 INNER JOIN advs a ON a.id = r.adv
 		 WHERE a.user='$escStored' AND r.who <> a.user AND $discovery"

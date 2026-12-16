@@ -484,62 +484,49 @@ function assembleRating($which, $readonly=true, $smallrat = 0)
     $avg = null;
     $count = 0;
     if(!$which) return false;
-    if(!$name) $readonly = true;
-    $q = "select * from advs where id='$which'";
+    $q = "select * from advs where id='" . (int) $which . "'";
     $r = mysqli_query($db, $q);
     $advRow = mysqli_fetch_array($r);
     if (!$advRow) {
         return false;
     }
-    if (($advRow['user'] ?? '') === $name) {
+    if (!function_exists('choosology_rating_summary')) {
+        require_once __DIR__ . '/lib/rating-helpers.php';
+    }
+    /* Signed-out readers may rate once they've reached an ending this visit (weighted down);
+       the author never rates their own story. */
+    $anonRater = !$name;
+    if ($anonRater && !choosology_rating_anon_eligible((int) $which)) {
         $readonly = true;
     }
-    /* Readers' ratings only: the author's own (made while previewing) never count. */
-    $escAuthor = mysqli_real_escape_string($db, (string) ($advRow['user'] ?? ''));
-    $q = "select * from ratings where adv='$which' and who <> '$escAuthor'";
-    $r = mysqli_query($db, $q);
-    if (!$r || !($res = mysqli_fetch_array($r)))
-    {
-        $storedRating = (string) ($advRow['rating'] ?? '');
-        if ($storedRating !== '' && $storedRating !== 'NA')
-        {
-            mysqli_query($db, "update advs set rating='NA' where id=" . (int) $which . " limit 1");
-        }
-        $res = null;
+    if ($name && ($advRow['user'] ?? '') === $name) {
+        $readonly = true;
     }
-    if ($res)
-    {
-        $count = 0;
-        $sum = 0;
-        do {
-            $sum += $res['rating'];
-            if($res['who']==$name)
-            {
-                $myrating=$res['rating'];
-            }
-            $count++;
-        } while ($res = mysqli_fetch_array($r));
-        $rat = round($sum / $count, 1);
-        $perc = intval(($rat / 5) * 100);
-        //$noratingsoutput="<div class='ratingholder'><img class='understar' src='icons/normal/stars.png' alt='Not enough ratings'></div><div style='margin-left:auto;margin-right:auto;width:auto;text-align:center;'><small>Not enough ratings</small></div>";
-        if ($count < 1)
-        {
-            //return $noratingsoutput;
-            $avg="Not enough ratings";
-            $rat=0;
-        }
-        else
-        {
-            $q = "update advs set rating='$rat' where id=$which";
-            mysqli_query($db, $q);
-            //return "<div class='ratingholder'><img class='understar' src='icons/normal/stars.png' alt='Average: $rat stars'><div class='overstar' style='width:{$perc}%'><img src='icons/over/stars.png' alt='Average: $rat stars'></div></div><div style='text-align:center'><small>Average: $rat stars</small></div>";
-            $avg="Average rating: <b>$rat</b> stars";
-        }
+    /* Readers' composite: signed-in ratings count fully, anonymous ones for less; the author's own never count. */
+    $sumRow = choosology_rating_summary($db, (int) $which);
+    $count = (int) $sumRow['count'];
+    $storedRating = (string) ($advRow['rating'] ?? '');
+    $nextStored = $count > 0 ? (string) $sumRow['average'] : 'NA';
+    if ($storedRating !== $nextStored && !($nextStored === 'NA' && $storedRating === '')) {
+        mysqli_query($db, "update advs set rating='" . mysqli_real_escape_string($db, $nextStored) . "' where id=" . (int) $which . " limit 1");
+    }
+    if ($count > 0) {
+        $rat = $sumRow['average'];
+        $avg = "Average rating: <b>$rat</b> stars";
+    } else {
+        $avg = "Not enough ratings";
+        $rat = 0;
     }
     if(!$rat) $rat=0;
     $countLabel = choosology_rating_count_label((int) $count);
     if($smallrat) {
         return makeStars($rat, 1) . ($countLabel !== '' ? "<span class='rating-count'>" . htmlspecialchars($countLabel, ENT_QUOTES, 'UTF-8') . "</span>" : '');
+    }
+    $mine = $anonRater
+        ? choosology_rating_mine_anon($db, choosology_rating_anon_key(false), (int) $which)
+        : choosology_rating_mine($db, (string) $name, (int) $which);
+    if ($mine > 0) {
+        $myrating = $mine;
     }
     if ($avg && $countLabel !== '' && strpos($avg, 'Average') === 0) {
         $avg .= ' · ' . htmlspecialchars($countLabel, ENT_QUOTES, 'UTF-8');
@@ -571,6 +558,9 @@ function assembleRating($which, $readonly=true, $smallrat = 0)
         $output.= "></div>";
     }
     $output.= "</div>";
+    if ($anonRater && !$readonly) {
+        $ratdesc .= "<br/><span class='rate-anon-note'>" . htmlspecialchars(choosology_rating_anon_note(), ENT_QUOTES, 'UTF-8') . "</span>";
+    }
     $output.= "<div class='rateyours$id' style='margin-left:auto;margin-right:auto;width:auto;text-align:center;white-space:nowrap;font-size:8pt;'>$ratdesc</div>
       <script>
           showAvgStars($id);
@@ -903,12 +893,11 @@ function choosology_build_ending_panel_html(mysqli $db, int $advid, int $screeni
 		? ''
 		: '<p class="ending-panel-progress-more">' . htmlspecialchars($outcomeNote, ENT_QUOTES, 'UTF-8') . '</p>';
 
-	$loggedIn = !empty($name) || !empty($_SESSION['user']);
 	$viewer = (string) ($_SESSION['user'] ?? '');
 	$isAuthor = $viewer !== '' && choosology_ending_viewer_is_author($db, $advid, $viewer);
 	$ratePrompt = $isAuthor
 		? 'Readers rate here; your preview isn\'t counted'
-		: ($loggedIn ? 'Rate this experiment' : 'Log in to rate this experiment');
+		: 'Rate this experiment';
 
 	$html = '<div class="ending-panel" role="status" aria-label="End of experiment">';
 	$html .= '<fieldset class="ending-panel-notice">';

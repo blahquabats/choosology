@@ -1,22 +1,128 @@
 <?php
 /**
- * Story ratings (table `ratings`: adv, who, rating, screen, owner). Shared by
+ * Story ratings (table `ratings`: adv, who, rating, screen, owner, anon_key). Shared by
  * Classic's star widget (ratjax.php) and Lite's rating form (lite/rate.php).
+ *
+ * Signed-in readers rate as themselves (`who` = their name). Signed-out readers rate
+ * anonymously (`who` = '', `anon_key` = a random per-browser cookie), only after reaching
+ * an ending in that visit, one rating per browser per story, and with less weight in the
+ * composite (choosology_rating_composite() in choosology-core.php).
+ * Schema: sql/anon_ratings_setup.sql.
  */
 
 require_once __DIR__ . '/choosology-core.php';
 
+const CHOOSOLOGY_RATER_COOKIE = 'choosology_rater';
+
+function choosology_rating_ensure_schema(mysqli $db): void
+{
+	static $done = false;
+	if ($done) {
+		return;
+	}
+	$done = true;
+	$res = @mysqli_query($db, "SHOW COLUMNS FROM ratings LIKE 'anon_key'");
+	if ($res && mysqli_num_rows($res) > 0) {
+		return;
+	}
+	@mysqli_query($db, 'ALTER TABLE ratings ADD COLUMN anon_key CHAR(32) NULL DEFAULT NULL, ADD KEY ratings_adv_anon (adv, anon_key)');
+}
+
+/** Whether $key looks like a rater cookie we issued. */
+function choosology_rating_anon_key_valid(string $key): bool
+{
+	return (bool) preg_match('/^[a-f0-9]{32}$/', $key);
+}
+
 /**
- * Readers' ratings only: the author's own (made while previewing) never count.
+ * This browser's anonymous rater key ('' when it has none and $create is false).
+ * The cookie only links one browser's ratings so it can change them; it holds nothing else.
+ */
+function choosology_rating_anon_key(bool $create = false): string
+{
+	$key = (string) ($_COOKIE[CHOOSOLOGY_RATER_COOKIE] ?? '');
+	if (choosology_rating_anon_key_valid($key)) {
+		return $key;
+	}
+	if (!$create) {
+		return '';
+	}
+	$key = bin2hex(random_bytes(16));
+	$_COOKIE[CHOOSOLOGY_RATER_COOKIE] = $key;
+	if (!headers_sent()) {
+		setcookie(CHOOSOLOGY_RATER_COOKIE, $key, array(
+			'expires' => time() + 365 * 86400,
+			'path' => '/',
+			'secure' => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
+			'httponly' => true,
+			'samesite' => 'Lax',
+		));
+	}
+	return $key;
+}
+
+/** A signed-out reader may rate a story once they've reached one of its endings this visit. */
+function choosology_rating_anon_eligible(int $advid): bool
+{
+	return $advid > 0 && !empty($_SESSION['ending_finds'][$advid]) && is_array($_SESSION['ending_finds'][$advid]);
+}
+
+/**
+ * Readers' composite rating: signed-in ratings count fully, anonymous ones for less;
+ * the author's own (made while previewing) never count.
  *
- * @return array{average:float,count:int}
+ * @return array{average:float,count:int,signed:int,anonymous:int}
  */
 function choosology_rating_summary(mysqli $db, int $advid): array
 {
-	$res = mysqli_query($db, 'SELECT AVG(r.rating) AS a, COUNT(*) AS c FROM ratings r WHERE r.adv = ' . (int) $advid . ' AND ' . choosology_not_author_sql('r', 'who'));
-	$row = $res ? mysqli_fetch_assoc($res) : null;
-	$count = (int) ($row['c'] ?? 0);
-	return array('average' => $count > 0 ? round((float) $row['a'], 1) : 0.0, 'count' => $count);
+	$res = mysqli_query(
+		$db,
+		"SELECT (r.who = '') AS anon, SUM(r.rating) AS s, COUNT(*) AS c FROM ratings r WHERE r.adv = " . (int) $advid
+		. ' AND ' . choosology_not_author_sql('r', 'who') . ' GROUP BY anon'
+	);
+	$signedSum = 0.0;
+	$signedCount = 0;
+	$anonSum = 0.0;
+	$anonCount = 0;
+	while ($res && ($row = mysqli_fetch_assoc($res))) {
+		if ((int) $row['anon'] === 1) {
+			$anonSum = (float) $row['s'];
+			$anonCount = (int) $row['c'];
+		} else {
+			$signedSum = (float) $row['s'];
+			$signedCount = (int) $row['c'];
+		}
+	}
+	return choosology_rating_composite($signedSum, $signedCount, $anonSum, $anonCount);
+}
+
+/** Store the composite on the story (advs.rating; 'NA' when no reader has rated it). */
+function choosology_rating_store_average(mysqli $db, int $advid): array
+{
+	$sum = choosology_rating_summary($db, $advid);
+	$value = $sum['count'] > 0 ? (string) $sum['average'] : 'NA';
+	mysqli_query($db, "UPDATE advs SET rating = '" . mysqli_real_escape_string($db, $value) . "' WHERE id = " . (int) $advid . ' LIMIT 1');
+	return $sum;
+}
+
+/** This browser's anonymous rating for a story, or 0. */
+function choosology_rating_mine_anon(mysqli $db, string $anonKey, int $advid): int
+{
+	if (!choosology_rating_anon_key_valid($anonKey)) {
+		return 0;
+	}
+	choosology_rating_ensure_schema($db);
+	$stmt = mysqli_prepare($db, "SELECT rating FROM ratings WHERE adv = ? AND who = '' AND anon_key = ? LIMIT 1");
+	if (!$stmt) {
+		return 0;
+	}
+	mysqli_stmt_bind_param($stmt, 'is', $advid, $anonKey);
+	mysqli_stmt_execute($stmt);
+	$mine = 0;
+	mysqli_stmt_bind_result($stmt, $mine);
+	$found = mysqli_stmt_fetch($stmt);
+	mysqli_stmt_close($stmt);
+	return $found ? (int) $mine : 0;
 }
 
 /** Whether $user wrote the experiment (authors can't rate their own). */
@@ -56,11 +162,11 @@ function choosology_rating_mine(mysqli $db, string $user, int $advid): int
  */
 function choosology_rating_save(mysqli $db, string $user, int $advid, int $screen, int $rating): array
 {
-	if ($user === '') {
-		return array('ok' => 0, 'error' => 'Sign in to rate.');
-	}
 	if ($rating < 1 || $rating > 5) {
 		return array('ok' => 0, 'error' => 'Choose a rating from 1 to 5.');
+	}
+	if ($user === '') {
+		return choosology_rating_save_anonymous($db, $advid, $screen, $rating);
 	}
 	$res = mysqli_query($db, 'SELECT * FROM advs WHERE id = ' . (int) $advid . ' LIMIT 1');
 	$adv = $res ? mysqli_fetch_assoc($res) : null;
@@ -89,10 +195,58 @@ function choosology_rating_save(mysqli $db, string $user, int $advid, int $scree
 		return array('ok' => 0, 'error' => 'Could not save the rating.');
 	}
 	mysqli_stmt_close($stmt);
-	$sum = choosology_rating_summary($db, $advid);
-	$avg = mysqli_real_escape_string($db, (string) $sum['average']);
-	mysqli_query($db, "UPDATE advs SET rating = '$avg' WHERE id = " . (int) $advid . ' LIMIT 1');
+	$sum = choosology_rating_store_average($db, $advid);
 	return array('ok' => 1, 'average' => $sum['average'], 'count' => $sum['count'], 'rating' => $rating);
+}
+
+/**
+ * A signed-out reader's rating: only after reaching an ending this visit, one per
+ * browser per story (rating again changes it), weighted down in the composite.
+ *
+ * @return array{ok:int,error?:string,average?:float,count?:int,rating?:int}
+ */
+function choosology_rating_save_anonymous(mysqli $db, int $advid, int $screen, int $rating): array
+{
+	if ($rating < 1 || $rating > 5) {
+		return array('ok' => 0, 'error' => 'Choose a rating from 1 to 5.');
+	}
+	if (!choosology_rating_anon_eligible($advid)) {
+		return array('ok' => 0, 'error' => 'Reach an ending first, then rate.');
+	}
+	$res = mysqli_query($db, 'SELECT * FROM advs WHERE id = ' . (int) $advid . ' LIMIT 1');
+	$adv = $res ? mysqli_fetch_assoc($res) : null;
+	if (!function_exists('choosology_adventure_can_view')) {
+		require_once __DIR__ . '/adventure-review-helpers.php';
+	}
+	if (!is_array($adv) || !choosology_adventure_can_view($adv, '')) {
+		return array('ok' => 0, 'error' => 'That experiment isn\'t available.');
+	}
+	choosology_rating_ensure_schema($db);
+	$key = choosology_rating_anon_key(true);
+	$owner = (string) ($adv['user'] ?? '');
+	if (choosology_rating_mine_anon($db, $key, $advid) > 0) {
+		$stmt = mysqli_prepare($db, "UPDATE ratings SET rating = ? WHERE adv = ? AND who = '' AND anon_key = ?");
+		if ($stmt) {
+			mysqli_stmt_bind_param($stmt, 'iis', $rating, $advid, $key);
+		}
+	} else {
+		$stmt = mysqli_prepare($db, "INSERT INTO ratings (adv, who, rating, screen, owner, anon_key) VALUES (?, '', ?, ?, ?, ?)");
+		if ($stmt) {
+			mysqli_stmt_bind_param($stmt, 'iiiss', $advid, $rating, $screen, $owner, $key);
+		}
+	}
+	if (!$stmt || !mysqli_stmt_execute($stmt)) {
+		return array('ok' => 0, 'error' => 'Could not save the rating.');
+	}
+	mysqli_stmt_close($stmt);
+	$sum = choosology_rating_store_average($db, $advid);
+	return array('ok' => 1, 'average' => $sum['average'], 'count' => $sum['count'], 'rating' => $rating);
+}
+
+/** The note shown to signed-out raters. */
+function choosology_rating_anon_note(): string
+{
+	return 'Signed-out ratings count for half. Sign in to rate with full weight.';
 }
 
 /**
@@ -116,7 +270,7 @@ function choosology_lite_rating_form_html(mysqli $db, int $advid, int $screenid,
 		$flash = (string) ($_SESSION['lite_rate_flash']['text'] ?? '');
 		unset($_SESSION['lite_rate_flash']);
 	}
-	if ($user === '') {
+	if ($user === '' && !choosology_rating_anon_eligible($advid)) {
 		$html .= '<p>' . $esc($summary) . '. <a href="' . $esc(choosology_lite_url('login.php')) . '">Sign in</a> to rate this experiment.</p>';
 		return $html . '</div>';
 	}
@@ -127,7 +281,9 @@ function choosology_lite_rating_form_html(mysqli $db, int $advid, int $screenid,
 	if (empty($_SESSION['lite_rate_token'])) {
 		$_SESSION['lite_rate_token'] = bin2hex(random_bytes(16));
 	}
-	$mine = choosology_rating_mine($db, $user, $advid);
+	$mine = $user !== ''
+		? choosology_rating_mine($db, $user, $advid)
+		: choosology_rating_mine_anon($db, choosology_rating_anon_key(false), $advid);
 	$id = 'lite-rate-' . $advid;
 	$html .= '<form method="post" action="' . $esc(choosology_lite_url('rate.php')) . '">';
 	$html .= '<label for="' . $id . '">' . ($mine > 0 ? 'Your rating' : 'Rate this experiment') . '</label> ';
@@ -146,5 +302,8 @@ function choosology_lite_rating_form_html(mysqli $db, int $advid, int $screenid,
 	$html .= '<button type="submit" class="lite-btn">' . ($mine > 0 ? 'Change' : 'Rate') . '</button>';
 	$html .= '</form>';
 	$html .= '<p class="lite-muted">' . $esc($summary) . ($flash !== '' ? ' · ' . $esc($flash) : '') . '</p>';
+	if ($user === '') {
+		$html .= '<p class="lite-muted">' . $esc(choosology_rating_anon_note()) . ' <a href="' . $esc(choosology_lite_url('login.php')) . '">Sign in</a></p>';
+	}
 	return $html . '</div>';
 }

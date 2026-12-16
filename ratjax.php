@@ -3,19 +3,12 @@
 header('Content-Type: text/xml');
 include ('connect.php');
 require_once __DIR__ . '/lib/choosology-core.php';
-if (!isset($_SESSION['user']))
+if (session_status() === PHP_SESSION_NONE)
 {
 	session_start();
 }
-if (isset($_SESSION['user']))
-{
-
-	$user = $_SESSION['user'];
-}
-else
-{
-	exit;
-}
+/* Signed-out readers rate anonymously (after reaching an ending; weighted down). */
+$user = (string) ($_SESSION['user'] ?? '');
 
 /* Saving goes through lib/rating-helpers.php (shared with Lite's rating form). */
 require_once __DIR__ . '/lib/rating-helpers.php';

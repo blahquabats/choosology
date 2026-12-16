@@ -228,6 +228,12 @@ function choosology_users_alter_with_relaxed_sql_mode(mysqli $db, string $alterS
 
 /** Ratings a story needs before it can appear in Top Rated. */
 const CHOOSOLOGY_TOP_RATED_MIN_RATINGS = 5;
+/* Signed-out readers can rate too, with less say: each anonymous rating weighs half a
+   signed-in one, and all of a story's anonymous ratings together never weigh more than
+   CHOOSOLOGY_ANON_RATING_CAP of them (so at most 10 x 0.5 = 5 signed-in ratings' worth).
+   Anonymous ratings never count toward the Top Rated minimum. */
+const CHOOSOLOGY_ANON_RATING_WEIGHT = 0.5;
+const CHOOSOLOGY_ANON_RATING_CAP = 10;
 
 /**
  * Rounded rating count shown next to averages: exact counts are never displayed.
@@ -261,14 +267,41 @@ function choosology_not_author_sql(string $table, string $userColumn): string
 	return 'NOT EXISTS (SELECT 1 FROM advs au WHERE au.id = ' . $table . '.adv AND au.user = ' . $table . '.' . $userColumn . ')';
 }
 
-/** SQL condition: the story (table alias $alias) has enough ratings for Top Rated. */
+/** SQL condition: the story (table alias $alias) has enough signed-in readers' ratings for Top Rated. */
 function choosology_top_rated_min_sql(string $alias = 'a'): string
 {
-	return choosology_rating_count_sql($alias) . ' >= ' . CHOOSOLOGY_TOP_RATED_MIN_RATINGS;
+	return '(SELECT COUNT(*) FROM ratings rc WHERE rc.adv = ' . $alias . ".id AND rc.who <> '' AND rc.who <> " . $alias . '.user) >= ' . CHOOSOLOGY_TOP_RATED_MIN_RATINGS;
 }
 
-/** SQL expression: number of readers' ratings for the story (table alias $alias); the author's own don't count. */
+/** SQL expression: number of readers' ratings for the story (table alias $alias), signed-in and anonymous; the author's own don't count. */
 function choosology_rating_count_sql(string $alias = 'a'): string
 {
 	return '(SELECT COUNT(*) FROM ratings rc WHERE rc.adv = ' . $alias . '.id AND rc.who <> ' . $alias . '.user)';
+}
+
+/** SQL expression: a rating row's weight (anonymous rows, who = '', count for less). For averages across many stories, where the per-story cap isn't applied. */
+function choosology_rating_weight_sql(string $alias = 'r'): string
+{
+	return "IF($alias.who = '', " . CHOOSOLOGY_ANON_RATING_WEIGHT . ', 1)';
+}
+
+/**
+ * A story's composite rating from its signed-in and anonymous ratings: anonymous
+ * ratings weigh CHOOSOLOGY_ANON_RATING_WEIGHT each, capped at CHOOSOLOGY_ANON_RATING_CAP
+ * ratings' worth in total (their average still uses every anonymous rating).
+ *
+ * @return array{average:float,count:int,signed:int,anonymous:int}
+ */
+function choosology_rating_composite(float $signedSum, int $signedCount, float $anonSum, int $anonCount): array
+{
+	$signedCount = max(0, $signedCount);
+	$anonCount = max(0, $anonCount);
+	$anonWeight = CHOOSOLOGY_ANON_RATING_WEIGHT * min($anonCount, CHOOSOLOGY_ANON_RATING_CAP);
+	$weight = $signedCount + $anonWeight;
+	$average = 0.0;
+	if ($weight > 0) {
+		$anonAverage = $anonCount > 0 ? $anonSum / $anonCount : 0.0;
+		$average = round(($signedSum + $anonWeight * $anonAverage) / $weight, 1);
+	}
+	return array('average' => $average, 'count' => $signedCount + $anonCount, 'signed' => $signedCount, 'anonymous' => $anonCount);
 }

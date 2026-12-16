@@ -61,7 +61,7 @@ final class StoryPreviewTest extends TestCase
 	{
 		require_once CHOOSOLOGY_ROOT . '/lib/choosology-core.php';
 		$this->assertSame('(SELECT COUNT(*) FROM ratings rc WHERE rc.adv = a.id AND rc.who <> a.user)', choosology_rating_count_sql('a'));
-		$this->assertStringStartsWith(choosology_rating_count_sql('x') . ' >= ', choosology_top_rated_min_sql('x'));
+		$this->assertStringContainsString("rc.who <> '' AND rc.who <> x.user) >= ", choosology_top_rated_min_sql('x'));
 		$this->assertSame('NOT EXISTS (SELECT 1 FROM advs au WHERE au.id = r.adv AND au.user = r.who)', choosology_not_author_sql('r', 'who'));
 	}
 }

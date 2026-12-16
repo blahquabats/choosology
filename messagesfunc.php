@@ -427,7 +427,7 @@ function choosology_run_adventure_digests(?string $onlyOwner = null): int
 
 		$rRes = mysqli_query(
 			$db,
-			"SELECT COUNT(*) AS c, ROUND(AVG(r.rating),2) AS avg_r FROM ratings r
+			"SELECT COUNT(*) AS c, ROUND(SUM(r.rating * " . choosology_rating_weight_sql('r') . ") / SUM(" . choosology_rating_weight_sql('r') . "),2) AS avg_r FROM ratings r
 			 WHERE r.adv = $advid AND " . choosology_not_author_sql('r', 'who')
 		);
 		// Ratings table has no timestamp — include current aggregate + count of ratings by who
