@@ -549,28 +549,43 @@ label.sel:before {
     text-align: right;
 }
 
-#topbox:has(.loginbox-inner)
-{
-    max-width: 560px;
-    padding: 4px 10px 3px 8px;
-    border: 1px solid #c5d0e0;
-    border-left: 5px solid #604b91;
-    border-radius: 0 10px 10px 0;
-    background: linear-gradient(165deg, rgba(255, 255, 255, 0.97) 0%, rgba(239, 244, 251, 0.96) 100%);
-    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.13);
-    text-align: left;
-}
-
-/* Compact logged-in account chrome (~half the prior stacked height). */
-body[data-logged-in="1"] #topbox
+/* Compact account chrome (~half the prior stacked height): signed-in members and
+   visitors share the same slim strip. */
+#topbox:has(.msg-login-row--compact)
 {
     padding: 2px 6px;
     line-height: 1.2;
     font-size: 0.85rem;
 }
-body[data-logged-in="1"] .classic-top-cluster
+.classic-top-cluster:has(.msg-login-row--compact)
 {
     align-items: center;
+}
+
+/* Visitor strip: "Visitor · Sign in · Apply for lab access ?". The sign-in form
+   (.loginbox-drop) folds down beneath it at exactly the strip's width. */
+.classic-top-cluster > #topbox:has(.visitor-row)
+{
+    position: relative;
+}
+#topbox.is-signin-open
+{
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+}
+.visitor-row .msg-login-as
+{
+    color: #444;
+}
+.visitor-sep
+{
+    color: #888;
+    font-size: 0.75rem;
+}
+.visitor-row .login-signup-link[aria-expanded="true"]
+{
+    color: #0d2137;
+    text-decoration: none;
 }
 body[data-logged-in="1"] #litebox
 {
@@ -7345,6 +7360,56 @@ ui-tabs: The outer container of the tabs. This element will additionally have a 
     max-width: 100%;
     text-align: left;
     vertical-align: top;
+}
+
+/* The visitor's sign-in panel: hangs from the strip, same width, same frame. */
+#loginbox-inner.loginbox-drop
+{
+    position: absolute;
+    top: 100%;
+    left: -1px;
+    right: -1px;
+    width: auto;
+    max-width: none;
+    box-sizing: border-box;
+    gap: 6px;
+    padding: 6px 8px 7px;
+    border: 1px solid black;
+    border-top: 1px dashed #999;
+    border-radius: 0 0 3px 3px;
+    background-color: #eeeeee;
+    font-size: 0.85rem;
+    line-height: 1.2;
+}
+#loginbox-inner.loginbox-drop[hidden]
+{
+    display: none;
+}
+.loginbox-drop .loginbox-field
+{
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+}
+.loginbox-drop .loginbox-actions
+{
+    margin-top: 2px;
+}
+.loginbox-drop .rememberme
+{
+    font-size: 0.72rem;
+    white-space: nowrap;
+}
+.login-signup-row--end
+{
+    justify-content: flex-end;
+}
+
+/* Signing in / out: a one-line strip with a small spinner while the page reloads. */
+.loginbox-spinner--small
+{
+    width: 12px;
+    height: 12px;
+    border-width: 2px;
 }
 
 .loginbox-eyebrow

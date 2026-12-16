@@ -19,6 +19,7 @@ describe("liteTarget", () => {
     ["#/author/Navy%20Alpha", "lite/author.php?user=Navy%20Alpha"],
     ["#/try/play", "lite/try.php"],
     ["#/mystuff/ledger", "lite/ledger.php"],
+    ["#/signin", "lite/login.php"],
   ])("%s -> %s", (hash, target) => {
     expect(liteTarget(hash)).toBe(target);
   });

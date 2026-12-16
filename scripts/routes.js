@@ -15,6 +15,16 @@
         this.get('#/home', function(context) {
                 showMenuOption("home");
         });
+        /* A linkable way to open the visitor sign-in panel (e.g. from Lite's sign-in page). */
+        this.get('#/signin', function(context) {
+                if (window.history && window.history.replaceState) {
+                    window.history.replaceState(null, "", "#/home");
+                }
+                showMenuOption("home");
+                if ($("body").attr("data-logged-in") !== "1" && typeof window.choosologyOpenSignIn === "function") {
+                    window.setTimeout(window.choosologyOpenSignIn, 0);
+                }
+        });
         this.get('#/about', function(context) {
                 showMenuOption("about");
         });

@@ -23,6 +23,7 @@
 			return "lite/author.php?user=" + encodeURIComponent(name);
 		}
 		if (/^#\/try\b/.test(h)) return "lite/try.php";
+		if (/^#\/signin\b/.test(h)) return "lite/login.php";
 		if (/^#\/about\b/.test(h)) return "lite/about.php";
 		if (/^#\/terms\b/.test(h)) return "lite/terms.php";
 		if (/^#\/privacy\b/.test(h)) return "lite/privacy.php";

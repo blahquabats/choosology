@@ -47,10 +47,10 @@
     ?>
     <meta charset="utf-8" />
     <script>window.CHOOSOLOGY_UI = <?php echo json_encode($choosology_ui_route); ?>;</script>
-    <script src="scripts/lite-route.js?v=1"></script>
+    <script src="scripts/lite-route.js?v=2"></script>
     <title>Choosology</title>
     <link rel="stylesheet" href="scripts/vendor/jquery-ui-1.10.4/themes/base/jquery-ui.min.css" />
-    <link rel="stylesheet" href="style/choosology.css?v=hints1" />
+    <link rel="stylesheet" href="style/choosology.css?v=signin1" />
     <link rel="stylesheet" href="scripts/vendor/minicolors-2.1.12/jquery.minicolors.css" />
     <script src="scripts/jquery.js"></script>
     <script>
@@ -82,13 +82,13 @@
     <script src="scripts/vendor/konva-10.3.0/konva.min.js"></script>
     <script src="scripts/sammy.js"></script>
     
-    <script src='scripts/index.js?v=preview1'></script>
+    <script src='scripts/index.js?v=signin1'></script>
     <script src='scripts/messages.js?v=clic4'></script>
     <script src='scripts/clipboard.js?v=clip8'></script>
     <script src='scripts/office.js?v=admin1'></script>
     <script src='scripts/guide.js?v=guide2'></script>
     <script src='scripts/restricted.js?v=guidetour1'></script>
-    <script src='scripts/routes.js?v=homehash1'></script>
+    <script src='scripts/routes.js?v=signin1'></script>
     <script src='scripts/lite-suggest.js?v=3'></script>
     <script src='scripts/share-story.js?v=2'></script>
 
@@ -159,16 +159,20 @@ $liteBtnDismissed = choosology_lite_btn_dismissed();
 	    <?php
 	    if (empty($_SESSION['user']))
 	    {
-	        echo "<div id='loginbox-inner' class='loginbox-inner'>\n";
-	        echo "<p class='loginbox-eyebrow'>Lab access</p>\n";
-	        echo "<div class='loginbox-fields'>\n";
+	        /* Visitors get a slim strip like the signed-in one; the sign-in form folds down
+	           beneath it, at the strip's width, only when asked for (scripts/index.js). */
+	        echo "<div class='msg-login-row msg-login-row--compact visitor-row'>";
+	        echo "<span class='msg-login-as'>Visitor</span><span class='visitor-sep' aria-hidden='true'>&middot;</span>";
+	        echo "<button type='button' class='login-signup-link visitor-signin' id='visitor_signin' aria-expanded='false' aria-controls='loginbox-inner'>Sign in</button>";
+	        echo "<span class='visitor-sep' aria-hidden='true'>&middot;</span>";
+	        echo "<span class='login-signup-apply'><button type='button' class='login-signup-link' id='opensignup'>Apply for lab access</button>" . choosology_hint('lab_access', '', 'right') . "</span>";
+	        echo "</div>\n";
+	        echo "<div id='loginbox-inner' class='loginbox-inner loginbox-drop' hidden>\n";
 	        echo "<label class='loginbox-field' for='loginuser'><span class='loginbox-label'>User name</span><input type='text' name='logname' id='loginuser' autocomplete='username' /></label>\n";
 	        echo "<label class='loginbox-field' for='loginpass'><span class='loginbox-label'>Password</span><input type='password' name='logpass' id='loginpass' autocomplete='current-password' /></label>\n";
-	        echo "</div>\n";
 	        echo "<div class='loginbox-actions'><div class='rememberme'><input type='checkbox' name='rememberlogin' id='rememberlogin'> <label for='rememberlogin'>Remember me</label></div>";
 	        echo "<button type='button' id='loginsubmit'>Sign in</button></div>\n";
-	        echo "<div class='login-signup-row'><span class='login-signup-apply'><button type='button' class='login-signup-link' id='opensignup'>Apply for lab access</button>" . choosology_hint('lab_access') . "</span>";
-	        echo "<button type='button' class='login-signup-link' id='openforgot'>Forgot credentials?</button></div>\n";
+	        echo "<div class='login-signup-row login-signup-row--end'><button type='button' class='login-signup-link' id='openforgot'>Forgot credentials?</button></div>\n";
 	        echo "</div>\n";
 	    }
 	    else

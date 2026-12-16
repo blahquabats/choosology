@@ -244,15 +244,61 @@ $(function() {
                 var pending = label || "Signing in…";
                 var box = $("#topbox");
                 box.stop(true, true);
-                box.html(
-                    "<div id='loginbox-inner' class='loginbox-inner loginbox-inner--pending' role='status' aria-live='polite'>"
-                    + "<p class='loginbox-eyebrow'>Lab access</p>"
-                    + "<div class='loginbox-spinner' aria-hidden='true'></div>"
-                    + "<p class='loginbox-pending'>" + pending + "</p>"
+                box.removeClass("is-signin-open").html(
+                    "<div class='msg-login-row msg-login-row--compact' role='status' aria-live='polite'>"
+                    + "<span class='loginbox-spinner loginbox-spinner--small' aria-hidden='true'></span>"
+                    + "<span class='msg-login-as'>" + pending + "</span>"
                     + "</div>"
                 );
                 location.reload();
             }
+
+            /* Visitor strip: "Sign in" folds the form down beneath the strip. */
+            function choosologySignInPanel(open, focus) {
+                var $panel = $("#loginbox-inner.loginbox-drop");
+                if (!$panel.length) {
+                    return false;
+                }
+                var isOpen = !$panel.prop("hidden");
+                if (open === undefined) {
+                    open = !isOpen;
+                }
+                $panel.prop("hidden", !open);
+                $("#topbox").toggleClass("is-signin-open", !!open);
+                $("#visitor_signin").attr("aria-expanded", open ? "true" : "false");
+                if (open && focus !== false) {
+                    var $user = $("#loginuser");
+                    ($user.val() ? $("#loginpass") : $user).trigger("focus");
+                }
+                return true;
+            }
+            window.choosologyOpenSignIn = function () {
+                return choosologySignInPanel(true);
+            };
+            $(document).on("click", "#visitor_signin", function (e) {
+                e.preventDefault();
+                choosologySignInPanel();
+            });
+            $(document).on("keydown", "#loginbox-inner.loginbox-drop", function (e) {
+                if (e.key === "Escape") {
+                    choosologySignInPanel(false);
+                    $("#visitor_signin").trigger("focus");
+                }
+            });
+            $(document).on("mousedown", function (e) {
+                var $panel = $("#loginbox-inner.loginbox-drop");
+                if (!$panel.length || $panel.prop("hidden")) {
+                    return;
+                }
+                if (!$(e.target).closest("#topbox").length) {
+                    choosologySignInPanel(false, false);
+                }
+            });
+            $(document).on("click", "a[href='#/signin']", function (e) {
+                if (choosologySignInPanel(true)) {
+                    e.preventDefault();
+                }
+            });
 
             function choosologyCloseForgotModal() {
                 var $m = $("#forgotmodal");

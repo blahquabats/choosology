@@ -167,6 +167,9 @@ function choosology_lite_classic_equivalent(): string
 		case 'try.php':
 			$route = '#/try';
 			break;
+		case 'login.php':
+			$route = '#/signin';
+			break;
 		case 'ledger.php':
 		case 'account.php':
 			$route = '#/mystuff';
