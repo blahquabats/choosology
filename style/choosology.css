@@ -6370,83 +6370,146 @@ ui-tabs: The outer container of the tabs. This element will additionally have a 
 
   /******** My Information account page ********/
 
+  /******** My Information: a personnel file with balanced cards ********
+     Handwritten headings on paper, but the cards sit straight so their text
+     stays crisp. Grid: Lab ID | Bio, then Reading & display + Help &
+     reminders | Lab bulletin, then a full-width password strip. */
+
   .ms-account-page
   {
       position: relative;
       box-sizing: border-box;
-      padding: 18px 24px 30px 18px;
+      padding: 14px 18px 26px;
       background: transparent;
       overflow: auto;
-      font-family: "Trebuchet MS", "Comic Sans MS", "Segoe Print", cursive, sans-serif;
+      font-family: "Trebuchet MS", Verdana, sans-serif;
+      color: #3a3226;
+      container: ms-account / inline-size;
+  }
+
+  .ms-account-paper,
+  .ms-account-remove
+  {
+      width: min(980px, 100%);
+      margin-left: auto;
+      margin-right: auto;
+      box-sizing: border-box;
   }
 
   .ms-account-paper
   {
       position: relative;
-      width: min(960px, calc(100% - 44px));
-      margin: 8px auto 28px;
-      padding: 24px 26px 28px;
-      border: none;
+      margin-top: 4px;
+      margin-bottom: 18px;
+      padding: 20px 22px 18px;
       border-radius: 3px;
       background:
           linear-gradient(rgba(255, 255, 255, 0.62), rgba(255, 255, 255, 0.34)),
           url("../images/tex-white.png"),
           #fffdf0;
       box-shadow: 0 2px 3px rgba(63, 46, 26, 0.16), 0 11px 28px rgba(63, 46, 26, 0.13);
-      box-sizing: border-box;
-      transform: rotate(-0.25deg);
-  }
-
-  .ms-account-paper > *
-  {
-      transform: rotate(0.25deg);
   }
 
   .ms-account-head
   {
-      margin: 0 0 18px;
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      margin: 0 0 14px;
       padding-bottom: 8px;
       border-bottom: 1px dashed rgba(86, 67, 38, 0.28);
   }
 
   .ms-account-eyebrow
   {
-      margin: 0 0 5px;
-      font-family: "Comic Sans MS", "Segoe Print", "Bradley Hand ITC", cursive;
-      font-size: 0.82rem;
-      letter-spacing: 0.03em;
+      order: 2;
+      margin: 0;
+      padding: 1px 7px;
+      border: 1px solid rgba(111, 79, 37, 0.35);
+      border-radius: 2px;
+      font: 700 0.7rem/1.4 Consolas, "Courier New", monospace;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
       color: #6f4f25;
   }
 
   #tabswindow .ms-account-title
   {
+      order: 1;
       width: auto;
       margin: 0;
       padding: 0;
       border: none;
       background: transparent;
       font-family: "Comic Sans MS", "Segoe Print", "Bradley Hand ITC", cursive;
-      font-size: clamp(1.35rem, 3vw, 2rem);
+      font-size: clamp(1.3rem, 2.6vw, 1.8rem);
       letter-spacing: 0.02em;
       text-align: left;
       text-transform: none;
       color: #2d2a24;
   }
 
-  .ms-account-layout
+  .ms-account-layout,
+  .ms-account-stack
+  {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+  }
+
+  .ms-account-row
   {
       display: grid;
-      grid-template-columns: minmax(220px, 0.75fr) minmax(280px, 1.25fr);
       gap: 16px;
-      align-items: start;
+      align-items: stretch;
+  }
+
+  .ms-account-row--top
+  {
+      grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  }
+
+  .ms-account-row--mid
+  {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* The last card in the left stack stretches so both columns end level. */
+  .ms-account-stack > .ms-account-note:last-child
+  {
+      flex: 1 1 auto;
   }
 
   .ms-account-note
   {
-      padding: 14px;
+      position: relative;
+      min-width: 0;
+      padding: 12px 14px 14px;
       border-radius: 3px;
-      box-shadow: 0 2px 2px rgba(70, 52, 26, 0.14), 0 8px 18px rgba(70, 52, 26, 0.1);
+      box-shadow: 0 1px 2px rgba(70, 52, 26, 0.16), 0 6px 14px rgba(70, 52, 26, 0.09);
       box-sizing: border-box;
+  }
+
+  /* A strip of tape on each card keeps the desk feel without tilting the text. */
+  .ms-account-note::before
+  {
+      content: "";
+      position: absolute;
+      top: -7px;
+      left: 50%;
+      width: 64px;
+      height: 14px;
+      margin-left: -32px;
+      background: rgba(236, 226, 196, 0.72);
+      box-shadow: 0 1px 1px rgba(70, 52, 26, 0.12);
+      transform: rotate(-2deg);
+  }
+
+  .ms-account-note--bio::before,
+  .ms-account-note--help::before,
+  .ms-account-note--password::before
+  {
+      transform: rotate(1.5deg);
   }
 
   .ms-account-note h3
@@ -6461,41 +6524,86 @@ ui-tabs: The outer container of the tabs. This element will additionally have a 
       color: #3f2c16;
   }
 
-  .ms-account-note--photo,
+  .ms-account-note--id,
   .ms-account-note--password
   {
       background:
           linear-gradient(rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.12)),
           url("../images/tex-yellow.png"),
           #fff1a8;
-      transform: rotate(-0.55deg);
   }
 
   .ms-account-note--bio
   {
-      grid-row: span 2;
+      display: flex;
+      flex-direction: column;
       background:
           linear-gradient(rgba(255, 255, 255, 0.68), rgba(255, 255, 255, 0.48)),
           url("../images/tex-white.png"),
           #fffdf0;
-      transform: rotate(0.35deg);
   }
 
-  .ms-account-note--settings
+  .ms-account-note--display,
+  .ms-account-note--help,
+  .ms-account-note--bulletin
   {
       background:
           linear-gradient(rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0.08)),
           url("../images/tex-teal.png"),
           #cdebe6;
-      transform: rotate(0.65deg);
+  }
+
+  .ms-account-note--help
+  {
+      background:
+          linear-gradient(rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0.3)),
+          url("../images/tex-teal.png"),
+          #dff2ee;
+  }
+
+  /* Lab ID: photo beside handle and email. */
+  .ms-account-id
+  {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      margin-bottom: 10px;
+  }
+
+  .ms-account-id-facts
+  {
+      flex: 1 1 auto;
+      min-width: 0;
+  }
+
+  .ms-account-id-name
+  {
+      margin: 2px 0 4px;
+      font: 700 1.05rem/1.2 Consolas, "Courier New", monospace;
+      color: #2d2a24;
+      overflow-wrap: anywhere;
+  }
+
+  .ms-account-id-public
+  {
+      display: inline-block;
+      margin: 0 0 10px;
+      font-size: 0.8rem;
+      color: #3d5a73;
+  }
+
+  .ms-account-id .ms-account-hint
+  {
+      margin-top: 8px;
   }
 
   .acct-preview-hit
   {
       display: block;
-      width: 140px;
-      height: 140px;
-      margin: 0 auto 10px;
+      flex: 0 0 auto;
+      width: 112px;
+      height: 112px;
+      margin: 0;
       padding: 0;
       border: none;
       background: transparent;
@@ -6507,15 +6615,21 @@ ui-tabs: The outer container of the tabs. This element will additionally have a 
       display: flex;
       align-items: center;
       justify-content: center;
-      width: 140px;
-      height: 140px;
-      border: 6px solid rgba(255, 255, 255, 0.88);
+      width: 112px;
+      height: 112px;
+      border: 5px solid rgba(255, 255, 255, 0.92);
       border-radius: 2px;
       background: rgba(255, 255, 255, 0.55);
       box-shadow: 0 1px 4px rgba(56, 39, 17, 0.28);
       box-sizing: border-box;
       overflow: hidden;
-      transform: rotate(-1.2deg);
+      transform: rotate(-1.5deg);
+  }
+
+  .acct-preview-hit:hover .acct-preview-frame,
+  .acct-preview-hit:focus-visible .acct-preview-frame
+  {
+      box-shadow: 0 0 0 2px #3d5a73, 0 1px 4px rgba(56, 39, 17, 0.28);
   }
 
   .acct-preview-frame img
@@ -6529,7 +6643,13 @@ ui-tabs: The outer container of the tabs. This element will additionally have a 
   {
       color: #6f5b39;
       font-family: "Comic Sans MS", "Segoe Print", cursive;
-      font-size: 0.9rem;
+      font-size: 0.85rem;
+  }
+
+  /* Bio: the editor fills the card's height. */
+  .ms-account-note--bio .tox-tinymce
+  {
+      flex: 1 1 auto;
   }
 
   .ms-account-label
@@ -6537,6 +6657,7 @@ ui-tabs: The outer container of the tabs. This element will additionally have a 
       display: block;
       margin: 9px 0 4px;
       font-family: "Comic Sans MS", "Segoe Print", cursive;
+      font-size: 0.88rem;
       color: #4a3924;
       font-weight: 700;
   }
@@ -6545,12 +6666,12 @@ ui-tabs: The outer container of the tabs. This element will additionally have a 
   .ms-account-page input[type="password"]
   {
       width: 100%;
-      padding: 7px 8px;
+      padding: 6px 8px;
       border: 1px solid rgba(86, 67, 38, 0.32);
       border-radius: 3px;
-      background: rgba(255, 255, 255, 0.7);
+      background: rgba(255, 255, 255, 0.78);
       box-sizing: border-box;
-      font: inherit;
+      font: 0.9rem/1.3 "Trebuchet MS", Verdana, sans-serif;
   }
 
   .ms-account-page input[readonly]
@@ -6564,15 +6685,21 @@ ui-tabs: The outer container of the tabs. This element will additionally have a 
       display: flex;
       gap: 8px;
       align-items: flex-start;
-      margin: 4px 0 12px;
-      color: #31534f;
-      font-family: "Comic Sans MS", "Segoe Print", cursive;
-      font-weight: 700;
+      margin: 4px 0 9px;
+      color: #2f4d49;
+      font-size: 0.88rem;
+      line-height: 1.35;
+  }
+
+  .ms-account-check input
+  {
+      flex: 0 0 auto;
+      margin: 2px 0 0;
   }
 
   .ms-account-datefmt
   {
-      margin: 10px 0 4px;
+      margin: 8px 0 2px;
       padding: 0;
       border: 0;
       min-inline-size: 0;
@@ -6581,19 +6708,28 @@ ui-tabs: The outer container of the tabs. This element will additionally have a 
   .ms-account-datefmt .ms-account-label
   {
       margin-top: 0;
+      padding: 0;
   }
 
   .ms-account-datefmt .ms-account-check
   {
-      margin-bottom: 6px;
+      margin-bottom: 5px;
+  }
+
+  /* Date format and Interface side by side. */
+  .ms-account-pair
+  {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 4px 14px;
   }
 
   /* Lab bulletin: its sections and frequency sit indented under the opt-in. */
   .ms-account-bulletin-options
   {
-      margin: 0 0 6px 24px;
+      margin: 0 0 4px 22px;
       padding-left: 10px;
-      border-left: 2px solid #c9dcd8;
+      border-left: 2px solid #b5d3ce;
   }
   .ms-account-bulletin-options.is-off
   {
@@ -6601,20 +6737,33 @@ ui-tabs: The outer container of the tabs. This element will additionally have a 
   }
   .ms-account-bulletin-options .ms-account-check
   {
-      font-weight: 400;
+      margin-bottom: 6px;
   }
   .ms-account-bulletin-hint
   {
       margin: 6px 0 4px;
       color: #4a6b66;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
+  }
+
+  /* Password: three fields in one row. */
+  .ms-account-password-row
+  {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+  }
+
+  .ms-account-password-row .ms-account-label
+  {
+      margin-top: 0;
   }
 
   .ms-account-hint
   {
       display: block;
       margin: 6px 0 0;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       line-height: 1.35;
       color: rgba(63, 44, 22, 0.75);
   }
@@ -6651,9 +6800,22 @@ ui-tabs: The outer container of the tabs. This element will additionally have a 
       display: flex;
       align-items: center;
       gap: 12px;
-      margin-top: 16px;
+      margin-top: 14px;
       padding-top: 12px;
       border-top: 1px dashed rgba(86, 67, 38, 0.28);
+  }
+
+  .ms-account-actions #acct_save
+  {
+      padding: 8px 16px;
+      border-color: #14532d;
+      background: #1f7a45;
+      color: #f2fbf4;
+  }
+
+  .ms-account-actions #acct_save:hover
+  {
+      background: #14532d;
   }
 
   #acct_status
@@ -6668,13 +6830,32 @@ ui-tabs: The outer container of the tabs. This element will additionally have a 
       color: #9b1c1c;
   }
 
+  /* Removing the account sits folded away below the file. */
   .ms-account-remove
   {
-      margin: 18px 0 8px;
-      padding: 14px 16px;
-      border: 3px solid #9b1c1c;
+      margin-top: 4px;
+      margin-bottom: 8px;
+      padding: 10px 14px;
+      border: 2px solid #9b1c1c;
+      border-radius: 3px;
       background: #fff1f1;
-      box-shadow: 0 0 0 4px #fecaca;
+  }
+
+  .ms-account-remove summary
+  {
+      cursor: pointer;
+      font-weight: 700;
+      color: #7f1d1d;
+  }
+
+  .ms-account-remove[open] summary
+  {
+      margin-bottom: 10px;
+  }
+
+  .ms-account-remove input[type="password"]
+  {
+      max-width: 320px;
   }
 
   .ms-account-remove-warn
@@ -6685,15 +6866,35 @@ ui-tabs: The outer container of the tabs. This element will additionally have a 
       line-height: 1.45;
   }
 
+  .ms-account-remove .ms-account-check
+  {
+      color: #7f1d1d;
+  }
+
   .ms-account-remove #acct_remove
   {
-      margin-top: 8px;
+      margin-top: 4px;
       background: #9b1c1c;
       color: #fff;
       font-weight: 700;
       border: 2px solid #450a0a;
       padding: 8px 12px;
       cursor: pointer;
+  }
+
+  /* Narrow panels: one column, in reading order (follows the page's own width). */
+  @container ms-account (max-width: 700px)
+  {
+      .ms-account-row--top,
+      .ms-account-row--mid
+      {
+          grid-template-columns: minmax(0, 1fr);
+      }
+
+      .ms-account-password-row
+      {
+          grid-template-columns: minmax(0, 1fr);
+      }
   }
 
   .acct-picmodal

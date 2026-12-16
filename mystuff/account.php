@@ -48,61 +48,92 @@ $uiMode = choosology_ui_normalize((string) ($account['ui_mode'] ?? 'classic'));
 		</div>
 
 		<div class="ms-account-layout">
-			<section class="ms-account-note ms-account-note--photo" aria-labelledby="ms-account-photo-heading">
-				<h3 id="ms-account-photo-heading">Profile image</h3>
-				<input type="hidden" id="acct_pic" value="<?php echo htmlspecialchars($pic, ENT_QUOTES, 'UTF-8'); ?>">
-				<button type="button" class="acct-preview-hit" id="acct_pic_open" title="Open image library">
-					<span class="acct-preview-frame<?php echo $picUrl === '' ? ' acct-preview-frame--empty' : ''; ?>" id="acct_pic_frame">
-						<?php if ($picUrl !== '') { ?>
-						<img id="acct_pic_preview" src="<?php echo htmlspecialchars($picUrl, ENT_QUOTES, 'UTF-8'); ?>" alt="">
-						<?php } else { ?>
-						<span id="acct_pic_preview" class="acct-preview-empty">No image</span>
-						<?php } ?>
-					</span>
-				</button>
-				<div class="ms-account-inline-actions">
-					<button type="button" id="acct_pic_clear">Clear image</button>
-					<span class="ms-account-hint">Click the image area to choose from your library.</span>
+			<div class="ms-account-row ms-account-row--top">
+			<section class="ms-account-note ms-account-note--id" aria-labelledby="ms-account-photo-heading">
+				<h3 id="ms-account-photo-heading">Lab ID</h3>
+				<div class="ms-account-id">
+					<input type="hidden" id="acct_pic" value="<?php echo htmlspecialchars($pic, ENT_QUOTES, 'UTF-8'); ?>">
+					<button type="button" class="acct-preview-hit" id="acct_pic_open" title="Choose a profile image from your library">
+						<span class="acct-preview-frame<?php echo $picUrl === '' ? ' acct-preview-frame--empty' : ''; ?>" id="acct_pic_frame">
+							<?php if ($picUrl !== '') { ?>
+							<img id="acct_pic_preview" src="<?php echo htmlspecialchars($picUrl, ENT_QUOTES, 'UTF-8'); ?>" alt="">
+							<?php } else { ?>
+							<span id="acct_pic_preview" class="acct-preview-empty">No image</span>
+							<?php } ?>
+						</span>
+					</button>
+					<div class="ms-account-id-facts">
+						<p class="ms-account-id-name"><?php echo htmlspecialchars($user, ENT_QUOTES, 'UTF-8'); ?></p>
+						<a class="ms-account-id-public" href="#/author/<?php echo rawurlencode($user); ?>">See my public profile</a>
+						<div class="ms-account-inline-actions">
+							<button type="button" id="acct_pic_clear">Clear image</button>
+						</div>
+						<span class="ms-account-hint">Click the photo to choose one from your library.</span>
+					</div>
 				</div>
+				<label class="ms-account-label" for="acct_email">Email address</label>
+				<input type="email" id="acct_email" value="<?php echo $email; ?>" readonly>
 			</section>
 
 			<section class="ms-account-note ms-account-note--bio" aria-labelledby="ms-account-bio-heading">
 				<h3 id="ms-account-bio-heading">Bio blurb</h3>
 				<textarea id="acct_about" rows="8"><?php echo $about; ?></textarea>
-				<p class="ms-account-hint"><span id="acct_about_count">0</span>/400 characters, not counting formatting.</p>
+				<p class="ms-account-hint"><span id="acct_about_count">0</span>/400 characters, not counting formatting. Shown on your public profile.</p>
 			</section>
 
-			<section class="ms-account-note ms-account-note--settings" aria-labelledby="ms-account-settings-heading">
-				<h3 id="ms-account-settings-heading">Account settings</h3>
+			</div>
+
+			<div class="ms-account-row ms-account-row--mid">
+			<div class="ms-account-stack">
+			<section class="ms-account-note ms-account-note--display" aria-labelledby="ms-account-display-heading">
+				<h3 id="ms-account-display-heading">Reading &amp; display</h3>
 				<label class="ms-account-check">
 					<input type="checkbox" id="acct_view_restricted"<?php echo $viewRestricted ? ' checked' : ''; ?>>
 					<span>Show restricted adventures when browsing</span>
 				</label>
+				<div class="ms-account-pair">
+					<fieldset class="ms-account-datefmt">
+						<legend class="ms-account-label">Date format</legend>
+						<label class="ms-account-check">
+							<input type="radio" name="acct_date_format" id="acct_date_format_mdy" value="mdy"<?php echo $dateFmt === 'mdy' ? ' checked' : ''; ?>>
+							<span>mm/dd/yyyy</span>
+						</label>
+						<label class="ms-account-check">
+							<input type="radio" name="acct_date_format" id="acct_date_format_dmy" value="dmy"<?php echo $dateFmt === 'dmy' ? ' checked' : ''; ?>>
+							<span>dd/mm/yyyy</span>
+						</label>
+					</fieldset>
+					<fieldset class="ms-account-datefmt">
+						<legend class="ms-account-label">Interface</legend>
+						<label class="ms-account-check">
+							<input type="radio" name="acct_ui_mode" id="acct_ui_mode_classic" value="classic"<?php echo $uiMode === 'classic' ? ' checked' : ''; ?>>
+							<span>Classic</span>
+						</label>
+						<label class="ms-account-check">
+							<input type="radio" name="acct_ui_mode" id="acct_ui_mode_lite" value="lite"<?php echo $uiMode === 'lite' ? ' checked' : ''; ?>>
+							<span>Lite (Instrument Panel)</span>
+						</label>
+					</fieldset>
+				</div>
+				<p class="ms-account-hint">Lite is a lean multi-page layout that works better on slow links and small screens. Choosing Lite saves your preference and opens it after you save.</p>
+			</section>
 
-				<fieldset class="ms-account-datefmt">
-					<legend class="ms-account-label">Date format</legend>
-					<label class="ms-account-check">
-						<input type="radio" name="acct_date_format" id="acct_date_format_mdy" value="mdy"<?php echo $dateFmt === 'mdy' ? ' checked' : ''; ?>>
-						<span>mm/dd/yyyy</span>
-					</label>
-					<label class="ms-account-check">
-						<input type="radio" name="acct_date_format" id="acct_date_format_dmy" value="dmy"<?php echo $dateFmt === 'dmy' ? ' checked' : ''; ?>>
-						<span>dd/mm/yyyy</span>
-					</label>
-				</fieldset>
-
+			<section class="ms-account-note ms-account-note--help" aria-labelledby="ms-account-help-heading">
+				<h3 id="ms-account-help-heading">Help &amp; reminders</h3>
 				<label class="ms-account-check">
 					<input type="checkbox" id="acct_guide_enabled"<?php echo $guideOn ? ' checked' : ''; ?>>
 					<span>Lab guide offers help the first time I open a tool</span>
 				</label>
-
 				<label class="ms-account-check">
 					<input type="checkbox" id="acct_clipboard_auto"<?php echo $clipboardAutoOn ? ' checked' : ''; ?>>
 					<span>Open my clipboard by itself when I come back after a few days away</span>
 				</label>
+			</section>
 
-				<fieldset class="ms-account-datefmt ms-account-bulletin">
-					<legend class="ms-account-label">Lab bulletin (email)</legend>
+			</div>
+			<section class="ms-account-note ms-account-note--bulletin" aria-labelledby="ms-account-bulletin-heading">
+				<h3 id="ms-account-bulletin-heading">Lab bulletin (email)</h3>
+				<div class="ms-account-bulletin">
 					<label class="ms-account-check">
 						<input type="checkbox" id="acct_newsletter"<?php echo $bulletinOn ? ' checked' : ''; ?>>
 						<span>Send me the Lab bulletin: an occasional email written from my own activity</span>
@@ -123,34 +154,28 @@ $uiMode = choosology_ui_normalize((string) ($account['ui_mode'] ?? 'classic'));
 						</label>
 <?php } ?>
 					</div>
-				</fieldset>
-
-				<fieldset class="ms-account-datefmt">
-					<legend class="ms-account-label">Interface</legend>
-					<label class="ms-account-check">
-						<input type="radio" name="acct_ui_mode" id="acct_ui_mode_classic" value="classic"<?php echo $uiMode === 'classic' ? ' checked' : ''; ?>>
-						<span>Classic</span>
-					</label>
-					<label class="ms-account-check">
-						<input type="radio" name="acct_ui_mode" id="acct_ui_mode_lite" value="lite"<?php echo $uiMode === 'lite' ? ' checked' : ''; ?>>
-						<span>Lite (Instrument Panel)</span>
-					</label>
-					<p class="ms-account-hint">Lite is a lean multi-page layout that works better on slow links and small screens. Choosing Lite saves your preference and opens it after you save.</p>
-				</fieldset>
-
-				<label class="ms-account-label" for="acct_email">Email address</label>
-				<input type="email" id="acct_email" value="<?php echo $email; ?>" readonly>
+				</div>
 			</section>
+
+			</div>
 
 			<section class="ms-account-note ms-account-note--password" aria-labelledby="ms-account-password-heading">
 				<h3 id="ms-account-password-heading">Update password</h3>
-				<label class="ms-account-label" for="acct_current_password">Current password</label>
-				<input type="password" id="acct_current_password" autocomplete="current-password">
-				<label class="ms-account-label" for="acct_new_password">New password</label>
-				<input type="password" id="acct_new_password" autocomplete="new-password">
-				<label class="ms-account-label" for="acct_confirm_password">Confirm new password</label>
-				<input type="password" id="acct_confirm_password" autocomplete="new-password">
-				<p class="ms-account-hint">Leave password fields blank to keep your current password.</p>
+				<div class="ms-account-password-row">
+					<div>
+						<label class="ms-account-label" for="acct_current_password">Current password</label>
+						<input type="password" id="acct_current_password" autocomplete="current-password">
+					</div>
+					<div>
+						<label class="ms-account-label" for="acct_new_password">New password</label>
+						<input type="password" id="acct_new_password" autocomplete="new-password">
+					</div>
+					<div>
+						<label class="ms-account-label" for="acct_confirm_password">Confirm new password</label>
+						<input type="password" id="acct_confirm_password" autocomplete="new-password">
+					</div>
+				</div>
+				<p class="ms-account-hint">Leave these blank to keep your current password.</p>
 			</section>
 		</div>
 
@@ -160,8 +185,8 @@ $uiMode = choosology_ui_normalize((string) ($account['ui_mode'] ?? 'classic'));
 		</div>
 	</form>
 
-	<section class="ms-account-remove" aria-labelledby="ms-account-remove-heading">
-		<h3 id="ms-account-remove-heading">Remove profile and submitted content</h3>
+	<details class="ms-account-remove">
+		<summary id="ms-account-remove-heading">Remove profile and submitted content&hellip;</summary>
 		<p class="ms-account-remove-warn">This cannot be undone. Your account, login, uploaded images, ratings, and experiments will be removed from browse, search, and play. A placeholder stays so other people&rsquo;s activity still has a target. Your comments stay visible as &ldquo;[deleted]&rdquo; by &ldquo;[deleted user]&rdquo;.</p>
 		<label class="ms-account-label" for="acct_remove_password">Type your current password</label>
 		<input type="password" id="acct_remove_password" autocomplete="current-password">
@@ -171,7 +196,7 @@ $uiMode = choosology_ui_normalize((string) ($account['ui_mode'] ?? 'classic'));
 		</label>
 		<button type="button" id="acct_remove">Remove my profile and content</button>
 		<p id="acct_remove_status" class="ms-account-remove-status" aria-live="polite"></p>
-	</section>
+	</details>
 
 	<div id="acct_picmodal" class="acct-picmodal acct-picmodal--hidden" aria-hidden="true">
 		<div class="acct-picmodal-backdrop" tabindex="-1"></div>
