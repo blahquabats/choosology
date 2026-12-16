@@ -19,11 +19,11 @@ if (isset($_POST['loginsubmit']))
 
     if ($result2)
     {
-        $uname = mysqli_real_escape_string($db, $result2['name']);
-        $query = "update users set lastlogin=NOW() where name='$uname' and pass='$encrypted_pswd'";
-        $result = @mysqli_query($db, $query);
         session_destroy();
         @session_start();
+        /* Keeps the previous login time and stamps this one (lib/visit-helpers.php). */
+        require_once __DIR__ . '/../lib/visit-helpers.php';
+        choosology_record_visit($db, $result2);
         if ($_POST['rememberlogin'])
         {
             eatCookies($result2['name']);

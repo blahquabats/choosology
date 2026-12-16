@@ -184,6 +184,9 @@ if (empty($_SESSION['user']) && array_key_exists('choosologyLogin',$_COOKIE))
 			$alluserinfo = $cresult;
 			$_SESSION['user'] = $cresult['name'];
 			$_SESSION['usertype'] = $cresult['usertype'];
+			/* Signing back in with the Remember-me cookie starts a visit too. */
+			require_once __DIR__ . '/lib/visit-helpers.php';
+			choosology_record_visit($db, $cresult);
             $alluserinfo['newmessages'] = getNewMessages();
 
 		}

@@ -1,13 +1,11 @@
 /**
  * Floating lab clipboard — overlay in front of the current screen.
- * Auto-opens after login / return after CLIPBOARD_AUTO_HOURS.
+ * Opens by itself once per visit when the server says so (window.CHOOSOLOGY_CLIPBOARD_AUTO):
+ * a first visit, or one after a few days away, unless the member turned that off
+ * (lib/visit-helpers.php). Otherwise it opens from Clip in the header.
  */
 (function (window, $) {
 	"use strict";
-
-	var CLIPBOARD_AUTO_HOURS = 8;
-	var STORAGE_DISMISS = "choosologyClipboardDismissedAt";
-	var STORAGE_SKIP_NEXT_AUTO = "choosologyClipboardSkipNextAuto";
 
 	function apiUrl() {
 		if (typeof choosologyUrlSafeGlobal === "function") {
@@ -151,7 +149,7 @@
 				html += '<span class="clip-badge">Complete</span>';
 			}
 			html +=
-				'<button type="button" class="clip-btn clip-btn--ghost clip-btn--small" data-check-dismiss>Dismiss</button>' +
+				'<button type="button" class="clip-check-x" data-check-dismiss title="Dismiss task" aria-label="Dismiss task: ' + esc(it.label) + '">&times;</button>' +
 				"</div></li>";
 		});
 		html += "</ul>";
@@ -236,36 +234,97 @@
 		return html;
 	}
 
-	function renderBody(data) {
-		var last = data.last_edited;
-		var activityHtml;
-		if (last && last.id) {
-			activityHtml =
-				'<p class="clip-activity-line">' +
-				'<a class="clip-link" href="#/edit/' + esc(String(last.id)) + '">Return to last edited experiment</a>' +
-				'<span class="clip-muted"> — ' + (last.title || "Untitled") + "</span></p>" +
-				'<p class="clip-activity-line">' +
-				'<a class="clip-link" href="#/view/' + esc(String(last.id)) + '">Preview</a>' +
-				'<span class="clip-sep">·</span>' +
-				'<a class="clip-link" href="#/mystuff/experiments">All experiments</a></p>';
+	/* Titles arrive as stored HTML; show them as plain text. */
+	function titleText(html) {
+		return $("<div/>").html(String(html || "")).text() || "Untitled";
+	}
+
+	function plural(n, one, many) {
+		return n + " " + (n === 1 ? one : many);
+	}
+
+	/* In-progress (unpublished) experiments, most recently edited first, each with Resume. */
+	function renderInProgress(items, last) {
+		var html = "";
+		if (items && items.length) {
+			html += '<ul class="clip-progress" id="clip_progress">';
+			items.forEach(function (it) {
+				var id = esc(String(it.id));
+				html +=
+					'<li class="clip-progress-item">' +
+					'<span class="clip-progress-title">' + esc(titleText(it.title)) + "</span>" +
+					'<span class="clip-muted clip-progress-meta">edited ' + esc(it.edited || "") + "</span>" +
+					'<span class="clip-progress-actions">' +
+					'<a class="clip-link clip-progress-resume" href="#/edit/' + id + '">Resume</a>' +
+					'<span class="clip-sep">·</span>' +
+					'<a class="clip-link" href="#/view/' + id + '">Preview</a></span></li>';
+			});
+			html += "</ul>";
+		} else if (last && last.id) {
+			html +=
+				'<p class="clip-empty">Nothing unpublished right now. ' +
+				'<a class="clip-link" href="#/edit/' + esc(String(last.id)) + '">Return to ' + esc(titleText(last.title)) + "</a>.</p>";
 		} else {
-			activityHtml =
+			html +=
 				'<p class="clip-empty">No experiments yet. ' +
 				'<a class="clip-link" href="#/mystuff/experiments">Create one</a>.</p>';
 		}
+		html += '<p class="clip-activity-line"><a class="clip-link" href="#/mystuff/experiments">All experiments</a></p>';
+		return html;
+	}
+
+	/* After a few days away: what's new since the last visit. */
+	function renderSinceVisit(sv) {
+		var lines = [];
+		(sv.comments || []).forEach(function (c) {
+			lines.push('<li><a class="clip-link" href="#/view/' + esc(String(c.id)) + '">' +
+				esc(plural(c.count, "new comment", "new comments")) + "</a> on " + esc(titleText(c.title)) + "</li>");
+		});
+		(sv.ratings || []).forEach(function (r) {
+			lines.push('<li><a class="clip-link" href="#/view/' + esc(String(r.id)) + '">' +
+				esc(plural(r.count, "new rating", "new ratings")) + "</a> on " + esc(titleText(r.title)) + "</li>");
+		});
+		(sv.notes || []).forEach(function (n) {
+			lines.push('<li>Lab note: <a class="clip-link" href="#/news/' + esc(String(n.id)) + '">' + esc(n.headline) + "</a></li>");
+		});
+		var html = '<p class="clip-hint">Welcome back. Your last visit was ' + esc(sv.since || "a while ago") + ".</p>";
+		html += lines.length
+			? '<ul class="clip-since">' + lines.join("") + "</ul>"
+			: '<p class="clip-empty">No new comments or ratings on your experiments since then.</p>';
+		if (sv.editor && sv.editor.length) {
+			html += '<p class="clip-since-sub">New in the editor</p><ul class="clip-since clip-since--editor">';
+			sv.editor.forEach(function (t) {
+				html += "<li>" + esc(t) + "</li>";
+			});
+			html += "</ul>";
+		}
+		return html;
+	}
+
+	function renderBody(data) {
 
 		var padBody = (data.pad && data.pad.body) ? data.pad.body : "";
-		var html =
-			'<section class="clip-section" aria-labelledby="clip_activity_h">' +
-			'<h3 id="clip_activity_h">Recent activity</h3>' + activityHtml + "</section>" +
+		var html = "";
+		if (data.since_visit) {
+			html +=
+				'<section class="clip-section clip-section--since" aria-labelledby="clip_since_h">' +
+				'<h3 id="clip_since_h">Since your last visit</h3>' + renderSinceVisit(data.since_visit) + "</section>";
+		}
+		html +=
+			'<section class="clip-section" aria-labelledby="clip_progress_h">' +
+			'<h3 id="clip_progress_h">In progress</h3>' + renderInProgress(data.in_progress, data.last_edited) + "</section>" +
 			'<section class="clip-section" aria-labelledby="clip_ledger_h">' +
 			'<h3 id="clip_ledger_h">Ledger</h3>' +
 			'<p class="clip-hint">Recent DataScrip movements.</p>' +
-			renderLedger(data.datascrip) + "</section>" +
-			'<section class="clip-section" aria-labelledby="clip_check_h">' +
-			'<h3 id="clip_check_h">New researcher checklist</h3>' +
-			'<p class="clip-hint">Complete each item by doing the task. Dismiss anything you skip.</p>' +
-			renderChecklist(data.checklist) + "</section>" +
+			renderLedger(data.datascrip) + "</section>";
+		if (!data.checklist_cleared) {
+			html +=
+				'<section class="clip-section" aria-labelledby="clip_check_h">' +
+				'<h3 id="clip_check_h">New researcher checklist</h3>' +
+				'<p class="clip-hint">Complete each item by doing the task. Dismiss anything you skip.</p>' +
+				renderChecklist(data.checklist) + "</section>";
+		}
+		html +=
 			'<section class="clip-section" aria-labelledby="clip_pad_h">' +
 			'<h3 id="clip_pad_h">Personal notepad</h3>' +
 			'<textarea id="clip_pad" class="clip-pad" rows="5" maxlength="50000">' + esc(padBody) + "</textarea>" +
@@ -335,11 +394,19 @@
 		$("#clipboard_modal_body").off("click.clipCheck").on("click.clipCheck", "[data-check-dismiss]", function () {
 			var $item = $(this).closest(".clip-check-item");
 			post("dismiss_checklist", { item_key: $item.attr("data-item-key") }).done(function (res) {
-				if (res && res.ok) {
-					$item.slideUp(120, function () {
-						$(this).remove();
-					});
+				if (!res || !res.ok) {
+					return;
 				}
+				$item.slideUp(120, function () {
+					$(this).remove();
+					if (res.cleared) {
+						/* Last item gone: the checklist leaves for good. */
+						var $section = $("#clip_check_h").closest(".clip-section");
+						$section.find(".clip-hint, #clip_checklist, .clip-empty").remove();
+						$section.append('<p class="clip-empty">Checklist cleared' +
+							(res.awarded ? ". " + esc(res.awarded) + " added to your Degrees" : "") + ".</p>");
+					}
+				});
 			});
 		});
 		$("#clipboard_modal_body").off("click.clipCheckDone");
@@ -374,7 +441,7 @@
 				expandPanelAfterLoad();
 			}, wait);
 		}
-		post("summary").done(function (res) {
+		post("summary", opts.auto ? { auto: 1 } : {}).done(function (res) {
 			finishOpen(function () {
 				if (!res || !res.ok) {
 					$("#clipboard_modal_body").html(
@@ -390,11 +457,7 @@
 				$("#clipboard_modal_body").html('<p class="clip-hint">Network error loading clipboard.</p>');
 			});
 		});
-		if (!opts.auto) {
-			try {
-				sessionStorage.setItem(STORAGE_SKIP_NEXT_AUTO, "1");
-			} catch (e) {}
-		}
+		window.CHOOSOLOGY_CLIPBOARD_AUTO = 0;
 	}
 
 	function close() {
@@ -402,35 +465,10 @@
 		$panel.off("transitionend.clipExpand").removeClass("clip-modal-panel--loading").css("max-height", "");
 		$("#clipboard_modal").addClass("clip-modal--hidden").attr("aria-hidden", "true");
 		$("body").removeClass("clipboard-modal-open");
-		try {
-			localStorage.setItem(STORAGE_DISMISS, String(Date.now()));
-		} catch (e) {}
 	}
 
 	function shouldAutoOpen() {
-		if (!isLoggedIn()) {
-			return false;
-		}
-		try {
-			if (sessionStorage.getItem(STORAGE_SKIP_NEXT_AUTO) === "1") {
-				sessionStorage.removeItem(STORAGE_SKIP_NEXT_AUTO);
-				return false;
-			}
-		} catch (e1) {}
-		try {
-			var raw = localStorage.getItem(STORAGE_DISMISS);
-			if (!raw) {
-				return true;
-			}
-			var ts = parseInt(raw, 10);
-			if (!ts) {
-				return true;
-			}
-			var hours = (Date.now() - ts) / (1000 * 60 * 60);
-			return hours >= CLIPBOARD_AUTO_HOURS;
-		} catch (e2) {
-			return true;
-		}
+		return isLoggedIn() && Number(window.CHOOSOLOGY_CLIPBOARD_AUTO) === 1;
 	}
 
 	function maybeAutoOpen() {
@@ -442,13 +480,8 @@
 		}, 450);
 	}
 
-	/** Call after a successful login before/while reloading. */
-	function markForceAutoOpenOnNextLoad() {
-		try {
-			localStorage.removeItem(STORAGE_DISMISS);
-			sessionStorage.removeItem(STORAGE_SKIP_NEXT_AUTO);
-		} catch (e) {}
-	}
+	/** Kept for older callers: whether the Clipboard opens is now decided per visit on the server. */
+	function markForceAutoOpenOnNextLoad() {}
 
 	window.ChoosologyClipboard = {
 		open: open,

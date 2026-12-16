@@ -9245,8 +9245,99 @@ body.clipboard-modal-open
 .clip-check-actions
 {
     display: flex;
+    align-items: center;
     gap: 4px;
     flex-shrink: 0;
+}
+/* Checklist dismiss: a quiet x, darker on hover or focus. */
+.clip-check-x
+{
+    width: 20px;
+    height: 20px;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: 3px;
+    background: transparent;
+    color: #98a6b8;
+    font-size: 1rem;
+    line-height: 18px;
+    cursor: pointer;
+}
+.clip-check-x:hover,
+.clip-check-x:focus-visible
+{
+    border-color: #b7c5d4;
+    color: #3d5a73;
+    background: #f4f7fa;
+    outline: none;
+}
+
+/* In progress: unpublished experiments with Resume. */
+.clip-progress,
+.clip-since
+{
+    margin: 0 0 6px;
+    padding: 0;
+    list-style: none;
+}
+.clip-progress-item
+{
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0 10px;
+    padding: 6px 0;
+    border-bottom: 1px solid #edf2f7;
+    font-size: 0.88rem;
+}
+.clip-progress-title
+{
+    font-weight: 700;
+    color: #1a2a3a;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.clip-progress-meta
+{
+    grid-column: 1;
+    font-size: 0.76rem;
+}
+.clip-progress-actions
+{
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-self: center;
+    white-space: nowrap;
+}
+.clip-progress-resume
+{
+    font-weight: 700;
+}
+
+/* Since your last visit. */
+.clip-section--since
+{
+    border-left: 3px solid #3d5a73;
+    padding-left: 10px;
+}
+.clip-since li
+{
+    padding: 3px 0;
+    font-size: 0.86rem;
+    color: #1a2a3a;
+}
+.clip-since-sub
+{
+    margin: 8px 0 2px;
+    font-size: 0.74rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #667788;
+}
+.clip-since--editor li
+{
+    color: #3a4a5a;
 }
 .clip-btn
 {

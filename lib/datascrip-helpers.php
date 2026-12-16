@@ -70,6 +70,7 @@ function choosology_datascrip_reward_catalog(): array
 			'scribbler' => 10,
 			'taskmaster' => 10,
 			'results_analyst' => 15,
+			'orientation_complete' => 20,
 		),
 		'activities' => array(
 			'daily_login' => 5,

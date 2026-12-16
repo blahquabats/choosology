@@ -131,6 +131,11 @@ function choosology_achievement_catalog(): array
 			'blurb' => 'Reviewed experiment usage metrics from the My Office Results chart.',
 			'group' => 'office',
 		),
+		'orientation_complete' => array(
+			'label' => 'Orientation Complete',
+			'blurb' => 'Cleared every item from the new researcher checklist.',
+			'group' => 'office',
+		),
 	);
 }
 
@@ -606,4 +611,131 @@ function choosology_adv_touch_edited(mysqli $db, int $advid, string $owner): voi
 	}
 	$escU = mysqli_real_escape_string($db, $owner);
 	@mysqli_query($db, "UPDATE advs SET edited = NOW() WHERE id = $advid AND user = '$escU' LIMIT 1");
+}
+
+/** Whether every checklist item is dismissed (the checklist is then hidden for good). */
+function choosology_clipboard_checklist_cleared(array $checklist): bool
+{
+	if (!$checklist) {
+		return false;
+	}
+	foreach ($checklist as $item) {
+		if (empty($item['dismissed'])) {
+			return false;
+		}
+	}
+	return true;
+}
+
+/**
+ * Unpublished experiments (not public, restricted or removed), most recently edited first:
+ * what the Clipboard leads with, each with a way back into the editor.
+ *
+ * @return list<array{id:int,title:string,edited:string}>
+ */
+function choosology_clipboard_in_progress(mysqli $db, string $uname, int $limit = 5): array
+{
+	$escU = mysqli_real_escape_string($db, $uname);
+	$limit = max(1, min(20, $limit));
+	$r = mysqli_query(
+		$db,
+		"SELECT id, title, edited FROM advs
+		 WHERE user = '$escU' AND avail NOT IN ('public', 'restricted', 'removed')
+		 ORDER BY edited DESC, id DESC LIMIT $limit"
+	);
+	$out = array();
+	while ($r && ($row = mysqli_fetch_assoc($r))) {
+		$out[] = array(
+			'id' => (int) $row['id'],
+			'title' => choosology_clipboard_title_html((string) ($row['title'] ?? '')),
+			'edited' => nicedatetime((string) ($row['edited'] ?? ''), 'date'),
+		);
+	}
+	return $out;
+}
+
+/**
+ * Editor changes worth a refresher for members returning after a while, newest first.
+ * Add a line here when the editor changes in a way a returning author should know about.
+ *
+ * @return list<array{date:string,text:string}>
+ */
+function choosology_editor_changes(): array
+{
+	return array(
+		array('date' => '2026-12-13', 'text' => 'Previewing your own experiment no longer counts toward its stats, and skips "Click to reveal choices".'),
+		array('date' => '2026-12-13', 'text' => 'Experiment Settings can turn off "Click to reveal choices" for a story.'),
+		array('date' => '2026-12-12', 'text' => 'Screens save on their own as you type; Ctrl+S (Cmd+S on a Mac) saves at once.'),
+		array('date' => '2026-12-12', 'text' => 'Undo in the toolbar brings back a deleted screen or connection.'),
+		array('date' => '2026-12-12', 'text' => 'A new experiment can start from a ready-made structure (toolbar, while it has one screen).'),
+		array('date' => '2026-12-12', 'text' => 'Connections and moved screens save as soon as you make them.'),
+	);
+}
+
+/**
+ * Editor changes made after $since ('Y-m-d H:i:s').
+ *
+ * @return list<string>
+ */
+function choosology_editor_changes_since(string $since): array
+{
+	$sinceTs = strtotime($since);
+	$out = array();
+	foreach (choosology_editor_changes() as $c) {
+		$ts = strtotime($c['date'] . ' 00:00:00');
+		if ($sinceTs === false || ($ts !== false && $ts > $sinceTs)) {
+			$out[] = $c['text'];
+		}
+	}
+	return $out;
+}
+
+/**
+ * "Since your last visit": new comments and ratings on the member's experiments (from
+ * other people), lab notes posted, and editor changes, all after $since.
+ *
+ * @return array{since:string,away_days:int,comments:list<array{id:int,title:string,count:int}>,ratings:list<array{id:int,title:string,count:int}>,notes:list<array{id:int,headline:string}>,editor:list<string>}
+ */
+function choosology_clipboard_since_visit(mysqli $db, string $uname, string $since): array
+{
+	$escU = mysqli_real_escape_string($db, $uname);
+	$escS = mysqli_real_escape_string($db, $since);
+	$sinceTs = strtotime($since);
+	$out = array(
+		'since' => nicedatetime($since, 'date'),
+		'away_days' => $sinceTs ? (int) floor((time() - $sinceTs) / 86400) : 0,
+		'comments' => array(),
+		'ratings' => array(),
+		'notes' => array(),
+		'editor' => choosology_editor_changes_since($since),
+	);
+	$r = mysqli_query(
+		$db,
+		"SELECT a.id, a.title, COUNT(*) AS c FROM comments c
+		 INNER JOIN advs a ON c.whichboard = CONCAT('adv', a.id)
+		 WHERE a.user = '$escU' AND c.author <> a.user AND c.`date` > '$escS'
+		 GROUP BY a.id, a.title ORDER BY c DESC, a.id DESC LIMIT 5"
+	);
+	while ($r && ($row = mysqli_fetch_assoc($r))) {
+		$out['comments'][] = array('id' => (int) $row['id'], 'title' => choosology_clipboard_title_html((string) $row['title']), 'count' => (int) $row['c']);
+	}
+	if (!function_exists('choosology_rating_ensure_schema')) {
+		require_once __DIR__ . '/rating-helpers.php';
+	}
+	choosology_rating_ensure_schema($db);
+	$r = mysqli_query(
+		$db,
+		"SELECT a.id, a.title, COUNT(*) AS c FROM ratings r
+		 INNER JOIN advs a ON a.id = r.adv
+		 WHERE a.user = '$escU' AND r.who <> a.user AND r.rated_at > '$escS'
+		 GROUP BY a.id, a.title ORDER BY c DESC, a.id DESC LIMIT 5"
+	);
+	while ($r && ($row = mysqli_fetch_assoc($r))) {
+		$out['ratings'][] = array('id' => (int) $row['id'], 'title' => choosology_clipboard_title_html((string) $row['title']), 'count' => (int) $row['c']);
+	}
+	$r = mysqli_query($db, "SELECT id, headline FROM news WHERE whenposted > '$escS' ORDER BY whenposted DESC LIMIT 3");
+	while ($r && ($row = mysqli_fetch_assoc($r))) {
+		$out['notes'][] = array('id' => (int) $row['id'], 'headline' => trim(strip_tags(html_entity_decode((string) $row['headline'], ENT_QUOTES, 'UTF-8'))));
+	}
+	return $out;
 }

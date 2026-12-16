@@ -161,6 +161,9 @@ function choosology_signup_create_account(
 		'joined' => date('Y-m-d H:i:s'),
 		'lastlogin' => date('Y-m-d H:i:s'),
 	));
+	/* A first visit: no previous login, so the Clipboard opens with the new-researcher checklist. */
+	require_once __DIR__ . '/visit-helpers.php';
+	choosology_record_visit($db, array('name' => $name, 'lastlogin' => null, 'clipboard_auto' => 1));
 
 	if (!function_exists('choosology_datascrip_try_daily_login')) {
 		require_once __DIR__ . '/datascrip-helpers.php';

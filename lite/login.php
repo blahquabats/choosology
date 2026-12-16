@@ -38,9 +38,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 		$result = mysqli_query($db, $q);
 		$row = $result ? mysqli_fetch_array($result) : false;
 		if ($row) {
-			$uname = mysqli_real_escape_string($db, (string) $row['name']);
-			@mysqli_query($db, "UPDATE users SET lastlogin=NOW() WHERE name='$uname' LIMIT 1");
 			session_regenerate_id(true);
+			require_once dirname(__DIR__) . '/lib/visit-helpers.php';
+			choosology_record_visit($db, $row);
 			$_SESSION['user'] = $row['name'];
 			$_SESSION['usertype'] = $row['usertype'];
 			choosology_guide_arm_first_login($db, $row);

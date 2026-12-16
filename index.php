@@ -50,7 +50,7 @@
     <script src="scripts/lite-route.js?v=2"></script>
     <title>Choosology</title>
     <link rel="stylesheet" href="scripts/vendor/jquery-ui-1.10.4/themes/base/jquery-ui.min.css" />
-    <link rel="stylesheet" href="style/choosology.css?v=signin1" />
+    <link rel="stylesheet" href="style/choosology.css?v=clip9" />
     <link rel="stylesheet" href="scripts/vendor/minicolors-2.1.12/jquery.minicolors.css" />
     <script src="scripts/jquery.js"></script>
     <script>
@@ -58,6 +58,8 @@
     window.CHOOSOLOGY_DATE_FMT = <?php echo json_encode($choosology_date_fmt, JSON_UNESCAPED_SLASHES); ?>;
     window.CHOOSOLOGY_GUIDE = <?php echo $choosology_guide_on ? '1' : '0'; ?>;
     window.CHOOSOLOGY_FIRST_LOGIN = <?php echo !empty($_SESSION['choosology_first_login']) ? '1' : '0'; ?>;
+    /* Set when this visit is a first one or follows a few days away (lib/visit-helpers.php). */
+    window.CHOOSOLOGY_CLIPBOARD_AUTO = <?php echo !empty($_SESSION['user']) && !empty($_SESSION['clipboard_auto_pending']) ? '1' : '0'; ?>;
     function choosologyUrl(path) {
         path = String(path || '').replace(/^\//, '');
         var b = typeof window.CHOOSOLOGY_BASE === 'string' ? window.CHOOSOLOGY_BASE : '';
@@ -84,7 +86,7 @@
     
     <script src='scripts/index.js?v=signin1'></script>
     <script src='scripts/messages.js?v=clic4'></script>
-    <script src='scripts/clipboard.js?v=clip8'></script>
+    <script src='scripts/clipboard.js?v=clip9'></script>
     <script src='scripts/office.js?v=admin1'></script>
     <script src='scripts/guide.js?v=guide2'></script>
     <script src='scripts/restricted.js?v=guidetour1'></script>

@@ -80,4 +80,11 @@ final class AccountValidateInputTest extends TestCase
 		$this->assertTrue($v['ok']);
 		$this->assertNull($v['new_pass_hash']);
 	}
+
+	public function testClipboardAutoOpenSetting(): void
+	{
+		$this->assertSame(0, choosology_account_validate_input(array('clipboard_auto' => '0'), $this->stored())['clipboard_auto']);
+		$this->assertSame(1, choosology_account_validate_input(array('clipboard_auto' => '1'), $this->stored())['clipboard_auto']);
+		$this->assertNull(choosology_account_validate_input(array('about' => 'Hi'), $this->stored())['clipboard_auto']);
+	}
 }

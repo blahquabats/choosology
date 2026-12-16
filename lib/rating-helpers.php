@@ -19,11 +19,19 @@ function choosology_rating_ensure_schema(mysqli $db): void
 		return;
 	}
 	$done = true;
-	$res = @mysqli_query($db, "SHOW COLUMNS FROM ratings LIKE 'anon_key'");
-	if ($res && mysqli_num_rows($res) > 0) {
-		return;
+	$have = array();
+	$res = @mysqli_query($db, "SHOW COLUMNS FROM ratings WHERE Field IN ('anon_key', 'rated_at')");
+	while ($res && ($row = mysqli_fetch_assoc($res))) {
+		$have[(string) $row['Field']] = true;
 	}
-	@mysqli_query($db, 'ALTER TABLE ratings ADD COLUMN anon_key CHAR(32) NULL DEFAULT NULL, ADD KEY ratings_adv_anon (adv, anon_key)');
+	if (empty($have['anon_key'])) {
+		@mysqli_query($db, 'ALTER TABLE ratings ADD COLUMN anon_key CHAR(32) NULL DEFAULT NULL, ADD KEY ratings_adv_anon (adv, anon_key)');
+	}
+	/* When a rating was last given or changed (NULL for ratings from before it was kept),
+	   so the Clipboard can show new ratings since a member's last visit. */
+	if (empty($have['rated_at'])) {
+		@mysqli_query($db, 'ALTER TABLE ratings ADD COLUMN rated_at DATETIME NULL DEFAULT NULL');
+	}
 }
 
 /** Whether $key looks like a rater key we issued. */
@@ -173,13 +181,14 @@ function choosology_rating_save(mysqli $db, string $user, int $advid, int $scree
 	if ($owner !== '' && $owner === $user) {
 		return array('ok' => 0, 'error' => 'Ratings come from readers, so you can\'t rate your own experiment.');
 	}
+	choosology_rating_ensure_schema($db);
 	if (choosology_rating_mine($db, $user, $advid) > 0) {
-		$stmt = mysqli_prepare($db, 'UPDATE ratings SET rating = ? WHERE adv = ? AND who = ?');
+		$stmt = mysqli_prepare($db, 'UPDATE ratings SET rating = ?, rated_at = NOW() WHERE adv = ? AND who = ?');
 		if ($stmt) {
 			mysqli_stmt_bind_param($stmt, 'iis', $rating, $advid, $user);
 		}
 	} else {
-		$stmt = mysqli_prepare($db, 'INSERT INTO ratings (adv, who, rating, screen, owner) VALUES (?, ?, ?, ?, ?)');
+		$stmt = mysqli_prepare($db, 'INSERT INTO ratings (adv, who, rating, screen, owner, rated_at) VALUES (?, ?, ?, ?, ?, NOW())');
 		if ($stmt) {
 			mysqli_stmt_bind_param($stmt, 'isiis', $advid, $user, $rating, $screen, $owner);
 		}
@@ -218,12 +227,12 @@ function choosology_rating_save_anonymous(mysqli $db, int $advid, int $screen, i
 	$key = choosology_rating_anon_key(true);
 	$owner = (string) ($adv['user'] ?? '');
 	if (choosology_rating_mine_anon($db, $key, $advid) > 0) {
-		$stmt = mysqli_prepare($db, "UPDATE ratings SET rating = ? WHERE adv = ? AND who = '' AND anon_key = ?");
+		$stmt = mysqli_prepare($db, "UPDATE ratings SET rating = ?, rated_at = NOW() WHERE adv = ? AND who = '' AND anon_key = ?");
 		if ($stmt) {
 			mysqli_stmt_bind_param($stmt, 'iis', $rating, $advid, $key);
 		}
 	} else {
-		$stmt = mysqli_prepare($db, "INSERT INTO ratings (adv, who, rating, screen, owner, anon_key) VALUES (?, '', ?, ?, ?, ?)");
+		$stmt = mysqli_prepare($db, "INSERT INTO ratings (adv, who, rating, screen, owner, anon_key, rated_at) VALUES (?, '', ?, ?, ?, ?, NOW())");
 		if ($stmt) {
 			mysqli_stmt_bind_param($stmt, 'iiiss', $advid, $rating, $screen, $owner, $key);
 		}

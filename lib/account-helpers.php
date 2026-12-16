@@ -52,9 +52,9 @@ function choosology_account_sanitize_about(string $html): string
  * only when at least one of them is filled in.
  *
  * @param array<string,mixed> $data Submitted values (about, pic, view_restricted, date_format,
- *                                  guide_enabled, ui_mode, current_password, new_password, confirm_password)
+ *                                  guide_enabled, clipboard_auto, ui_mode, current_password, new_password, confirm_password)
  * @param string $storedPassHash users.pass of the signed-in account
- * @return array{ok:bool,error?:string,about:?string,pic:?string,view_restricted:?int,date_format:?string,guide_enabled:?int,ui_mode:?string,new_pass_hash:?string}
+ * @return array{ok:bool,error?:string,about:?string,pic:?string,view_restricted:?int,date_format:?string,guide_enabled:?int,clipboard_auto:?int,ui_mode:?string,new_pass_hash:?string}
  */
 function choosology_account_validate_input(array $data, string $storedPassHash): array
 {
@@ -65,6 +65,7 @@ function choosology_account_validate_input(array $data, string $storedPassHash):
 		'view_restricted' => null,
 		'date_format' => null,
 		'guide_enabled' => null,
+		'clipboard_auto' => null,
 		'ui_mode' => null,
 		'new_pass_hash' => null,
 	);
@@ -101,6 +102,9 @@ function choosology_account_validate_input(array $data, string $storedPassHash):
 	if (array_key_exists('guide_enabled', $data)) {
 		$out['guide_enabled'] = choosology_guide_flag_on($data['guide_enabled']) ? 1 : 0;
 	}
+	if (array_key_exists('clipboard_auto', $data)) {
+		$out['clipboard_auto'] = !empty($data['clipboard_auto']) && (string) $data['clipboard_auto'] !== '0' ? 1 : 0;
+	}
 	if (array_key_exists('ui_mode', $data)) {
 		$out['ui_mode'] = strtolower(trim((string) $data['ui_mode'])) === 'lite' ? 'lite' : 'classic';
 	}
@@ -132,13 +136,14 @@ function choosology_account_validate_input(array $data, string $storedPassHash):
  * Save the signed-in user's account settings (Classic ajax/saveaccount.php and Lite lite/account.php).
  *
  * @param array<string,mixed> $data See choosology_account_validate_input()
- * @return array{ok:int,error?:string,passwordChanged?:bool,date_format?:string,guide_enabled?:int,ui_mode?:string}
+ * @return array{ok:int,error?:string,passwordChanged?:bool,date_format?:string,guide_enabled?:int,clipboard_auto?:int,ui_mode?:string}
  */
 function choosology_account_save(mysqli $db, string $user, array $data): array
 {
 	require_once __DIR__ . '/date-format-helpers.php';
 	require_once __DIR__ . '/guide-helpers.php';
 	require_once __DIR__ . '/lite-helpers.php';
+	require_once __DIR__ . '/visit-helpers.php';
 
 	$escUser = mysqli_real_escape_string($db, $user);
 	$res = mysqli_query($db, "SELECT name, pass FROM users WHERE name = '$escUser' LIMIT 1");
@@ -168,6 +173,7 @@ function choosology_account_save(mysqli $db, string $user, array $data): array
 	choosology_date_format_ensure_schema($db);
 	choosology_guide_ensure_schema($db);
 	choosology_ui_mode_ensure_schema($db);
+	choosology_visit_ensure_schema($db);
 
 	$sets = array();
 	if ($v['about'] !== null) {
@@ -184,6 +190,9 @@ function choosology_account_save(mysqli $db, string $user, array $data): array
 	}
 	if ($v['guide_enabled'] !== null) {
 		$sets[] = "guide_enabled = '" . (int) $v['guide_enabled'] . "'";
+	}
+	if ($v['clipboard_auto'] !== null) {
+		$sets[] = "clipboard_auto = '" . (int) $v['clipboard_auto'] . "'";
 	}
 	if ($v['new_pass_hash'] !== null) {
 		$sets[] = "pass = '" . mysqli_real_escape_string($db, $v['new_pass_hash']) . "'";
@@ -204,12 +213,16 @@ function choosology_account_save(mysqli $db, string $user, array $data): array
 	if ($v['ui_mode'] !== null) {
 		choosology_ui_save_preference($db, $v['ui_mode']);
 	}
+	if ($v['clipboard_auto'] === 0) {
+		$_SESSION['clipboard_auto_pending'] = 0;
+	}
 
 	return array(
 		'ok' => 1,
 		'passwordChanged' => $v['new_pass_hash'] !== null,
 		'date_format' => $v['date_format'] ?? choosology_date_format_preferred($db),
 		'guide_enabled' => $v['guide_enabled'] ?? (choosology_guide_enabled($db) ? 1 : 0),
+		'clipboard_auto' => $v['clipboard_auto'],
 		'ui_mode' => $v['ui_mode'] ?? choosology_ui_preferred_mode($db),
 	);
 }

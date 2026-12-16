@@ -7,6 +7,7 @@ require_once __DIR__ . '/../connect.php';
 require_once __DIR__ . '/../auxfuncs.php';
 require_once __DIR__ . '/../lib/clipboard-helpers.php';
 require_once __DIR__ . '/../lib/datascrip-helpers.php';
+require_once __DIR__ . '/../lib/visit-helpers.php';
 ob_end_clean();
 
 header('Content-Type: application/json; charset=utf-8');
@@ -115,7 +116,24 @@ if ($action === 'dismiss_checklist') {
 		choosology_clipboard_json(array('ok' => 0, 'error' => 'Unknown checklist item.'));
 	}
 	choosology_clipboard_set_checklist_flag($db, $user, $key, 'dismissed', 1);
-	choosology_clipboard_json(array('ok' => 1));
+	/* Dismissing the last item clears the checklist for good and earns an introductory Degree. */
+	$escU = mysqli_real_escape_string($db, $user);
+	$dismissed = array();
+	$dr = mysqli_query($db, "SELECT item_key FROM clipboard_checklist WHERE uname = '$escU' AND dismissed = 1");
+	while ($dr && ($row = mysqli_fetch_assoc($dr))) {
+		$dismissed[(string) $row['item_key']] = true;
+	}
+	$items = array();
+	foreach (choosology_clipboard_checklist_defs() as $def) {
+		$items[] = array('dismissed' => !empty($dismissed[$def['key']]));
+	}
+	$cleared = choosology_clipboard_checklist_cleared($items);
+	$awarded = $cleared && choosology_award_achievement($db, $user, 'orientation_complete');
+	choosology_clipboard_json(array(
+		'ok' => 1,
+		'cleared' => $cleared ? 1 : 0,
+		'awarded' => $awarded ? choosology_achievement_catalog()['orientation_complete']['label'] : null,
+	));
 }
 
 if ($action === 'complete_checklist') {
@@ -145,6 +163,10 @@ if ($action === 'complete_checklist') {
 }
 
 /* Default: summary for office UI */
+if (!empty($data['auto'])) {
+	/* Opened by itself: once per visit. */
+	$_SESSION['clipboard_auto_pending'] = 0;
+}
 choosology_clipboard_sync_checklist($db, $user, $sessionFlags);
 
 $escU = mysqli_real_escape_string($db, $user);
@@ -172,12 +194,21 @@ foreach (choosology_clipboard_checklist_defs() as $def) {
 }
 
 $scrip = choosology_datascrip_summary_for_user($db, $user, 5);
+$checklistCleared = choosology_clipboard_checklist_cleared($checklist);
+if ($checklistCleared) {
+	/* Members who cleared it before the Degree existed get it now. */
+	choosology_award_achievement($db, $user, 'orientation_complete');
+}
+$since = choosology_visit_since();
 
 choosology_clipboard_json(array(
 	'ok' => 1,
 	'pad' => choosology_clipboard_get_pad($db, $user),
 	'todos' => choosology_clipboard_list_todos($db, $user),
 	'checklist' => $checklist,
+	'checklist_cleared' => $checklistCleared ? 1 : 0,
+	'in_progress' => choosology_clipboard_in_progress($db, $user),
+	'since_visit' => $since !== null ? choosology_clipboard_since_visit($db, $user, $since) : null,
 	'last_edited' => choosology_clipboard_last_edited_adv($db, $user),
 	'metrics' => choosology_clipboard_experiment_metrics($db, $user),
 	'achievements' => choosology_user_achievements($db, $user),

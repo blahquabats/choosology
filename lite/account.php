@@ -35,7 +35,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 		$error = 'This form expired. Nothing was saved; please try again.';
 	} else {
 		$data = array();
-		foreach (array('about', 'pic', 'view_restricted', 'date_format', 'guide_enabled', 'ui_mode', 'current_password', 'new_password', 'confirm_password') as $k) {
+		foreach (array('about', 'pic', 'view_restricted', 'date_format', 'guide_enabled', 'clipboard_auto', 'ui_mode', 'current_password', 'new_password', 'confirm_password') as $k) {
 			if (array_key_exists($k, $form)) {
 				$data[$k] = $form[$k];
 			}
@@ -60,7 +60,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 $escUser = mysqli_real_escape_string($db, $user);
-$res = mysqli_query($db, "SELECT name, email, joined, about, pic, view_restricted, date_format, guide_enabled, ui_mode FROM users WHERE name = '$escUser' LIMIT 1");
+require_once dirname(__DIR__) . '/lib/visit-helpers.php';
+choosology_visit_ensure_schema($db);
+$res = mysqli_query($db, "SELECT name, email, joined, about, pic, view_restricted, date_format, guide_enabled, clipboard_auto, ui_mode FROM users WHERE name = '$escUser' LIMIT 1");
 $account = $res ? mysqli_fetch_assoc($res) : null;
 if (!is_array($account)) {
 	choosology_lite_header(array('title' => 'My Account', 'active' => 'account'));
@@ -74,6 +76,7 @@ $pic = trim((string) ($submitted['pic'] ?? $account['pic'] ?? ''));
 $viewRestricted = (int) ($submitted['view_restricted'] ?? $account['view_restricted'] ?? 0) === 1;
 $dateFmt = choosology_date_format_normalize((string) ($submitted['date_format'] ?? $account['date_format'] ?? CHOOSOLOGY_DATE_FMT_MDY));
 $guideOn = choosology_guide_flag_on($submitted['guide_enabled'] ?? $account['guide_enabled'] ?? 1);
+$clipboardAutoOn = choosology_clipboard_auto_flag($submitted['clipboard_auto'] ?? $account['clipboard_auto'] ?? null);
 $uiMode = choosology_ui_normalize((string) ($submitted['ui_mode'] ?? 'lite'));
 
 $joined = trim((string) ($account['joined'] ?? ''));
@@ -147,6 +150,9 @@ if ($error !== '') {
 
 	<input type="hidden" name="guide_enabled" value="0">
 	<label class="lite-check"><input type="checkbox" name="guide_enabled" value="1"<?php echo $guideOn ? ' checked' : ''; ?>> Lab guide offers help the first time I open a tool</label>
+
+	<input type="hidden" name="clipboard_auto" value="0">
+	<label class="lite-check"><input type="checkbox" name="clipboard_auto" value="1"<?php echo $clipboardAutoOn ? ' checked' : ''; ?>> Open my clipboard (in Classic) by itself when I come back after a few days away</label>
 
 	<p>Interface</p>
 	<input type="hidden" name="ui_mode_initial" value="lite">

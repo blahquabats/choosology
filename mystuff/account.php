@@ -13,10 +13,12 @@ require_once __DIR__ . '/../lib/lite-helpers.php';
 choosology_date_format_ensure_schema($db);
 choosology_guide_ensure_schema($db);
 choosology_ui_mode_ensure_schema($db);
+require_once __DIR__ . '/../lib/visit-helpers.php';
+choosology_visit_ensure_schema($db);
 
 $user = (string) $_SESSION['user'];
 $escUser = mysqli_real_escape_string($db, $user);
-$rows = runquery_assoc("SELECT name, email, about, pic, view_restricted, date_format, guide_enabled, ui_mode FROM users WHERE name = '$escUser' LIMIT 1");
+$rows = runquery_assoc("SELECT name, email, about, pic, view_restricted, date_format, guide_enabled, clipboard_auto, ui_mode FROM users WHERE name = '$escUser' LIMIT 1");
 if (!is_array($rows) || !isset($rows[0])) {
 	echo "<div class='intabs'><p class='error'>Could not load your account.</p></div>";
 	return;
@@ -30,6 +32,7 @@ $picUrl = ($pic !== '' && ctype_digit($pic)) ? getPicUrl((int) $pic, true) : '';
 $viewRestricted = (int) ($account['view_restricted'] ?? 0) === 1;
 $dateFmt = choosology_date_format_normalize((string) ($account['date_format'] ?? CHOOSOLOGY_DATE_FMT_MDY));
 $guideOn = choosology_guide_flag_on($account['guide_enabled'] ?? 1);
+$clipboardAutoOn = choosology_clipboard_auto_flag($account['clipboard_auto'] ?? null);
 $uiMode = choosology_ui_normalize((string) ($account['ui_mode'] ?? 'classic'));
 ?>
 <div class="intabs ms-account-page">
@@ -86,6 +89,11 @@ $uiMode = choosology_ui_normalize((string) ($account['ui_mode'] ?? 'classic'));
 				<label class="ms-account-check">
 					<input type="checkbox" id="acct_guide_enabled"<?php echo $guideOn ? ' checked' : ''; ?>>
 					<span>Lab guide offers help the first time I open a tool</span>
+				</label>
+
+				<label class="ms-account-check">
+					<input type="checkbox" id="acct_clipboard_auto"<?php echo $clipboardAutoOn ? ' checked' : ''; ?>>
+					<span>Open my clipboard by itself when I come back after a few days away</span>
 				</label>
 
 				<fieldset class="ms-account-datefmt">
@@ -189,6 +197,7 @@ $uiMode = choosology_ui_normalize((string) ($account['ui_mode'] ?? 'classic'));
 			viewRestricted: $("#acct_view_restricted").is(":checked") ? "1" : "0",
 			dateFormat: String($("input[name='acct_date_format']:checked").val() || "mdy"),
 			guideEnabled: $("#acct_guide_enabled").is(":checked") ? "1" : "0",
+			clipboardAuto: $("#acct_clipboard_auto").is(":checked") ? "1" : "0",
 			currentPassword: $("#acct_current_password").val() || "",
 			newPassword: $("#acct_new_password").val() || "",
 			confirmPassword: $("#acct_confirm_password").val() || ""
@@ -442,6 +451,7 @@ $uiMode = choosology_ui_normalize((string) ($account['ui_mode'] ?? 'classic'));
 			view_restricted: $("#acct_view_restricted").is(":checked") ? 1 : 0,
 			date_format: $("input[name='acct_date_format']:checked").val() || "mdy",
 			guide_enabled: $("#acct_guide_enabled").is(":checked") ? 1 : 0,
+			clipboard_auto: $("#acct_clipboard_auto").is(":checked") ? 1 : 0,
 			ui_mode: $("input[name='acct_ui_mode']:checked").val() || "classic",
 			current_password: $("#acct_current_password").val(),
 			new_password: $("#acct_new_password").val(),
