@@ -9781,76 +9781,109 @@ body.clipboard-modal-open
     height: 100%;
     object-fit: cover;
     display: block;
-    image-rendering: auto;
+    /* The room is 320x200 pixel art (tools/office-art.py); keep pixels crisp. */
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
 }
 .ms-room-layer--window { z-index: 1; }
-.ms-room-layer--wallpaper { z-index: 2; mix-blend-mode: multiply; opacity: 0.85; }
+.ms-room-layer--wallpaper { z-index: 2; }
 .ms-room-layer--flooring { z-index: 3; }
-.ms-room-layer--bookshelf { z-index: 4; }
-.ms-room-layer--corner { z-index: 5; }
-.ms-room-layer--desk { z-index: 6; }
-.ms-room-layer--computer { z-index: 7; }
+.ms-room-layer--fixtures { z-index: 4; }
+.ms-room-layer--bookshelf { z-index: 5; }
+.ms-room-layer--corner { z-index: 6; }
+.ms-room-layer--desk { z-index: 7; }
+.ms-room-layer--computer { z-index: 8; }
 .ms-room-layer--computer img
 {
     animation: ms-room-crt-blink 5.5s ease-in-out infinite;
 }
-.ms-room-layer--lighting
-{
-    z-index: 8;
-    mix-blend-mode: soft-light;
-    opacity: 0.9;
-    animation: ms-room-light-pulse 7s ease-in-out infinite;
-}
+.ms-room-layer--desk-props { z-index: 9; }
+.ms-room-layer--lighting { z-index: 10; }
 @keyframes ms-room-crt-blink
 {
     0%, 92%, 100% { filter: brightness(1); }
-    94% { filter: brightness(1.25); }
-    96% { filter: brightness(0.85); }
+    94% { filter: brightness(1.12); }
+    96% { filter: brightness(0.94); }
 }
-@keyframes ms-room-light-pulse
+@media (prefers-reduced-motion: reduce)
 {
-    0%, 100% { opacity: 0.75; }
-    50% { opacity: 0.95; }
+    .ms-room-layer--computer img { animation: none; }
 }
+/* Hotspots lie over the object they open; a small plaque names each one. */
 .ms-room-hotspot
 {
     position: absolute;
     z-index: 20;
-    border: 1px dashed rgba(245, 230, 190, 0.55);
-    background: rgba(40, 48, 56, 0.28);
-    color: #f4efe3;
-    font: 700 0.62rem/1 Consolas, monospace;
+    border: 1px solid transparent;
+    background: transparent;
+    cursor: pointer;
+    padding: 0;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    overflow: visible;
+}
+.ms-room-hotspot-label
+{
+    margin-bottom: -0.55rem;
+    padding: 0.1rem 0.3rem;
+    border: 1px solid rgba(36, 33, 40, 0.85);
+    background: rgba(236, 228, 206, 0.9);
+    color: #2a3036;
+    font: 700 0.6rem/1 Consolas, monospace;
     letter-spacing: 0.04em;
     text-transform: uppercase;
-    cursor: pointer;
-    padding: 0.15rem 0.25rem;
-    text-shadow: 0 1px 2px rgba(0,0,0,0.55);
+    white-space: nowrap;
+    box-shadow: 1px 1px 0 rgba(0, 0, 0, 0.35);
+    opacity: 0.82;
 }
 .ms-room-hotspot:hover,
-.ms-room-hotspot:focus
+.ms-room-hotspot:focus-visible
 {
-    background: rgba(61, 90, 115, 0.72);
-    border-style: solid;
+    border-color: rgba(255, 236, 180, 0.9);
+    background: rgba(255, 236, 180, 0.12);
     outline: none;
 }
-.ms-room-hotspot--experiments { left: 6%; top: 48%; width: 12%; height: 22%; }
-.ms-room-hotspot--resources { left: 6%; top: 72%; width: 12%; height: 12%; }
-.ms-room-hotspot--messages { left: 22%; top: 58%; width: 10%; height: 10%; }
-.ms-room-hotspot--ledger { left: 42%; top: 62%; width: 10%; height: 10%; }
-.ms-room-hotspot--account { left: 54%; top: 48%; width: 9%; height: 8%; }
-.ms-room-hotspot--results { left: 36%; top: 18%; width: 12%; height: 10%; }
-.ms-room-hotspot--degrees { left: 18%; top: 16%; width: 12%; height: 10%; }
-.ms-room-hotspot--trophy { right: 4%; top: 38%; width: 12%; height: 28%; }
+.ms-room-hotspot:hover .ms-room-hotspot-label,
+.ms-room-hotspot:focus-visible .ms-room-hotspot-label
+{
+    opacity: 1;
+    background: #f6efd8;
+}
+/* Positions: native art pixels / 320 wide, / 200 tall. */
+.ms-room-hotspot--experiments { left: 1.25%; top: 17%; width: 17.5%; height: 56%; }
+.ms-room-hotspot--resources { left: 20%; top: 48%; width: 10%; height: 27%; }
+.ms-room-hotspot--degrees { left: 21.25%; top: 10%; width: 15%; height: 15.5%; }
+.ms-room-hotspot--results { left: 21.9%; top: 27.5%; width: 13.75%; height: 20%; }
+.ms-room-hotspot--messages { left: 62.5%; top: 6%; width: 5.3%; height: 43%; }
+.ms-room-hotspot--ledger { left: 51.25%; top: 47%; width: 6.25%; height: 7%; }
+.ms-room-hotspot--account { left: 58.4%; top: 47%; width: 5.6%; height: 7%; }
+.ms-room-hotspot--trophy { left: 88.4%; top: 18.5%; width: 11%; height: 54.5%; }
+.ms-room-hotspot--ledger .ms-room-hotspot-label,
+.ms-room-hotspot--account .ms-room-hotspot-label
+{
+    margin-bottom: -2.4rem;
+}
+.ms-room-hotspot--ledger .ms-room-hotspot-label { margin-right: 1.2rem; }
+.ms-room-hotspot--account .ms-room-hotspot-label { margin-left: 1.2rem; }
+/* Three pedestals on the display shelf (18 art px square, standing on y 59). */
 .ms-room-pedestal
 {
     position: absolute;
     z-index: 21;
-    width: 7.5%;
+    top: 20.5%;
+    width: 5.625%;
     aspect-ratio: 1;
-    border: 1px solid rgba(196, 146, 58, 0.65);
-    background: rgba(30, 34, 38, 0.35);
+    border: 1px dashed transparent;
+    background: transparent;
     padding: 0;
     cursor: pointer;
+}
+.ms-room-pedestal:hover,
+.ms-room-pedestal:focus-visible
+{
+    border-color: rgba(255, 236, 180, 0.9);
+    outline: none;
 }
 .ms-room-pedestal img
 {
@@ -9858,6 +9891,9 @@ body.clipboard-modal-open
     height: 100%;
     object-fit: contain;
     display: block;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+    filter: drop-shadow(1px 1px 0 rgba(0, 0, 0, 0.35));
 }
 .ms-room-pedestal-empty
 {
@@ -9865,12 +9901,13 @@ body.clipboard-modal-open
     align-items: center;
     justify-content: center;
     height: 100%;
-    color: rgba(244, 239, 227, 0.7);
-    font: 700 1rem/1 Consolas, monospace;
+    color: rgba(255, 248, 228, 0.55);
+    font: 700 0.9rem/1 Consolas, monospace;
+    text-shadow: 0 1px 1px rgba(0, 0, 0, 0.5);
 }
-.ms-room-pedestal--0 { left: 48%; top: 52%; }
-.ms-room-pedestal--1 { left: 14%; top: 28%; }
-.ms-room-pedestal--2 { left: 72%; top: 34%; }
+.ms-room-pedestal--0 { left: 69.7%; }
+.ms-room-pedestal--1 { left: 75.6%; }
+.ms-room-pedestal--2 { left: 81.6%; }
 .ms-room-overlay
 {
     position: absolute;
@@ -9971,8 +10008,16 @@ body.clipboard-modal-open
 {
     width: 100%;
     aspect-ratio: 4 / 3;
-    object-fit: cover;
-    background: #cfd4c8;
+    object-fit: contain;
+    background: #2b2a30;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+}
+.ms-room-tile-img--icon
+{
+    padding: 12%;
+    box-sizing: border-box;
+    background: #4a4250;
 }
 .ms-room-tile-meta
 {
@@ -10071,6 +10116,9 @@ body.clipboard-modal-open
 }
 .ms-trophy-strip
 {
+    image-rendering: pixelated;
+    min-width: 100%;
+    box-sizing: border-box;
     display: flex;
     flex-direction: row;
     flex-wrap: nowrap;
@@ -10116,9 +10164,11 @@ body.clipboard-modal-open
 }
 .ms-trophy-item img
 {
-    width: 72px;
-    height: 72px;
+    width: 64px;
+    height: 64px;
     object-fit: contain;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
 }
 .ms-trophy-item-label
 {

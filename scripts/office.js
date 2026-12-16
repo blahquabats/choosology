@@ -231,8 +231,8 @@
         state.layers[item.slot].item_key === item.item_key;
       html += '<div class="ms-room-tile' + (equipped ? " is-equipped" : "") + '">';
       html +=
-        '<img class="ms-room-tile-img" src="' +
-        String(item.asset_url).replace(/"/g, "&quot;") +
+        '<img class="ms-room-tile-img' + (item.kind === "trinket" ? " ms-room-tile-img--icon" : "") + '" src="' +
+        String(item.thumb_url || item.asset_url).replace(/"/g, "&quot;") +
         '" alt="">';
       html +=
         '<div class="ms-room-tile-meta"><strong>' +

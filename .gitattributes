@@ -9,6 +9,7 @@
 /scripts/vendor/** -text
 # Not deployed: git archive (deploy/deploy.sh) leaves these out of releases.
 /tests/ export-ignore
+/tools/ export-ignore
 /oldstuff/ export-ignore
 /deploy/ export-ignore
 /sql/ export-ignore

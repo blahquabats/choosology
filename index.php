@@ -50,7 +50,7 @@
     <script src="scripts/lite-route.js?v=2"></script>
     <title>Choosology</title>
     <link rel="stylesheet" href="scripts/vendor/jquery-ui-1.10.4/themes/base/jquery-ui.min.css" />
-    <link rel="stylesheet" href="style/choosology.css?v=signup2" />
+    <link rel="stylesheet" href="style/choosology.css?v=office3" />
     <link rel="stylesheet" href="scripts/vendor/minicolors-2.1.12/jquery.minicolors.css" />
     <script src="scripts/jquery.js"></script>
     <script>
@@ -87,7 +87,7 @@
     <script src='scripts/index.js?v=office1'></script>
     <script src='scripts/messages.js?v=clic4'></script>
     <script src='scripts/clipboard.js?v=clip9'></script>
-    <script src='scripts/office.js?v=admin1'></script>
+    <script src='scripts/office.js?v=office2'></script>
     <script src='scripts/guide.js?v=guide2'></script>
     <script src='scripts/restricted.js?v=guidetour1'></script>
     <script src='scripts/routes.js?v=signin1'></script>

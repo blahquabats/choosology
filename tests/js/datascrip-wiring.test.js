@@ -58,7 +58,7 @@ describe("DataScrip UI wiring", () => {
     expect(indexSrc).toContain('id="forgotmodal"');
     expect(indexSrc).toContain("loginbox-inner");
     expect(indexSrc).toContain("loginbox-field");
-    expect(indexSrc).toContain("loginbox-eyebrow");
+    expect(indexSrc).not.toContain("loginbox-eyebrow"); // the slim visitor strip dropped the heading
     expect(indexSrc).toContain("id='loginsubmit'>Sign in");
     expect(jsSrc).toContain('"#openforgot"');
     expect(jsSrc).toContain("choosologyOpenForgotModal");
@@ -80,8 +80,9 @@ describe("DataScrip UI wiring", () => {
       path.join(__dirname, "../../style/choosology.css"),
       "utf8"
     );
-    expect(css).toContain("#topbox:has(.loginbox-inner)");
-    expect(css).toMatch(/#topbox:has\(\.loginbox-inner\)[\s\S]*?border-left:\s*5px solid #604b91;/);
+    // Visitors get the slim strip; the form folds down beneath it (VisitorSignInStripTest).
+    expect(css).toContain(".classic-top-cluster > #topbox:has(.visitor-row)");
+    expect(css).toContain("#loginbox-inner.loginbox-drop");
     expect(css).toMatch(/\.loginbox-inner #loginsubmit[\s\S]*?text-transform:\s*uppercase;/);
     expect(css).toContain(".loginbox-spinner");
     expect(css).toContain(".loginbox-inner--pending");

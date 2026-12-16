@@ -95,6 +95,7 @@ function choosology_office_catalog_defs(): array
 		array('trinket__taskmaster', 'Taskmaster Check', 'A finished checklist badge.', 'degree:taskmaster'),
 		array('trinket__results_analyst', 'Results Chart', 'Tiny metrics wall chart.', 'degree:results_analyst'),
 		array('trinket__terminal_specimen', 'Terminal Specimen', 'First catalogued end screen.', 'ending_find'),
+		array('trinket__orientation_complete', 'Orientation Compass', 'Found your way around the lab.', 'degree:orientation_complete'),
 	);
 	foreach ($trinkets as $t) {
 		$defs[] = array(
@@ -239,6 +240,18 @@ function choosology_office_catalog_map(mysqli $db): array
 		}
 	}
 	return $map;
+}
+
+/**
+ * Shop/Inventory picture for an item: décor gets a close crop of the room with that
+ * piece in place (images/office/thumbs/, drawn by tools/office-art.py); trinkets use their icon.
+ */
+function choosology_office_thumb_path(array $item): string
+{
+	if (($item['kind'] ?? '') === 'decor') {
+		return 'images/office/thumbs/' . $item['item_key'] . '.png';
+	}
+	return (string) ($item['asset_path'] ?? '');
 }
 
 function choosology_office_asset_url(string $assetPath): string
@@ -521,6 +534,7 @@ function choosology_office_state(mysqli $db, string $uname): array
 			'blurb' => $item['blurb'],
 			'price' => (int) $item['price'],
 			'asset_url' => choosology_office_asset_url($item['asset_path']),
+			'thumb_url' => choosology_office_asset_url(choosology_office_thumb_path($item)),
 			'unlock_rule' => $item['unlock_rule'],
 			'owned' => $isOwned,
 			'buyable' => !$isOwned && $item['kind'] === 'decor' && $item['unlock_rule'] === 'shop' && (int) $item['price'] > 0,

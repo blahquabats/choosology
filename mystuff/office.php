@@ -23,6 +23,20 @@ function choosology_office_layer_url(array $layers, string $slot): string
 	$url = $layers[$slot]['asset_url'] ?? '';
 	return htmlspecialchars((string) $url, ENT_QUOTES, 'UTF-8');
 }
+
+/* Hotspots sit on the object they open (positions in style/choosology.css follow the art grid). */
+$hotspots = array(
+	'experiments' => array('Experiments', 'Experiments'),
+	'resources' => array('Resources', 'Resources'),
+	'degrees' => array('Degrees', 'Degrees'),
+	'results' => array('Results', 'Experiment Results'),
+	'messages' => array('CLIC', 'CLIC'),
+	'ledger' => array('Ledger', 'Ledger'),
+	'account' => array('Profile', 'My Information'),
+	'trophy' => array('Trophy Room', 'Trophy Room'),
+);
+$officeArt = choosology_office_asset_url('images/office/room__fixtures.png');
+$officeDeskProps = choosology_office_asset_url('images/office/room__desk_props.png');
 ?>
 <div class="intabs ms-room-page" id="ms_room_page" data-office-hub="1">
 	<div class="ms-room-chrome">
@@ -50,6 +64,9 @@ function choosology_office_layer_url(array $layers, string $slot): string
 			<div class="ms-room-layer ms-room-layer--flooring" data-slot="flooring">
 				<img src="<?php echo choosology_office_layer_url($layers, 'flooring'); ?>" alt="" draggable="false">
 			</div>
+			<div class="ms-room-layer ms-room-layer--fixtures">
+				<img src="<?php echo htmlspecialchars($officeArt, ENT_QUOTES, 'UTF-8'); ?>" alt="" draggable="false">
+			</div>
 			<div class="ms-room-layer ms-room-layer--bookshelf" data-slot="bookshelf">
 				<img src="<?php echo choosology_office_layer_url($layers, 'bookshelf'); ?>" alt="" draggable="false">
 			</div>
@@ -62,18 +79,16 @@ function choosology_office_layer_url(array $layers, string $slot): string
 			<div class="ms-room-layer ms-room-layer--computer" data-slot="computer">
 				<img src="<?php echo choosology_office_layer_url($layers, 'computer'); ?>" alt="" draggable="false">
 			</div>
+			<div class="ms-room-layer ms-room-layer--desk-props">
+				<img src="<?php echo htmlspecialchars($officeDeskProps, ENT_QUOTES, 'UTF-8'); ?>" alt="" draggable="false">
+			</div>
 			<div class="ms-room-layer ms-room-layer--lighting" data-slot="lighting">
 				<img src="<?php echo choosology_office_layer_url($layers, 'lighting'); ?>" alt="" draggable="false">
 			</div>
 
-			<button type="button" class="ms-room-hotspot ms-room-hotspot--experiments" data-hotspot="experiments" title="Experiments">Experiments</button>
-			<button type="button" class="ms-room-hotspot ms-room-hotspot--messages" data-hotspot="messages" title="CLIC">CLIC</button>
-			<button type="button" class="ms-room-hotspot ms-room-hotspot--resources" data-hotspot="resources" title="Resources">Resources</button>
-			<button type="button" class="ms-room-hotspot ms-room-hotspot--ledger" data-hotspot="ledger" title="Ledger">Ledger</button>
-			<button type="button" class="ms-room-hotspot ms-room-hotspot--degrees" data-hotspot="degrees" title="Degrees">Degrees</button>
-			<button type="button" class="ms-room-hotspot ms-room-hotspot--account" data-hotspot="account" title="My Information">Profile</button>
-			<button type="button" class="ms-room-hotspot ms-room-hotspot--results" data-hotspot="results" title="Experiment Results">Results</button>
-			<button type="button" class="ms-room-hotspot ms-room-hotspot--trophy" data-hotspot="trophy" title="Trophy Room">Trophy Room</button>
+			<?php foreach ($hotspots as $key => $hs) { ?>
+			<button type="button" class="ms-room-hotspot ms-room-hotspot--<?php echo $key; ?>" data-hotspot="<?php echo $key; ?>" title="<?php echo $hs[1]; ?>"><span class="ms-room-hotspot-label"><?php echo $hs[0]; ?></span></button>
+			<?php } ?>
 
 			<?php foreach ($pedestals as $ped) {
 				$idx = (int) $ped['index'];
