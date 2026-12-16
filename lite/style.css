@@ -1273,7 +1273,7 @@ a.login-signup-link {
 	margin: 4px 0 8px;
 }
 
-/* Plain-text hints (lib/hints.php): a boxed "?" and a yellow help tip. */
+/* Plain-text hints (lib/hints.php): a superscript "?" and a yellow help tip. */
 .hint {
 	position: relative;
 	white-space: nowrap;
@@ -1282,21 +1282,16 @@ a.login-signup-link {
 }
 
 .hint-mark {
-	display: inline-block;
-	box-sizing: border-box;
-	width: 11px;
-	height: 11px;
-	margin-left: 2px;
-	border: 1px solid #404040;
-	background: #fff;
-	color: #000;
-	font: bold 9px/9px "Courier New", monospace;
-	text-align: center;
-	vertical-align: 1px;
+	margin-left: 1px;
+	color: var(--lite-navy);
+	font-size: 0.7em;
+	font-weight: bold;
+	line-height: 0;
+	vertical-align: super;
 }
 
 .hint--bare .hint-mark {
-	margin-left: 4px;
+	margin-left: 2px;
 }
 
 .hint:focus-visible .hint-mark {

@@ -34,4 +34,18 @@ final class HintsTest extends TestCase
 		$this->assertSame('One playthrough takes under 3 minutes. Wide: many paths; it takes several readings to see everything.', $text);
 		$this->assertSame('', choosology_story_metrics_hint_text(array()));
 	}
+
+	public function testSignedInMembersSeeThePlainTermWithoutHints(): void
+	{
+		$saved = $_SESSION ?? null;
+		$_SESSION = array('user' => 'Ada');
+		$this->assertFalse(choosology_hints_enabled());
+		$this->assertSame('experiments', choosology_hint_html('A line.', 'experiments'));
+		$this->assertSame('', choosology_hint_html('A line.'));
+		$this->assertSame('Choosologists', choosology_hint('choosologists', 'Choosologists'));
+		$_SESSION = array();
+		$this->assertTrue(choosology_hints_enabled());
+		$this->assertStringContainsString('class="hint-mark"', choosology_hint_html('A line.', 'experiments'));
+		$_SESSION = $saved;
+	}
 }

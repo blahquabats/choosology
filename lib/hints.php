@@ -5,7 +5,15 @@
  * it works in Lite too (style/choosology.css, lite/style.css: .hint).
  *
  * Screen readers read the clarifying text as part of the sentence.
+ *
+ * Hints are for newcomers: signed-in members don't see them (the term shows plain).
  */
+
+/** Whether hints are shown on this request: only to visitors who aren't signed in. */
+function choosology_hints_enabled(): bool
+{
+	return empty($_SESSION['user']);
+}
 
 /**
  * @param string $text     the clarifying line (plain text)
@@ -17,6 +25,9 @@
  */
 function choosology_hint_html(string $text, string $termHtml = '', string $align = 'left'): string
 {
+	if (!choosology_hints_enabled()) {
+		return $termHtml;
+	}
 	$cls = 'hint' . ($termHtml === '' ? ' hint--bare' : '') . ($align === 'right' ? ' hint--right' : '');
 	return '<span class="' . $cls . '" tabindex="0">' . $termHtml
 		. '<span class="hint-mark" aria-hidden="true">?</span>'
