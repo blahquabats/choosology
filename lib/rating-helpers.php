@@ -4,15 +4,13 @@
  * Classic's star widget (ratjax.php) and Lite's rating form (lite/rate.php).
  *
  * Signed-in readers rate as themselves (`who` = their name). Signed-out readers rate
- * anonymously (`who` = '', `anon_key` = a random per-browser cookie), only after reaching
- * an ending in that visit, one rating per browser per story, and with less weight in the
+ * anonymously (`who` = '', `anon_key` = a random key kept in their PHP session), only after
+ * reaching an ending in that visit, one rating per visit per story, and with less weight in the
  * composite (choosology_rating_composite() in choosology-core.php).
  * Schema: sql/anon_ratings_setup.sql.
  */
 
 require_once __DIR__ . '/choosology-core.php';
-
-const CHOOSOLOGY_RATER_COOKIE = 'choosology_rater';
 
 function choosology_rating_ensure_schema(mysqli $db): void
 {
@@ -28,19 +26,23 @@ function choosology_rating_ensure_schema(mysqli $db): void
 	@mysqli_query($db, 'ALTER TABLE ratings ADD COLUMN anon_key CHAR(32) NULL DEFAULT NULL, ADD KEY ratings_adv_anon (adv, anon_key)');
 }
 
-/** Whether $key looks like a rater cookie we issued. */
+/** Whether $key looks like a rater key we issued. */
 function choosology_rating_anon_key_valid(string $key): bool
 {
 	return (bool) preg_match('/^[a-f0-9]{32}$/', $key);
 }
 
 /**
- * This browser's anonymous rater key ('' when it has none and $create is false).
- * The cookie only links one browser's ratings so it can change them; it holds nothing else.
+ * This visit's anonymous rater key ('' when it has none and $create is false).
+ * Kept in the PHP session the site already uses for signed-out readers (no separate
+ * cookie), so it lasts as long as the visit and only lets them change their own rating.
  */
 function choosology_rating_anon_key(bool $create = false): string
 {
-	$key = (string) ($_COOKIE[CHOOSOLOGY_RATER_COOKIE] ?? '');
+	if (session_status() === PHP_SESSION_NONE && !headers_sent()) {
+		@session_start();
+	}
+	$key = (string) ($_SESSION['anon_rater_key'] ?? '');
 	if (choosology_rating_anon_key_valid($key)) {
 		return $key;
 	}
@@ -48,16 +50,7 @@ function choosology_rating_anon_key(bool $create = false): string
 		return '';
 	}
 	$key = bin2hex(random_bytes(16));
-	$_COOKIE[CHOOSOLOGY_RATER_COOKIE] = $key;
-	if (!headers_sent()) {
-		setcookie(CHOOSOLOGY_RATER_COOKIE, $key, array(
-			'expires' => time() + 365 * 86400,
-			'path' => '/',
-			'secure' => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
-			'httponly' => true,
-			'samesite' => 'Lax',
-		));
-	}
+	$_SESSION['anon_rater_key'] = $key;
 	return $key;
 }
 
@@ -201,7 +194,7 @@ function choosology_rating_save(mysqli $db, string $user, int $advid, int $scree
 
 /**
  * A signed-out reader's rating: only after reaching an ending this visit, one per
- * browser per story (rating again changes it), weighted down in the composite.
+ * visit per story (rating again changes it), weighted down in the composite.
  *
  * @return array{ok:int,error?:string,average?:float,count?:int,rating?:int}
  */

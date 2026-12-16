@@ -67,7 +67,7 @@ final class RatingHelpersTest extends TestCase
 		$_SESSION = $saved;
 	}
 
-	public function testRaterCookieShape(): void
+	public function testRaterKeyShape(): void
 	{
 		$this->assertTrue(choosology_rating_anon_key_valid(str_repeat('a1', 16)));
 		$this->assertFalse(choosology_rating_anon_key_valid('nope'));
@@ -79,5 +79,19 @@ final class RatingHelpersTest extends TestCase
 		$ratjax = (string) file_get_contents(CHOOSOLOGY_ROOT . '/ratjax.php');
 		$this->assertStringNotContainsString("else\n{\n\texit;", $ratjax);
 		$this->assertStringContainsString("\$user = (string) (\$_SESSION['user'] ?? '');", $ratjax);
+	}
+
+	public function testRaterKeyLivesInTheSessionNotACookie(): void
+	{
+		$src = (string) file_get_contents(CHOOSOLOGY_ROOT . '/lib/rating-helpers.php');
+		$this->assertStringNotContainsString('setcookie(', $src);
+		$this->assertStringContainsString("\$_SESSION['anon_rater_key']", $src);
+		$saved = $_SESSION ?? null;
+		$_SESSION = array();
+		$this->assertSame('', choosology_rating_anon_key(false));
+		$key = choosology_rating_anon_key(true);
+		$this->assertTrue(choosology_rating_anon_key_valid($key));
+		$this->assertSame($key, choosology_rating_anon_key(false));
+		$_SESSION = $saved;
 	}
 }
