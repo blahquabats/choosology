@@ -35,10 +35,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 		$error = 'This form expired. Nothing was saved; please try again.';
 	} else {
 		$data = array();
-		foreach (array('about', 'pic', 'view_restricted', 'date_format', 'guide_enabled', 'clipboard_auto', 'ui_mode', 'current_password', 'new_password', 'confirm_password') as $k) {
+		foreach (array('about', 'pic', 'view_restricted', 'date_format', 'guide_enabled', 'clipboard_auto', 'newsletter', 'bulletin_freq', 'ui_mode', 'current_password', 'new_password', 'confirm_password') as $k) {
 			if (array_key_exists($k, $form)) {
 				$data[$k] = $form[$k];
 			}
+		}
+		/* Bulletin sections arrive as one checkbox each (bulletin_activity, ...). */
+		if (array_key_exists('bulletin_form', $form)) {
+			$prefs = array();
+			foreach (array_keys(choosology_bulletin_sections()) as $bKey) {
+				if (!empty($form['bulletin_' . $bKey]) && (string) $form['bulletin_' . $bKey] !== '0') {
+					$prefs[] = $bKey;
+				}
+			}
+			$data['bulletin_prefs'] = $prefs;
 		}
 		/* The Interface choice is saved only when it was changed, so saving anything else never records a preference. */
 		$uiChanged = isset($data['ui_mode']) && $data['ui_mode'] !== (string) ($form['ui_mode_initial'] ?? 'lite');
@@ -62,7 +72,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 $escUser = mysqli_real_escape_string($db, $user);
 require_once dirname(__DIR__) . '/lib/visit-helpers.php';
 choosology_visit_ensure_schema($db);
-$res = mysqli_query($db, "SELECT name, email, joined, about, pic, view_restricted, date_format, guide_enabled, clipboard_auto, ui_mode FROM users WHERE name = '$escUser' LIMIT 1");
+choosology_bulletin_ensure_schema($db);
+$res = mysqli_query($db, "SELECT name, email, joined, about, pic, view_restricted, date_format, guide_enabled, clipboard_auto, newsletter, bulletin_prefs, bulletin_freq, ui_mode FROM users WHERE name = '$escUser' LIMIT 1");
 $account = $res ? mysqli_fetch_assoc($res) : null;
 if (!is_array($account)) {
 	choosology_lite_header(array('title' => 'My Account', 'active' => 'account'));
@@ -77,6 +88,9 @@ $viewRestricted = (int) ($submitted['view_restricted'] ?? $account['view_restric
 $dateFmt = choosology_date_format_normalize((string) ($submitted['date_format'] ?? $account['date_format'] ?? CHOOSOLOGY_DATE_FMT_MDY));
 $guideOn = choosology_guide_flag_on($submitted['guide_enabled'] ?? $account['guide_enabled'] ?? 1);
 $clipboardAutoOn = choosology_clipboard_auto_flag($submitted['clipboard_auto'] ?? $account['clipboard_auto'] ?? null);
+$bulletinOn = (int) ($submitted['newsletter'] ?? $account['newsletter'] ?? 0) === 1;
+$bulletinPrefs = choosology_bulletin_prefs_normalize($submitted['bulletin_prefs'] ?? $account['bulletin_prefs'] ?? null);
+$bulletinFreq = choosology_bulletin_freq_normalize((string) ($submitted['bulletin_freq'] ?? $account['bulletin_freq'] ?? ''));
 $uiMode = choosology_ui_normalize((string) ($submitted['ui_mode'] ?? 'lite'));
 
 $joined = trim((string) ($account['joined'] ?? ''));
@@ -153,6 +167,22 @@ if ($error !== '') {
 
 	<input type="hidden" name="clipboard_auto" value="0">
 	<label class="lite-check"><input type="checkbox" name="clipboard_auto" value="1"<?php echo $clipboardAutoOn ? ' checked' : ''; ?>> Open my clipboard (in Classic) by itself when I come back after a few days away</label>
+
+	<p>Lab bulletin (email)</p>
+	<input type="hidden" name="bulletin_form" value="1">
+	<input type="hidden" name="newsletter" value="0">
+	<label class="lite-check"><input type="checkbox" name="newsletter" value="1"<?php echo $bulletinOn ? ' checked' : ''; ?>> Send me the Lab bulletin: an occasional email written from my own activity</label>
+	<div class="lite-subopts">
+		<p class="lite-muted">What it carries (a section with nothing new is left out):</p>
+<?php foreach (choosology_bulletin_sections() as $bKey => $bLabel) { ?>
+		<input type="hidden" name="bulletin_<?php echo htmlspecialchars($bKey, ENT_QUOTES, 'UTF-8'); ?>" value="0">
+		<label class="lite-check"><input type="checkbox" name="bulletin_<?php echo htmlspecialchars($bKey, ENT_QUOTES, 'UTF-8'); ?>" value="1"<?php echo in_array($bKey, $bulletinPrefs, true) ? ' checked' : ''; ?>> <?php echo htmlspecialchars($bLabel, ENT_QUOTES, 'UTF-8'); ?></label>
+<?php } ?>
+		<p class="lite-muted">How often:</p>
+<?php foreach (choosology_bulletin_frequencies() as $fKey => $fDef) { ?>
+		<label class="lite-radio"><input type="radio" name="bulletin_freq" value="<?php echo htmlspecialchars($fKey, ENT_QUOTES, 'UTF-8'); ?>"<?php echo $bulletinFreq === $fKey ? ' checked' : ''; ?>> <?php echo htmlspecialchars($fDef['label'], ENT_QUOTES, 'UTF-8'); ?></label>
+<?php } ?>
+	</div>
 
 	<p>Interface</p>
 	<input type="hidden" name="ui_mode_initial" value="lite">

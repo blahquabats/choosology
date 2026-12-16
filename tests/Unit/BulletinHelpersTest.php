@@ -1,0 +1,97 @@
+<?php
+declare(strict_types=1);
+
+use PHPUnit\Framework\TestCase;
+
+require_once CHOOSOLOGY_ROOT . '/lib/bulletin-helpers.php';
+
+/**
+ * The Lab bulletin: each member chooses its sections and how often, and gets nothing
+ * when there is nothing to say (lib/bulletin-helpers.php).
+ */
+final class BulletinHelpersTest extends TestCase
+{
+	public function testSectionsKeepBulletinOrderAndDropUnknownOnes(): void
+	{
+		$this->assertSame(array('activity', 'drafts', 'notes', 'picks'), choosology_bulletin_prefs_normalize(null));
+		$this->assertSame(array('activity', 'picks'), choosology_bulletin_prefs_normalize('picks, ACTIVITY ,spam'));
+		$this->assertSame(array('drafts'), choosology_bulletin_prefs_normalize(array('drafts')));
+		$this->assertSame(array(), choosology_bulletin_prefs_normalize(''));
+	}
+
+	public function testFrequencyDefaultsToEveryTwoWeeks(): void
+	{
+		$this->assertSame('monthly', choosology_bulletin_freq_normalize('Monthly'));
+		$this->assertSame('biweekly', choosology_bulletin_freq_normalize('hourly'));
+		$this->assertSame('biweekly', choosology_bulletin_freq_normalize(null));
+	}
+
+	public function testDueOnlyWhenOptedInWithAnAddressASectionAndTheIntervalPassed(): void
+	{
+		$now = strtotime('2026-12-31 12:00:00');
+		$row = array('newsletter' => 1, 'email' => 'ada@example.com', 'bulletin_prefs' => 'activity', 'bulletin_freq' => 'biweekly', 'bulletin_last_sent' => null);
+		$this->assertTrue(choosology_bulletin_is_due($row, $now));
+		$this->assertFalse(choosology_bulletin_is_due(array('newsletter' => 0) + $row, $now));
+		$this->assertFalse(choosology_bulletin_is_due(array('email' => 'not-an-address') + $row, $now));
+		$this->assertFalse(choosology_bulletin_is_due(array('bulletin_prefs' => '') + $row, $now));
+		$this->assertFalse(choosology_bulletin_is_due(array('bulletin_last_sent' => '2026-12-25 12:00:00') + $row, $now));
+		$this->assertTrue(choosology_bulletin_is_due(array('bulletin_last_sent' => '2026-12-17 12:00:00') + $row, $now));
+		$this->assertFalse(choosology_bulletin_is_due(array('bulletin_freq' => 'monthly', 'bulletin_last_sent' => '2026-12-17 12:00:00') + $row, $now));
+	}
+
+	public function testPeriodStartsAtTheLastBulletinOrOneIntervalBack(): void
+	{
+		$now = strtotime('2026-12-31 12:00:00');
+		$this->assertSame(strtotime('2026-12-20 08:00:00'), choosology_bulletin_since(array('bulletin_last_sent' => '2026-12-20 08:00:00'), $now));
+		$this->assertSame($now - 30 * 86400, choosology_bulletin_since(array('bulletin_freq' => 'monthly'), $now));
+	}
+
+	public function testEmailCarriesOnlyItsSectionsAndAlwaysTheSettingsAndStopLinks(): void
+	{
+		$mail = choosology_bulletin_render(
+			'Ada',
+			array('drafts' => array('* The Tower (last edited Dec 1, 2026)')),
+			strtotime('2026-12-01'),
+			strtotime('2026-12-15'),
+			'https://choosology.com/index.php#/mystuff/account',
+			'https://choosology.com/lite/bulletin.php?u=Ada&t=abc'
+		);
+		$this->assertSame('Choosology Lab bulletin — Dec 15, 2026', $mail['subject']);
+		$this->assertStringContainsString("Hello Ada,", $mail['body']);
+		$this->assertStringContainsString("Unfinished experiments\n----------------------\n* The Tower", $mail['body']);
+		$this->assertStringNotContainsString('You might like', $mail['body']);
+		$this->assertStringContainsString('Choose what goes in it, or how often: https://choosology.com/index.php#/mystuff/account', $mail['body']);
+		$this->assertStringContainsString('Stop the bulletin: https://choosology.com/lite/bulletin.php?u=Ada&t=abc', $mail['body']);
+	}
+
+	public function testAccountSettingsShapeTheBulletin(): void
+	{
+		$stored = choosology_legacy_password_hash('secret');
+		$v = choosology_account_validate_input(array('newsletter' => '1', 'bulletin_prefs' => array('picks', 'notes'), 'bulletin_freq' => 'monthly'), $stored);
+		$this->assertSame(1, $v['newsletter']);
+		$this->assertSame('notes,picks', $v['bulletin_prefs']);
+		$this->assertSame('monthly', $v['bulletin_freq']);
+		$this->assertNull(choosology_account_validate_input(array('about' => 'Hi'), $stored)['bulletin_prefs']);
+	}
+
+	public function testStopPageOnlyStopsOnTheButtonNotOnOpeningTheLink(): void
+	{
+		$page = (string) file_get_contents(CHOOSOLOGY_ROOT . '/lite/bulletin.php');
+		$this->assertStringContainsString("if (\$valid && !empty(\$form['stop']))", $page);
+		$this->assertStringContainsString('hash_equals(', $page);
+	}
+
+	public function testSignupPutsTheEmailChoicesInAnInsetUnderTheAddress(): void
+	{
+		$index = (string) file_get_contents(CHOOSOLOGY_ROOT . '/index.php');
+		$email = strpos($index, 'id="signup-email"');
+		$this->assertStringContainsString('<label class="signup-label" for="signup-email">Email address</label>', $index);
+		foreach (array('class="signup-email-inset"', 'id="signup-email-policy"', 'id="signup-welcome"', 'id="signup-newsletter"') as $part) {
+			$this->assertGreaterThan($email, strpos($index, $part), $part);
+			$this->assertLessThan(strpos($index, 'id="signup-pass1"'), strpos($index, $part), $part);
+		}
+		$lite = (string) file_get_contents(CHOOSOLOGY_ROOT . '/lite/signup.php');
+		$this->assertStringContainsString('<label for="email">Email address</label>', $lite);
+		$this->assertStringContainsString('name="newsletter" value="1"', $lite);
+	}
+}

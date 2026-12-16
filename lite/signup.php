@@ -86,8 +86,13 @@ choosology_lite_header(array('title' => 'Lab application', 'active' => 'login'))
 		<input type="number" id="age" name="age" min="1" max="120" inputmode="numeric" required autocomplete="off">
 		<label for="name">Lab handle</label>
 		<input type="text" id="name" name="name" maxlength="45" required autocomplete="off">
-		<label for="email">Contact address</label>
-		<input type="email" id="email" name="email" maxlength="45" required autocomplete="off">
+		<label for="email">Email address</label>
+		<input type="email" id="email" name="email" maxlength="45" required autocomplete="off" aria-describedby="email-policy">
+		<fieldset class="lite-inset">
+			<p id="email-policy"><strong>Email policy:</strong> we will never send mail you do not ask for.</p>
+			<label class="lite-check"><input type="checkbox" name="welcome_email" value="1" checked> Send a single confirmation to this address.</label>
+			<label class="lite-check"><input type="checkbox" name="newsletter" value="1"> Send me the Lab bulletin (1–3 a month): activity on my experiments, reminders about unfinished ones, lab notes, and experiments I might like. Choose what goes in it later in My Account.</label>
+		</fieldset>
 		<label for="pass1">Password</label>
 		<input type="password" id="pass1" name="pass1" maxlength="72" required autocomplete="new-password">
 		<label for="pass2">Confirm password</label>

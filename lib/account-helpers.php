@@ -6,6 +6,7 @@
  */
 
 require_once __DIR__ . '/choosology-core.php';
+require_once __DIR__ . '/bulletin-helpers.php';
 
 function choosology_account_plain_len(string $html): int
 {
@@ -52,9 +53,10 @@ function choosology_account_sanitize_about(string $html): string
  * only when at least one of them is filled in.
  *
  * @param array<string,mixed> $data Submitted values (about, pic, view_restricted, date_format,
- *                                  guide_enabled, clipboard_auto, ui_mode, current_password, new_password, confirm_password)
+ *                                  guide_enabled, clipboard_auto, newsletter, bulletin_prefs, bulletin_freq,
+ *                                  ui_mode, current_password, new_password, confirm_password)
  * @param string $storedPassHash users.pass of the signed-in account
- * @return array{ok:bool,error?:string,about:?string,pic:?string,view_restricted:?int,date_format:?string,guide_enabled:?int,clipboard_auto:?int,ui_mode:?string,new_pass_hash:?string}
+ * @return array{ok:bool,error?:string,about:?string,pic:?string,view_restricted:?int,date_format:?string,guide_enabled:?int,clipboard_auto:?int,newsletter:?int,bulletin_prefs:?string,bulletin_freq:?string,ui_mode:?string,new_pass_hash:?string}
  */
 function choosology_account_validate_input(array $data, string $storedPassHash): array
 {
@@ -66,6 +68,9 @@ function choosology_account_validate_input(array $data, string $storedPassHash):
 		'date_format' => null,
 		'guide_enabled' => null,
 		'clipboard_auto' => null,
+		'newsletter' => null,
+		'bulletin_prefs' => null,
+		'bulletin_freq' => null,
 		'ui_mode' => null,
 		'new_pass_hash' => null,
 	);
@@ -104,6 +109,15 @@ function choosology_account_validate_input(array $data, string $storedPassHash):
 	}
 	if (array_key_exists('clipboard_auto', $data)) {
 		$out['clipboard_auto'] = !empty($data['clipboard_auto']) && (string) $data['clipboard_auto'] !== '0' ? 1 : 0;
+	}
+	if (array_key_exists('newsletter', $data)) {
+		$out['newsletter'] = !empty($data['newsletter']) && (string) $data['newsletter'] !== '0' ? 1 : 0;
+	}
+	if (array_key_exists('bulletin_prefs', $data)) {
+		$out['bulletin_prefs'] = implode(',', choosology_bulletin_prefs_normalize(is_array($data['bulletin_prefs']) ? $data['bulletin_prefs'] : (string) $data['bulletin_prefs']));
+	}
+	if (array_key_exists('bulletin_freq', $data)) {
+		$out['bulletin_freq'] = choosology_bulletin_freq_normalize((string) $data['bulletin_freq']);
 	}
 	if (array_key_exists('ui_mode', $data)) {
 		$out['ui_mode'] = strtolower(trim((string) $data['ui_mode'])) === 'lite' ? 'lite' : 'classic';
@@ -144,6 +158,7 @@ function choosology_account_save(mysqli $db, string $user, array $data): array
 	require_once __DIR__ . '/guide-helpers.php';
 	require_once __DIR__ . '/lite-helpers.php';
 	require_once __DIR__ . '/visit-helpers.php';
+	require_once __DIR__ . '/bulletin-helpers.php';
 
 	$escUser = mysqli_real_escape_string($db, $user);
 	$res = mysqli_query($db, "SELECT name, pass FROM users WHERE name = '$escUser' LIMIT 1");
@@ -174,6 +189,7 @@ function choosology_account_save(mysqli $db, string $user, array $data): array
 	choosology_guide_ensure_schema($db);
 	choosology_ui_mode_ensure_schema($db);
 	choosology_visit_ensure_schema($db);
+	choosology_bulletin_ensure_schema($db);
 
 	$sets = array();
 	if ($v['about'] !== null) {
@@ -193,6 +209,15 @@ function choosology_account_save(mysqli $db, string $user, array $data): array
 	}
 	if ($v['clipboard_auto'] !== null) {
 		$sets[] = "clipboard_auto = '" . (int) $v['clipboard_auto'] . "'";
+	}
+	if ($v['newsletter'] !== null) {
+		$sets[] = "newsletter = '" . (int) $v['newsletter'] . "'";
+	}
+	if ($v['bulletin_prefs'] !== null) {
+		$sets[] = "bulletin_prefs = '" . mysqli_real_escape_string($db, $v['bulletin_prefs']) . "'";
+	}
+	if ($v['bulletin_freq'] !== null) {
+		$sets[] = "bulletin_freq = '" . mysqli_real_escape_string($db, $v['bulletin_freq']) . "'";
 	}
 	if ($v['new_pass_hash'] !== null) {
 		$sets[] = "pass = '" . mysqli_real_escape_string($db, $v['new_pass_hash']) . "'";

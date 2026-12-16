@@ -15,10 +15,12 @@ choosology_guide_ensure_schema($db);
 choosology_ui_mode_ensure_schema($db);
 require_once __DIR__ . '/../lib/visit-helpers.php';
 choosology_visit_ensure_schema($db);
+require_once __DIR__ . '/../lib/bulletin-helpers.php';
+choosology_bulletin_ensure_schema($db);
 
 $user = (string) $_SESSION['user'];
 $escUser = mysqli_real_escape_string($db, $user);
-$rows = runquery_assoc("SELECT name, email, about, pic, view_restricted, date_format, guide_enabled, clipboard_auto, ui_mode FROM users WHERE name = '$escUser' LIMIT 1");
+$rows = runquery_assoc("SELECT name, email, about, pic, view_restricted, date_format, guide_enabled, clipboard_auto, newsletter, bulletin_prefs, bulletin_freq, ui_mode FROM users WHERE name = '$escUser' LIMIT 1");
 if (!is_array($rows) || !isset($rows[0])) {
 	echo "<div class='intabs'><p class='error'>Could not load your account.</p></div>";
 	return;
@@ -33,6 +35,9 @@ $viewRestricted = (int) ($account['view_restricted'] ?? 0) === 1;
 $dateFmt = choosology_date_format_normalize((string) ($account['date_format'] ?? CHOOSOLOGY_DATE_FMT_MDY));
 $guideOn = choosology_guide_flag_on($account['guide_enabled'] ?? 1);
 $clipboardAutoOn = choosology_clipboard_auto_flag($account['clipboard_auto'] ?? null);
+$bulletinOn = (int) ($account['newsletter'] ?? 0) === 1;
+$bulletinPrefs = choosology_bulletin_prefs_normalize($account['bulletin_prefs'] ?? null);
+$bulletinFreq = choosology_bulletin_freq_normalize((string) ($account['bulletin_freq'] ?? ''));
 $uiMode = choosology_ui_normalize((string) ($account['ui_mode'] ?? 'classic'));
 ?>
 <div class="intabs ms-account-page">
@@ -95,6 +100,30 @@ $uiMode = choosology_ui_normalize((string) ($account['ui_mode'] ?? 'classic'));
 					<input type="checkbox" id="acct_clipboard_auto"<?php echo $clipboardAutoOn ? ' checked' : ''; ?>>
 					<span>Open my clipboard by itself when I come back after a few days away</span>
 				</label>
+
+				<fieldset class="ms-account-datefmt ms-account-bulletin">
+					<legend class="ms-account-label">Lab bulletin (email)</legend>
+					<label class="ms-account-check">
+						<input type="checkbox" id="acct_newsletter"<?php echo $bulletinOn ? ' checked' : ''; ?>>
+						<span>Send me the Lab bulletin: an occasional email written from my own activity</span>
+					</label>
+					<div class="ms-account-bulletin-options" id="acct_bulletin_options">
+						<p class="ms-account-bulletin-hint">What it carries (a section with nothing new is left out):</p>
+<?php foreach (choosology_bulletin_sections() as $bKey => $bLabel) { ?>
+						<label class="ms-account-check">
+							<input type="checkbox" class="acct-bulletin-pref" value="<?php echo htmlspecialchars($bKey, ENT_QUOTES, 'UTF-8'); ?>"<?php echo in_array($bKey, $bulletinPrefs, true) ? ' checked' : ''; ?>>
+							<span><?php echo htmlspecialchars($bLabel, ENT_QUOTES, 'UTF-8'); ?></span>
+						</label>
+<?php } ?>
+						<p class="ms-account-bulletin-hint">How often:</p>
+<?php foreach (choosology_bulletin_frequencies() as $fKey => $fDef) { ?>
+						<label class="ms-account-check">
+							<input type="radio" name="acct_bulletin_freq" value="<?php echo htmlspecialchars($fKey, ENT_QUOTES, 'UTF-8'); ?>"<?php echo $bulletinFreq === $fKey ? ' checked' : ''; ?>>
+							<span><?php echo htmlspecialchars($fDef['label'], ENT_QUOTES, 'UTF-8'); ?></span>
+						</label>
+<?php } ?>
+					</div>
+				</fieldset>
 
 				<fieldset class="ms-account-datefmt">
 					<legend class="ms-account-label">Interface</legend>
@@ -190,6 +219,17 @@ $uiMode = choosology_ui_normalize((string) ($account['ui_mode'] ?? 'classic'));
 		return $("#acct_about").val() || "";
 	}
 
+	function bulletinPrefs() {
+		return $(".acct-bulletin-pref:checked").map(function () { return this.value; }).get();
+	}
+	/* The bulletin's options only matter while it's on. */
+	function syncBulletinOptions() {
+		var on = $("#acct_newsletter").is(":checked");
+		$("#acct_bulletin_options").toggleClass("is-off", !on).find("input").prop("disabled", !on);
+	}
+	$(document).off("change.acctBulletin").on("change.acctBulletin", "#acct_newsletter", syncBulletinOptions);
+	syncBulletinOptions();
+
 	function accountState() {
 		return JSON.stringify({
 			pic: String($("#acct_pic").val() || ""),
@@ -198,6 +238,9 @@ $uiMode = choosology_ui_normalize((string) ($account['ui_mode'] ?? 'classic'));
 			dateFormat: String($("input[name='acct_date_format']:checked").val() || "mdy"),
 			guideEnabled: $("#acct_guide_enabled").is(":checked") ? "1" : "0",
 			clipboardAuto: $("#acct_clipboard_auto").is(":checked") ? "1" : "0",
+			newsletter: $("#acct_newsletter").is(":checked") ? "1" : "0",
+			bulletinPrefs: bulletinPrefs().join(","),
+			bulletinFreq: String($("input[name='acct_bulletin_freq']:checked").val() || "biweekly"),
 			currentPassword: $("#acct_current_password").val() || "",
 			newPassword: $("#acct_new_password").val() || "",
 			confirmPassword: $("#acct_confirm_password").val() || ""
@@ -452,6 +495,9 @@ $uiMode = choosology_ui_normalize((string) ($account['ui_mode'] ?? 'classic'));
 			date_format: $("input[name='acct_date_format']:checked").val() || "mdy",
 			guide_enabled: $("#acct_guide_enabled").is(":checked") ? 1 : 0,
 			clipboard_auto: $("#acct_clipboard_auto").is(":checked") ? 1 : 0,
+			newsletter: $("#acct_newsletter").is(":checked") ? 1 : 0,
+			bulletin_prefs: bulletinPrefs(),
+			bulletin_freq: $("input[name='acct_bulletin_freq']:checked").val() || "biweekly",
 			ui_mode: $("input[name='acct_ui_mode']:checked").val() || "classic",
 			current_password: $("#acct_current_password").val(),
 			new_password: $("#acct_new_password").val(),

@@ -50,7 +50,7 @@
     <script src="scripts/lite-route.js?v=2"></script>
     <title>Choosology</title>
     <link rel="stylesheet" href="scripts/vendor/jquery-ui-1.10.4/themes/base/jquery-ui.min.css" />
-    <link rel="stylesheet" href="style/choosology.css?v=clip9" />
+    <link rel="stylesheet" href="style/choosology.css?v=signup2" />
     <link rel="stylesheet" href="scripts/vendor/minicolors-2.1.12/jquery.minicolors.css" />
     <script src="scripts/jquery.js"></script>
     <script>
@@ -275,7 +275,6 @@ $liteBtnDismissed = choosology_lite_btn_dismissed();
 		</div>
 		<form id="signup-form" class="signup-form" action="ajax/signup.php" method="post" novalidate>
 			<p class="signup-lede">Submit an application for Choosology Lab access. Approved applicants receive access immediately.</p>
-			<p class="signup-privacy"><strong>Email policy:</strong> we will never send mail you do not ask for.</p>
 			<p class="signup-privacy">Choosology does not create accounts for anyone under 13. A 13-year-old may sign up.</p>
 
 			<label class="signup-label" for="signup-age">Age</label>
@@ -284,8 +283,19 @@ $liteBtnDismissed = choosology_lite_btn_dismissed();
 			<label class="signup-label" for="signup-name">Lab handle</label>
 			<input type="text" id="signup-name" name="name" class="signup-input" maxlength="45" autocomplete="username" required>
 
-			<label class="signup-label" for="signup-email">Contact address</label>
-			<input type="email" id="signup-email" name="email" class="signup-input" maxlength="45" autocomplete="email" required>
+			<label class="signup-label" for="signup-email">Email address</label>
+			<input type="email" id="signup-email" name="email" class="signup-input signup-input--email" maxlength="45" autocomplete="email" required aria-describedby="signup-email-policy">
+			<div class="signup-email-inset">
+				<p class="signup-email-policy" id="signup-email-policy"><strong>Email policy:</strong> we will never send mail you do not ask for.</p>
+				<label class="signup-check">
+					<input type="checkbox" id="signup-welcome" name="welcome_email" checked>
+					<span>Send a single confirmation to this address.</span>
+				</label>
+				<label class="signup-check">
+					<input type="checkbox" id="signup-newsletter" name="newsletter">
+					<span>Send me the Lab bulletin (1–3 a month): activity on my experiments, reminders about unfinished ones, lab notes, and experiments I might like. Choose what goes in it later in My Information.</span>
+				</label>
+			</div>
 
 			<label class="signup-label" for="signup-pass1">Password</label>
 			<input type="password" id="signup-pass1" name="pass1" class="signup-input" maxlength="72" autocomplete="new-password" required>
@@ -304,19 +314,9 @@ $liteBtnDismissed = choosology_lite_btn_dismissed();
 
 			<input type="hidden" id="signup-nonce" name="nonce" value="">
 
-			<label class="signup-check">
-				<input type="checkbox" id="signup-welcome" name="welcome_email" checked>
-				<span>Send a single confirmation to this address.</span>
-			</label>
-
 			<label class="signup-check" id="signup-keep-draft-row" hidden>
 				<input type="checkbox" id="signup-keep-draft" name="keep_draft" checked>
 				<span>Keep my try-out draft as a private experiment.</span>
-			</label>
-
-			<label class="signup-check">
-				<input type="checkbox" id="signup-newsletter" name="newsletter">
-				<span>Send periodic Lab bulletins (about 1–3 per month) with application updates and recent adventures I might like.</span>
 			</label>
 
 			<div class="signup-actions">

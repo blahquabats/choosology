@@ -402,6 +402,8 @@ button.lite-btn:active {
 .lite-form input[type="text"],
 .lite-form input[type="password"],
 .lite-form input[type="search"],
+.lite-form input[type="email"],
+.lite-form input[type="number"],
 .lite-form select {
 	width: 100%;
 	max-width: 22rem;
@@ -420,6 +422,44 @@ button.lite-btn:active {
 	border: 1px solid var(--lite-shadow);
 	background: #fff;
 	resize: vertical;
+}
+
+/* Options that belong to the checkbox above them (e.g. the Lab bulletin's sections). */
+.lite-subopts {
+	margin: 0 0 0.5rem 1.4rem;
+	padding-left: 0.5rem;
+	border-left: 2px solid var(--lite-shadow);
+}
+
+.lite-subopts p {
+	margin: 0.3rem 0 0.15rem;
+}
+
+/* An inset that belongs to the field above it (e.g. the email policy and email choices). */
+.lite-form .lite-inset {
+	max-width: 22rem;
+	margin: 0 0 0.35rem;
+	padding: 0.35rem 0.5rem 0.25rem;
+	border: 1px solid var(--lite-shadow);
+	border-top: 0;
+	background: #ffffe1;
+	font-size: 0.85rem;
+}
+
+.lite-form .lite-inset p {
+	margin: 0 0 0.3rem;
+}
+
+.lite-form .lite-inset .lite-check,
+.lite-form .lite-subopts .lite-check {
+	align-items: flex-start;
+	margin: 0.25rem 0;
+	font-size: 0.85rem;
+}
+
+.lite-form .lite-inset .lite-check input,
+.lite-form .lite-subopts .lite-check input {
+	margin-top: 0.15rem;
 }
 
 .lite-inline-form { display: inline; }

@@ -18,6 +18,26 @@ function choosology_absolute_url(string $path): string
 	return (choosology_request_is_https() ? 'https' : 'http') . '://' . $host . $rel;
 }
 
+/**
+ * Full URL for links in email, which works from scripts too (no web request): the
+ * `public_url` config value when set (e.g. 'https://choosology.com'), else the current
+ * request's host, else the usual address for the environment.
+ */
+function choosology_public_url(string $path): string
+{
+	$cfg = function_exists('choosology_config') ? choosology_config() : array();
+	$base = rtrim(trim((string) ($cfg['public_url'] ?? '')), '/');
+	if ($base === '' && !empty($_SERVER['HTTP_HOST'])) {
+		return choosology_absolute_url($path);
+	}
+	if ($base === '') {
+		$env = function_exists('choosology_env') ? choosology_env() : 'dev';
+		$base = $env === 'production' ? 'https://choosology.com'
+			: ($env === 'staging' ? 'https://staging.choosology.com' : 'http://127.0.0.1:8000');
+	}
+	return $base . '/' . ltrim($path, '/');
+}
+
 /** The link to hand out when sharing a story (always the story's first screen). */
 function choosology_story_share_url(int $advId): string
 {

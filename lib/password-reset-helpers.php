@@ -144,7 +144,11 @@ function choosology_password_reset_request(mysqli $db, string $identity): array
 		return array('ok' => false, 'error' => 'Could not start a password reset. Try again shortly.');
 	}
 
-	$resetUrl = choosology_site_url('resetpass.php?token=' . rawurlencode($token));
+	/* A full URL: the link is opened from an email, not from the site. */
+	if (!function_exists('choosology_public_url')) {
+		require_once __DIR__ . '/share-helpers.php';
+	}
+	$resetUrl = choosology_public_url('resetpass.php?token=' . rawurlencode($token));
 	$mailed = choosology_password_reset_send_email($account['name'], $account['email'], $resetUrl);
 	$payload = array(
 		'ok' => true,

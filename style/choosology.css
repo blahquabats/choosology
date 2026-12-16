@@ -6564,6 +6564,28 @@ ui-tabs: The outer container of the tabs. This element will additionally have a 
       margin-bottom: 6px;
   }
 
+  /* Lab bulletin: its sections and frequency sit indented under the opt-in. */
+  .ms-account-bulletin-options
+  {
+      margin: 0 0 6px 24px;
+      padding-left: 10px;
+      border-left: 2px solid #c9dcd8;
+  }
+  .ms-account-bulletin-options.is-off
+  {
+      opacity: 0.5;
+  }
+  .ms-account-bulletin-options .ms-account-check
+  {
+      font-weight: 400;
+  }
+  .ms-account-bulletin-hint
+  {
+      margin: 6px 0 4px;
+      color: #4a6b66;
+      font-size: 0.82rem;
+  }
+
   .ms-account-hint
   {
       display: block;
@@ -7799,6 +7821,35 @@ body.signup-modal-open
     width: 1px;
     height: 1px;
     overflow: hidden;
+}
+
+/* Email address: its policy and email-only choices sit in an inset right beneath it. */
+.signup-input--email
+{
+    margin-bottom: 0;
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+}
+.signup-email-inset
+{
+    margin: 0 0 12px;
+    padding: 8px 10px 2px;
+    border: 1px solid #c5d4e4;
+    border-top: 0;
+    border-radius: 0 0 4px 4px;
+    background: #f0f6fb;
+}
+.signup-email-policy
+{
+    margin: 0 0 8px;
+    font-size: 0.78rem;
+    line-height: 1.35;
+    color: #1c5a7a;
+}
+.signup-email-inset .signup-check
+{
+    margin-bottom: 8px;
+    font-size: 0.78rem;
 }
 
 .signup-check

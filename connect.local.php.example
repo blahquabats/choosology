@@ -19,4 +19,5 @@ return [
 
 	// Outside production, emails are only sent if redirected here (otherwise logged and skipped).
 	// 'mail_redirect_to' => 'you@example.com',
+	// 'public_url' => 'http://127.0.0.1:8000', // full site address for links in email (bulletins, password reset)
 ];
