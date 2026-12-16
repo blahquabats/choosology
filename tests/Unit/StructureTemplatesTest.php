@@ -62,4 +62,16 @@ final class StructureTemplatesTest extends TestCase
 		$this->assertIsString($src);
 		$this->assertDoesNotMatchRegularExpression('/UPDATE advscreens SET[^;]*`(text|name)`/', $src);
 	}
+
+	public function testScreensLandOnTheEditorGridWhenTheStartDoes(): void
+	{
+		/* The default starting screen sits on the 57px grid (vised/setup.js). */
+		foreach (array('quick', 'standard', 'larger') as $key) {
+			$plan = choosology_structure_plan($key, CHOOSOLOGY_START_SCREEN_X, CHOOSOLOGY_START_SCREEN_Y);
+			foreach ($plan as $id => $node) {
+				$this->assertSame(0, ($node['x'] - CHOOSOLOGY_START_SCREEN_X) % 57, $key . ' ' . $id . ' x');
+				$this->assertSame(0, ($node['y'] - CHOOSOLOGY_START_SCREEN_Y) % 57, $key . ' ' . $id . ' y');
+			}
+		}
+	}
 }

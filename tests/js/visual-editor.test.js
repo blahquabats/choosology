@@ -69,7 +69,7 @@ describe("Visual editor status pill and icon ring", () => {
     expect(vised).toContain("function refreshOffscreenArrows");
     expect(vised).toContain('name: "offscreen_arrow"');
     expect(vised).toContain('"#fff8dc"');
-    expect(vised).toContain("statusPanText.width(168)");
+    expect(vised).toContain("statusPanText.width(null)"); // the pan readout sizes to its text
     expect(vised).toContain("measureText(");
     expect(vised).toContain('stage.off("mouseup.connect")');
     expect(vised).not.toContain('stage.off("mouseup");');

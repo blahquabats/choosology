@@ -28,6 +28,7 @@ if ($tryMode) {
 	<span class='fakebutton vised-settings-button' id='vised_try_save'>Save experiment</span>
 	<a class='fakebutton vised-settings-button' id='vised_try_preview' href='#/try/play'>Preview</a>
 	<span class='fakebutton vised-settings-button vised-undo-button is-disabled' id='vised_undo' role='button' tabindex='0' aria-disabled='true'>Undo</span>
+	<label class='vised-snap' title='Dragged and new screens line up with the grid'><input type='checkbox' id='vised_snap'> Snap to grid</label>
 	<p class='try-draft-note'>Session draft only. Eight screens maximum. Nothing is written to an account.</p>
 <?php } else { ?>
 	<span class='fakebutton vised-settings-button' id='vised_opensettings'>Experiment settings…</span>
@@ -41,6 +42,7 @@ if ($tryMode) {
 		</select>
 		<span class='fakebutton vised-settings-button vised-structure-add is-disabled' id='vised_structure_add' role='button' tabindex='0' aria-disabled='true'>Add</span>
 	</span>
+	<label class='vised-snap' title='Dragged and new screens line up with the grid'><input type='checkbox' id='vised_snap'> Snap to grid</label>
 <?php } ?>
 </div>
 <div id='visedcontainer' class='intabs'>
@@ -60,7 +62,7 @@ window.choosologyTryDraft = <?php echo $tryMode ? 'true' : 'false'; ?>;
 </script>
 
     <script src='vised/config.js?v=choicelabel1'></script>
-    <script src='vised/setup.js?v=grid1'></script>
+    <script src='vised/setup.js?v=grid2'></script>
     <script src='scripts/screen-autosave.js?v=1'></script>
-    <script src='vised/vised.js?v=tinylocal1'></script>
+    <script src='vised/vised.js?v=grid2'></script>
 

@@ -52,8 +52,10 @@ function choosology_structure_plan(string $key, int $startX, int $startY): ?arra
 	if ($shape === null) {
 		return null;
 	}
-	$colStep = 220;
-	$rowStep = 70;
+	/* On the editor's 57px grid (vised/setup.js): a card is three cells wide, so a
+	   column is the card plus one empty cell and a row is the card plus one. */
+	$colStep = 4 * 57;
+	$rowStep = 2 * 57;
 	$nodes = array('start' => array('name' => '', 'x' => $startX, 'y' => 0, 'children' => array(), 'ending' => false, 'depth' => 0));
 	$level = array('start');
 	$depths = count($shape);
@@ -101,13 +103,15 @@ function choosology_structure_plan(string $key, int $startX, int $startY): ?arra
 		foreach ($nodes[$id]['children'] as $child) {
 			$ys[] = $place($child);
 		}
-		$nodes[$id]['y'] = (int) round((min($ys) + max($ys)) / 2);
+		/* Middle of the children, kept on a grid row. */
+		$nodes[$id]['y'] = (int) round((min($ys) + max($ys)) / 2 / 57) * 57;
 		return $nodes[$id]['y'];
 	};
 	$place('start');
 	$shift = $startY - $nodes['start']['y'];
 	if (min(array_column($nodes, 'y')) + $shift < 20) {
-		$shift = 20 - min(array_column($nodes, 'y'));
+		/* Move down by whole grid cells so the screens stay on the grid. */
+		$shift += (int) ceil((20 - (min(array_column($nodes, 'y')) + $shift)) / 57) * 57;
 	}
 	foreach ($nodes as $id => $node) {
 		$nodes[$id]['y'] = $id === 'start' ? $startY : $node['y'] + $shift;

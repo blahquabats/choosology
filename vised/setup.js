@@ -2,6 +2,14 @@
 Konva.pixelRatio = 1;
 Konva.legacyTextRendering = true;
 
+/*
+ * Graph grid. A screen card is 54px tall with a 2px border centred on its edge,
+ * so it covers 56px; with a 1px line that makes a 57px square. Cards are three
+ * squares wide: 168px + border = 170px = 3 * 57 - 1, line to line.
+ */
+var VISED_GRID = 57;
+var VISED_CARD_W = 3 * VISED_GRID - 3;
+
 /* PROTO-OBJECTS */
 
         var prototext = new Konva.Text({
@@ -11,7 +19,7 @@ Konva.legacyTextRendering = true;
             fontSize: 12,
             fontFamily: 'Consolas, "Courier New", monospace',
             fontStyle: 'bold',
-            width: 154,
+            width: VISED_CARD_W - 30,
             height: 24,
             align: 'left',
             verticalAlign: 'middle',
@@ -27,7 +35,7 @@ Konva.legacyTextRendering = true;
             cornerRadius: 7,
             x: 0,
             y: 0,
-            width: 184,
+            width: VISED_CARD_W,
             height: 54,
             shadowColor: '#263124',
             shadowBlur: 5,
@@ -57,7 +65,7 @@ Konva.legacyTextRendering = true;
             editScreen(boxgroups[this.name()] || menubox);
         });
         var protoboxgroup = new Konva.Group({
-           width: 184,
+           width: VISED_CARD_W,
            height:54,
            draggable:true
            
@@ -302,14 +310,11 @@ var visedRingActions = [];
     graphPan.add(groupMenuRoot);
 
     /*
-     * Background graph lines. A screen card is 54px tall with a 2px border
-     * centred on its edge, so it covers 56px; with a 1px line that makes a
-     * 57px square. The grid is anchored on the default starting screen
-     * (window.CHOOSOLOGY_START_SCREEN, from lib/choosology-core.php): a card
-     * placed at x = 57i + offsetX + 2, y = 57j + offsetY + 2 sits exactly
-     * inside a row of cells, border to line.
+     * Background graph lines (VISED_GRID, above). The grid is anchored on the
+     * default starting screen (window.CHOOSOLOGY_START_SCREEN, from
+     * lib/choosology-core.php): a card placed at x = 57i + offsetX + 2,
+     * y = 57j + offsetY + 2 sits exactly inside three cells, border to line.
      */
-    var VISED_GRID = 57;
     var visedGridStart = window.CHOOSOLOGY_START_SCREEN || { x: 37, y: 149 };
     var visedGridOffsetX = (((visedGridStart.x - 2) % VISED_GRID) + VISED_GRID) % VISED_GRID;
     var visedGridOffsetY = (((visedGridStart.y - 2) % VISED_GRID) + VISED_GRID) % VISED_GRID;
@@ -343,6 +348,15 @@ var visedRingActions = [];
     });
     graphPan.add(visedGrid);
     visedGrid.moveToBottom();
+
+    /* Nearest card position that sits exactly inside grid cells (canvas coordinates). */
+    function visedSnapPoint(x, y)
+    {
+        return {
+            x: Math.round((x - 2 - visedGridOffsetX) / VISED_GRID) * VISED_GRID + visedGridOffsetX + 2,
+            y: Math.round((y - 2 - visedGridOffsetY) / VISED_GRID) * VISED_GRID + visedGridOffsetY + 2
+        };
+    }
 
     layers['bg'] = new Konva.Layer();
     layers['lines'] = groupLines;

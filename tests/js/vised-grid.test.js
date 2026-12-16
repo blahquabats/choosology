@@ -1,0 +1,39 @@
+/**
+ * Graph editor grid: screen cards are exactly three 57px squares wide, and a
+ * "Snap to grid" checkbox lines dragged and new cards up with the squares.
+ */
+const fs = require("fs");
+const path = require("path");
+
+const read = (f) => fs.readFileSync(path.join(__dirname, "../..", f), "utf8").replace(/\r\n/g, "\n");
+const setup = read("vised/setup.js");
+const vised = read("vised/vised.js");
+const page = read("vised.php");
+
+describe("Visual editor grid", () => {
+  test("cards fill three squares line to line (168px + 2px border = 3 * 57 - 1)", () => {
+    expect(setup).toContain("var VISED_GRID = 57;");
+    expect(setup).toContain("var VISED_CARD_W = 3 * VISED_GRID - 3;");
+    expect(3 * 57 - 3 + 2).toBe(3 * 57 - 1);
+    // no card part keeps the old 184px width
+    expect(setup).not.toMatch(/width:\s*184/);
+    expect(vised).not.toMatch(/width:\s*184|\|\|\s*184|,\s*176,/);
+    expect(vised).toContain("VISED_CARD_W - 8, config.to_color");
+  });
+
+  test("the snap point lands a card inside whole cells", () => {
+    const fn = setup.slice(setup.indexOf("function visedSnapPoint("), setup.indexOf("}\n", setup.indexOf("function visedSnapPoint(")) + 2);
+    const visedSnapPoint = new Function("VISED_GRID", "visedGridOffsetX", "visedGridOffsetY", fn + "; return visedSnapPoint;")(57, 35, 33);
+    const p = visedSnapPoint(300, 205);
+    expect((p.x - 2 - 35) % 57).toBe(0);
+    expect((p.y - 2 - 33) % 57).toBe(0);
+    expect(visedSnapPoint(37, 149)).toEqual({ x: 37, y: 149 });
+  });
+
+  test("both toolbars carry the checkbox, remembered per browser, and it drives dragging and new screens", () => {
+    expect(page.match(/<input type='checkbox' id='vised_snap'>/g)).toHaveLength(2);
+    expect(vised).toContain('localStorage.getItem(VISED_SNAP_KEY) === "1"');
+    expect(vised).toMatch(/dragBoundFunc\(function \(pos\) \{\n\s*if \(!visedSnapOn\) return pos;/);
+    expect(vised).toMatch(/var newcoords = nextSlot\(box1\);\n\s*if \(visedSnapOn\)/);
+  });
+});

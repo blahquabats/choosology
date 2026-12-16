@@ -5288,6 +5288,30 @@ ui-tabs: The outer container of the tabs. This element will additionally have a 
       box-shadow: none;
   }
 
+  /* Snap to grid: a plain checkbox, quieter than the buttons beside it. */
+  .vised-toolbar .vised-snap
+  {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-left: 4px;
+      color: #14532d;
+      font: 700 0.74rem/1.2 Consolas, "Courier New", Courier, monospace;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      cursor: pointer;
+      user-select: none;
+  }
+
+  .vised-toolbar .vised-snap input
+  {
+      width: 15px;
+      height: 15px;
+      margin: 0;
+      accent-color: #1f7a45;
+      cursor: pointer;
+  }
+
   /* Starting-structure picker in the graph editor toolbar. */
   .vised-toolbar .vised-structure
   {

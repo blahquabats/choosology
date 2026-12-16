@@ -300,7 +300,7 @@
             redrawDotColumn(boxgroups[box].inDots, countMapItems(connfrom[box]), 8, config.from_color);
         }
         if (boxgroups[box].outDots) {
-            redrawDotColumn(boxgroups[box].outDots, countMapItems(connto[box]), 176, config.to_color);
+            redrawDotColumn(boxgroups[box].outDots, countMapItems(connto[box]), VISED_CARD_W - 8, config.to_color);
         }
     }
 
@@ -317,7 +317,7 @@
     function nextSlot(box)
     {
         var search = [];
-        search["x"] = boxgroups[box].x() + 220;
+        search["x"] = boxgroups[box].x() + 4 * VISED_GRID;
         search["y"] = boxgroups[box].y() - 150;
         var int = "";
         if (search["y"] < 10) search["y"] = 10;
@@ -327,7 +327,7 @@
         for(var c = 0; true; c++)
         {
            // alert(bc+ " " +c+" "+search["x"]+" "+search["y"]);
-            search["y"] += 50;  
+            search["y"] += VISED_GRID;
             var int1 = stage.getIntersection({x: search["x"]+30,y:search["y"]+25}); // check two anchor points for a decent idea of what might be open
             if (int1.name() =="bgrect") 
             {
@@ -339,12 +339,12 @@
                 if(bc > 2) break; // let's not go crazy
                 bc++;
                 c = -1;
-                search["x"] += 100;
+                search["x"] += 2 * VISED_GRID;
                 search["y"] = beginsearchy;
             }
         }
         // otherwise give up
-        search["x"] = boxgroups[box].x()+220;
+        search["x"] = boxgroups[box].x() + 4 * VISED_GRID;
         search["y"] = boxgroups[box].y();
         return search;
     }
@@ -362,7 +362,7 @@
         var cardShadow = new Konva.Rect({
             x: 5,
             y: 6,
-            width: 184,
+            width: VISED_CARD_W,
             height: 54,
             cornerRadius: 8,
             fill: "rgba(29, 37, 24, 0.14)",
@@ -371,7 +371,7 @@
         var cardStripe = new Konva.Rect({
             x: 0,
             y: 0,
-            width: 184,
+            width: VISED_CARD_W,
             height: 10,
             cornerRadius: 6,
             fill: config.box_stripe,
@@ -381,7 +381,7 @@
         var inDots = new Konva.Group({ listening: false });
         var outDots = new Konva.Group({ listening: false });
         var cardRule = new Konva.Line({
-            points: [14, 45, 170, 45],
+            points: [14, 45, VISED_CARD_W - 14, 45],
             stroke: "rgba(75, 86, 63, 0.35)",
             strokeWidth: 1,
             dash: [3, 3],
@@ -408,16 +408,13 @@
         boxgroups[name].title = title;
         boxgroups[name].inDots = inDots;
         boxgroups[name].outDots = outDots;
-/*
-        boxgroups[name].dragBoundFunc(function(pos) {
-            x = pos.x;
-            y = pos.y
-            if (x < 25) x = 25;
-            if (x > 1615) x = 1615;
-            if (y < 25) y = 25;
-            if (y > 740) y = 740;
-            return {x: x, y: y};
-        });*/
+        /* With "Snap to grid" ticked, a dragged card lands inside grid cells. */
+        boxgroups[name].dragBoundFunc(function (pos) {
+            if (!visedSnapOn) return pos;
+            var pan = graphPan.getAbsolutePosition();
+            var snapped = visedSnapPoint(pos.x - pan.x, pos.y - pan.y);
+            return { x: snapped.x + pan.x, y: snapped.y + pan.y };
+        });
         
 
        // boxgroups[name].on('dragstart', function() {
@@ -460,6 +457,11 @@
         resetView();
         var box1 = box.name();
         var newcoords = nextSlot(box1);
+        if (visedSnapOn) {
+            var snappedNew = visedSnapPoint(newcoords["x"], newcoords["y"]);
+            newcoords["x"] = snappedNew.x;
+            newcoords["y"] = snappedNew.y;
+        }
         var existing = countConns(box1);
         //alert(existing);
         if(existing==8) 
@@ -531,7 +533,7 @@
         return {
             left: stageRect.left - parentRect.left + rect.x,
             top: stageRect.top - parentRect.top + rect.y,
-            width: rect.width || 184,
+            width: rect.width || VISED_CARD_W,
             height: rect.height || 54
         };
     }
@@ -927,7 +929,7 @@
         for (id in boxgroups) {
             var b = boxgroups[id];
             if (!b || b.deleted) continue;
-            var bw = b.width() || 184;
+            var bw = b.width() || VISED_CARD_W;
             var bh = b.height() || 54;
             var x = graphPan.x() + b.x();
             var y = graphPan.y() + b.y();
@@ -1734,6 +1736,15 @@ function drawPath(box1, box2)
             });
         }, delay || 0);
     }
+
+    /* ---- Snap to grid (toolbar checkbox; remembered in this browser) ---- */
+    var VISED_SNAP_KEY = "choosology_vised_snap";
+    var visedSnapOn = false;
+    try { visedSnapOn = window.localStorage.getItem(VISED_SNAP_KEY) === "1"; } catch (e) { visedSnapOn = false; }
+    $("#vised_snap").prop("checked", visedSnapOn).off("change.visedSnap").on("change.visedSnap", function () {
+        visedSnapOn = this.checked;
+        try { window.localStorage.setItem(VISED_SNAP_KEY, visedSnapOn ? "1" : "0"); } catch (e) { /* private mode */ }
+    });
 
     /* ---- Undo for deleting a screen or removing a connection ---- */
     var visedUndoStack = [];
