@@ -11256,53 +11256,304 @@ label.restricted-check input
     color: #1f3b57;
 }
 
-.author-head
+/* ---- Public profile: a laminated lab ID badge on a lanyard, file beside it ---- */
+.author-card--badge
+{
+    display: grid;
+    grid-template-columns: 270px minmax(0, 1fr);
+    gap: 28px;
+    align-items: start;
+}
+
+.author-badge
+{
+    position: relative;
+    padding-top: 46px;                 /* room for the strap and clip */
+}
+
+.author-badge-strap
+{
+    position: absolute;
+    top: -14px;
+    left: 50%;
+    width: 30px;
+    height: 44px;
+    margin-left: -15px;
+    background:
+        repeating-linear-gradient(0deg, transparent 0 5px, rgba(255, 255, 255, 0.16) 5px 6px),
+        linear-gradient(90deg, #1f5c6b 0 3px, #2c7d8f 3px 27px, #1f5c6b 27px);
+    box-shadow: inset 0 -6px 6px -4px rgba(0, 0, 0, 0.35);
+}
+
+.author-badge-clip
+{
+    position: absolute;
+    top: 24px;
+    left: 50%;
+    width: 38px;
+    height: 26px;
+    margin-left: -19px;
+    border-radius: 5px 5px 8px 8px;
+    background: linear-gradient(180deg, #e6e9ec 0%, #aab2b9 45%, #d7dce0 60%, #8e979f 100%);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+    z-index: 2;
+}
+
+.author-badge-clip::after              /* the jaw that bites the card */
+{
+    content: "";
+    position: absolute;
+    left: 9px;
+    right: 9px;
+    bottom: -9px;
+    height: 12px;
+    border-radius: 0 0 4px 4px;
+    background: linear-gradient(180deg, #b9c0c6, #7f8890);
+    box-shadow: 0 1px 1px rgba(0, 0, 0, 0.3);
+}
+
+.author-badge-card
+{
+    position: relative;
+    overflow: hidden;
+    padding: 0 0 14px;
+    border: 1px solid #b8c2cc;
+    border-radius: 14px;
+    background:
+        radial-gradient(circle at 85% 12%, rgba(255, 255, 255, 0.9), transparent 40%),
+        linear-gradient(180deg, #fbfcfd 0%, #eef2f5 100%);
+    box-shadow:
+        0 1px 0 rgba(255, 255, 255, 0.9) inset,
+        0 2px 4px rgba(20, 34, 48, 0.18),
+        0 14px 30px rgba(20, 34, 48, 0.2);
+    text-align: center;
+    font-family: Verdana, "Trebuchet MS", sans-serif;
+    color: #22303c;
+}
+
+/* Laminate: a soft diagonal sheen across the whole card. */
+.author-badge-card::after
+{
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(115deg, transparent 0 38%, rgba(255, 255, 255, 0.55) 46%, transparent 56%);
+    pointer-events: none;
+}
+
+.author-badge-slot
+{
+    display: block;
+    width: 44px;
+    height: 9px;
+    margin: 10px auto 8px;
+    border-radius: 6px;
+    background: #6f7b86;
+    box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.55), 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.author-badge-band
 {
     display: flex;
+    justify-content: space-between;
     align-items: center;
-    gap: 14px;
-    margin-bottom: 12px;
+    gap: 8px;
+    padding: 7px 14px;
+    background: linear-gradient(180deg, #2c7d8f, #1f5c6b);
+    color: #f1fbfc;
+    font: 700 0.66rem/1.2 Consolas, "Courier New", monospace;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
 }
 
-.author-icon
+.author-badge-role
 {
-    width: 96px;
-    height: 96px;
-    object-fit: cover;
-    border: 1px solid #8aa0b8;
-    background: #eef3f8;
-    flex: 0 0 auto;
+    padding: 2px 6px;
+    border-radius: 3px;
+    background: #f0c75e;
+    color: #3a2a06;
+    letter-spacing: 0.08em;
 }
 
-.author-icon--empty
+.author-badge-photo
 {
     display: flex;
     align-items: center;
     justify-content: center;
-    font-family: Consolas, "Courier New", Courier, monospace;
-    font-size: 0.62rem;
-    letter-spacing: 0.06em;
+    width: 128px;
+    height: 150px;
+    margin: 16px auto 10px;
+    border: 4px solid #fff;
+    background: #dfe6ec;
+    box-shadow: 0 0 0 1px #b8c2cc, 0 2px 4px rgba(20, 34, 48, 0.18);
+    overflow: hidden;
+}
+
+.author-badge-photo img
+{
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.author-badge-photo:has(img) .author-badge-nophoto
+{
+    display: none;
+}
+
+.author-badge-nophoto
+{
+    font: 700 0.62rem/1.4 Consolas, "Courier New", monospace;
+    letter-spacing: 0.1em;
     text-transform: uppercase;
-    color: #5c7080;
+    color: #6b7a87;
 }
 
-.author-name
+#authorwindow .author-badge-name,
+.author-badge-name
 {
-    margin: 0;
+    width: auto;
+    margin: 0 12px;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: 700 1.15rem/1.25 Consolas, "Courier New", monospace;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    text-align: center;
+    color: #16222d;
+    overflow-wrap: anywhere;
 }
 
-.author-joined,
-.author-stats
+.author-badge .author-badge-meta
 {
-    margin: 4px 0 0;
-    font-family: Consolas, "Courier New", Courier, monospace;
-    font-size: 0.75rem;
-    color: #1c5a7a;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 2px 12px;
+    margin: 6px 12px 12px;
+    font: 0.68rem/1.4 Consolas, "Courier New", monospace;
+    letter-spacing: 0.05em;
+    color: #4f6170;
+}
+
+.author-badge-stats
+{
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    margin: 0 14px 12px;
+}
+
+.author-badge-stats > div
+{
+    padding: 5px 4px 6px;
+    border: 1px solid #ccd5dd;
+    border-radius: 5px;
+    background: rgba(255, 255, 255, 0.75);
+}
+
+.author-badge-stats dt
+{
+    font: 700 0.56rem/1.2 Consolas, "Courier New", monospace;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #5d6e7c;
+}
+
+.author-badge-stats dd
+{
+    margin: 2px 0 0;
+    font: 700 1.05rem/1.15 Verdana, sans-serif;
+    color: #1f5c6b;
+}
+
+.author-badge-stats dd small
+{
+    display: block;
+    font: 0.56rem/1.3 Verdana, sans-serif;
+    color: #6b7a87;
+}
+
+.author-badge-code
+{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+}
+
+.author-badge-bars
+{
+    display: flex;
+    height: 26px;
+}
+
+.author-badge-bars .bar { background: #1d2630; }
+.author-badge-bars .w1 { width: 1px; }
+.author-badge-bars .w2 { width: 2px; }
+.author-badge-bars .w3 { width: 3px; }
+
+.author-badge-codeno
+{
+    font: 0.6rem/1 Consolas, "Courier New", monospace;
+    letter-spacing: 0.3em;
+    color: #3c4a56;
+}
+
+/* The file beside the badge. */
+.author-file
+{
+    min-width: 0;
+    padding-top: 46px;
+}
+
+.author-section-title
+{
+    margin: 0 0 8px;
+    padding-bottom: 4px;
+    border-bottom: 1px dashed #9fb2c2;
+    font: 700 0.72rem/1.3 Consolas, "Courier New", monospace;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #1f5c6b;
+}
+
+.author-notes
+{
+    margin-bottom: 22px;
 }
 
 .author-bio
 {
     margin: 8px 0 12px;
+    line-height: 1.5;
+}
+
+.author-bio-empty
+{
+    color: #5c7080;
+    font-style: italic;
+}
+
+/* Narrow windows: badge above the file. */
+@media (max-width: 760px)
+{
+    .author-card--badge
+    {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .author-badge
+    {
+        width: 270px;
+        margin: 0 auto;
+    }
+
+    .author-file
+    {
+        padding-top: 0;
+    }
 }
 
 .author-experiments

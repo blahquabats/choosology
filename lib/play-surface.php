@@ -55,6 +55,9 @@ function choosology_author_byline_html(string $name, string $surface): string
  *
  * @return array{
  *   name:string,
+ *   id:int,
+ *   staff:bool,
+ *   degrees:int,
  *   about_html:string,
  *   pic_id:int,
  *   joined:string,
@@ -74,7 +77,7 @@ function choosology_author_public_profile(mysqli $db, string $name): ?array
 	$esc = mysqli_real_escape_string($db, $name);
 	$userRes = mysqli_query(
 		$db,
-		"SELECT name, about, pic, joined FROM users WHERE name='$esc' LIMIT 1"
+		"SELECT id, name, about, pic, joined, usertype FROM users WHERE name='$esc' LIMIT 1"
 	);
 	$user = $userRes ? mysqli_fetch_assoc($userRes) : null;
 	if (!$user) {
@@ -146,12 +149,21 @@ function choosology_author_public_profile(mysqli $db, string $name): ?array
 		$about = nl2br($about, false);
 	}
 
+	$degrees = 0;
+	$degRes = mysqli_query($db, "SELECT COUNT(*) AS n FROM user_achievements WHERE uname='$escStored'");
+	if ($degRes && ($row = mysqli_fetch_assoc($degRes))) {
+		$degrees = (int) ($row['n'] ?? 0);
+	}
+
 	$joined = (string) ($user['joined'] ?? '');
 	$joinedTs = ($joined !== '' && $joined !== '0000-00-00 00:00:00') ? strtotime($joined) : false;
 	$joinedLabel = $joinedTs ? date('M j, Y', $joinedTs) : '';
 
 	return array(
 		'name' => $storedName,
+		'id' => (int) ($user['id'] ?? 0),
+		'staff' => (int) ($user['usertype'] ?? 0) >= 1,
+		'degrees' => $degrees,
 		'about_html' => $about,
 		'pic_id' => (int) ($user['pic'] ?? 0),
 		'joined' => $joinedLabel,
@@ -177,6 +189,90 @@ function choosology_author_stats_line(array $profile): string
 		$line .= ' · no ratings yet';
 	}
 	return $line;
+}
+
+/**
+ * Badge number printed on the public profile badge, from the account's id.
+ */
+function choosology_author_badge_number(int $id): string
+{
+	return 'CL-' . str_pad((string) max(0, $id), 5, '0', STR_PAD_LEFT);
+}
+
+/**
+ * Decorative barcode for the badge: bar and gap widths (1-3 px) taken from the
+ * name, so each researcher's badge keeps the same pattern.
+ *
+ * @return list<int> alternating bar, gap, bar, gap... widths
+ */
+function choosology_author_barcode_widths(string $seed, int $bars = 34): array
+{
+	$hex = md5('choosology-badge:' . $seed) . md5('choosology-badge2:' . $seed);
+	$widths = array();
+	for ($i = 0; $i < $bars * 2; $i++) {
+		$widths[] = (hexdec($hex[$i % 64]) % 3) + 1;
+	}
+	return $widths;
+}
+
+/**
+ * The public profile badge, shared by Classic and Lite (styled per surface):
+ * a band, the photo, name, badge number and date, four stat boxes and a barcode.
+ */
+function choosology_author_badge_html(array $profile, string $picUrl, string $surface): string
+{
+	$name = (string) ($profile['name'] ?? '');
+	$safeName = htmlspecialchars($name, ENT_QUOTES, 'UTF-8');
+	$number = choosology_author_badge_number((int) ($profile['id'] ?? 0));
+	$role = !empty($profile['staff']) ? 'Lab staff' : 'Researcher';
+	$count = (int) ($profile['rating_count'] ?? 0);
+	$avg = $profile['rating_avg'] ?? null;
+	$rating = ($count > 0 && $avg !== null) ? number_format((float) $avg, 1) : '—';
+	$ratingNote = ($count > 0 && $avg !== null) ? choosology_rating_count_label($count) : 'no ratings yet';
+	$stats = array(
+		array('Experiments', (string) (int) ($profile['published_count'] ?? 0), ''),
+		array('Plays', (string) (int) ($profile['play_starts'] ?? 0), ''),
+		array('Rating', $rating, $ratingNote),
+		array('Degrees', (string) (int) ($profile['degrees'] ?? 0), ''),
+	);
+
+	$bars = '';
+	foreach (choosology_author_barcode_widths($name) as $i => $w) {
+		$bars .= '<span class="' . ($i % 2 === 0 ? 'bar' : 'gap') . ' w' . $w . '"></span>';
+	}
+
+	$html = '<div class="author-badge author-badge--' . ($surface === 'lite' ? 'lite' : 'classic') . '">';
+	if ($surface !== 'lite') {
+		$html .= '<span class="author-badge-strap" aria-hidden="true"></span><span class="author-badge-clip" aria-hidden="true"></span>';
+	}
+	$html .= '<div class="author-badge-card">';
+	$html .= '<span class="author-badge-slot" aria-hidden="true"></span>';
+	$html .= '<div class="author-badge-band"><span class="author-badge-org">Choosology Labs</span>'
+		. '<span class="author-badge-role">' . $role . '</span></div>';
+	$html .= '<div class="author-badge-photo">';
+	if ($picUrl !== '') {
+		/* A missing file falls back to the empty slot rather than a broken-image icon. */
+		$html .= '<img src="' . htmlspecialchars($picUrl, ENT_QUOTES, 'UTF-8') . '" alt=""'
+			. ' onerror="this.parentNode.className+=\' is-empty\';this.remove()">';
+	}
+	$html .= '<span class="author-badge-nophoto">No photo<br>on file</span>';
+	$html .= '</div>';
+	$html .= '<h2 class="author-badge-name">' . $safeName . '</h2>';
+	$html .= '<p class="author-badge-meta"><span>ID ' . $number . '</span>';
+	if (($profile['joined'] ?? '') !== '') {
+		$html .= '<span>Since ' . htmlspecialchars((string) $profile['joined'], ENT_QUOTES, 'UTF-8') . '</span>';
+	}
+	$html .= '</p>';
+	$html .= '<dl class="author-badge-stats">';
+	foreach ($stats as $st) {
+		$note = $st[2] !== '' ? '<small>' . htmlspecialchars($st[2], ENT_QUOTES, 'UTF-8') . '</small>' : '';
+		$html .= '<div><dt>' . $st[0] . '</dt><dd>' . htmlspecialchars($st[1], ENT_QUOTES, 'UTF-8') . $note . '</dd></div>';
+	}
+	$html .= '</dl>';
+	$html .= '<div class="author-badge-code" aria-hidden="true"><span class="author-badge-bars">' . $bars . '</span>'
+		. '<span class="author-badge-codeno">' . $number . '</span></div>';
+	$html .= '</div></div>';
+	return $html;
 }
 
 /**

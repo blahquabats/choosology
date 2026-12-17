@@ -29,4 +29,52 @@ final class PlaySurfaceTest extends TestCase
 		$this->assertSame('guest', choosology_author_byline_html('guest', 'classic'));
 		$this->assertStringContainsString('href="#/author/Ada"', choosology_author_byline_html('Ada', 'classic'));
 	}
+
+	public function testBadgeNumberAndBarcodeAreStablePerResearcher(): void
+	{
+		$this->assertSame('CL-00042', choosology_author_badge_number(42));
+		$this->assertSame('CL-123456', choosology_author_badge_number(123456));
+		$a = choosology_author_barcode_widths('Ada');
+		$this->assertSame($a, choosology_author_barcode_widths('Ada'));
+		$this->assertNotSame($a, choosology_author_barcode_widths('Grace'));
+		$this->assertCount(68, $a);
+		foreach ($a as $w) {
+			$this->assertContains($w, array(1, 2, 3));
+		}
+	}
+
+	public function testBadgeCarriesTheProfileAndEscapesIt(): void
+	{
+		$profile = array(
+			'name' => 'Ada <b>', 'id' => 7, 'staff' => false, 'degrees' => 3, 'joined' => 'Jun 22, 2009',
+			'published_count' => 2, 'play_starts' => 40, 'rating_avg' => 4.25, 'rating_count' => 12,
+		);
+		$classic = choosology_author_badge_html($profile, '', 'classic');
+		$this->assertStringContainsString('author-badge--classic', $classic);
+		$this->assertStringContainsString('author-badge-clip', $classic);
+		$this->assertStringContainsString('Ada &lt;b&gt;', $classic);
+		$this->assertStringNotContainsString('Ada <b>', $classic);
+		$this->assertStringContainsString('ID CL-00007', $classic);
+		$this->assertStringContainsString('Since Jun 22, 2009', $classic);
+		$this->assertStringContainsString('<dt>Rating</dt><dd>4.3<small>', $classic);
+		$this->assertStringContainsString('<dt>Degrees</dt><dd>3</dd>', $classic);
+		$this->assertStringContainsString('>Researcher<', $classic);
+		$this->assertStringContainsString('No photo<br>on file', $classic);
+
+		$lite = choosology_author_badge_html(array('staff' => true, 'rating_count' => 0) + $profile, 'pic.png', 'lite');
+		$this->assertStringContainsString('author-badge--lite', $lite);
+		$this->assertStringNotContainsString('author-badge-clip', $lite);
+		$this->assertStringContainsString('>Lab staff<', $lite);
+		$this->assertStringContainsString('<dt>Rating</dt><dd>—<small>no ratings yet</small>', $lite);
+		$this->assertStringContainsString('<img src="pic.png"', $lite);
+	}
+
+	public function testBothProfilePagesUseTheBadge(): void
+	{
+		foreach (array('author.php', 'lite/author.php') as $page) {
+			$src = (string) file_get_contents(dirname(__DIR__, 2) . '/' . $page);
+			$this->assertStringContainsString('choosology_author_badge_html($profile, $picUrl,', $src, $page);
+			$this->assertStringContainsString('Field notes', $src, $page);
+		}
+	}
 }

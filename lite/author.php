@@ -27,29 +27,24 @@ $safeName = htmlspecialchars($profile['name'], ENT_QUOTES, 'UTF-8');
 
 choosology_lite_header(array('title' => $profile['name'], 'active' => 'browse'));
 ?>
-<fieldset class="lite-panel author-card">
+<fieldset class="lite-panel author-card author-card--badge">
 	<legend><?php echo $safeName; ?></legend>
-	<div class="author-head">
-		<?php if ($picUrl !== '') { ?>
-			<img class="author-icon" src="<?php echo htmlspecialchars($picUrl, ENT_QUOTES, 'UTF-8'); ?>" alt="">
-		<?php } else { ?>
-			<div class="author-icon author-icon--empty">No icon</div>
-		<?php } ?>
-		<div>
-			<?php if ($profile['joined'] !== '') { ?>
-				<p class="lite-muted">Joined <?php echo htmlspecialchars($profile['joined'], ENT_QUOTES, 'UTF-8'); ?></p>
+	<?php echo choosology_author_badge_html($profile, $picUrl, 'lite'); ?>
+	<div class="author-file">
+		<h3 class="author-section-title">Field notes</h3>
+		<div class="author-bio">
+			<?php if ($profile['about_html'] !== '') {
+				echo $profile['about_html'];
+			} else { ?>
+				<p class="lite-muted">This researcher has not written a bio.</p>
 			<?php } ?>
 		</div>
 	</div>
-	<div class="author-bio">
-		<?php if ($profile['about_html'] !== '') {
-			echo $profile['about_html'];
-		} else { ?>
-			<p class="lite-muted">This researcher has not written a bio.</p>
-		<?php } ?>
-	</div>
-	<p class="author-stats"><?php echo htmlspecialchars(choosology_author_stats_line($profile), ENT_QUOTES, 'UTF-8'); ?></p>
-	<?php echo choosology_author_experiment_cards_html($profile, 'lite'); ?>
+	<?php $cards = choosology_author_experiment_cards_html($profile, 'lite'); ?>
+	<?php if ($cards !== '') { ?>
+	<h3 class="author-section-title">Published experiments</h3>
+	<?php echo $cards; ?>
+	<?php } ?>
 </fieldset>
 <?php
 choosology_lite_footer();

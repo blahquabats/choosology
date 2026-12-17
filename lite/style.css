@@ -1084,33 +1084,161 @@ a.login-signup-link {
 	text-underline-offset: 2px;
 }
 
-.author-head {
-	display: flex;
-	align-items: center;
-	gap: 12px;
-	margin-bottom: 0.6rem;
+/* Public profile: the lab ID badge, drawn as a bevelled 3.1 card beside the file. */
+.author-card--badge {
+	display: grid;
+	grid-template-columns: 220px minmax(0, 1fr);
+	gap: 0.6rem 1rem;
+	align-items: start;
+}
+.author-card--badge > legend,
+.author-card--badge > .author-section-title,
+.author-card--badge > .author-experiments {
+	grid-column: 1 / -1;
 }
 
-.author-icon {
-	width: 72px;
-	height: 72px;
-	object-fit: cover;
-	border: 2px solid var(--lite-shadow);
+.author-badge-card {
+	position: relative;
+	padding-bottom: 0.6rem;
+	border: 2px solid;
+	border-color: var(--lite-hilite) var(--lite-darkshadow) var(--lite-darkshadow) var(--lite-hilite);
 	background: var(--lite-paper);
-	flex: 0 0 auto;
+	box-shadow: 2px 2px 0 var(--lite-ink);
+	text-align: center;
 }
-
-.author-icon--empty {
+.author-badge-slot {
+	display: block;
+	width: 36px;
+	height: 7px;
+	margin: 6px auto 5px;
+	border: 1px solid;
+	border-color: var(--lite-darkshadow) var(--lite-hilite) var(--lite-hilite) var(--lite-darkshadow);
+	background: var(--lite-face);
+}
+.author-badge-band {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: 6px;
+	padding: 3px 6px;
+	background: var(--lite-title);
+	color: var(--lite-title-text);
+	font: bold 0.7rem/1.2 var(--lite-font);
+	text-transform: uppercase;
+	letter-spacing: 0.06em;
+}
+.author-badge-role {
+	padding: 0 4px;
+	background: var(--lite-warn-bg);
+	color: var(--lite-ink);
+}
+.author-badge-photo {
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	font-size: 0.72rem;
+	width: 96px;
+	height: 112px;
+	margin: 0.6rem auto 0.4rem;
+	border: 2px solid;
+	border-color: var(--lite-darkshadow) var(--lite-hilite) var(--lite-hilite) var(--lite-darkshadow);
+	background: var(--lite-face);
+	overflow: hidden;
+}
+.author-badge-photo img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+.author-badge-photo:has(img) .author-badge-nophoto {
+	display: none;
+}
+.author-badge-nophoto {
+	font-size: 0.68rem;
 	text-transform: uppercase;
 	color: var(--lite-muted);
 }
+.author-badge-name {
+	margin: 0 6px;
+	font: bold 1rem/1.2 var(--lite-mono);
+	text-transform: uppercase;
+	overflow-wrap: anywhere;
+}
+.author-badge-meta {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 0 0.6rem;
+	margin: 0.2rem 6px 0.5rem;
+	font: 0.72rem/1.4 var(--lite-mono);
+	color: var(--lite-muted);
+}
+.author-badge-stats {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 4px;
+	margin: 0 8px 0.5rem;
+}
+.author-badge-stats > div {
+	padding: 2px;
+	border: 1px solid;
+	border-color: var(--lite-darkshadow) var(--lite-hilite) var(--lite-hilite) var(--lite-darkshadow);
+	background: var(--lite-face);
+}
+.author-badge-stats dt {
+	font-size: 0.62rem;
+	text-transform: uppercase;
+	color: var(--lite-muted);
+}
+.author-badge-stats dd {
+	margin: 0;
+	font: bold 0.95rem/1.2 var(--lite-mono);
+	color: var(--lite-navy);
+}
+.author-badge-stats dd small {
+	display: block;
+	font: 0.6rem/1.2 var(--lite-font);
+	color: var(--lite-muted);
+}
+.author-badge-code {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 1px;
+}
+.author-badge-bars {
+	display: flex;
+	height: 20px;
+}
+.author-badge-bars .bar { background: var(--lite-ink); }
+.author-badge-bars .w1 { width: 1px; }
+.author-badge-bars .w2 { width: 2px; }
+.author-badge-bars .w3 { width: 3px; }
+.author-badge-codeno {
+	font: 0.6rem/1 var(--lite-mono);
+	letter-spacing: 0.25em;
+}
 
-.author-stats {
-	font-weight: bold;
+.author-section-title {
+	margin: 0.2rem 0 0.4rem;
+	padding-bottom: 2px;
+	border-bottom: 1px solid var(--lite-shadow);
+	font-size: 0.8rem;
+	text-transform: uppercase;
+	letter-spacing: 0.06em;
+	color: var(--lite-navy);
+}
+.author-file {
+	min-width: 0;
+}
+
+@media (max-width: 560px) {
+	.author-card--badge {
+		grid-template-columns: minmax(0, 1fr);
+	}
+	.author-badge {
+		width: 220px;
+		margin: 0 auto;
+	}
 }
 
 .author-experiments.featuredslides {

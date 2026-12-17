@@ -20,28 +20,26 @@ if ($profile['pic_id'] > 0 && function_exists('getPicUrl')) {
 $safeName = htmlspecialchars($profile['name'], ENT_QUOTES, 'UTF-8');
 ?>
 <div class="author-page">
-	<article class="home-copy-card author-card">
-		<div class="author-head">
-			<?php if ($picUrl !== '') { ?>
-				<img class="author-icon" src="<?php echo htmlspecialchars($picUrl, ENT_QUOTES, 'UTF-8'); ?>" alt="">
-			<?php } else { ?>
-				<div class="author-icon author-icon--empty" aria-hidden="true">No icon</div>
+	<article class="home-copy-card author-card author-card--badge">
+		<?php echo choosology_author_badge_html($profile, $picUrl, 'classic'); ?>
+		<div class="author-file">
+			<section class="author-notes" aria-labelledby="author-notes-heading">
+				<h3 id="author-notes-heading" class="author-section-title">Field notes</h3>
+				<div class="author-bio">
+					<?php if ($profile['about_html'] !== '') {
+						echo $profile['about_html'];
+					} else { ?>
+						<p class="author-bio-empty">This researcher has not written a bio.</p>
+					<?php } ?>
+				</div>
+			</section>
+			<?php $cards = choosology_author_experiment_cards_html($profile, 'classic'); ?>
+			<?php if ($cards !== '') { ?>
+			<section class="author-published" aria-labelledby="author-published-heading">
+				<h3 id="author-published-heading" class="author-section-title">Published experiments</h3>
+				<?php echo $cards; ?>
+			</section>
 			<?php } ?>
-			<div>
-				<h2 class="home-copy-heading author-name"><?php echo $safeName; ?></h2>
-				<?php if ($profile['joined'] !== '') { ?>
-					<p class="author-joined">Joined <?php echo htmlspecialchars($profile['joined'], ENT_QUOTES, 'UTF-8'); ?></p>
-				<?php } ?>
-			</div>
 		</div>
-		<div class="author-bio">
-			<?php if ($profile['about_html'] !== '') {
-				echo $profile['about_html'];
-			} else { ?>
-				<p>This researcher has not written a bio.</p>
-			<?php } ?>
-		</div>
-		<p class="author-stats"><?php echo htmlspecialchars(choosology_author_stats_line($profile), ENT_QUOTES, 'UTF-8'); ?></p>
-		<?php echo choosology_author_experiment_cards_html($profile, 'classic'); ?>
 	</article>
 </div>
