@@ -1556,3 +1556,18 @@ a.login-signup-link {
 	color: #404040;
 	font-style: italic;
 }
+
+/* "Degree granted": new Degrees and granted office items, shown once. */
+.lite-awards {
+	border-color: var(--lite-accent);
+}
+.lite-awards legend {
+	color: var(--lite-accent);
+}
+.lite-awards ul {
+	margin: 0;
+	padding-left: 1.2rem;
+}
+.lite-awards li {
+	margin: 0.2rem 0;
+}

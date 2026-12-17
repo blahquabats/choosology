@@ -28,6 +28,7 @@ if (!choosology_restricted_is_admin()) {
 		<button type="button" class="restricted-nav-btn" data-restricted-view="news">News Desk</button>
 		<button type="button" class="restricted-nav-btn" data-restricted-view="degrees">Degrees</button>
 		<button type="button" class="restricted-nav-btn" data-restricted-view="scrip">Award DataScrip</button>
+		<button type="button" class="restricted-nav-btn" data-restricted-view="office">Office Shop</button>
 		<button type="button" class="restricted-nav-btn" data-restricted-view="comments">Comment Review <span id="restricted_comment_badge"></span></button>
 		<button type="button" class="restricted-nav-btn" data-restricted-view="adventures">Adventure Review <span id="restricted_adventure_badge"></span></button>
 	</nav>
@@ -300,11 +301,58 @@ if (!choosology_restricted_is_admin()) {
 		</div>
 		<div id="restricted_adventures" class="restricted-comments"></div>
 	</section>
+
+	<section class="restricted-view" data-restricted-panel="office" aria-labelledby="restricted_office_heading" hidden>
+		<div class="restricted-section-head">
+			<div>
+				<p class="restricted-kicker">My Office</p>
+				<h3 id="restricted_office_heading">Office Shop</h3>
+			</div>
+		</div>
+		<p class="restricted-note">Add or edit décor and trinkets. <strong>Cost</strong>: anyone can buy the item with DataScrip. <strong>Requirement</strong>: members receive it automatically once they reach it. With both, buying skips the requirement. With neither, every member receives it as a gift. Items granted automatically are announced in the &ldquo;Degree granted&rdquo; toast.</p>
+		<form class="restricted-card restricted-form office-admin" id="office_admin_form" onsubmit="return false;">
+			<div class="restricted-card-head">
+				<h4 id="office_admin_mode">New item</h4>
+				<div class="restricted-card-picker">
+					<select id="office_admin_select" aria-label="Shop item"></select>
+					<button type="button" class="restricted-btn" id="office_admin_new">New</button>
+				</div>
+			</div>
+			<div class="office-admin-grid">
+				<div class="restricted-fields">
+					<label>Slot <select id="office_admin_slot"></select></label>
+					<label>Name <input id="office_admin_label" maxlength="60"></label>
+					<label>Description <textarea id="office_admin_blurb" rows="2" maxlength="200"></textarea></label>
+					<label>Cost in DataScrip (0 = not for sale) <input type="number" id="office_admin_price" min="0" max="100000" step="1" value="0"></label>
+					<div class="office-admin-req">
+						<label>Requirement <select id="office_admin_req_type"></select></label>
+						<label>Count <input type="number" id="office_admin_req_count" min="1" max="100000" step="1" value="1"></label>
+					</div>
+					<label class="office-admin-check"><input type="checkbox" id="office_admin_active" checked> Offered (unticked items leave the shop; members who own them keep them)</label>
+					<p class="office-admin-summary" id="office_admin_summary"></p>
+				</div>
+				<div class="office-admin-image">
+					<p class="office-admin-image-label">Image <span id="office_admin_dims"></span></p>
+					<div class="office-admin-preview" id="office_admin_preview"></div>
+					<label class="restricted-btn office-admin-file">Choose PNG&hellip;<input type="file" id="office_admin_file" accept="image/png"></label>
+					<p class="office-admin-imgcheck" id="office_admin_imgcheck" aria-live="polite"></p>
+					<p class="restricted-note" id="office_admin_meta"></p>
+				</div>
+			</div>
+			<div class="restricted-actions">
+				<button type="button" class="restricted-btn restricted-btn--primary" id="office_admin_save">Add item</button>
+				<span class="office-admin-status" id="office_admin_status" aria-live="polite"></span>
+			</div>
+		</form>
+	</section>
 </div>
 <script>
 (function () {
 	if (window.ChoosologyRestricted && typeof ChoosologyRestricted.init === "function") {
 		ChoosologyRestricted.init(document.getElementById("restricted_center"));
+	}
+	if (window.ChoosologyOfficeAdmin && typeof ChoosologyOfficeAdmin.init === "function") {
+		ChoosologyOfficeAdmin.init(document.getElementById("restricted_center"));
 	}
 })();
 </script>

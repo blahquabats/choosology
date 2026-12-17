@@ -172,9 +172,45 @@ function choosology_office_ensure_schema(mysqli $db): void
 				KEY office_trinket_slots_item (item_key)
 			) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4'
 		);
+		choosology_office_ensure_catalog_columns($db);
 		choosology_office_seed_catalog($db);
 	} catch (Throwable $e) {
 		$done = false;
+	}
+}
+
+/**
+ * Columns added for the Admin Office Shop editor: a requirement that grants the item,
+ * a stored thumbnail, whether it is offered, and whether an admin has edited it (the
+ * built-in seed then leaves the row alone).
+ */
+function choosology_office_ensure_catalog_columns(mysqli $db): void
+{
+	$have = array();
+	$r = mysqli_query($db, 'SHOW COLUMNS FROM office_catalog');
+	if ($r) {
+		while ($row = mysqli_fetch_assoc($r)) {
+			$have[(string) $row['Field']] = true;
+		}
+	}
+	$adds = array();
+	if (empty($have['req_type'])) {
+		$adds[] = "ADD COLUMN req_type VARCHAR(32) NOT NULL DEFAULT ''";
+	}
+	if (empty($have['req_count'])) {
+		$adds[] = 'ADD COLUMN req_count INT NOT NULL DEFAULT 0';
+	}
+	if (empty($have['thumb_path'])) {
+		$adds[] = "ADD COLUMN thumb_path VARCHAR(255) NOT NULL DEFAULT ''";
+	}
+	if (empty($have['active'])) {
+		$adds[] = 'ADD COLUMN active TINYINT(1) NOT NULL DEFAULT 1';
+	}
+	if (empty($have['admin_edited'])) {
+		$adds[] = 'ADD COLUMN admin_edited TINYINT(1) NOT NULL DEFAULT 0';
+	}
+	if ($adds) {
+		mysqli_query($db, 'ALTER TABLE office_catalog ' . implode(', ', $adds));
 	}
 }
 
@@ -195,14 +231,14 @@ function choosology_office_seed_catalog(mysqli $db): void
 			"INSERT INTO office_catalog (item_key, kind, slot, label, blurb, price, asset_path, sort, unlock_rule)
 			 VALUES ('$k', '$kind', $slot, '$label', '$blurb', $price, '$asset', $sort, '$rule')
 			 ON DUPLICATE KEY UPDATE
-				kind = VALUES(kind),
-				slot = VALUES(slot),
-				label = VALUES(label),
-				blurb = VALUES(blurb),
-				price = VALUES(price),
-				asset_path = VALUES(asset_path),
-				sort = VALUES(sort),
-				unlock_rule = VALUES(unlock_rule)"
+				kind = IF(admin_edited = 1, kind, VALUES(kind)),
+				slot = IF(admin_edited = 1, slot, VALUES(slot)),
+				label = IF(admin_edited = 1, label, VALUES(label)),
+				blurb = IF(admin_edited = 1, blurb, VALUES(blurb)),
+				price = IF(admin_edited = 1, price, VALUES(price)),
+				asset_path = IF(admin_edited = 1, asset_path, VALUES(asset_path)),
+				sort = IF(admin_edited = 1, sort, VALUES(sort)),
+				unlock_rule = IF(admin_edited = 1, unlock_rule, VALUES(unlock_rule))"
 		);
 	}
 }
@@ -214,7 +250,7 @@ function choosology_office_catalog_map(mysqli $db): array
 {
 	choosology_office_ensure_schema($db);
 	$map = array();
-	$r = mysqli_query($db, 'SELECT item_key, kind, slot, label, blurb, price, asset_path, sort, unlock_rule FROM office_catalog ORDER BY sort ASC, item_key ASC');
+	$r = mysqli_query($db, 'SELECT item_key, kind, slot, label, blurb, price, asset_path, sort, unlock_rule, req_type, req_count, thumb_path, active, admin_edited FROM office_catalog ORDER BY sort ASC, item_key ASC');
 	if ($r) {
 		while ($row = mysqli_fetch_assoc($r)) {
 			$key = (string) ($row['item_key'] ?? '');
@@ -231,6 +267,11 @@ function choosology_office_catalog_map(mysqli $db): array
 				'asset_path' => (string) ($row['asset_path'] ?? ''),
 				'sort' => (int) ($row['sort'] ?? 0),
 				'unlock_rule' => (string) ($row['unlock_rule'] ?? ''),
+				'req_type' => (string) ($row['req_type'] ?? ''),
+				'req_count' => (int) ($row['req_count'] ?? 0),
+				'thumb_path' => (string) ($row['thumb_path'] ?? ''),
+				'active' => (int) ($row['active'] ?? 1) === 1,
+				'admin_edited' => (int) ($row['admin_edited'] ?? 0) === 1,
 			);
 		}
 	}
@@ -248,6 +289,9 @@ function choosology_office_catalog_map(mysqli $db): array
  */
 function choosology_office_thumb_path(array $item): string
 {
+	if (($item['thumb_path'] ?? '') !== '') {
+		return (string) $item['thumb_path'];
+	}
 	if (($item['kind'] ?? '') === 'decor') {
 		return 'images/office/thumbs/' . $item['item_key'] . '.png';
 	}
@@ -515,8 +559,13 @@ function choosology_office_state(mysqli $db, string $uname): array
 	choosology_office_ensure_schema($db);
 	choosology_office_ensure_starter($db, $uname);
 	choosology_office_sync_milestone_trinkets($db, $uname);
+	if (!function_exists('choosology_office_sync_requirement_items')) {
+		require_once __DIR__ . '/office-admin-helpers.php';
+	}
+	choosology_office_sync_requirement_items($db, $uname);
 
 	$catalog = choosology_office_catalog_map($db);
+	$metrics = choosology_office_requirement_metrics($db, $uname, choosology_office_requirement_types_in_use($catalog));
 	$owned = array_fill_keys(choosology_office_owned_keys($db, $uname), true);
 	$loadout = choosology_office_loadout($db, $uname);
 	$pedestals = choosology_office_trinket_placement($db, $uname);
@@ -536,8 +585,12 @@ function choosology_office_state(mysqli $db, string $uname): array
 			'asset_url' => choosology_office_asset_url($item['asset_path']),
 			'thumb_url' => choosology_office_asset_url(choosology_office_thumb_path($item)),
 			'unlock_rule' => $item['unlock_rule'],
+			'active' => !empty($item['active']),
+			'in_shop' => choosology_office_item_in_shop($item),
+			'req_label' => choosology_office_requirement_label($item),
+			'req_progress' => ($item['req_type'] ?? '') !== '' ? (int) ($metrics[$item['req_type']] ?? 0) : null,
 			'owned' => $isOwned,
-			'buyable' => !$isOwned && $item['kind'] === 'decor' && $item['unlock_rule'] === 'shop' && (int) $item['price'] > 0,
+			'buyable' => !$isOwned && choosology_office_item_buyable($item),
 		);
 	}
 
@@ -603,7 +656,10 @@ function choosology_office_buy(mysqli $db, string $uname, string $itemKey): arra
 		return array('ok' => false, 'error' => 'Unknown item.');
 	}
 	$item = $catalog[$itemKey];
-	if (($item['kind'] ?? '') !== 'decor' || ($item['unlock_rule'] ?? '') !== 'shop') {
+	if (!function_exists('choosology_office_item_buyable')) {
+		require_once __DIR__ . '/office-admin-helpers.php';
+	}
+	if (!choosology_office_item_buyable($item)) {
 		return array('ok' => false, 'error' => 'Item is not for sale.');
 	}
 	$price = (int) ($item['price'] ?? 0);

@@ -211,7 +211,7 @@
     }
     var items = (state.catalog || []).filter(function (c) {
       if (mode === "shop") {
-        return c.kind === "decor" && c.unlock_rule === "shop";
+        return !!c.in_shop;
       }
       return !!c.owned;
     });
@@ -248,9 +248,24 @@
           $("<div>").text(item.slot || "").html() +
           "</span>";
       }
+      /* Requirement: free once reached (buying, when priced, skips it). */
+      if (mode === "shop" && !owned && item.req_label) {
+        html +=
+          '<span class="ms-room-tile-req">' +
+          (item.buyable ? "Or free at " : "Unlocks at ") +
+          $("<div>").text(item.req_label).html() +
+          " (you: " + (item.req_progress || 0) + ")</span>";
+      }
       html += "</div><div class='ms-room-tile-actions'>";
-      if (mode === "shop") {
-        if (owned) {
+      if (mode === "shop" && owned && item.kind === "trinket") {
+        html +=
+          '<button type="button" class="ms-room-btn" data-display-key="' +
+          String(item.item_key).replace(/"/g, "&quot;") +
+          '">Display in office</button>';
+      } else if (mode === "shop") {
+        if (!owned && !item.buyable) {
+          html += '<span class="ms-room-tile-locked">Locked</span>';
+        } else if (owned) {
           html +=
             '<button type="button" class="ms-room-btn" data-equip-key="' +
             String(item.item_key).replace(/"/g, "&quot;") +

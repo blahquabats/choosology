@@ -1,0 +1,673 @@
+<?php
+/**
+ * My Office shop items an admin can add and edit (Admin → Office Shop), the
+ * requirements that grant items automatically, and the "Degree granted" toast
+ * that announces new Degrees and granted items.
+ *
+ * Rules for an item:
+ *   price > 0           anyone can buy it with DataScrip
+ *   requirement         it is granted automatically once the member reaches it
+ *   both                buying skips the requirement; reaching it grants it free
+ *   neither (admin)     a gift: every member receives it
+ */
+
+require_once __DIR__ . '/office-helpers.php';
+
+/** Item kinds the shop can sell. */
+const CHOOSOLOGY_OFFICE_SHOP_KINDS = array('decor', 'trinket');
+
+/** Largest image an admin may upload, in bytes. */
+const CHOOSOLOGY_OFFICE_UPLOAD_MAX = 1500000;
+
+/**
+ * Requirement types: key => [singular phrase, plural phrase].
+ *
+ * @return array<string, array{0:string,1:string}>
+ */
+function choosology_office_requirement_types(): array
+{
+	return array(
+		'published' => array('published experiment', 'published experiments'),
+		'plays' => array('play of your experiments', 'plays of your experiments'),
+		'ratings_received' => array('rating on your experiments', 'ratings on your experiments'),
+		'ratings_given' => array('rating given', 'ratings given'),
+		'login_days' => array('day signed in', 'days signed in'),
+		'endings' => array('ending found', 'endings found'),
+		'degrees' => array('Degree earned', 'Degrees earned'),
+	);
+}
+
+/** "5 published experiments", or '' when the item has no requirement. */
+function choosology_office_requirement_label(array $item): string
+{
+	$type = (string) ($item['req_type'] ?? '');
+	$count = (int) ($item['req_count'] ?? 0);
+	$types = choosology_office_requirement_types();
+	if ($type === '' || $count < 1 || !isset($types[$type])) {
+		return '';
+	}
+	return $count . ' ' . $types[$type][$count === 1 ? 0 : 1];
+}
+
+/** @return list<string> requirement types used by active items */
+function choosology_office_requirement_types_in_use(array $catalog): array
+{
+	$types = array();
+	foreach ($catalog as $item) {
+		if (!empty($item['active']) && choosology_office_requirement_label($item) !== '') {
+			$types[(string) $item['req_type']] = true;
+		}
+	}
+	return array_keys($types);
+}
+
+function choosology_office_item_buyable(array $item): bool
+{
+	return !empty($item['active'] ?? true)
+		&& in_array((string) ($item['kind'] ?? ''), CHOOSOLOGY_OFFICE_SHOP_KINDS, true)
+		&& (string) ($item['unlock_rule'] ?? '') !== 'starter'
+		&& (int) ($item['price'] ?? 0) > 0;
+}
+
+/** Listed in the shop: for sale, or reachable through a requirement. */
+function choosology_office_item_in_shop(array $item): bool
+{
+	return !empty($item['active'] ?? true)
+		&& in_array((string) ($item['kind'] ?? ''), CHOOSOLOGY_OFFICE_SHOP_KINDS, true)
+		&& (string) ($item['unlock_rule'] ?? '') !== 'starter'
+		&& ((int) ($item['price'] ?? 0) > 0 || choosology_office_requirement_label($item) !== '');
+}
+
+/** Every member receives an active admin item that has neither a price nor a requirement. */
+function choosology_office_item_is_gift(array $item): bool
+{
+	return !empty($item['active'] ?? true)
+		&& (string) ($item['unlock_rule'] ?? '') === 'admin'
+		&& (int) ($item['price'] ?? 0) <= 0
+		&& choosology_office_requirement_label($item) === '';
+}
+
+/**
+ * The member's current count for each requested requirement type.
+ *
+ * @param list<string> $types
+ * @return array<string,int>
+ */
+function choosology_office_requirement_metrics(mysqli $db, string $uname, array $types): array
+{
+	$out = array();
+	$uname = trim($uname);
+	if ($uname === '' || $types === array()) {
+		return $out;
+	}
+	$esc = mysqli_real_escape_string($db, $uname);
+	$count = static function (string $sql) use ($db): int {
+		$r = @mysqli_query($db, $sql);
+		$row = $r ? mysqli_fetch_row($r) : null;
+		return $row ? (int) $row[0] : 0;
+	};
+	$discovery = null;
+	if (array_intersect($types, array('published', 'plays', 'ratings_received'))) {
+		if (!function_exists('choosology_adventure_discovery_sql')) {
+			require_once __DIR__ . '/adventure-review-helpers.php';
+		}
+		$discovery = choosology_adventure_discovery_sql('a', false);
+	}
+	foreach (array_unique($types) as $type) {
+		switch ($type) {
+			case 'published':
+				$out[$type] = $count("SELECT COUNT(*) FROM advs a WHERE a.user = '$esc' AND $discovery");
+				break;
+			case 'plays':
+				$out[$type] = $count("SELECT COALESCE(SUM(a.play_starts), 0) FROM advs a WHERE a.user = '$esc' AND $discovery");
+				break;
+			case 'ratings_received':
+				$out[$type] = $count("SELECT COUNT(*) FROM ratings r INNER JOIN advs a ON a.id = r.adv
+					WHERE a.user = '$esc' AND r.who <> a.user AND $discovery");
+				break;
+			case 'ratings_given':
+				$out[$type] = $count("SELECT COUNT(*) FROM ratings r INNER JOIN advs a ON a.id = r.adv
+					WHERE r.who = '$esc' AND a.user <> '$esc'");
+				break;
+			case 'login_days':
+				if (!function_exists('choosology_datascrip_ensure_schema')) {
+					require_once __DIR__ . '/datascrip-helpers.php';
+				}
+				choosology_datascrip_ensure_schema($db);
+				$out[$type] = $count("SELECT COUNT(*) FROM datascrip_ledger WHERE uname = '$esc' AND reason_key = 'daily_login'");
+				break;
+			case 'endings':
+				if (!function_exists('choosology_ensure_ending_finds_table')) {
+					require_once __DIR__ . '/ending-helpers.php';
+				}
+				choosology_ensure_ending_finds_table($db);
+				$out[$type] = $count("SELECT COUNT(*) FROM ending_finds WHERE uname = '$esc'");
+				break;
+			case 'degrees':
+				if (!function_exists('choosology_clipboard_ensure_schema')) {
+					require_once __DIR__ . '/clipboard-helpers.php';
+				}
+				choosology_clipboard_ensure_schema($db);
+				$out[$type] = $count("SELECT COUNT(*) FROM user_achievements WHERE uname = '$esc'");
+				break;
+		}
+	}
+	return $out;
+}
+
+/**
+ * Grant every active item whose requirement the member has reached, and every gift.
+ *
+ * @return list<string> item keys granted now
+ */
+function choosology_office_sync_requirement_items(mysqli $db, string $uname): array
+{
+	$uname = trim($uname);
+	if ($uname === '') {
+		return array();
+	}
+	$catalog = choosology_office_catalog_map($db);
+	$owned = array_fill_keys(choosology_office_owned_keys($db, $uname), true);
+	$pending = array();
+	foreach ($catalog as $key => $item) {
+		if (isset($owned[$key]) || empty($item['active'])) {
+			continue;
+		}
+		if (choosology_office_requirement_label($item) !== '' || choosology_office_item_is_gift($item)) {
+			$pending[$key] = $item;
+		}
+	}
+	if ($pending === array()) {
+		return array();
+	}
+	$metrics = choosology_office_requirement_metrics($db, $uname, choosology_office_requirement_types_in_use($pending));
+	$granted = array();
+	foreach ($pending as $key => $item) {
+		if (choosology_office_item_is_gift($item)) {
+			$source = 'gift';
+		} elseif ((int) ($metrics[$item['req_type']] ?? 0) >= (int) $item['req_count']) {
+			$source = 'requirement';
+		} else {
+			continue;
+		}
+		if (choosology_office_grant_item($db, $uname, $key, $source)) {
+			$granted[] = $key;
+		}
+	}
+	return $granted;
+}
+
+/* ------------------------------------------------------------------ admin editing */
+
+/**
+ * Slots an admin can add to, with the exact image size each needs.
+ *
+ * @return array<string, array{label:string,width:int,height:int,kind:string}>
+ */
+function choosology_office_admin_slots(): array
+{
+	$labels = array(
+		'window' => 'Window view', 'wallpaper' => 'Wallpaper', 'flooring' => 'Flooring',
+		'bookshelf' => 'Bookshelf', 'corner' => 'Corner', 'desk' => 'Desk',
+		'computer' => 'Computer', 'lighting' => 'Lighting',
+	);
+	$out = array();
+	foreach (choosology_office_decor_slots() as $slot) {
+		$out[$slot] = array('label' => $labels[$slot] ?? ucfirst($slot), 'width' => 320, 'height' => 200, 'kind' => 'decor');
+	}
+	$out['trinket'] = array('label' => 'Trophy Room trinket', 'width' => 32, 'height' => 32, 'kind' => 'trinket');
+	return $out;
+}
+
+/** The admin-facing slot of an item: its décor slot, or "trinket". */
+function choosology_office_item_admin_slot(array $item): string
+{
+	return ($item['kind'] ?? '') === 'trinket' ? 'trinket' : (string) ($item['slot'] ?? '');
+}
+
+/**
+ * Check an uploaded image: a PNG of exactly the slot's size.
+ *
+ * @return array{ok:bool,error?:string,width?:int,height?:int}
+ */
+function choosology_office_image_check(string $bytes, string $slot): array
+{
+	$slots = choosology_office_admin_slots();
+	if (!isset($slots[$slot])) {
+		return array('ok' => false, 'error' => 'Choose a slot first.');
+	}
+	if ($bytes === '' || strlen($bytes) > CHOOSOLOGY_OFFICE_UPLOAD_MAX) {
+		return array('ok' => false, 'error' => 'The image must be a PNG under 1.5 MB.');
+	}
+	$info = @getimagesizefromstring($bytes);
+	if (!is_array($info) || (int) ($info[2] ?? 0) !== IMAGETYPE_PNG) {
+		return array('ok' => false, 'error' => 'The image must be a PNG file.');
+	}
+	$w = (int) $info[0];
+	$h = (int) $info[1];
+	$want = $slots[$slot];
+	if ($w !== $want['width'] || $h !== $want['height']) {
+		return array(
+			'ok' => false,
+			'error' => 'The image is ' . $w . '×' . $h . ' px; ' . $want['label'] . ' needs exactly ' . $want['width'] . '×' . $want['height'] . ' px.',
+			'width' => $w,
+			'height' => $h,
+		);
+	}
+	return array('ok' => true, 'width' => $w, 'height' => $h);
+}
+
+/** Decode a "data:image/png;base64,..." string (or bare base64). '' when it isn't one. */
+function choosology_office_decode_image_data(string $data): string
+{
+	$data = trim($data);
+	if ($data === '') {
+		return '';
+	}
+	if (strpos($data, ',') !== false && stripos($data, 'data:') === 0) {
+		$data = substr($data, strpos($data, ',') + 1);
+	}
+	$bytes = base64_decode($data, true);
+	return is_string($bytes) ? $bytes : '';
+}
+
+/** A free item key: "<slot>__<slug of the name>", numbered if taken. */
+function choosology_office_new_item_key(string $slot, string $label, array $catalog): string
+{
+	$slug = strtolower(trim(preg_replace('/[^a-z0-9]+/i', '_', $label) ?? '', '_'));
+	$slug = substr($slug !== '' ? $slug : 'item', 0, 40);
+	$base = $slot . '__' . $slug;
+	$key = $base;
+	for ($n = 2; isset($catalog[$key]); $n++) {
+		$key = $base . '_' . $n;
+	}
+	return $key;
+}
+
+/**
+ * Validate an item posted by the editor. A missing image is fine when editing.
+ *
+ * @return array{ok:bool,error?:string,item?:array}
+ */
+function choosology_office_admin_validate(array $in, ?array $existing): array
+{
+	$slots = choosology_office_admin_slots();
+	$slot = $existing !== null ? choosology_office_item_admin_slot($existing) : trim((string) ($in['slot'] ?? ''));
+	if (!isset($slots[$slot])) {
+		return array('ok' => false, 'error' => 'Choose a slot.');
+	}
+	$label = trim(preg_replace('/\s+/', ' ', (string) ($in['label'] ?? '')) ?? '');
+	if ($label === '' || mb_strlen($label) > 60) {
+		return array('ok' => false, 'error' => 'Give the item a name (up to 60 characters).');
+	}
+	$blurb = trim(preg_replace('/\s+/', ' ', (string) ($in['blurb'] ?? '')) ?? '');
+	if (mb_strlen($blurb) > 200) {
+		return array('ok' => false, 'error' => 'Keep the description under 200 characters.');
+	}
+	$price = (int) ($in['price'] ?? 0);
+	if ($price < 0 || $price > 100000) {
+		return array('ok' => false, 'error' => 'Cost must be between 0 and 100000 DataScrip.');
+	}
+	$reqType = trim((string) ($in['req_type'] ?? ''));
+	$reqCount = (int) ($in['req_count'] ?? 0);
+	if ($reqType === '') {
+		$reqCount = 0;
+	} elseif (!isset(choosology_office_requirement_types()[$reqType])) {
+		return array('ok' => false, 'error' => 'Unknown requirement.');
+	} elseif ($reqCount < 1 || $reqCount > 100000) {
+		return array('ok' => false, 'error' => 'A requirement needs a count of at least 1.');
+	}
+	return array('ok' => true, 'item' => array(
+		'slot' => $slot,
+		'kind' => $slots[$slot]['kind'],
+		'label' => $label,
+		'blurb' => $blurb,
+		'price' => $price,
+		'req_type' => $reqType,
+		'req_count' => $reqCount,
+		'active' => !empty($in['active']),
+	));
+}
+
+/** Where admin uploads live: outside the code, so deploys never touch them. */
+function choosology_office_upload_dir(): string
+{
+	if (!function_exists('choosology_pics_root')) {
+		require_once dirname(__DIR__) . '/paths-config.php';
+	}
+	return choosology_pics_root() . DIRECTORY_SEPARATOR . 'office';
+}
+
+/** Path stored in office_catalog for an uploaded file (served by ajax/officeart.php). */
+function choosology_office_upload_asset_path(string $file, string $version): string
+{
+	return 'ajax/officeart.php?f=' . rawurlencode($file) . '&v=' . rawurlencode($version);
+}
+
+/** Local file behind an asset path, for building thumbnails. */
+function choosology_office_asset_file(string $assetPath): string
+{
+	if (preg_match('/^ajax\/officeart\.php\?f=([a-z0-9_]+(?:\.thumb)?\.png)/', $assetPath, $m)) {
+		return choosology_office_upload_dir() . DIRECTORY_SEPARATOR . rawurldecode($m[1]);
+	}
+	return dirname(__DIR__) . '/' . ltrim($assetPath, '/');
+}
+
+/** Shop crop for each décor slot (x, y, w, h), matching tools/office-art.py. */
+function choosology_office_thumb_crop(string $slot): ?array
+{
+	$crops = array(
+		'window' => array(112, 12, 96, 72), 'wallpaper' => array(0, 0, 160, 120),
+		'flooring' => array(100, 110, 120, 90), 'bookshelf' => array(0, 30, 90, 120),
+		'corner' => array(210, 100, 80, 60), 'desk' => array(90, 70, 140, 105),
+		'computer' => array(104, 62, 68, 51), 'lighting' => array(60, 0, 200, 150),
+	);
+	return $crops[$slot] ?? null;
+}
+
+/**
+ * Shop thumbnail for a décor item: the starter room with the new piece in place,
+ * cropped to its slot (GD). False when GD is missing or a layer can't be read.
+ */
+function choosology_office_render_thumb(mysqli $db, string $slot, string $itemFile, string $dest): bool
+{
+	$crop = choosology_office_thumb_crop($slot);
+	if ($crop === null || !function_exists('imagecreatefrompng')) {
+		return false;
+	}
+	$starter = array();
+	foreach (choosology_office_catalog_map($db) as $item) {
+		if (($item['unlock_rule'] ?? '') === 'starter' && !empty($item['slot'])) {
+			$starter[(string) $item['slot']] = choosology_office_asset_file((string) $item['asset_path']);
+		}
+	}
+	$root = dirname(__DIR__) . '/images/office/';
+	$order = $slot === 'flooring'
+		? array('window', 'wallpaper', 'flooring')
+		: array('window', 'wallpaper', 'flooring', '@' . $root . 'room__fixtures.png', 'bookshelf', 'corner', 'desk', 'computer', '@' . $root . 'room__desk_props.png', 'lighting');
+	$canvas = imagecreatetruecolor(320, 200);
+	imagefill($canvas, 0, 0, imagecolorallocate($canvas, 60, 60, 60));
+	imagealphablending($canvas, true);
+	foreach ($order as $layer) {
+		$file = $layer[0] === '@' ? substr($layer, 1) : ($layer === $slot ? $itemFile : ($starter[$layer] ?? ''));
+		if ($file === '' || !is_file($file)) {
+			continue;
+		}
+		$im = @imagecreatefrompng($file);
+		if ($im) {
+			imagecopy($canvas, $im, 0, 0, 0, 0, 320, 200);
+			imagedestroy($im);
+		}
+	}
+	$thumb = imagecrop($canvas, array('x' => $crop[0], 'y' => $crop[1], 'width' => $crop[2], 'height' => $crop[3]));
+	imagedestroy($canvas);
+	if (!$thumb) {
+		return false;
+	}
+	$ok = imagepng($thumb, $dest);
+	imagedestroy($thumb);
+	return $ok;
+}
+
+/**
+ * Create or update a shop item. $imageBytes is required for a new item.
+ *
+ * @return array{ok:bool,error?:string,item_key?:string}
+ */
+function choosology_office_admin_save(mysqli $db, array $in, string $imageBytes): array
+{
+	choosology_office_ensure_schema($db);
+	$catalog = choosology_office_catalog_map($db);
+	$key = trim((string) ($in['item_key'] ?? ''));
+	$existing = $key !== '' ? ($catalog[$key] ?? null) : null;
+	if ($key !== '' && $existing === null) {
+		return array('ok' => false, 'error' => 'That item no longer exists.');
+	}
+	$check = choosology_office_admin_validate($in, $existing);
+	if (!$check['ok']) {
+		return $check;
+	}
+	$item = $check['item'];
+	if ($existing === null && $imageBytes === '') {
+		return array('ok' => false, 'error' => 'A new item needs an image.');
+	}
+	if ($existing === null) {
+		$key = choosology_office_new_item_key($item['slot'], $item['label'], $catalog);
+	}
+
+	$assetPath = $existing['asset_path'] ?? '';
+	$thumbPath = $existing['thumb_path'] ?? '';
+	if ($imageBytes !== '') {
+		$img = choosology_office_image_check($imageBytes, $item['slot']);
+		if (!$img['ok']) {
+			return $img;
+		}
+		$dir = choosology_office_upload_dir();
+		if (!is_dir($dir) && !@mkdir($dir, 0755, true) && !is_dir($dir)) {
+			return array('ok' => false, 'error' => 'Could not create the upload folder.');
+		}
+		$file = $key . '.png';
+		if (@file_put_contents($dir . DIRECTORY_SEPARATOR . $file, $imageBytes) === false) {
+			return array('ok' => false, 'error' => 'Could not save the image.');
+		}
+		$version = substr(md5($imageBytes), 0, 10);
+		$assetPath = choosology_office_upload_asset_path($file, $version);
+		$thumbPath = '';
+		if ($item['kind'] === 'decor') {
+			$thumbFile = $key . '.thumb.png';
+			$thumbPath = choosology_office_render_thumb($db, $item['slot'], $dir . DIRECTORY_SEPARATOR . $file, $dir . DIRECTORY_SEPARATOR . $thumbFile)
+				? choosology_office_upload_asset_path($thumbFile, $version)
+				: $assetPath;
+		}
+	}
+
+	$rule = $existing['unlock_rule'] ?? 'admin';
+	if ($rule === 'shop') {
+		$rule = 'admin';
+	}
+	$sort = $existing['sort'] ?? 0;
+	if ($existing === null) {
+		$r = mysqli_query($db, 'SELECT COALESCE(MAX(sort), 0) + 1 FROM office_catalog');
+		$sort = $r ? (int) mysqli_fetch_row($r)[0] : 1000;
+	}
+	$e = static function ($v) use ($db): string {
+		return "'" . mysqli_real_escape_string($db, (string) $v) . "'";
+	};
+	$slotSql = $item['kind'] === 'trinket' ? 'NULL' : $e($item['slot']);
+	$ok = mysqli_query(
+		$db,
+		'INSERT INTO office_catalog (item_key, kind, slot, label, blurb, price, asset_path, sort, unlock_rule, req_type, req_count, thumb_path, active, admin_edited)
+		 VALUES (' . implode(', ', array(
+			$e($key), $e($item['kind']), $slotSql, $e($item['label']), $e($item['blurb']), (int) $item['price'],
+			$e($assetPath), (int) $sort, $e($rule), $e($item['req_type']), (int) $item['req_count'], $e($thumbPath),
+			$item['active'] ? 1 : 0, 1,
+		)) . ')
+		 ON DUPLICATE KEY UPDATE label = VALUES(label), blurb = VALUES(blurb), price = VALUES(price),
+			asset_path = VALUES(asset_path), unlock_rule = VALUES(unlock_rule), req_type = VALUES(req_type),
+			req_count = VALUES(req_count), thumb_path = VALUES(thumb_path), active = VALUES(active), admin_edited = 1'
+	);
+	if (!$ok) {
+		return array('ok' => false, 'error' => 'Could not save the item.');
+	}
+	return array('ok' => true, 'item_key' => $key);
+}
+
+/**
+ * Every catalog item for the editor, with how many members own it.
+ *
+ * @return list<array<string,mixed>>
+ */
+function choosology_office_admin_list(mysqli $db): array
+{
+	choosology_office_ensure_schema($db);
+	$owners = array();
+	$r = mysqli_query($db, 'SELECT item_key, COUNT(*) AS n FROM office_inventory GROUP BY item_key');
+	if ($r) {
+		while ($row = mysqli_fetch_assoc($r)) {
+			$owners[(string) $row['item_key']] = (int) $row['n'];
+		}
+	}
+	$builtIn = array_fill_keys(array_column(choosology_office_catalog_defs(), 'item_key'), true);
+	$out = array();
+	foreach (choosology_office_catalog_map($db) as $key => $item) {
+		$out[] = array(
+			'item_key' => $key,
+			'slot' => choosology_office_item_admin_slot($item),
+			'label' => $item['label'],
+			'blurb' => $item['blurb'],
+			'price' => (int) $item['price'],
+			'req_type' => (string) ($item['req_type'] ?? ''),
+			'req_count' => (int) ($item['req_count'] ?? 0),
+			'active' => !empty($item['active']),
+			'unlock_rule' => $item['unlock_rule'],
+			'built_in' => isset($builtIn[$key]),
+			'admin_edited' => !empty($item['admin_edited']),
+			'asset_url' => choosology_office_asset_url((string) $item['asset_path']),
+			'thumb_url' => choosology_office_asset_url(choosology_office_thumb_path($item)),
+			'owners' => $owners[$key] ?? 0,
+		);
+	}
+	return $out;
+}
+
+/* ------------------------------------------------------------------ "Degree granted" toast */
+
+function choosology_awards_ensure_schema(mysqli $db): void
+{
+	static $done = false;
+	if ($done) {
+		return;
+	}
+	$done = true;
+	$r = @mysqli_query($db, "SHOW COLUMNS FROM users LIKE 'awards_seen_at'");
+	if ($r && mysqli_num_rows($r) === 0) {
+		if (!function_exists('choosology_users_alter_with_relaxed_sql_mode')) {
+			require_once __DIR__ . '/choosology-core.php';
+		}
+		choosology_users_alter_with_relaxed_sql_mode($db, 'ALTER TABLE users ADD COLUMN awards_seen_at DATETIME NULL DEFAULT NULL');
+	}
+}
+
+/** Why an announced item arrived, from its inventory source. */
+function choosology_awards_item_reason(array $item, string $source): string
+{
+	if ($source === 'requirement') {
+		$label = choosology_office_requirement_label($item);
+		return $label !== '' ? 'Reached ' . $label . '.' : 'Requirement reached.';
+	}
+	if ($source === 'gift') {
+		return 'A gift from the lab.';
+	}
+	if ($source === 'ending_find') {
+		return 'For cataloguing your first ending.';
+	}
+	if (strpos($source, 'degree:') === 0) {
+		return 'Comes with the Degree.';
+	}
+	return '';
+}
+
+/**
+ * New Degrees and granted office items since the member last saw the toast; marks
+ * them seen. The first call for a member only starts the clock (no backlog).
+ *
+ * @return list<array{kind:string,label:string,blurb:string,reason:string,thumb_url:string,scrip:int}>
+ */
+function choosology_awards_collect(mysqli $db, string $uname): array
+{
+	$uname = trim($uname);
+	if ($uname === '') {
+		return array();
+	}
+	choosology_awards_ensure_schema($db);
+	choosology_office_ensure_schema($db);
+	if (!function_exists('choosology_achievement_catalog')) {
+		require_once __DIR__ . '/clipboard-helpers.php';
+	}
+	choosology_clipboard_ensure_schema($db);
+	choosology_office_sync_requirement_items($db, $uname);
+
+	$esc = mysqli_real_escape_string($db, $uname);
+	$r = mysqli_query($db, "SELECT awards_seen_at, NOW() AS now_at FROM users WHERE name = '$esc' LIMIT 1");
+	$row = $r ? mysqli_fetch_assoc($r) : null;
+	if (!$row) {
+		return array();
+	}
+	$now = mysqli_real_escape_string($db, (string) $row['now_at']);
+	$seen = $row['awards_seen_at'];
+	mysqli_query($db, "UPDATE users SET awards_seen_at = '$now' WHERE name = '$esc' LIMIT 1");
+	if ($seen === null || $seen === '') {
+		return array();
+	}
+	$seenEsc = mysqli_real_escape_string($db, (string) $seen);
+
+	$out = array();
+	$degrees = choosology_achievement_catalog();
+	if (!function_exists('choosology_datascrip_reward_catalog')) {
+		require_once __DIR__ . '/datascrip-helpers.php';
+	}
+	$rewards = choosology_datascrip_reward_catalog()['achievements'] ?? array();
+	$r = mysqli_query($db, "SELECT achievement_key FROM user_achievements
+		WHERE uname = '$esc' AND earned_at > '$seenEsc' AND earned_at <= '$now' ORDER BY earned_at ASC");
+	while ($r && ($d = mysqli_fetch_assoc($r))) {
+		$k = (string) $d['achievement_key'];
+		if (!isset($degrees[$k])) {
+			continue;
+		}
+		$out[] = array(
+			'kind' => 'degree',
+			'label' => (string) $degrees[$k]['label'],
+			'blurb' => (string) ($degrees[$k]['blurb'] ?? ''),
+			'reason' => '',
+			'thumb_url' => '',
+			'scrip' => (int) ($rewards[$k] ?? 0),
+		);
+	}
+
+	$catalog = choosology_office_catalog_map($db);
+	$r = mysqli_query($db, "SELECT item_key, source FROM office_inventory
+		WHERE uname = '$esc' AND acquired_at > '$seenEsc' AND acquired_at <= '$now'
+		AND (source IN ('requirement', 'gift', 'ending_find') OR source LIKE 'degree:%') ORDER BY acquired_at ASC");
+	while ($r && ($g = mysqli_fetch_assoc($r))) {
+		$item = $catalog[(string) $g['item_key']] ?? null;
+		if ($item === null) {
+			continue;
+		}
+		$out[] = array(
+			'kind' => 'item',
+			'label' => (string) $item['label'],
+			'blurb' => (string) $item['blurb'],
+			'reason' => choosology_awards_item_reason($item, (string) $g['source']),
+			'thumb_url' => choosology_office_asset_url(choosology_office_thumb_path($item)),
+			'scrip' => 0,
+		);
+	}
+	return $out;
+}
+
+/** Plain-HTML version of the toast for Lite pages. */
+function choosology_awards_lite_html(array $awards): string
+{
+	if ($awards === array()) {
+		return '';
+	}
+	$h = static function (string $s): string {
+		return htmlspecialchars($s, ENT_QUOTES, 'UTF-8');
+	};
+	$title = in_array('degree', array_column($awards, 'kind'), true) ? 'Degree granted' : 'Granted to your office';
+	$html = '<fieldset class="lite-panel lite-awards" role="status"><legend>' . $title . '</legend><ul>';
+	foreach ($awards as $a) {
+		$html .= '<li>';
+		if ($a['kind'] === 'degree') {
+			$html .= '<strong>' . $h($a['label']) . '</strong>';
+			$html .= $a['blurb'] !== '' ? ' — ' . $h($a['blurb']) : '';
+			$html .= $a['scrip'] > 0 ? ' <span class="lite-muted">(+' . (int) $a['scrip'] . ' DataScrip)</span>' : '';
+		} else {
+			$html .= 'New for your office: <strong>' . $h($a['label']) . '</strong>';
+			$html .= $a['blurb'] !== '' ? ' — ' . $h($a['blurb']) : '';
+			$html .= $a['reason'] !== '' ? ' <span class="lite-muted">' . $h($a['reason']) . '</span>' : '';
+		}
+		$html .= '</li>';
+	}
+	return $html . '</ul></fieldset>';
+}

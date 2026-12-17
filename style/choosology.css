@@ -12072,3 +12072,258 @@ label.restricted-check input
     display: inline-flex;
     align-items: center;
 }
+
+/* ---- Admin → Office Shop editor ---- */
+.office-admin-grid
+{
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 340px;
+    gap: 18px;
+    align-items: start;
+}
+
+.office-admin-req
+{
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 110px;
+    gap: 10px;
+}
+
+.office-admin .office-admin-check
+{
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.office-admin-summary
+{
+    margin: 2px 0 0;
+    padding: 8px 10px;
+    border-left: 3px solid #3d5a73;
+    background: #eef3f6;
+    font-size: 0.8rem;
+    line-height: 1.4;
+    color: #22303c;
+}
+
+.office-admin-image-label
+{
+    margin: 0 0 6px;
+    font-weight: 700;
+}
+
+.office-admin-image-label span
+{
+    font-weight: 400;
+    color: #5c6b78;
+}
+
+/* 320x200 at its native size, over a checkerboard so transparency shows. */
+.office-admin-preview
+{
+    position: relative;
+    width: 320px;
+    height: 200px;
+    border: 1px solid #8a96a2;
+    background-color: #d9dde1;
+    background-image:
+        linear-gradient(45deg, #c3c8cd 25%, transparent 25%, transparent 75%, #c3c8cd 75%),
+        linear-gradient(45deg, #c3c8cd 25%, transparent 25%, transparent 75%, #c3c8cd 75%);
+    background-position: 0 0, 8px 8px;
+    background-size: 16px 16px;
+    overflow: hidden;
+}
+
+.office-admin-preview img
+{
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    image-rendering: pixelated;
+}
+
+.office-admin-preview img.office-admin-preview-icon
+{
+    inset: 36px auto auto 96px;
+    width: 128px;
+    height: 128px;
+}
+
+.office-admin-preview-empty
+{
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font: 700 0.72rem/1 Consolas, "Courier New", monospace;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #5c6b78;
+}
+
+.office-admin-file
+{
+    position: relative;
+    display: inline-block;
+    margin-top: 8px;
+    cursor: pointer;
+}
+
+.office-admin-file input
+{
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+}
+
+.office-admin-file:focus-within
+{
+    outline: 2px solid #3d5a73;
+}
+
+.office-admin-imgcheck
+{
+    min-height: 1.2em;
+    margin: 6px 0 0;
+    font-size: 0.8rem;
+}
+
+.office-admin-imgcheck.is-ok { color: #1f6b3a; }
+.office-admin-imgcheck.is-error,
+.office-admin-status.is-error { color: #9b1c1c; }
+
+.office-admin-status
+{
+    font-size: 0.82rem;
+}
+
+@media (max-width: 900px)
+{
+    .office-admin-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Shop tiles: a requirement note, and a quiet "Locked" in place of Buy. */
+.ms-room-tile-req
+{
+    font-size: 0.72rem;
+    color: #3d5a73;
+}
+
+.ms-room-tile-locked
+{
+    display: block;
+    padding: 5px;
+    border: 1px dashed #9aa4ad;
+    font: 700 0.7rem/1.2 Consolas, "Courier New", monospace;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-align: center;
+    color: #6a737c;
+}
+
+/* ---- "Degree granted" toast ---- */
+.awards-toast
+{
+    position: fixed;
+    right: 18px;
+    bottom: 18px;
+    z-index: 9000;
+    width: 330px;
+    max-width: calc(100vw - 36px);
+    border: 2px solid #1f5c6b;
+    border-radius: 6px;
+    background: #fffdf5;
+    box-shadow: 0 10px 28px rgba(20, 34, 48, 0.3);
+    font-family: Verdana, "Trebuchet MS", sans-serif;
+    color: #22303c;
+    overflow: hidden;
+}
+
+.awards-toast-head
+{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 10px;
+    background: linear-gradient(180deg, #2c7d8f, #1f5c6b);
+    color: #f1fbfc;
+    font: 700 0.74rem/1.2 Consolas, "Courier New", monospace;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+.awards-toast-x
+{
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font-size: 1.1rem;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.awards-toast-list
+{
+    max-height: 50vh;
+    margin: 0;
+    padding: 4px 10px;
+    overflow: auto;
+    list-style: none;
+}
+
+.awards-toast-item
+{
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    padding: 8px 0;
+    border-bottom: 1px dashed #c6d0d8;
+    font-size: 0.78rem;
+    line-height: 1.35;
+}
+
+.awards-toast-item:last-child
+{
+    border-bottom: 0;
+}
+
+.awards-toast-item strong,
+.awards-toast-item span,
+.awards-toast-item small
+{
+    display: block;
+}
+
+.awards-toast-item small
+{
+    margin-top: 2px;
+    color: #5c6b78;
+}
+
+.awards-toast-item img
+{
+    flex: 0 0 auto;
+    width: 64px;
+    height: 48px;
+    object-fit: contain;
+    background: #2b2a30;
+    image-rendering: pixelated;
+}
+
+.awards-toast-seal
+{
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: #1f5c6b;
+    color: #f1fbfc;
+    font-size: 1rem;
+}
