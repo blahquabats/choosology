@@ -1420,6 +1420,11 @@ a.login-signup-link {
 	text-transform: uppercase;
 }
 
+.expnotes-none {
+	font-style: italic;
+	color: var(--lite-muted);
+}
+
 .author-experiments .expnotes-body {
 	text-align: left;
 	font-size: 0.9rem;

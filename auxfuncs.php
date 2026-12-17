@@ -499,7 +499,8 @@ function assembleRating($which, $readonly=true, $smallrat = 0)
     if ($anonRater && !choosology_rating_anon_eligible((int) $which)) {
         $readonly = true;
     }
-    if ($name && ($advRow['user'] ?? '') === $name) {
+    $isAuthor = $name && ($advRow['user'] ?? '') === $name;
+    if ($isAuthor) {
         $readonly = true;
     }
     /* Readers' composite: signed-in ratings count fully, anonymous ones for less; the author's own never count. */
@@ -522,9 +523,10 @@ function assembleRating($which, $readonly=true, $smallrat = 0)
     if($smallrat) {
         return makeStars($rat, 1) . ($countLabel !== '' ? "<span class='rating-count'>" . htmlspecialchars($countLabel, ENT_QUOTES, 'UTF-8') . "</span>" : '');
     }
-    $mine = $anonRater
+    /* An author's old self-rating no longer counts, so it isn't shown to them as "Your rating" either. */
+    $mine = $isAuthor ? 0 : ($anonRater
         ? choosology_rating_mine_anon($db, choosology_rating_anon_key(false), (int) $which)
-        : choosology_rating_mine($db, (string) $name, (int) $which);
+        : choosology_rating_mine($db, (string) $name, (int) $which));
     if ($mine > 0) {
         $myrating = $mine;
     }

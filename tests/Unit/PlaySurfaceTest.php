@@ -77,4 +77,13 @@ final class PlaySurfaceTest extends TestCase
 			$this->assertStringContainsString('Field notes', $src, $page);
 		}
 	}
+
+	public function testExperimentCardsShowEmptyNotesAndNoSelfRatingForTheAuthor(): void
+	{
+		$root = dirname(__DIR__, 2);
+		$flag = (string) file_get_contents($root . '/buildadvflag.php');
+		$this->assertStringContainsString("<em class='expnotes-none'>None provided</em>", $flag);
+		$aux = str_replace("\r\n", "\n", (string) file_get_contents($root . '/auxfuncs.php'));
+		$this->assertStringContainsString('$mine = $isAuthor ? 0 : (', $aux);
+	}
 }

@@ -234,7 +234,7 @@ function buildAdvFlag($id, $user, $mini = 0, $applyBrowseAdvTone = false, string
     <div class='oneslide oneslide-teaser' style = '$pagestyle'>
     <div class='slidetitle' style='$textstyle'>
     <div class='expnotes-header'><span class='expnotes'>Experiment notes</span></div>
-    <div class='expnotes-body'>$desc</div>
+    <div class='expnotes-body'>" . (trim(strip_tags((string) $desc)) !== '' ? $desc : "<em class='expnotes-none'>None provided</em>") . "</div>
     </div>
     </div>
 
