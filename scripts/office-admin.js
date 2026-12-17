@@ -11,7 +11,7 @@
 	var pendingImage = "";   /* data URL of a checked upload, sent with Save */
 
 	/* Back to front, as mystuff/office.php stacks them. */
-	var ORDER = ["window", "wallpaper", "flooring", "@fixtures", "bookshelf", "corner", "desk", "computer", "@props", "lighting"];
+	var ORDER = ["window", "wallpaper", "flooring", "frame", "@fixtures", "bookshelf", "corner", "desk", "computer", "@props", "lighting"];
 
 	function api(action, payload) {
 		var url = typeof window.choosologyUrl === "function" ? window.choosologyUrl("ajax/officeadmin.php") : "/ajax/officeadmin.php";

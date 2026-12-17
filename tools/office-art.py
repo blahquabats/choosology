@@ -10,7 +10,7 @@ The page scales them up with crisp pixels.
 
 Grid (native pixels): back wall y 0-129, floor y 130-199.
   bookshelf x 4-60 · filing cabinet x 64-96 · desk x 98-222 (top surface y 108)
-  window x 122-196, y 18-80 · CLIC tube x 200-216 · display shelf x 220-281 (y 62)
+  window view x 126-192, y 22-76 · window frame + sill x 118-200, y 18-84 · CLIC tube x 200-216 · display shelf x 220-281 (y 62)
   corner x 226-282 (floor) · door x 286-318
 Hotspot and pedestal positions in style/choosology.css follow this grid.
 """
@@ -415,21 +415,9 @@ def flooring_wood():
     return cv
 
 
-# ---------------------------------------------------------------- room fixtures (always present)
-DOOR = (286, 40, 318, 146)
-SHELF = (220, 62, 281, 67)        # display shelf plank under the three pedestals
-PEDESTAL_X = (223, 242, 261)      # pedestal left edges (18 px wide, y 41-58)
-
-
-def fixtures():
-    cv = Canvas()
-    # ceiling molding and baseboard
-    cv.rect(0, 0, W - 1, 3, (214, 206, 186))
-    cv.hline(0, W - 1, 4, (150, 142, 124))
-    cv.rect(0, WALL_BOTTOM - 5, W - 1, WALL_BOTTOM - 1, (90, 82, 72))
-    cv.hline(0, W - 1, WALL_BOTTOM - 5, (122, 112, 98))
-
-    # window frame, mullions and sill
+# ---------------------------------------------------------------- window frame (its own slot)
+def draw_window_frame(cv):
+    """The painted frame, mullions and sill around the glass (OPEN stays clear)."""
     x0, y0, x1, y1 = WIN
     frame, frame_lt, frame_dk = (222, 214, 194), (240, 234, 218), (170, 160, 140)
     cv.rect(x0, y0, x1, y1, frame)
@@ -458,6 +446,67 @@ def fixtures():
     cv.vline(x0 - 4, y1, y1 + 3, INK)
     cv.vline(x1 + 4, y1, y1 + 3, INK)
     cv.hline(x0 - 3, x1 + 3, y1 + 4, (0, 0, 0, 60))
+
+
+
+def frame_painted():
+    cv = Canvas()
+    draw_window_frame(cv)
+    return cv
+
+
+def frame_broken_blinds():
+    """Venetian blinds that have seen better days: gaps, a bent slat, one hanging loose."""
+    cv = Canvas()
+    draw_window_frame(cv)
+    x0, y0, x1, y1 = OPEN
+    slat, slat_dk, slat_lt = (226, 220, 200), (176, 168, 146), (244, 240, 226)
+    cv.rect(x0 - 1, y0, x1 + 1, y0 + 2, (204, 198, 178))          # head rail
+    cv.hline(x0 - 1, x1 + 1, y0, slat_lt)
+    cv.hline(x0 - 1, x1 + 1, y0 + 3, (0, 0, 0, 60))
+    for lx in (x0 + 14, x1 - 14):                                  # ladder cords
+        cv.vline(lx, y0 + 3, 62, (150, 146, 136))
+    rows = list(range(y0 + 5, 66, 4))
+    missing = {rows[4], rows[5]}                                    # a gap where two slats fell out
+    for i, y in enumerate(rows):
+        if y in missing:
+            continue
+        if i == 2:                                                  # a bent slat, kinked in the middle
+            mid = (x0 + x1) // 2
+            cv.line(x0, y, mid, y + 2, slat)
+            cv.line(mid, y + 2, x1, y, slat)
+            cv.line(x0, y + 1, mid, y + 3, slat_dk)
+            cv.line(mid, y + 3, x1, y + 1, slat_dk)
+            continue
+        if i == len(rows) - 1:                                      # the bottom slat hangs from one cord
+            cv.line(x0 + 14, y, x1 - 2, y + 14, slat)
+            cv.line(x0 + 14, y + 1, x1 - 2, y + 15, slat_dk)
+            continue
+        cv.hline(x0, x1, y, slat)
+        cv.hline(x0, x1, y + 1, slat_dk)
+        cv.put(x0, y, slat_lt)
+    # bottom rail, pulled up crooked on the left
+    cv.line(x0, 64, x0 + 30, 66, (196, 188, 166))
+    cv.line(x0, 65, x0 + 30, 67, slat_dk)
+    # pull cord with a tassel, dangling to the sill
+    cv.vline(x1 - 4, y0 + 3, y1 + 6, (120, 112, 100))
+    cv.rect(x1 - 5, y1 + 6, x1 - 3, y1 + 8, (196, 160, 96))
+    return cv
+
+
+# ---------------------------------------------------------------- room fixtures (always present)
+DOOR = (286, 40, 318, 146)
+SHELF = (220, 62, 281, 67)        # display shelf plank under the three pedestals
+PEDESTAL_X = (223, 242, 261)      # pedestal left edges (18 px wide, y 41-58)
+
+
+def fixtures():
+    cv = Canvas()
+    # ceiling molding and baseboard
+    cv.rect(0, 0, W - 1, 3, (214, 206, 186))
+    cv.hline(0, W - 1, 4, (150, 142, 124))
+    cv.rect(0, WALL_BOTTOM - 5, W - 1, WALL_BOTTOM - 1, (90, 82, 72))
+    cv.hline(0, W - 1, WALL_BOTTOM - 5, (122, 112, 98))
 
     # Degrees: two framed diplomas (x 66-118, y 20-52)
     for fx in (68, 94):
@@ -1161,6 +1210,7 @@ def trophy_bay_tile():
 # ---------------------------------------------------------------- output
 DECOR = {
     "window": {"courtyard": view_courtyard, "dusk": view_dusk, "rain": view_rain},
+    "frame": {"painted": frame_painted, "broken_blinds": frame_broken_blinds},
     "wallpaper": {"plain": wallpaper_plain, "blueprint": wallpaper_blueprint, "cork": wallpaper_cork},
     "flooring": {"linoleum": flooring_linoleum, "tile": flooring_tile, "wood": flooring_wood},
     "bookshelf": {"empty": bookshelf_empty, "filled": bookshelf_filled, "glass": bookshelf_glass},
@@ -1170,7 +1220,7 @@ DECOR = {
     "lighting": {"fluorescent": lighting_fluorescent, "desk_lamp": lighting_desk_lamp, "spot": lighting_spot,
                  "lonely_bulb": lighting_lonely_bulb},
 }
-STARTER = {"window": "courtyard", "wallpaper": "plain", "flooring": "linoleum", "bookshelf": "empty",
+STARTER = {"window": "courtyard", "frame": "painted", "wallpaper": "plain", "flooring": "linoleum", "bookshelf": "empty",
            "corner": "sparse", "desk": "beige", "computer": "crt", "lighting": "fluorescent"}
 TRINKETS = {
     "lab_initiate": trinket_lab_initiate, "screenwright": trinket_screenwright,
@@ -1180,19 +1230,19 @@ TRINKETS = {
     "orientation_complete": trinket_orientation_complete,
 }
 # Stacking order, back to front (must match mystuff/office.php).
-ORDER = ["window", "wallpaper", "flooring", "_fixtures", "bookshelf", "corner", "desk", "computer",
+ORDER = ["window", "wallpaper", "flooring", "frame", "_fixtures", "bookshelf", "corner", "desk", "computer",
          "_desk_props", "lighting"]
 # Where each slot's art may go (x0, y0, x1, y1; x1/y1 exclusive): the samples' extent
 # plus a few pixels. Admin uploads (lib/office-admin-helpers.php) use the same areas;
 # lighting covers the whole office so it can darken or tint everything.
 SLOT_REGIONS = {
-    "window": (122, 18, 197, 81), "wallpaper": (0, 0, 320, 130), "flooring": (0, 130, 320, 200),
+    "window": (122, 18, 197, 81), "frame": (114, 14, 205, 89), "wallpaper": (0, 0, 320, 130), "flooring": (0, 130, 320, 200),
     "bookshelf": (0, 30, 68, 155), "corner": (221, 108, 290, 169), "desk": (91, 104, 230, 179),
     "computer": (108, 62, 167, 113), "lighting": (0, 0, 320, 200),
 }
 # Shop thumbnail crop per slot (4:3), in native pixels.
 THUMB_CROP = {
-    "window": (112, 12, 208, 84), "wallpaper": (0, 0, 160, 120), "flooring": (100, 110, 220, 200),
+    "window": (112, 12, 208, 84), "frame": (108, 10, 212, 88), "wallpaper": (0, 0, 160, 120), "flooring": (100, 110, 220, 200),
     "bookshelf": (0, 30, 90, 150), "corner": (210, 100, 290, 160), "desk": (90, 70, 230, 175),
     "computer": (104, 62, 172, 113), "lighting": (60, 0, 260, 150),
 }
@@ -1218,7 +1268,7 @@ def greyed(img):
 def thumbnail_room(images, pick, slot):
     """The room for a shop thumbnail: everything grey but the item itself."""
     out = Image.new("RGBA", (W, H), (176, 176, 176, 255))
-    only = ("window", "wallpaper", "flooring") if slot == "flooring" else None
+    only = ("window", "wallpaper", "flooring", "frame") if slot == "flooring" else None
     for name in ORDER:
         if only and name not in only:
             continue

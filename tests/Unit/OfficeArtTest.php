@@ -46,7 +46,7 @@ final class OfficeArtTest extends TestCase
 			$size = getimagesize(CHOOSOLOGY_ROOT . '/images/office/' . $art);
 			$this->assertSame(array(320, 200), array($size[0], $size[1]), $art);
 		}
-		$order = array('window', 'wallpaper', 'flooring', '--fixtures', 'bookshelf', 'corner', 'desk"', 'computer', '--desk-props', 'lighting');
+		$order = array('window', 'wallpaper', 'flooring', '--frame', '--fixtures', 'bookshelf', 'corner', 'desk"', 'computer', '--desk-props', 'lighting');
 		$last = -1;
 		foreach ($order as $layer) {
 			$at = strpos($page, 'ms-room-layer--' . ltrim($layer, '-'));

@@ -210,6 +210,7 @@ function choosology_office_slot_regions(): array
 {
 	return array(
 		'window' => array(122, 18, 75, 63),
+		'frame' => array(114, 14, 91, 75),
 		'wallpaper' => array(0, 0, 320, 130),
 		'flooring' => array(0, 130, 320, 70),
 		'bookshelf' => array(0, 30, 68, 125),
@@ -232,12 +233,13 @@ const CHOOSOLOGY_OFFICE_WINDOW_OPENING = array(126, 22, 192, 76);
 function choosology_office_admin_slots(): array
 {
 	$labels = array(
-		'window' => 'Window view', 'wallpaper' => 'Wallpaper', 'flooring' => 'Flooring',
+		'window' => 'Window view', 'frame' => 'Window frame', 'wallpaper' => 'Wallpaper', 'flooring' => 'Flooring',
 		'bookshelf' => 'Bookshelf', 'corner' => 'Corner', 'desk' => 'Desk',
 		'computer' => 'Computer', 'lighting' => 'Lighting',
 	);
 	$notes = array(
 		'window' => 'Only the glass shows; the window frame covers a few pixels at each edge.',
+		'frame' => 'Frames the glass and holds the sill. Leave the glass (12 px in from the left, 8 down, 67×55) transparent where the view should show; blinds or curtains may cover it.',
 		'wallpaper' => 'Covers the back wall. The window opening is cleared for you.',
 		'flooring' => 'Covers the floor below the wall.',
 		'bookshelf' => 'Stands against the left wall; its foot sits about 4 px above the bottom edge.',
@@ -469,7 +471,7 @@ function choosology_office_asset_file(string $assetPath): string
 function choosology_office_thumb_crop(string $slot): ?array
 {
 	$crops = array(
-		'window' => array(112, 12, 96, 72), 'wallpaper' => array(0, 0, 160, 120),
+		'window' => array(112, 12, 96, 72), 'frame' => array(108, 10, 104, 78), 'wallpaper' => array(0, 0, 160, 120),
 		'flooring' => array(100, 110, 120, 90), 'bookshelf' => array(0, 30, 90, 120),
 		'corner' => array(210, 100, 80, 60), 'desk' => array(90, 70, 140, 105),
 		'computer' => array(104, 62, 68, 51), 'lighting' => array(60, 0, 200, 150),
@@ -496,7 +498,7 @@ function choosology_office_render_thumb(mysqli $db, string $slot, string $itemFi
 	$root = dirname(__DIR__) . '/images/office/';
 	$order = $slot === 'flooring'
 		? array('window', 'wallpaper', 'flooring')
-		: array('window', 'wallpaper', 'flooring', '@' . $root . 'room__fixtures.png', 'bookshelf', 'corner', 'desk', 'computer', '@' . $root . 'room__desk_props.png', 'lighting');
+		: array('window', 'wallpaper', 'flooring', 'frame', '@' . $root . 'room__fixtures.png', 'bookshelf', 'corner', 'desk', 'computer', '@' . $root . 'room__desk_props.png', 'lighting');
 	/* The item in color; the rest of the room as grey placeholders (no lighting effect). */
 	$canvas = imagecreatetruecolor(320, 200);
 	imagefill($canvas, 0, 0, imagecolorallocate($canvas, 176, 176, 176));

@@ -64,6 +64,9 @@ $officeDeskProps = choosology_office_asset_url('images/office/room__desk_props.p
 			<div class="ms-room-layer ms-room-layer--flooring" data-slot="flooring">
 				<img src="<?php echo choosology_office_layer_url($layers, 'flooring'); ?>" alt="" draggable="false">
 			</div>
+			<div class="ms-room-layer ms-room-layer--frame" data-slot="frame">
+				<img src="<?php echo choosology_office_layer_url($layers, 'frame'); ?>" alt="" draggable="false">
+			</div>
 			<div class="ms-room-layer ms-room-layer--fixtures">
 				<img src="<?php echo htmlspecialchars($officeArt, ENT_QUOTES, 'UTF-8'); ?>" alt="" draggable="false">
 			</div>

@@ -8,7 +8,7 @@ require_once __DIR__ . '/datascrip-helpers.php';
 /** Décor slot keys (exactly one equipped each). */
 function choosology_office_decor_slots(): array
 {
-	return array('wallpaper', 'flooring', 'computer', 'desk', 'bookshelf', 'corner', 'lighting', 'window');
+	return array('wallpaper', 'flooring', 'computer', 'desk', 'bookshelf', 'corner', 'lighting', 'window', 'frame');
 }
 
 /** Number of office display pedestals. */
@@ -63,6 +63,10 @@ function choosology_office_catalog_defs(): array
 			array('desk_lamp', 'Desk Lamp', 'Warm cone of desk light.', 28, 'shop'),
 			array('spot', 'Gallery Spots', 'Soft amber accent spots.', 65, 'shop'),
 			array('lonely_bulb', 'Lonely Lightbulb', 'One bare bulb over the desk; the rest of the lab in shadow.', 40, 'shop'),
+		),
+		'frame' => array(
+			array('painted', 'Painted Frame', 'Standard-issue window frame and sill.', 0, 'starter'),
+			array('broken_blinds', 'Broken Blinds', 'Venetian blinds with a few slats missing.', 15, 'shop'),
 		),
 		'window' => array(
 			array('courtyard', 'Gray Courtyard', 'Muted concrete courtyard.', 0, 'starter'),
@@ -372,34 +376,37 @@ function choosology_office_ensure_starter(mysqli $db, string $uname): void
 		}
 	}
 
+	/* Equip the starter in any empty slot (a new slot, like the window frame, reaches
+	   existing members this way). */
 	$escU = mysqli_real_escape_string($db, $uname);
-	$r = mysqli_query($db, "SELECT COUNT(*) AS c FROM office_loadout WHERE uname = '$escU'");
-	$count = 0;
-	if ($r && ($row = mysqli_fetch_assoc($r))) {
-		$count = (int) ($row['c'] ?? 0);
+	$filled = array();
+	$r = mysqli_query($db, "SELECT slot FROM office_loadout WHERE uname = '$escU'");
+	while ($r && ($row = mysqli_fetch_assoc($r))) {
+		$filled[(string) $row['slot']] = true;
 	}
-	if ($count === 0) {
-		foreach (choosology_office_decor_slots() as $slot) {
-			$starterKey = null;
-			foreach ($catalog as $item) {
-				if (($item['kind'] ?? '') === 'decor'
-					&& ($item['slot'] ?? '') === $slot
-					&& ($item['unlock_rule'] ?? '') === 'starter') {
-					$starterKey = $item['item_key'];
-					break;
-				}
-			}
-			if ($starterKey === null) {
-				continue;
-			}
-			$escS = mysqli_real_escape_string($db, $slot);
-			$escK = mysqli_real_escape_string($db, $starterKey);
-			mysqli_query(
-				$db,
-				"INSERT INTO office_loadout (uname, slot, item_key) VALUES ('$escU', '$escS', '$escK')
-				 ON DUPLICATE KEY UPDATE item_key = VALUES(item_key)"
-			);
+	foreach (choosology_office_decor_slots() as $slot) {
+		if (isset($filled[$slot])) {
+			continue;
 		}
+		$starterKey = null;
+		foreach ($catalog as $item) {
+			if (($item['kind'] ?? '') === 'decor'
+				&& ($item['slot'] ?? '') === $slot
+				&& ($item['unlock_rule'] ?? '') === 'starter') {
+				$starterKey = $item['item_key'];
+				break;
+			}
+		}
+		if ($starterKey === null) {
+			continue;
+		}
+		$escS = mysqli_real_escape_string($db, $slot);
+		$escK = mysqli_real_escape_string($db, $starterKey);
+		mysqli_query(
+			$db,
+			"INSERT INTO office_loadout (uname, slot, item_key) VALUES ('$escU', '$escS', '$escK')
+			 ON DUPLICATE KEY UPDATE item_key = VALUES(item_key)"
+		);
 	}
 
 	$n = choosology_office_pedestal_count();
