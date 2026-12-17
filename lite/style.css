@@ -1127,9 +1127,10 @@ a.login-signup-link {
 	text-transform: uppercase;
 	letter-spacing: 0.06em;
 }
+/* A plain, drab role tag: gold is kept for a later reward. */
 .author-badge-role {
 	padding: 0 4px;
-	background: var(--lite-warn-bg);
+	background: var(--lite-face);
 	color: var(--lite-ink);
 }
 .author-badge-photo {

@@ -11372,12 +11372,13 @@ label.restricted-check input
     text-transform: uppercase;
 }
 
+/* A plain, drab role tag: gold is kept for a later reward. */
 .author-badge-role
 {
     padding: 2px 6px;
     border-radius: 3px;
-    background: #f0c75e;
-    color: #3a2a06;
+    background: #c9cfc8;
+    color: #33403b;
     letter-spacing: 0.08em;
 }
 
