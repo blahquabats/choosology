@@ -79,13 +79,15 @@ final class OfficeShopAdminTest extends TestCase
 		$this->assertSame('corner', $edit['item']['slot']);
 	}
 
-	public function testImagesMustBePngsOfTheSlotsExactSize(): void
+	public function testImagesMustBePngsOfTheSlotsArea(): void
 	{
-		$this->assertTrue(choosology_office_image_check($this->png(320, 200), 'wallpaper')['ok']);
+		$this->assertTrue(choosology_office_image_check($this->png(139, 75), 'desk')['ok']);
+		$this->assertTrue(choosology_office_image_check($this->png(320, 130), 'wallpaper')['ok']);
+		$this->assertTrue(choosology_office_image_check($this->png(320, 200), 'lighting')['ok']);
 		$this->assertTrue(choosology_office_image_check($this->png(32, 32), 'trinket')['ok']);
-		$wrong = choosology_office_image_check($this->png(100, 100), 'wallpaper');
+		$wrong = choosology_office_image_check($this->png(320, 200), 'desk');
 		$this->assertFalse($wrong['ok']);
-		$this->assertStringContainsString('320×200', $wrong['error']);
+		$this->assertStringContainsString('139×75', $wrong['error']);
 		$this->assertFalse(choosology_office_image_check('not an image', 'trinket')['ok']);
 		$this->assertSame($this->png(32, 32), choosology_office_decode_image_data('data:image/png;base64,' . base64_encode($this->png(32, 32))));
 	}
@@ -113,5 +115,43 @@ final class OfficeShopAdminTest extends TestCase
 		$this->assertStringContainsString('(+10 DataScrip)', $both);
 		$this->assertStringContainsString('Mug &lt;b&gt;', $both);
 		$this->assertStringContainsString('<legend>Granted to your office</legend>', choosology_awards_lite_html(array($item)));
+	}
+
+	public function testSlotAreasMatchTheArtToolAndOnlyLightingCoversTheRoom(): void
+	{
+		$tool = (string) file_get_contents(CHOOSOLOGY_ROOT . '/tools/office-art.py');
+		foreach (choosology_office_slot_regions() as $slot => $r) {
+			$this->assertStringContainsString(sprintf('"%s": (%d, %d, %d, %d)', $slot, $r[0], $r[1], $r[0] + $r[2], $r[1] + $r[3]), $tool, $slot);
+			$this->assertLessThanOrEqual(320, $r[0] + $r[2], $slot);
+			$this->assertLessThanOrEqual(200, $r[1] + $r[3], $slot);
+			if ($slot !== 'lighting') {
+				$this->assertLessThan(320 * 200, $r[2] * $r[3], $slot . ' is limited to its area');
+			}
+		}
+		$this->assertSame(array(0, 0, 320, 200), choosology_office_slot_regions()['lighting']);
+		$slots = choosology_office_admin_slots();
+		$this->assertSame(139, $slots['desk']['width']);
+		$this->assertSame(91, $slots['desk']['x']);
+		$this->assertNotSame('', $slots['desk']['note']);
+	}
+
+	public function testUploadsLandAtTheirSpotAndWallpaperKeepsTheWindowClear(): void
+	{
+		$src = imagecreatetruecolor(139, 75);
+		imagefill($src, 0, 0, imagecolorallocate($src, 200, 0, 0));
+		ob_start();
+		imagepng($src);
+		$desk = (string) ob_get_clean();
+		$layer = imagecreatefromstring(choosology_office_place_in_room($desk, 'desk'));
+		$this->assertSame(320, imagesx($layer));
+		$this->assertSame(127, (imagecolorat($layer, 90, 103) >> 24) & 0x7F, 'transparent outside the area');
+		$this->assertSame(0, (imagecolorat($layer, 91, 104) >> 24) & 0x7F, 'opaque at the area\'s corner');
+
+		$wall = imagecreatetruecolor(320, 130);
+		ob_start();
+		imagepng($wall);
+		$wallLayer = imagecreatefromstring(choosology_office_place_in_room((string) ob_get_clean(), 'wallpaper'));
+		$this->assertSame(127, (imagecolorat($wallLayer, 150, 40) >> 24) & 0x7F, 'window opening cleared');
+		$this->assertSame(0, (imagecolorat($wallLayer, 20, 40) >> 24) & 0x7F, 'wall kept');
 	}
 }

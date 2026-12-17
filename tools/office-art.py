@@ -248,7 +248,9 @@ def view_rain():
         sy = rnd.randint(y0, y1)
         ln = rnd.randint(3, 7)
         for i in range(ln):
-            cv.put(sx - i // 3, sy + i, (190, 198, 206, 150))
+            px, py = sx - i // 3, sy + i
+            if x0 <= px <= x1 and py <= y1:        # streaks stay in the glass
+                cv.put(px, py, (190, 198, 206, 150))
     for _ in range(26):
         dx, dy = rnd.randint(x0 + 1, x1 - 1), rnd.randint(y0 + 1, y1 - 2)
         cv.put(dx, dy, (214, 222, 228))
@@ -690,7 +692,9 @@ def bookshelf_glass():
     cv.rect((x0 + x1) // 2 - 1, y0 + 1, (x0 + x1) // 2 + 1, y1 - 3, WOOD_DK)
     for k in range(3):
         for i in range(10):
-            cv.put(x0 + 8 + i + k * 26, y0 + 30 - i + k * 22, (255, 255, 255, 110))
+            gx = x0 + 8 + i + k * 20
+            if gx < x1 - 3:                        # glints stay on the glass
+                cv.put(gx, y0 + 30 - i + k * 22, (255, 255, 255, 110))
     cv.rect((x0 + x1) // 2 - 4, 92, (x0 + x1) // 2 - 3, 96, BRASS)
     cv.rect((x0 + x1) // 2 + 3, 92, (x0 + x1) // 2 + 4, 96, BRASS)
     return cv
@@ -950,6 +954,30 @@ def lighting_desk_lamp():
     return cv
 
 
+def lighting_lonely_bulb():
+    """One bare bulb over the desk; the rest of the lab falls into shadow."""
+    cv = Canvas()
+    bx, by = 168, 56                                   # the bulb, between monitor and ledger
+    cx, cy, rx, ry = 164, 104, 92, 68                  # the pool of light around the desk
+    for y in range(H):
+        for x in range(W):
+            d = (((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2) ** 0.5
+            t = min(1.0, max(0.0, (d - 0.42) / 0.58))  # 0 inside the pool, 1 in the dark
+            t = round(t * 5) / 5                       # stepped falloff, like the other lights
+            if t > 0:
+                cv.put(x, y, (10, 8, 18, int(200 * t)))
+            elif (x + y) % 2 == 0:
+                cv.put(x, y, (255, 214, 140, 22))      # warm wash where the light lands
+    pool(cv, cx, DESK_TOP + 1, 70, 6, (255, 214, 140), 90)
+    cv.vline(bx, 0, by - 5, (40, 36, 40))             # flex cord from the ceiling
+    cv.rect(bx - 2, by - 5, bx + 2, by - 3, (96, 92, 88))   # socket
+    cv.disc(bx, by, 4, (255, 236, 170))
+    cv.disc(bx, by, 2, (255, 252, 230))
+    for r, a in ((10, 46), (7, 70)):                   # halo
+        cv.disc(bx, by, r, (255, 226, 150, a // 2))
+    return cv
+
+
 def lighting_spot():
     cv = Canvas()
     vignette(cv, 120)
@@ -1139,7 +1167,8 @@ DECOR = {
     "corner": {"sparse": corner_sparse, "plant": corner_plant, "crates": corner_crates},
     "desk": {"beige": desk_beige, "metal": desk_metal, "oak": desk_oak},
     "computer": {"crt": computer_crt, "beige": computer_beige, "slate": computer_slate},
-    "lighting": {"fluorescent": lighting_fluorescent, "desk_lamp": lighting_desk_lamp, "spot": lighting_spot},
+    "lighting": {"fluorescent": lighting_fluorescent, "desk_lamp": lighting_desk_lamp, "spot": lighting_spot,
+                 "lonely_bulb": lighting_lonely_bulb},
 }
 STARTER = {"window": "courtyard", "wallpaper": "plain", "flooring": "linoleum", "bookshelf": "empty",
            "corner": "sparse", "desk": "beige", "computer": "crt", "lighting": "fluorescent"}
@@ -1153,12 +1182,51 @@ TRINKETS = {
 # Stacking order, back to front (must match mystuff/office.php).
 ORDER = ["window", "wallpaper", "flooring", "_fixtures", "bookshelf", "corner", "desk", "computer",
          "_desk_props", "lighting"]
+# Where each slot's art may go (x0, y0, x1, y1; x1/y1 exclusive): the samples' extent
+# plus a few pixels. Admin uploads (lib/office-admin-helpers.php) use the same areas;
+# lighting covers the whole office so it can darken or tint everything.
+SLOT_REGIONS = {
+    "window": (122, 18, 197, 81), "wallpaper": (0, 0, 320, 130), "flooring": (0, 130, 320, 200),
+    "bookshelf": (0, 30, 68, 155), "corner": (221, 108, 290, 169), "desk": (91, 104, 230, 179),
+    "computer": (108, 62, 167, 113), "lighting": (0, 0, 320, 200),
+}
 # Shop thumbnail crop per slot (4:3), in native pixels.
 THUMB_CROP = {
     "window": (112, 12, 208, 84), "wallpaper": (0, 0, 160, 120), "flooring": (100, 110, 220, 200),
     "bookshelf": (0, 30, 90, 150), "corner": (210, 100, 290, 160), "desk": (90, 70, 230, 175),
     "computer": (104, 62, 172, 113), "lighting": (60, 0, 260, 150),
 }
+
+
+def clip_to_region(img, slot):
+    """Clear anything drawn outside the slot's area."""
+    x0, y0, x1, y1 = SLOT_REGIONS[slot]
+    mask = Image.new("L", (W, H), 0)
+    mask.paste(255, (x0, y0, x1, y1))
+    alpha = Image.composite(img.getchannel("A"), Image.new("L", (W, H), 0), mask)
+    img.putalpha(alpha)
+    return img
+
+
+def greyed(img):
+    """A placeholder: the layer in light, flat grey, keeping its shape."""
+    grey = img.convert("L").point(lambda v: int(150 + v * 0.35))
+    out = Image.merge("RGBA", (grey, grey, grey, img.getchannel("A")))
+    return out
+
+
+def thumbnail_room(images, pick, slot):
+    """The room for a shop thumbnail: everything grey but the item itself."""
+    out = Image.new("RGBA", (W, H), (176, 176, 176, 255))
+    only = ("window", "wallpaper", "flooring") if slot == "flooring" else None
+    for name in ORDER:
+        if only and name not in only:
+            continue
+        if name == "lighting" and slot != "lighting":
+            continue                                   # placeholders skip the lighting effect
+        layer = images[name] if name.startswith("_") else images[(name, pick[name])]
+        out = Image.alpha_composite(out, layer if name == slot else greyed(layer))
+    return out
 
 
 def compose(images, pick, only=None):
@@ -1176,7 +1244,7 @@ def main():
     images = {}
     for slot, variants in DECOR.items():
         for variant, fn in variants.items():
-            img = fn().im
+            img = clip_to_region(fn().im, slot)
             images[(slot, variant)] = img
             img.save(os.path.join(out, "%s__%s.png" % (slot, variant)))
     images["_fixtures"] = fixtures().im
@@ -1187,12 +1255,12 @@ def main():
         fn().im.save(os.path.join(out, "trinket__%s.png" % key))
     trophy_bay_tile().im.save(os.path.join(out, "trophy_bay__tile.png"))
 
-    # Shop thumbnails: the starter room with one item swapped in, cropped to that item.
+    # Shop thumbnails: the item in color, the starter room around it in grey, cropped to the item.
     for slot, variants in DECOR.items():
         for variant in variants:
             pick = dict(STARTER)
             pick[slot] = variant
-            room = compose(images, pick, ("window", "wallpaper", "flooring") if slot == "flooring" else None)
+            room = thumbnail_room(images, pick, slot)
             x0, y0, x1, y1 = THUMB_CROP[slot]
             room.crop((x0, y0, x1, y1)).convert("RGB").save(
                 os.path.join(out, "thumbs", "%s__%s.png" % (slot, variant)))

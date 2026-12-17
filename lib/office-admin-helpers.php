@@ -200,9 +200,34 @@ function choosology_office_sync_requirement_items(mysqli $db, string $uname): ar
 /* ------------------------------------------------------------------ admin editing */
 
 /**
- * Slots an admin can add to, with the exact image size each needs.
+ * Where each décor slot's art goes in the 320x200 room: the built-in samples' extent
+ * plus a few pixels (x, y, width, height). Lighting covers the whole office so it can
+ * darken or tint everything. Matches SLOT_REGIONS in tools/office-art.py.
  *
- * @return array<string, array{label:string,width:int,height:int,kind:string}>
+ * @return array<string, array{0:int,1:int,2:int,3:int}>
+ */
+function choosology_office_slot_regions(): array
+{
+	return array(
+		'window' => array(122, 18, 75, 63),
+		'wallpaper' => array(0, 0, 320, 130),
+		'flooring' => array(0, 130, 320, 70),
+		'bookshelf' => array(0, 30, 68, 125),
+		'corner' => array(221, 108, 69, 61),
+		'desk' => array(91, 104, 139, 75),
+		'computer' => array(108, 62, 59, 51),
+		'lighting' => array(0, 0, 320, 200),
+	);
+}
+
+/** The window's glass, cleared from uploaded wallpaper (x0, y0, x1, y1 inclusive). */
+const CHOOSOLOGY_OFFICE_WINDOW_OPENING = array(126, 22, 192, 76);
+
+/**
+ * Slots an admin can add to: the exact upload size (the slot's area), where it is
+ * placed in the room, and a note on how it lines up with its neighbours.
+ *
+ * @return array<string, array{label:string,width:int,height:int,x:int,y:int,kind:string,note:string}>
  */
 function choosology_office_admin_slots(): array
 {
@@ -211,12 +236,99 @@ function choosology_office_admin_slots(): array
 		'bookshelf' => 'Bookshelf', 'corner' => 'Corner', 'desk' => 'Desk',
 		'computer' => 'Computer', 'lighting' => 'Lighting',
 	);
+	$notes = array(
+		'window' => 'Only the glass shows; the window frame covers a few pixels at each edge.',
+		'wallpaper' => 'Covers the back wall. The window opening is cleared for you.',
+		'flooring' => 'Covers the floor below the wall.',
+		'bookshelf' => 'Stands against the left wall; its foot sits about 4 px above the bottom edge.',
+		'corner' => 'Stands on the floor beside the door, below the display shelf.',
+		'desk' => 'Keep the desktop on the 5th row from the top (4 px down): the computers, ledger and nameplate sit on it.',
+		'computer' => 'Sits on the desk: rest its base on row 46 from the top (the desktop).',
+		'lighting' => 'Covers the whole office. Use transparency for glows, tints and shadows.',
+	);
+	$regions = choosology_office_slot_regions();
 	$out = array();
 	foreach (choosology_office_decor_slots() as $slot) {
-		$out[$slot] = array('label' => $labels[$slot] ?? ucfirst($slot), 'width' => 320, 'height' => 200, 'kind' => 'decor');
+		$r = $regions[$slot] ?? array(0, 0, 320, 200);
+		$out[$slot] = array(
+			'label' => $labels[$slot] ?? ucfirst($slot), 'width' => $r[2], 'height' => $r[3],
+			'x' => $r[0], 'y' => $r[1], 'kind' => 'decor', 'note' => $notes[$slot] ?? '',
+		);
 	}
-	$out['trinket'] = array('label' => 'Trophy Room trinket', 'width' => 32, 'height' => 32, 'kind' => 'trinket');
+	$out['trinket'] = array(
+		'label' => 'Trophy Room trinket', 'width' => 32, 'height' => 32, 'x' => 0, 'y' => 0, 'kind' => 'trinket',
+		'note' => 'Stands on a pedestal and in the Trophy Room; leave the background transparent.',
+	);
 	return $out;
+}
+
+/**
+ * Place a slot-sized upload at its spot in a transparent 320x200 room layer (wallpaper
+ * gets the window opening cleared). Returns PNG bytes, or '' without GD.
+ */
+function choosology_office_place_in_room(string $bytes, string $slot): string
+{
+	if (!function_exists('imagecreatefromstring')) {
+		return '';
+	}
+	$src = @imagecreatefromstring($bytes);
+	if (!$src) {
+		return '';
+	}
+	$r = choosology_office_slot_regions()[$slot] ?? array(0, 0, 320, 200);
+	$layer = imagecreatetruecolor(320, 200);
+	imagealphablending($layer, false);
+	imagesavealpha($layer, true);
+	imagefill($layer, 0, 0, imagecolorallocatealpha($layer, 0, 0, 0, 127));
+	imagecopy($layer, $src, $r[0], $r[1], 0, 0, $r[2], $r[3]);
+	imagedestroy($src);
+	if ($slot === 'wallpaper') {
+		$o = CHOOSOLOGY_OFFICE_WINDOW_OPENING;
+		imagefilledrectangle($layer, $o[0], $o[1], $o[2], $o[3], imagecolorallocatealpha($layer, 0, 0, 0, 127));
+	}
+	ob_start();
+	imagepng($layer);
+	imagedestroy($layer);
+	return (string) ob_get_clean();
+}
+
+/**
+ * A template for drawing a slot's art: the slot's area cut from an item (or the
+ * slot's starter), at exactly the upload size. PNG bytes, or '' without GD.
+ */
+function choosology_office_template_png(mysqli $db, string $slot, string $itemKey = ''): string
+{
+	$slots = choosology_office_admin_slots();
+	if (!isset($slots[$slot]) || !function_exists('imagecreatefrompng')) {
+		return '';
+	}
+	$catalog = choosology_office_catalog_map($db);
+	$item = $catalog[$itemKey] ?? null;
+	if ($item === null || choosology_office_item_admin_slot($item) !== $slot) {
+		$item = null;
+		foreach ($catalog as $c) {
+			if (choosology_office_item_admin_slot($c) === $slot && ($slot === 'trinket' || ($c['unlock_rule'] ?? '') === 'starter')) {
+				$item = $c;
+				break;
+			}
+		}
+	}
+	$file = $item ? choosology_office_asset_file((string) $item['asset_path']) : '';
+	$im = $file !== '' && is_file($file) ? @imagecreatefrompng($file) : false;
+	$w = $slots[$slot]['width'];
+	$h = $slots[$slot]['height'];
+	$out = imagecreatetruecolor($w, $h);
+	imagealphablending($out, false);
+	imagesavealpha($out, true);
+	imagefill($out, 0, 0, imagecolorallocatealpha($out, 0, 0, 0, 127));
+	if ($im) {
+		imagecopy($out, $im, 0, 0, $slots[$slot]['x'], $slots[$slot]['y'], $w, $h);
+		imagedestroy($im);
+	}
+	ob_start();
+	imagepng($out);
+	imagedestroy($out);
+	return (string) ob_get_clean();
 }
 
 /** The admin-facing slot of an item: its décor slot, or "trinket". */
@@ -249,7 +361,7 @@ function choosology_office_image_check(string $bytes, string $slot): array
 	if ($w !== $want['width'] || $h !== $want['height']) {
 		return array(
 			'ok' => false,
-			'error' => 'The image is ' . $w . '×' . $h . ' px; ' . $want['label'] . ' needs exactly ' . $want['width'] . '×' . $want['height'] . ' px.',
+			'error' => 'The image is ' . $w . '×' . $h . ' px; ' . $want['label'] . ' art needs exactly ' . $want['width'] . '×' . $want['height'] . ' px (its area in the room).',
 			'width' => $w,
 			'height' => $h,
 		);
@@ -385,16 +497,25 @@ function choosology_office_render_thumb(mysqli $db, string $slot, string $itemFi
 	$order = $slot === 'flooring'
 		? array('window', 'wallpaper', 'flooring')
 		: array('window', 'wallpaper', 'flooring', '@' . $root . 'room__fixtures.png', 'bookshelf', 'corner', 'desk', 'computer', '@' . $root . 'room__desk_props.png', 'lighting');
+	/* The item in color; the rest of the room as grey placeholders (no lighting effect). */
 	$canvas = imagecreatetruecolor(320, 200);
-	imagefill($canvas, 0, 0, imagecolorallocate($canvas, 60, 60, 60));
+	imagefill($canvas, 0, 0, imagecolorallocate($canvas, 176, 176, 176));
 	imagealphablending($canvas, true);
 	foreach ($order as $layer) {
+		if ($layer === 'lighting' && $slot !== 'lighting') {
+			continue;
+		}
 		$file = $layer[0] === '@' ? substr($layer, 1) : ($layer === $slot ? $itemFile : ($starter[$layer] ?? ''));
 		if ($file === '' || !is_file($file)) {
 			continue;
 		}
 		$im = @imagecreatefrompng($file);
 		if ($im) {
+			if ($layer !== $slot) {
+				imagefilter($im, IMG_FILTER_GRAYSCALE);
+				imagefilter($im, IMG_FILTER_CONTRAST, 55);
+				imagefilter($im, IMG_FILTER_BRIGHTNESS, 70);
+			}
 			imagecopy($canvas, $im, 0, 0, 0, 0, 320, 200);
 			imagedestroy($im);
 		}
@@ -446,8 +567,16 @@ function choosology_office_admin_save(mysqli $db, array $in, string $imageBytes)
 		if (!is_dir($dir) && !@mkdir($dir, 0755, true) && !is_dir($dir)) {
 			return array('ok' => false, 'error' => 'Could not create the upload folder.');
 		}
+		$stored = $imageBytes;
+		if ($item['kind'] === 'decor') {
+			/* Slot-sized art goes to its spot in a full room layer, like the built-ins. */
+			$stored = choosology_office_place_in_room($imageBytes, $item['slot']);
+			if ($stored === '') {
+				return array('ok' => false, 'error' => 'PHP GD is needed to place décor art.');
+			}
+		}
 		$file = $key . '.png';
-		if (@file_put_contents($dir . DIRECTORY_SEPARATOR . $file, $imageBytes) === false) {
+		if (@file_put_contents($dir . DIRECTORY_SEPARATOR . $file, $stored) === false) {
 			return array('ok' => false, 'error' => 'Could not save the image.');
 		}
 		$version = substr(md5($imageBytes), 0, 10);

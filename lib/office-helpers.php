@@ -62,6 +62,7 @@ function choosology_office_catalog_defs(): array
 			array('fluorescent', 'Overhead Fluorescents', 'Cool institutional tubes.', 0, 'starter'),
 			array('desk_lamp', 'Desk Lamp', 'Warm cone of desk light.', 28, 'shop'),
 			array('spot', 'Gallery Spots', 'Soft amber accent spots.', 65, 'shop'),
+			array('lonely_bulb', 'Lonely Lightbulb', 'One bare bulb over the desk; the rest of the lab in shadow.', 40, 'shop'),
 		),
 		'window' => array(
 			array('courtyard', 'Gray Courtyard', 'Muted concrete courtyard.', 0, 'starter'),

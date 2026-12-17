@@ -10240,7 +10240,7 @@ body.clipboard-modal-open
     width: 100%;
     aspect-ratio: 4 / 3;
     object-fit: contain;
-    background: #2b2a30;
+    background: #b5b5b5;               /* matches the grey placeholder room in the thumbnails */
     image-rendering: pixelated;
     image-rendering: crisp-edges;
 }
@@ -12142,6 +12142,42 @@ label.restricted-check input
     width: 100%;
     height: 100%;
     image-rendering: pixelated;
+}
+
+/* Everything but the item in question is a grey placeholder. */
+.office-admin-preview img.is-placeholder
+{
+    filter: grayscale(1) contrast(0.45) brightness(1.3);
+}
+
+.office-admin-preview img.office-admin-preview-piece
+{
+    z-index: 2;
+}
+
+/* The slot's area: what an upload must fill exactly. */
+.office-admin-region
+{
+    position: absolute;
+    z-index: 3;
+    box-sizing: border-box;
+    border: 1px dashed #b0301e;
+    pointer-events: none;
+}
+
+.office-admin-slotnote
+{
+    margin: 6px 0 0;
+    font-size: 0.76rem;
+    line-height: 1.35;
+    color: #4f5d69;
+}
+
+.office-admin-template
+{
+    display: inline-block;
+    margin: 8px 0 0 6px;
+    text-decoration: none;
 }
 
 .office-admin-preview img.office-admin-preview-icon

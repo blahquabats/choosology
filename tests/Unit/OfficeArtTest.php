@@ -66,4 +66,40 @@ final class OfficeArtTest extends TestCase
 			$this->assertStringContainsString('.ms-room-pedestal--' . $i . ' { left:', $css);
 		}
 	}
+
+	public function testBuiltInDecorStaysInsideItsSlotArea(): void
+	{
+		require_once CHOOSOLOGY_ROOT . '/lib/office-admin-helpers.php';
+		$regions = choosology_office_slot_regions();
+		foreach (choosology_office_catalog_defs() as $item) {
+			if ($item['kind'] !== 'decor') {
+				continue;
+			}
+			$r = $regions[$item['slot']];
+			$im = imagecreatefrompng(CHOOSOLOGY_ROOT . '/' . $item['asset_path']);
+			/* Sample a coarse grid outside the area: every pixel there must be transparent. */
+			for ($y = 0; $y < 200; $y += 3) {
+				for ($x = 0; $x < 320; $x += 3) {
+					if ($x >= $r[0] && $x < $r[0] + $r[2] && $y >= $r[1] && $y < $r[1] + $r[3]) {
+						continue;
+					}
+					$this->assertSame(127, (imagecolorat($im, $x, $y) >> 24) & 0x7F, $item['item_key'] . " at $x,$y");
+				}
+			}
+		}
+	}
+
+	public function testLonelyLightbulbIsALightingItem(): void
+	{
+		$defs = array_column(choosology_office_catalog_defs(), null, 'item_key');
+		$this->assertArrayHasKey('lighting__lonely_bulb', $defs);
+		$this->assertSame('lighting', $defs['lighting__lonely_bulb']['slot']);
+		$im = imagecreatefrompng(CHOOSOLOGY_ROOT . '/images/office/lighting__lonely_bulb.png');
+		$alpha = static function ($x, $y) use ($im): int {
+			return 127 - ((imagecolorat($im, $x, $y) >> 24) & 0x7F);
+		};
+		$this->assertGreaterThan(80, $alpha(10, 10), 'the far corners are dark');
+		$this->assertGreaterThan(80, $alpha(300, 180));
+		$this->assertLessThan(40, $alpha(150, 104), 'the desk is lit');
+	}
 }

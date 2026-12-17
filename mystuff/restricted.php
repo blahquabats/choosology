@@ -334,7 +334,9 @@ if (!choosology_restricted_is_admin()) {
 				<div class="office-admin-image">
 					<p class="office-admin-image-label">Image <span id="office_admin_dims"></span></p>
 					<div class="office-admin-preview" id="office_admin_preview"></div>
+					<p class="office-admin-slotnote" id="office_admin_slotnote"></p>
 					<label class="restricted-btn office-admin-file">Choose PNG&hellip;<input type="file" id="office_admin_file" accept="image/png"></label>
+					<a class="restricted-btn office-admin-template" id="office_admin_template" href="#" download>Download template</a>
 					<p class="office-admin-imgcheck" id="office_admin_imgcheck" aria-live="polite"></p>
 					<p class="restricted-note" id="office_admin_meta"></p>
 				</div>

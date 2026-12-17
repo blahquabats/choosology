@@ -75,33 +75,61 @@
 		$sel.val(selected || "");
 	}
 
+	function templateUrl(slot, key) {
+		var base = typeof window.choosologyUrl === "function" ? window.choosologyUrl("ajax/officeadmin.php") : "/ajax/officeadmin.php";
+		return base + "?template=" + encodeURIComponent(slot) + (key ? "&item=" + encodeURIComponent(key) : "");
+	}
+
+	/* The room in grey placeholders with only this item in color, its area outlined. */
 	function renderPreview(item) {
 		var slot = $f("#office_admin_slot").val();
 		var info = slotInfo(slot);
 		var $box = $f("#office_admin_preview").empty().attr("data-kind", info ? info.kind : "");
 		var src = pendingImage || (item ? item.asset_url : "");
-		$f("#office_admin_dims").text(info ? "(" + info.width + "×" + info.height + " px PNG)" : "");
-		if (!src) {
-			$("<span>").addClass("office-admin-preview-empty").text("No image yet").appendTo($box);
-			return;
-		}
+		$f("#office_admin_dims").text(info
+			? "(" + info.width + "×" + info.height + " px PNG" + (info.kind === "decor" && (info.width !== 320 || info.height !== 200) ? ", placed at " + info.x + "," + info.y + " in the room" : "") + ")"
+			: "");
+		$f("#office_admin_slotnote").text(info ? info.note : "");
+		$f("#office_admin_template")
+			.attr("href", info ? templateUrl(slot, item ? item.item_key : "") : "#")
+			.text(info ? "Download template (" + info.width + "×" + info.height + ")" : "Download template");
 		if (!info || info.kind === "trinket") {
-			$("<img>").attr({ src: src, alt: "" }).addClass("office-admin-preview-icon").appendTo($box);
+			if (src) {
+				$("<img>").attr({ src: src, alt: "" }).addClass("office-admin-preview-icon").appendTo($box);
+			} else {
+				$("<span>").addClass("office-admin-preview-empty").text("No image yet").appendTo($box);
+			}
 			return;
 		}
-		/* Show the piece in the starter room, so its fit can be judged in place. */
 		var starter = {};
 		(data.items || []).forEach(function (it) {
 			if (it.unlock_rule === "starter") starter[it.slot] = it.asset_url;
 		});
 		ORDER.forEach(function (layer) {
-			var url = layer === "@fixtures" ? data.room.fixtures
-				: layer === "@props" ? data.room.props
-				: (layer === slot ? src : starter[layer]);
+			if (layer === "lighting" && slot !== "lighting") return;   /* placeholders skip the light */
+			if (layer === slot) {
+				if (!src) return;
+				var $piece = $("<img>").attr({ src: src, alt: "" }).addClass("office-admin-preview-piece");
+				if (pendingImage) {
+					/* A fresh upload is slot-sized: show it at its spot. */
+					$piece.css({ left: info.x + "px", top: info.y + "px", width: info.width + "px", height: info.height + "px" });
+				}
+				$piece.appendTo($box);
+				return;
+			}
+			var url = layer === "@fixtures" ? data.room.fixtures : layer === "@props" ? data.room.props : starter[layer];
 			if (url) {
-				$("<img>").attr({ src: url, alt: "" }).appendTo($box);
+				$("<img>").attr({ src: url, alt: "" }).addClass("is-placeholder").appendTo($box);
 			}
 		});
+		if (info.width !== 320 || info.height !== 200) {
+			$("<span>").addClass("office-admin-region").attr("title", "This slot's area")
+				.css({ left: info.x + "px", top: info.y + "px", width: info.width + "px", height: info.height + "px" })
+				.appendTo($box);
+		}
+		if (!src) {
+			$("<span>").addClass("office-admin-preview-empty").text("No image yet").appendTo($box);
+		}
 	}
 
 	function renderSummary() {

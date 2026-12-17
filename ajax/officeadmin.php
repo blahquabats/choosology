@@ -25,6 +25,20 @@ if (!choosology_restricted_is_admin()) {
 	choosology_officeadmin_json(array('ok' => 0, 'error' => 'Admin access required.'), 403);
 }
 
+/* GET ?template=<slot>[&item=<key>]: a PNG of the slot's area to draw over. */
+if (isset($_GET['template'])) {
+	$slot = preg_replace('/[^a-z]/', '', (string) $_GET['template']);
+	$png = choosology_office_template_png($db, $slot, preg_replace('/[^a-z0-9_]/', '', (string) ($_GET['item'] ?? '')));
+	if ($png === '') {
+		http_response_code(404);
+		exit;
+	}
+	header('Content-Type: image/png');
+	header('Content-Disposition: attachment; filename="office-template-' . $slot . '.png"');
+	echo $png;
+	exit;
+}
+
 $raw = file_get_contents('php://input');
 $data = json_decode($raw === false ? '' : $raw, true);
 if (!is_array($data)) {
