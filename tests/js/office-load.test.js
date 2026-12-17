@@ -20,4 +20,13 @@ describe("My Office loading", () => {
     expect(loadTab.match(/choosologyOpenOfficePanel\(tabs, which\)/g)).toHaveLength(2);
     expect(open).toMatch(/if \(tabs\.tabs\("option", "active"\) === which\) \{\n\s*try \{ tabs\.tabs\("load", which\); \}[^\n]*\n\s*\} else \{\n\s*tabs\.tabs\("option", "active", which\);/);
   });
+  test("the tab strip is hidden from the start and the room loads as the window slides in", () => {
+    const index = fs.readFileSync(path.join(__dirname, "../../index.php"), "utf8");
+    expect(index).toContain('<div id="tabswindow" class="ms-room-hub-mode">');
+    const show = js.slice(js.indexOf("function showMenuOption("));
+    const loadAt = show.indexOf('loadTab(pendingMystuffTab || "office", true);');
+    expect(loadAt).toBeGreaterThan(-1);
+    expect(loadAt).toBeLessThan(show.indexOf("toshow.show({"));
+    expect(show).not.toContain('loadTab("office", true);');
+  });
 });

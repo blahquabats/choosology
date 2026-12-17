@@ -84,7 +84,7 @@
     <script src="scripts/vendor/konva-10.3.0/konva.min.js"></script>
     <script src="scripts/sammy.js"></script>
     
-    <script src='scripts/index.js?v=office1'></script>
+    <script src='scripts/index.js?v=office3'></script>
     <script src='scripts/messages.js?v=clic4'></script>
     <script src='scripts/clipboard.js?v=clip9'></script>
     <script src='scripts/office.js?v=office2'></script>
@@ -205,7 +205,8 @@ $liteBtnDismissed = choosology_lite_btn_dismissed();
 </div>
 <div class='contentcontainer'>
 <?php if (!empty($_SESSION['user'])) { ?>
-<div id="tabswindow">
+<!-- ms-room-hub-mode from the start: the tab strip stays hidden while My Office slides in. -->
+<div id="tabswindow" class="ms-room-hub-mode">
     <ul>
         
         <li><a href="mystuff/experiments.php" id='mystuff-experiments' class='tabsa' data-loc='experiments'>Experiments</a></li>

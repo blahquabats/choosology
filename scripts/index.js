@@ -752,6 +752,14 @@ function showMenuOption(which, param)
     window.setTimeout(function(){
             if (gen !== menuNavGen) return;
 
+            /* My Office: ask for the room as the window starts sliding in, so it
+               arrives with the window instead of popping in after an empty slide. */
+            if (which === "mystuff") {
+                $("#tabswindow").addClass("ms-room-hub-mode");
+                loadTab(pendingMystuffTab || "office", true);
+                pendingMystuffTab = null;
+            }
+
             toshow.show({
                 effect: toeffect,
                 percent: conf.percent,
@@ -775,13 +783,10 @@ function showMenuOption(which, param)
                         }
                     if (which === "mystuff") {
                         mystuffOpening = false;
-                        try { $("#tabswindow").tabs("refresh"); } catch (err) { /* ignore */ }
-                        $("#tabswindow").addClass("ms-room-hub-mode");
+                        /* A hotspot route that arrived during the slide still opens. */
                         if (pendingMystuffTab) {
-                            loadTab(pendingMystuffTab, true);
+                            loadTab(pendingMystuffTab);
                             pendingMystuffTab = null;
-                        } else {
-                            loadTab("office", true);
                         }
                     }
                 }
