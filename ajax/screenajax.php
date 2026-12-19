@@ -20,11 +20,19 @@ if (isset($_GET['try']) && (string) $_GET['try'] === '1') {
 }
 if (isset($_POST['screen']))
 {
-    $screenid = $_POST['screen'];
+    $screenid = (int) $_POST['screen'];
     $q = "select * from advscreens, advs where advscreens.id = '$screenid' and advscreens.advused = advs.id";
     $res = runquery_assoc($q);
-    $screen = $res[0];
+    $screen = is_array($res) && isset($res[0]) ? $res[0] : null;
     if(!$screen) die(json_encode($response)); // just fail
+    /* Same rule as view.php: private, unpublished and held stories stay with their author (and admins). */
+    if (!function_exists('choosology_adventure_can_view')) {
+        require_once dirname(__DIR__) . '/lib/adventure-review-helpers.php';
+    }
+    $advRows = runquery_assoc("SELECT * FROM advs WHERE id = '" . (int) $screen['advused'] . "' LIMIT 1");
+    if (!is_array($advRows) || !isset($advRows[0]) || !choosology_adventure_can_view($advRows[0], (string) ($_SESSION['user'] ?? ''))) {
+        die(json_encode($response));
+    }
     $advused = $screen['advused'];
     $text = choosology_omit_unreachable_pic_images(
         htmlspecialchars_decode(htmlspecialchars_decode((string) ($screen['text'] ?? '')))

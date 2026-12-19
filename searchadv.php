@@ -1,48 +1,82 @@
 <?php
+/**
+ * Browse search (Classic browse.php): the type-ahead title list and the
+ * column views. Every value from the request is reduced to a known mode, a
+ * clamped number or an escaped search term before it reaches SQL.
+ */
 require_once("connect.php");
 require_once("auxfuncs.php");
+if (!function_exists('choosology_adventure_discovery_sql')) {
+    require_once __DIR__ . '/lib/adventure-review-helpers.php';
+}
+
+/** Raw text the visitor typed (connect.php has escaped $_POST strings). */
+function choosology_browse_raw_param($value): string
+{
+    if (!is_string($value)) {
+        return '';
+    }
+    return trim(choosology_undo_connect_string_mutation($value));
+}
+
+/** "a.title LIKE '%term%'" with the term escaped for SQL and for LIKE. */
+function choosology_browse_title_where(string $term): string
+{
+    global $db;
+    $term = substr($term, 0, 100);
+    $like = addcslashes($term, '\\%_');
+    return "a.title LIKE '%" . mysqli_real_escape_string($db, $like) . "%'";
+}
+
+/** Rows per column: browse asks for 4; never let a request ask for more than 20. */
+function choosology_browse_limit($value): int
+{
+    $n = (int) $value;
+    return $n < 1 ? 4 : min($n, 20);
+}
+
 if (isset($_POST['searchval']))
 {
-    $val = $_POST['searchval'];
-    $limit = $_POST['limit'];
-    if (!function_exists('choosology_adventure_discovery_sql')) {
-        require_once __DIR__ . '/lib/adventure-review-helpers.php';
-    }
-    $discoverySql = choosology_adventure_discovery_sql('advs');
-    $searchq = "select * from advs where title like \"%$val%\" and $discoverySql limit 11";
-    $val = htmlspecialchars($val);
-    $pres=runquery_assoc($searchq);
+    $val = choosology_browse_raw_param($_POST['searchval']);
+    $limit = choosology_browse_limit($_POST['limit'] ?? 4);
+    $searchq = "select * from advs a where " . choosology_browse_title_where($val) . " and " . choosology_adventure_discovery_sql('a') . " limit 11";
+    $pres = runquery_assoc($searchq);
     $c = 0;
-    if($pres)
+    if ($pres)
     {
-    foreach ($pres as $p)
-    {
-        if ($c >= 10)
+        foreach ($pres as $p)
         {
-            echo "<div class='ajaxsearchresult' style='font-style:italic' onclick='triggerSearch(\"a.title;;$val\", $limit, 1, 1)'>See more...</div>";
+            if ($c >= 10)
+            {
+                $js = htmlspecialchars(json_encode('a.title;;' . $val), ENT_QUOTES, 'UTF-8');
+                echo "<div class='ajaxsearchresult' style='font-style:italic' onclick='triggerSearch($js, $limit, 1, 1)'>See more...</div>";
+            }
+            else
+            {
+                $plain = trim(decode((string) $p['title'], 1));
+                $js = htmlspecialchars(json_encode('a.title;;' . $plain), ENT_QUOTES, 'UTF-8');
+                echo "<div class='ajaxsearchresult' onclick='triggerSearch($js, $limit, 1, 1)'>" . htmlspecialchars($plain, ENT_QUOTES, 'UTF-8') . "</div>";
+            }
+            $c++;
         }
-
-        else echo "<div class='ajaxsearchresult' onclick='triggerSearch(\"a.title;;".html_entity_decode(strip_tags($p['title']))."\", $limit, 1, 1)'>".html_entity_decode($p['title'])."</div>";
-        $c++;
     }
-    }
-    if($c == 0) echo "<div class='ajaxsearchresult'>No adventures found!</div>";
+    if ($c == 0) echo "<div class='ajaxsearchresult'>No adventures found!</div>";
 }
-if(isset($_POST['which']))
+
+if (isset($_POST['which']))
 {
-    $which = $_POST['which'];
-    //$title = $_POST['title'];
-    //$orderby = $_POST['orderby'];
+    $which = is_string($_POST['which']) ? $_POST['which'] : '';
+    $topRated = "a.rating != 'NA' and a.rating != '' and " . choosology_top_rated_min_sql('a');
     switch ($which)
     {
         case "tr":
             $title = "Top Rated";
-            $where = 'rating!=\"NA\" and rating !=\"\" and ' . choosology_top_rated_min_sql('a');
+            $where = $topRated;
             $orderby = "CAST(a.rating AS DECIMAL(4,2)) desc, a.id desc";
             break;
         case "fa":
             $title = "From The Archives";
-            $where = 'rating!=\"NA\" and rating !=\"\"';
+            $where = "a.rating != 'NA' and a.rating != ''";
             $orderby = "rand()";
             break;
         case "re":
@@ -51,60 +85,55 @@ if(isset($_POST['which']))
             $orderby = "a.edited desc";
             break;
         case "as":
-        	$title = "Advanced Search";
-        	$where = "a.title LIKE '%".$_POST['params']['title']."%'";
-        	$orderby = "a.edited desc";
-        	break;
+            $title = "Advanced Search";
+            $params = $_POST['params'] ?? array();
+            $where = choosology_browse_title_where(choosology_browse_raw_param(is_array($params) ? ($params['title'] ?? '') : ''));
+            $orderby = "a.edited desc";
+            break;
+        case "gs":
+            $title = "";
+            $where = "";
+            $orderby = "";
+            break;
         case "rp":
         default:
-            if(strpos($which, ";;"))
+            if (strpos($which, "a.title;;") === 0)
             {
+                /* "a.title;;<term>": the one column the type-ahead searches. */
                 $title = "Search by title";
-                $pars = explode(";;",$which);
-                $where = $pars[0].' LIKE \"%'.$pars[1].'%\"';
+                $term = choosology_browse_raw_param(substr($which, strlen("a.title;;")));
+                $where = choosology_browse_title_where($term);
+                $which = "a.title;;" . $term;
                 $orderby = "a.edited desc";
             }
-            else 
+            else
             {
+                $which = "rp";
                 $title = "Recently Published";
                 $where = "";
                 $orderby = "COALESCE(a.published, a.created) desc";
             }
             break;
     }
-    $limit = $_POST['limit'];
-    $allthree = $_POST['allthree'];
+    $limit = choosology_browse_limit($_POST['limit'] ?? 4);
+    $allthree = !empty($_POST['allthree']);
     $page = isset($_POST['page']) ? max(1, (int) $_POST['page']) : 1;
-    if($which == "gs") // special case for general survey
+    if ($which == "gs") // special case for general survey
     {
         $out = buildColumn("rp", "Recently Published", "", "COALESCE(a.published, a.created) desc", $limit, "more")."!@!@!";
-        $out .= buildColumn("tr", "Top Rated", 'rating!=\"NA\" and rating !=\"\" and ' . choosology_top_rated_min_sql('a'), "CAST(a.rating AS DECIMAL(4,2)) desc, a.id desc", $limit, "more")."!@!@!";
-        $out .= buildColumn("fa", "From The Archives", 'rating=\"NA\"', "rand()", $limit,"more");
+        $out .= buildColumn("tr", "Top Rated", $topRated, "CAST(a.rating AS DECIMAL(4,2)) desc, a.id desc", $limit, "more")."!@!@!";
+        $out .= buildColumn("fa", "From The Archives", "a.rating = 'NA'", "rand()", $limit, "more");
         echo $out;
         exit;
     }
-    	if(!empty($_POST['page']))
-    	{
-    		$p = max(1, (int) $_POST['page']) - 1;
-    		$begin = $limit*3*$p;
-    		$first = $begin.",".$limit;
-    		$second = $begin+$limit.",".$limit;
-    		$third = $begin+($limit*2).",".$limit;
-    	}
-    	else
-    	{
-    		$first = $limit;
-    		$second = $limit.",".$limit;
-    		$third = ($limit*2).",".$limit;
-    	}
+    $begin = $limit * 3 * ($page - 1);
+    $first = $begin . "," . $limit;
+    $second = ($begin + $limit) . "," . $limit;
+    $third = ($begin + $limit * 2) . "," . $limit;
     if ($allthree)
     {
         echo buildBrowseUnifiedFourPack($which, $title, $where, $orderby, $first, $second, $third, $page);
         exit;
     }
     echo buildColumn($which, $title, $where, $orderby, $first, "count", $page) . "!@!@!";
-
 }
-
-?>
-

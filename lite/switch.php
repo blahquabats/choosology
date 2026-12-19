@@ -11,8 +11,8 @@ global $db;
 $to = choosology_ui_normalize((string) ($_GET['to'] ?? 'lite'));
 choosology_ui_save_preference($db, $to);
 
-$next = (string) ($_GET['next'] ?? '');
-if ($next !== '' && strpos($next, '://') === false && strpos($next, '//') !== 0) {
+$next = choosology_safe_redirect_path((string) ($_GET['next'] ?? ''));
+if ($next !== '') {
 	if ($next[0] !== '/') {
 		$next = '/' . $next;
 	}

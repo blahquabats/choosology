@@ -1,5 +1,4 @@
 <?php
-$_GET['project_lazarus'] = "go";
 require_once("../connect.php");
 require_once("../auxfuncs.php");
 require_once("../lib/datascrip-helpers.php");
@@ -24,7 +23,7 @@ if (isset($_POST['loginsubmit']))
         /* Keeps the previous login time and stamps this one (lib/visit-helpers.php). */
         require_once __DIR__ . '/../lib/visit-helpers.php';
         choosology_record_visit($db, $result2);
-        if ($_POST['rememberlogin'])
+        if (!empty($_POST['rememberlogin']))
         {
             eatCookies($result2['name']);
             makeCookies($result2['name']);

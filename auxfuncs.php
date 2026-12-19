@@ -550,13 +550,14 @@ function assembleRating($which, $readonly=true, $smallrat = 0)
 	<input type='hidden' value='$rat' class='starsrating$id'>
 		<div class='loading starsloading$id'>&nbsp;</div>
 		";
+    $rateScreen = (int) ($_GET['screen'] ?? 0);
     for($x=1; $x<=5; $x++)
     {
         $output.="<div class='star'><div class='avgstar avgstar$x' id=\"stavg{$x}-$id\"><img src=\"images/icons/ratings/greenstar-o.png\" id=\"stavgs$x\"";
         if(!$readonly) $output.=" onmouseover=\"highlightStars($x, $id)\"";
         $output.="></div>
       <img src=\"images/icons/ratings/star-n.png\" id=\"st{$x}-$id\" ";
-        if(!$readonly) $output.= " class=\"link ratingstar$x\" onmouseout=\"showAvgStars($id)\" onclick=\"sendRating($x,{$id},{$_GET['screen']});\" onmouseover=\"highlightStars($x, $id)\"  alt=\"Click to rate!\" title=\"Click to rate!\"";
+        if(!$readonly) $output.= " class=\"link ratingstar$x\" onmouseout=\"showAvgStars($id)\" onclick=\"sendRating($x,{$id},{$rateScreen});\" onmouseover=\"highlightStars($x, $id)\"  alt=\"Click to rate!\" title=\"Click to rate!\"";
         $output.= "></div>";
     }
     $output.= "</div>";
@@ -587,7 +588,7 @@ function buildColumn($which, $title = "", $where = "", $orderby = "COALESCE(a.pu
         $limitinterval = $limit;
     }
     
-    $where=stripslashes(html_entity_decode($where));
+    /* $where is trusted SQL built by searchadv.php; it is used as given. */
     if ($where) $where = "and ".$where;
     if (!function_exists('choosology_adventure_discovery_sql')) {
         require_once __DIR__ . '/lib/adventure-review-helpers.php';
@@ -603,6 +604,9 @@ where $discovery $where and s.id = a.`begin`";
     $res = runquery_assoc($query);
     $cres = runquery_assoc($countquery);
     $titleid = strtolower(preg_replace("/\s/","", $title));
+    $whichJs = htmlspecialchars(json_encode((string) $which), ENT_QUOTES, 'UTF-8');
+    $limitinterval = (int) $limitinterval;
+    $page = (int) $page;
     $out = "";
     if($title) $out .= <<<EOD
 <div class='columntitle'>$title
@@ -618,12 +622,12 @@ EOD;
     {
     	case "more":
     		    $out .= <<<EOD
-    <a href='#' class='seemore' id = '$titleid' onclick = 'triggerSearch("$which", $limitinterval, 1)'>see more...&nbsp;</a></div>
+    <a href='#' class='seemore' id = '$titleid' onclick = 'triggerSearch($whichJs, $limitinterval, 1)'>see more...&nbsp;</a></div>
 EOD;
         break;
         case "count":
         if($advstart > $advend) $advstart = $advend;
-        if($fullcount ==0) $out.=" (No results $countquery)</div>";
+        if($fullcount ==0) $out.=" (No results)</div>";
     	else $out .= <<<EOD
      ($advstart-$advend of $fullcount results)</div>
 EOD;
@@ -632,7 +636,7 @@ EOD;
         $lastpage= $page-1;
         if($advstart == $limitinterval+1) $out.="</div>";
     	else $out .= <<<EOD
-     <a href='#' class='seemore' id = '$titleid' onclick = 'triggerSearch("$which", $limitinterval, 1, $lastpage)'>&larr; previous</a></div>
+     <a href='#' class='seemore' id = '$titleid' onclick = 'triggerSearch($whichJs, $limitinterval, 1, $lastpage)'>&larr; previous</a></div>
 EOD;
         break;
         case "next":
@@ -640,7 +644,7 @@ EOD;
         $advend = $advstart+$limitinterval; // cause we're in the third column, all this stuff gets screwed up... this is a dumb way to solve this problem
         if($advend >= $fullcount) $out.="</div>";
     	else $out .= <<<EOD
-     <a href='#' class='seemore' id = '$titleid' onclick = 'triggerSearch("$which", $limitinterval, 1, $nextpage)'>next &rarr;</a> </div>
+     <a href='#' class='seemore' id = '$titleid' onclick = 'triggerSearch($whichJs, $limitinterval, 1, $nextpage)'>next &rarr;</a> </div>
 EOD;
         break;
     	
@@ -671,7 +675,6 @@ function buildColumnFlagsOnly($where, $orderby, $limit)
     {
         $limit = "0," . $limit;
     }
-    $where = stripslashes(html_entity_decode($where));
     if ($where) {
         $where = "and " . $where;
     }
@@ -700,7 +703,7 @@ where $discovery $where and s.id = a.`begin` order by $orderby limit $limit";
  */
 function buildBrowseUnifiedToolbarHtml($which, $title, $where, $orderby, $first, $second, $third, $page)
 {
-    $whereSql = stripslashes(html_entity_decode($where));
+    $whereSql = (string) $where;
     if ($whereSql) {
         $whereSql = "and " . $whereSql;
     }

@@ -80,6 +80,23 @@ function choosology_screen_is_ending(array $screen, $beginId): bool
 }
 
 /**
+ * A redirect target that stays on this site: a path ("/lite/view.php?id=3")
+ * or a relative page ("view.php"). Anything with a scheme, a host ("//x"),
+ * a backslash (browsers read "/\\x" as "//x") or control characters gives ''.
+ */
+function choosology_safe_redirect_path(string $next): string
+{
+	$next = trim($next, " \t");
+	if ($next === '' || preg_match('/[\\\\\x00-\x1f\x7f]/', $next)) {
+		return '';
+	}
+	if (strpos($next, '//') === 0 || preg_match('#^[a-z][a-z0-9+.-]*:#i', $next)) {
+		return '';
+	}
+	return $next;
+}
+
+/**
  * Undo connect.php's htmlspecialchars(mysqli_real_escape_string(...)) mutation of POST/GET strings.
  */
 function choosology_undo_connect_string_mutation(string $value): string

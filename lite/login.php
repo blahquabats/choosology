@@ -43,6 +43,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 			choosology_record_visit($db, $row);
 			$_SESSION['user'] = $row['name'];
 			$_SESSION['usertype'] = $row['usertype'];
+			$_SESSION['view_restricted'] = (int) ($row['view_restricted'] ?? 0);
 			choosology_guide_arm_first_login($db, $row);
 			if ($remember && function_exists('makeCookies')) {
 				if (function_exists('eatCookies')) {
@@ -54,8 +55,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 			choosology_datascrip_try_daily_login($db, (string) $row['name']);
 			/* Sync Lite preference when signing in from Lite. */
 			choosology_ui_save_preference($db, 'lite');
-			$next = trim((string) ($_POST['next'] ?? ''));
-			if ($next === '' || strpos($next, '//') !== false) {
+			$next = choosology_safe_redirect_path((string) ($_POST['next'] ?? ''));
+			if ($next === '') {
 				$next = choosology_lite_url('index.php');
 			}
 			header('Location: ' . $next);

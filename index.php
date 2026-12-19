@@ -42,7 +42,6 @@
     <a class='chalkoption green' onclick="return showMenuOption('mystuff')" >My Office</a>
 </div>
 
-<script src="scripts/jcanvas.js"></script>
      */
     ?>
     <meta charset="utf-8" />

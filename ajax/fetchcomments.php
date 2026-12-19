@@ -13,6 +13,7 @@ if (isset($_SESSION['user']))
 $isAdmin = choosology_restricted_is_admin();
 
 $error = '0';
+$total = 0;
 
   $board = isset($_GET['name']) ? mysqli_real_escape_string($db, $_GET['name']) : '';
   $screen = isset($_GET['screen']) ? mysqli_real_escape_string($db, $_GET['screen']) : '0';

@@ -37,19 +37,28 @@ if (!$db) {
 }
 
 mysqli_set_charset($db, 'utf8mb4');
-mysqli_query($db, "SET time_zone='-07:00'");
+/* PHP and MySQL share one clock: Pacific time, following daylight saving. */
+date_default_timezone_set('America/Los_Angeles');
+mysqli_query($db, "SET time_zone='" . date('P') . "'");
 
+/* Legacy request escaping (see AGENTS.md "Request escaping"). Nested arrays and
+   cookies are left as sent: code that uses them must escape them itself. */
 foreach ($_POST as & $post)
 {
-	if(!is_array($post)) $post = htmlspecialchars(mysqli_real_escape_string($db, $post));
+	if (is_string($post)) $post = htmlspecialchars(mysqli_real_escape_string($db, $post));
 }
-foreach ($_COOKIE as & $cookie)
-{
-	//$cookie = htmlspecialchars(mysqli_real_escape_string($db, $cookie));
-}
+unset($post);
 foreach ($_GET as & $get)
 {
-	$get = htmlspecialchars(mysqli_real_escape_string($db, $get));
+	if (is_string($get)) $get = htmlspecialchars(mysqli_real_escape_string($db, $get));
+}
+unset($get);
+
+/* Same in every environment (PHP sets them, so php -S and Apache match). */
+if (!headers_sent()) {
+	header('X-Content-Type-Options: nosniff');
+	header('X-Frame-Options: SAMEORIGIN');
+	header('Referrer-Policy: strict-origin-when-cross-origin');
 }
 
 $sel = "cYo";
@@ -64,12 +73,3 @@ if (session_status() === PHP_SESSION_NONE) {
 	}
 	session_start();
 }
-if (!isset($_SESSION['user']) || $_SESSION['user'] == "")
-{
-    if (($_GET['project_lazarus'] ?? null) != "go") 
-    {
-        //echo "Not yet! :)<META http-equiv='refresh' content='0;URL=http://www.cyocyoa.com'>";
-        //die();
-    }
-}
-?>

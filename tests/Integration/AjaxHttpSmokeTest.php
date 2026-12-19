@@ -74,9 +74,10 @@ final class AjaxHttpSmokeTest extends TestCase
 		$this->assertStringNotContainsString('news-admin-desk-link', $body);
 		$this->assertStringNotContainsString('news-add-form', $body);
 
-		/* The old owner-only endpoints are gone; the News Desk replaced them. */
-		$this->assertSame(404, $this->httpGet('/ajax/addnews.php')[0]);
-		$this->assertSame(404, $this->httpGet('/ajax/managenews.php')[0]);
+		/* The old owner-only endpoints are gone; the News Desk replaced them.
+		   Unknown paths redirect home (router.php / .htaccess), so expect 302 or 404. */
+		$this->assertContains($this->httpGet('/ajax/addnews.php')[0], array(302, 404));
+		$this->assertContains($this->httpGet('/ajax/managenews.php')[0], array(302, 404));
 	}
 
 	/**
