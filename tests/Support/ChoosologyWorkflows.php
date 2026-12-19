@@ -266,7 +266,7 @@ final class ChoosologyWorkflows
 
 		$mid = $client->request(
 			'GET',
-			'/ajax/screenajax.php?project_lazarus=go&screen=' . $middle . '&from=' . $begin,
+			'/ajax/screenajax.php?screen=' . $middle . '&from=' . $begin,
 			null,
 			array(),
 			1,
@@ -281,7 +281,7 @@ final class ChoosologyWorkflows
 
 		$end = $client->request(
 			'GET',
-			'/ajax/screenajax.php?project_lazarus=go&screen=' . $ending . '&from=' . $middle,
+			'/ajax/screenajax.php?screen=' . $ending . '&from=' . $middle,
 			null,
 			array(),
 			1,

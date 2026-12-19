@@ -138,8 +138,7 @@ function paintLoadedScreen(response, screenid, fromscreen)
 function screenAjaxData(screenid, fromscreen)
 {
     var data = {
-        screen: screenid,
-        project_lazarus: "go"
+        screen: screenid
     };
     if (fromscreen !== undefined && fromscreen !== null) data.from = fromscreen;
     if ($("#try-draft").val() === "1") data.try = "1";
@@ -218,8 +217,7 @@ function showComments(board, screen)
         dataType: "xml",
         data: {
            screen: screen,
-           name: board,
-           project_lazarus:'go'
+           name: board
            
         }
     })

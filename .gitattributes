@@ -29,3 +29,4 @@
 /scripts/local-dev-start.cmd export-ignore
 /.gitattributes export-ignore
 /.gitignore export-ignore
+/lite/mockups/ export-ignore

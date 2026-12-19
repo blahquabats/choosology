@@ -133,8 +133,7 @@ function sendRating(stid,id,sid)
        dataType: "xml",
        data: {rating: rating,
        adv: id,
-       screen: sid,
-       project_lazarus:'go'}
+       screen: sid}
     })
     .done(function(text)
     {
@@ -231,8 +230,7 @@ function submitCAComment(name, screen)
         type: "post",
         dataType: 'xml',
         data: {
-            text: desc,
-            project_lazarus:'go'
+            text: desc
             }
     }).done(loadCommentsResponse);
    
@@ -250,8 +248,7 @@ function deleteCAComment(cid, which)
         data: {
             name: which,
             delete: 1,
-            cid: cid,
-            project_lazarus:'go'
+            cid: cid
             }
     }).done(loadCommentsResponse);
 }
@@ -380,8 +377,7 @@ function loadComments(name, page, screen)
     data: {
         name: name,
         page: page,
-        screen: screen,
-        project_lazarus:'go'
+        screen: screen
         }
 }).done(loadCommentsResponse);
 
