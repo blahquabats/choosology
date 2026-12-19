@@ -97,10 +97,10 @@ require_once("auxfuncs.php");
 			triggerSearch(val, 4, 1);
 		});
 
-		$("#advsearchbutton").click(function(){
+		$("#advsearchbutton").on("click", function(){
 			triggerSearch("as", 4, 1);
 		});
-		$("#experimentsearch").keyup(function() {
+		$("#experimentsearch").on("keyup", function() {
 			var val = $(this).val();
 			if (val.length < 3)
 			{
@@ -119,7 +119,7 @@ require_once("auxfuncs.php");
 				if(response != 2)
 				{
 					$("#results").html(response).css("display", "block");
-					$("#wholepage").click(function(){
+					$("#wholepage").on("click", function(){
 						$("#results").html('').css("display", "none");
 						$("#wholepage").off("click");
 					});

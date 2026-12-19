@@ -484,7 +484,7 @@ function listenToEdit()
             e.stopPropagation();
             var $btn = $(this);
             var advid = $btn.attr("data-advid");
-            var title = $.trim($btn.closest(".miniflag").find(".miniflag-title").text());
+            var title = $btn.closest(".miniflag").find(".miniflag-title").text().trim();
             var prompt = title ? "Delete \"" + title + "\"? This cannot be undone." : "Delete this experiment? This cannot be undone.";
             if (!advid || !window.confirm(prompt)) {
                 return false;
@@ -530,6 +530,6 @@ function listenToEdit()
     });
 }
 
-$(window).scroll(function () { 
+$(window).on("scroll", function () { 
   window.scrollTo(0,0);
 });

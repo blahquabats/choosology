@@ -213,7 +213,7 @@ $(function() {
                 collapsible: true,
                 active: false,
                 beforeLoad: function( event, ui ) {
-                    ui.jqXHR.error(function() {
+                    ui.jqXHR.fail(function() {
                         ui.panel.html(
                                 "Couldn't load this tab. We'll try to fix this as soon as possible." );
                     });
@@ -402,7 +402,7 @@ $(function() {
                 var $submit = $("#forgot-submit");
                 var $status = $("#forgot-status");
                 var payload = {
-                    identity: $.trim($("#forgot-identity").val()),
+                    identity: ($("#forgot-identity").val() || "").trim(),
                     lab_fax: $("#forgot-fax").val()
                 };
                 $submit.prop("disabled", true);
@@ -435,12 +435,12 @@ $(function() {
                 var $submit = $("#signup-submit");
                 var $status = $("#signup-status");
                 var payload = {
-                    age: $.trim($("#signup-age").val()),
-                    name: $.trim($("#signup-name").val()),
-                    email: $.trim($("#signup-email").val()),
+                    age: ($("#signup-age").val() || "").trim(),
+                    name: ($("#signup-name").val() || "").trim(),
+                    email: ($("#signup-email").val() || "").trim(),
                     pass1: $("#signup-pass1").val(),
                     pass2: $("#signup-pass2").val(),
-                    human_check: $.trim($("#signup-human").val()),
+                    human_check: ($("#signup-human").val() || "").trim(),
                     nonce: $("#signup-nonce").val(),
                     lab_fax: $("#signup-fax").val(),
                     welcome_email: $("#signup-welcome").is(":checked") ? 1 : 0,
@@ -513,7 +513,7 @@ $(function() {
                         rememberlogin: $("#rememberlogin").is(":checked")}
                 }).done(function(response) {
             
-                        response = $.trim(response);
+                        response = String(response).trim();
                         /* "2" = wrong name or password, "3" = too many failed attempts (ajax/authentajax.php). */
                         if(response != 2 && response != 3)
                         {
@@ -547,7 +547,7 @@ $(function() {
                                 this.remove();
                             });
                             $('#loginsubmit').prop('disabled', false);
-                            $("#loginpass").val("").focus();
+                            $("#loginpass").val("").trigger("focus");
                         }
                     }).fail(function(xhr, status, err) {
                         var msg = (xhr.responseText && xhr.responseText.length < 500) ? xhr.responseText : (err || status || "Network error");

@@ -19,7 +19,6 @@ if ($tryMode) {
 }
 //echoPre($alluserinfo);
 //<canvas class='boxcanvas' width= "1000" height="900" id='canvas'></canvas>
-//<script src="jquery-ui-1.10.3/ui/jquery-ui.js"></script>
 
 ?>
 <div class='ajaxloader' id = 'visedloader'></div>
@@ -64,5 +63,5 @@ window.choosologyTryDraft = <?php echo $tryMode ? 'true' : 'false'; ?>;
     <script src='vised/config.js?v=choicelabel1'></script>
     <script src='vised/setup.js?v=grid2'></script>
     <script src='scripts/screen-autosave.js?v=1'></script>
-    <script src='vised/vised.js?v=grid2'></script>
+    <script src='vised/vised.js?v=jq3'></script>
 

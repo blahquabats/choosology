@@ -363,7 +363,7 @@
 
 		$("#clip_todo_form").off("submit").on("submit", function (e) {
 			e.preventDefault();
-			var body = $.trim($("#clip_todo_input").val());
+			var body = ($("#clip_todo_input").val() || "").trim();
 			if (!body) {
 				return;
 			}

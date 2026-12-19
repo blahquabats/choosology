@@ -165,7 +165,7 @@ function goToScreen(screenid, fromscreen, reverse, selected)
         }
         var response;
         try {
-            response = $.parseJSON(text);
+            response = JSON.parse(text);
         } catch (err) {
             abortScreenNav();
             return;
@@ -196,7 +196,7 @@ function reloadScreen(screenid)
     .done(function(text)
     {
         if (gen !== screenNavGen) return;
-        var response = $.parseJSON(text);
+        var response = JSON.parse(text);
         $("#choicemeat").html(response.choices);
         var $box = $(".choicecontainer");
         bindChoiceReveal($box);

@@ -14,7 +14,7 @@ if (isset($_GET['try']) && (string) $_GET['try'] === '1') {
     $draft = choosology_try_draft_get(true);
     $payload = choosology_try_screen_payload($draft, (string) ($_GET['screen'] ?? ''));
     /* Same as a saved screen: a raw JSON string. A JSON content type makes
-       jQuery parse it before $.parseJSON, and the choice click then does nothing. */
+       jQuery parse it before view.js calls JSON.parse, and the choice click then does nothing. */
     echo json_encode($payload);
     exit;
 }

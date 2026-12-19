@@ -45,7 +45,7 @@ describe("Onboarding surfaces", () => {
     const ajax = fs.readFileSync(path.join(__dirname, "../../ajax/screenajax.php"), "utf8");
     expect(viewJs).toContain('$("#try-draft")');
     expect(viewJs).toContain("screenAjaxData");
-    expect(viewJs).toContain("$.parseJSON");
+    expect(viewJs).toContain("JSON.parse(text)");
     expect(ajax).not.toContain("application/json");
     const lite = fs.readFileSync(path.join(__dirname, "../../lite/view.php"), "utf8");
     expect(lite).toContain("view.php?try=1&screen=");

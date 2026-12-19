@@ -1914,7 +1914,7 @@ function drawPath(box1, box2)
             type: "POST",
             url: choosologyUrl("vised/saveadv.php"),
             data: temparray,
-            }).error(function(){
+            }).fail(function(){
                 showAlert("error", "error");
                 $("#visedloader").hide();
             }).done(function(response){

@@ -48,10 +48,12 @@
     <script>window.CHOOSOLOGY_UI = <?php echo json_encode($choosology_ui_route); ?>;</script>
     <script src="scripts/lite-route.js?v=2"></script>
     <title>Choosology</title>
-    <link rel="stylesheet" href="scripts/vendor/jquery-ui-1.10.4/themes/base/jquery-ui.min.css" />
+    <link rel="stylesheet" href="scripts/vendor/jquery-ui-1.14.2/themes/base/jquery-ui.min.css" />
     <link rel="stylesheet" href="style/choosology.css?v=frame1" />
     <link rel="stylesheet" href="scripts/vendor/minicolors-2.1.12/jquery.minicolors.css" />
-    <script src="scripts/jquery.js"></script>
+    <script src="scripts/vendor/jquery-3.8.0/jquery.min.js"></script>
+    <!-- Migrate keeps the older plugins' APIs working on jQuery 3 (silent in this build). -->
+    <script src="scripts/vendor/jquery-migrate-3.6.0/jquery-migrate.min.js"></script>
     <script>
     window.CHOOSOLOGY_BASE = <?php echo json_encode($choosology_web_base, JSON_UNESCAPED_SLASHES); ?>;
     window.CHOOSOLOGY_DATE_FMT = <?php echo json_encode($choosology_date_fmt, JSON_UNESCAPED_SLASHES); ?>;
@@ -74,22 +76,22 @@
     window.CHOOSOLOGY_TINYMCE_BASE = choosologyUrl('scripts/vendor/tinymce-7.6.1');
     </script>
     <!-- Third-party libraries are vendored under scripts/vendor/ (versions and hashes: scripts/vendor/README.md). -->
-    <script src="scripts/vendor/jquery-ui-1.10.4/jquery-ui.min.js"></script>
+    <script src="scripts/vendor/jquery-ui-1.14.2/jquery-ui.min.js"></script>
     <script src="scripts/vendor/jquery.cycle-3.0.3/jquery.cycle.all.min.js"></script>
-    <script src="scripts/jquery-dateFormat.js"></script>
+    <script src="scripts/vendor/jquery-dateformat-1.0.3/jquery-dateFormat.min.js"></script>
     <script src="scripts/vendor/minicolors-2.1.12/jquery.minicolors.min.js"></script>
     <script src="scripts/lib/choosology-utils.js?v=clic4"></script>
-    <script src="scripts/choosology.js?v=newexp1"></script>
+    <script src="scripts/choosology.js?v=jq3"></script>
     <script src="scripts/vendor/konva-10.3.0/konva.min.js"></script>
-    <script src="scripts/sammy.js"></script>
+    <script src="scripts/vendor/sammy-0.7.5/sammy.min.js"></script>
     
-    <script src='scripts/index.js?v=signin2'></script>
+    <script src='scripts/index.js?v=jq3'></script>
     <script src='scripts/messages.js?v=clic4'></script>
-    <script src='scripts/clipboard.js?v=clip9'></script>
+    <script src='scripts/clipboard.js?v=jq3'></script>
     <script src='scripts/office.js?v=shop1'></script>
     <script src='scripts/awards.js?v=1'></script>
     <script src='scripts/guide.js?v=guide2'></script>
-    <script src='scripts/restricted.js?v=guidetour1'></script>
+    <script src='scripts/restricted.js?v=jq3'></script>
     <script src='scripts/office-admin.js?v=3'></script>
     <script src='scripts/routes.js?v=signin1'></script>
     <script src='scripts/lite-suggest.js?v=3'></script>

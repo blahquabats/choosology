@@ -131,7 +131,7 @@ foreach ($metrics as $m) {
 <script>
 (function ($) {
 	function reloadOffice() {
-		var q = $.trim($("#ms_office_q").val() || "");
+		var q = ($("#ms_office_q").val() || "").trim();
 		var avail = $("#ms_office_avail").val() || "";
 		var url = "mystuff/results.php";
 		if (q) url += "?q=" + encodeURIComponent(q);

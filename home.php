@@ -167,7 +167,7 @@ $res = choosology_newly_featured_adventures($db, 10);
             featuredResizeTimer = setTimeout(fitFeaturedSlides, 80);
         });
 
-        $("#tinyshowhide").click(function() {
+        $("#tinyshowhide").on("click", function() {
             var feats = $("#featadvs");
             if(feats.css("display") != "none")
             {

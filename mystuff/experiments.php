@@ -138,7 +138,7 @@ foreach ($r as $adv)
         }
         else
         {
-            $(e.target).click();
+            $(e.target).trigger("click");
             return false;
         }
     });

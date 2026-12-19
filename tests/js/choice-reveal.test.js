@@ -76,7 +76,7 @@ describe("Click-to-reveal choices and ending flair", () => {
     expect(ajaxAt).toBeGreaterThan(-1);
     expect(slideAt).toBeGreaterThan(ajaxAt);
     expect(go).toContain("markSelectedChoicePending");
-    expect(go).toContain("$.parseJSON");
+    expect(go).toContain("JSON.parse(text)");
     expect(js).toContain("choice-spinner");
     expect(js).toContain("is-choice-selected");
     expect(css).toContain(".choice-spinner");
