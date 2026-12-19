@@ -48,7 +48,7 @@ $oldPublished = $own[0]['published'] ?? null;
 /* Title, notes and tags are plain text (lib/html-sanitizer.php); older rows are cleaned when shown. */
 $title = isset($data['title']) ? trim(strip_tags((string) $data['title'])) : '';
 if ($title === '') {
-	echo json_encode(array('ok' => 0, 'error' => 'Title is required.'), $jsonFlags);
+	echo json_encode(array('ok' => 0, 'error' => 'Give the experiment a title.', 'field' => 'title'), $jsonFlags);
 	exit;
 }
 if (strlen($title) > 255) {
@@ -100,7 +100,7 @@ $beginRaw = isset($data['begin']) ? trim((string) $data['begin']) : '';
 $beginSql = 'NULL';
 if ($beginRaw !== '') {
 	if (!ctype_digit($beginRaw)) {
-		echo json_encode(array('ok' => 0, 'error' => 'Starting screen id is invalid.'), $jsonFlags);
+		echo json_encode(array('ok' => 0, 'error' => 'Starting screen id is invalid.', 'field' => 'begin'), $jsonFlags);
 		exit;
 	}
 	$beginId = (int) $beginRaw;
@@ -109,10 +109,15 @@ if ($beginRaw !== '') {
 		"SELECT id FROM advscreens WHERE id = '$beginId' AND advused = '$escAdvid' AND IFNULL(deleted,0) NOT IN (1, '1') LIMIT 1"
 	);
 	if (!is_array($chk) || count($chk) === 0) {
-		echo json_encode(array('ok' => 0, 'error' => 'Starting screen is not part of this adventure.'), $jsonFlags);
+		echo json_encode(array('ok' => 0, 'error' => 'That starting screen is no longer part of this experiment.', 'field' => 'begin'), $jsonFlags);
 		exit;
 	}
 	$beginSql = "'" . $beginId . "'";
+}
+/* Readers of a shared experiment need somewhere to begin. */
+if ($beginRaw === '' && $avail !== 'none') {
+	echo json_encode(array('ok' => 0, 'error' => 'Choose a starting screen before sharing the experiment.', 'field' => 'begin'), $jsonFlags);
+	exit;
 }
 
 $picRaw = isset($data['pic']) ? trim((string) $data['pic']) : '';

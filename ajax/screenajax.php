@@ -60,7 +60,9 @@ if (isset($_GET['screen']))
     // foreground/background should be screen pic->screencolor->advpic->advcolor
     /* Stored colours only reach a style attribute after a check (font-options.php). */
     $advBg = choosology_css_color_or($screen['bg'] ?? '', '#ffffff');
-    $scrBg = choosology_css_color_or($screen['screenbgcolor'] ?? '', '');
+    /* A screen's own colours only when it opts out of the experiment's (use_defaults = 0). */
+    $ownColors = choosology_screen_own_colors($screen);
+    $scrBg = $ownColors['bg'];
     if ($scrBg !== '') $bg = "background-color: ".$scrBg;
     else if ($screen['bgpic'] && choosology_adv_pic_usable_for_display($screen['bgpic'])) {
         $bgu = getPicUrl($screen['bgpic'], false);
@@ -68,13 +70,13 @@ if (isset($_GET['screen']))
     }
     else $bg = "background-color: ".$advBg;
 
-    $scrBox = choosology_css_color_or($screen['screenboxcolor'] ?? '', '');
+    $scrBox = $ownColors['box'];
     $advBox = choosology_css_color_or($screen['box'] ?? '', '');
     if($scrBox !== '') $box = "background-color: ".$scrBox;
     else if($advBox !== '') $box = "background-color: ".$advBox;
     else $box = "background-color: #ddd";
-    $borderwidth = (int) (($screen['screenborderwidth'] ?? '') !== '' && $screen['screenborderwidth'] !== null ? $screen['screenborderwidth'] : ($screen['borderwidth'] ?? 0));
-    $bordercolor = choosology_css_color_or(($screen['screenbordercolor'] ?? '') ?: ($screen['border'] ?? ''), '#333333');
+    $borderwidth = $ownColors['borderwidth'] ?? (int) ($screen['borderwidth'] ?? 0);
+    $bordercolor = choosology_css_color_or($ownColors['border'] ?: ($screen['border'] ?? ''), '#333333');
     $border = "border: ".$borderwidth."px solid ".$bordercolor;
     $hex = $bordercolor;
     list($r, $g, $b) = sscanf($hex, "#%02x%02x%02x");

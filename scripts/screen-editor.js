@@ -1,0 +1,382 @@
+/**
+ * Screen editor (markup: vised/screeneditor.php, loaded into #editscreenwindow
+ * by vised/vised.js editScreen(), which calls init() once it is in).
+ *
+ * Text and choice labels autosave a few seconds after typing stops
+ * (scripts/screen-autosave.js); Ctrl/Cmd+S and the Save button save now.
+ * A screen with an empty label or an empty choice is not saved: the field is
+ * marked and the status line says why. Closing saves first, and asks before
+ * dropping changes that could not be saved.
+ */
+(function (root) {
+    "use strict";
+    var $ = root.jQuery;
+    var P = root.ChoosologyPanels;
+
+    function url(path) {
+        return typeof root.choosologyUrl === "function" ? root.choosologyUrl(path) : "/" + String(path).replace(/^\//, "");
+    }
+
+    function init() {
+        var $panel = $("#editorcontents");
+        var cfgEl = document.getElementById("screeneditor_config");
+        if (!$panel.length || !cfgEl || !P) {
+            return;
+        }
+        var cfg = JSON.parse(cfgEl.textContent || "{}");
+        var screenId = String(cfg.screenId);
+        var tryEditor = !!cfg.try;
+
+        function ready() {
+            $("#screenal").hide();
+            $panel.prop("hidden", false);
+        }
+
+        if (typeof root.tinymce === "undefined") {
+            ready();
+            return;
+        }
+
+        var base = {
+            license_key: "gpl",
+            promotion: false,
+            branding: false,
+            content_style: cfg.contentStyle,
+            /* TinyMCE's own content styles plus the site's web fonts. */
+            content_css: ["default", url(cfg.contentCss)],
+            font_family_formats: cfg.fontFormats,
+            font_size_formats: "12px 14px 16px 18px 20px 24px 28px 32px 36px 48px",
+            base_url: (typeof root.__choosologyTinyMceBaseUrl === "string" && root.__choosologyTinyMceBaseUrl)
+                ? root.__choosologyTinyMceBaseUrl
+                : (root.CHOOSOLOGY_TINYMCE_BASE || "/scripts/vendor/tinymce-7.6.1"),
+            suffix: ".min"
+        };
+
+        var bodyPromise = root.tinymce.init(Object.assign({}, base, cfg.bodyRules, {
+            selector: "#bodytext",
+            height: 320,
+            resize: false,
+            plugins: "lists link image table code wordcount",
+            toolbar: "undo redo | blocks fontfamily fontsize | bold italic underline forecolor backcolor | alignleft aligncenter alignright | bullist numlist | outdent indent | link image table | removeformat code",
+            /* Everything the menu bar offered is on the toolbar; its row is better spent on text. */
+            menubar: false,
+            file_picker_types: "image",
+            file_picker_callback: function (cb) {
+                P.openImagePicker({
+                    advid: cfg.advid,
+                    title: "Insert an image",
+                    onPick: function (item) { cb(item.imageUrl || "", { alt: item.title || "" }); }
+                });
+            }
+        }));
+
+        var choicePromise = $(".choicetext").length ? root.tinymce.init(Object.assign({}, base, cfg.choiceRules, {
+            selector: ".choicetext",
+            inline: true,
+            /* Inline editors use the page's styles; "default" would be read as a file name here. */
+            content_css: [url(cfg.contentCss)],
+            plugins: "lists link wordcount",
+            toolbar: "fontfamily | bold italic underline forecolor backcolor | removeformat",
+            menubar: false,
+            setup: function (editor) {
+                /* A choice label is one line. */
+                editor.on("keydown", function (e) {
+                    if (e.keyCode === 13) {
+                        e.preventDefault();
+                    }
+                });
+            }
+        })) : Promise.resolve([]);
+
+        /* Let the text area use the room the panel has (the panel is the size of the graph). */
+        function fitText() {
+            var box = $panel.find(".tox-tinymce")[0];
+            var body = $panel.find(".labpanel-body")[0];
+            if (!box || !body) {
+                return;
+            }
+            var last = body.lastElementChild;
+            var pad = parseFloat(root.getComputedStyle(body).paddingBottom) || 0;
+            /* Room left under the last block; negative when the body has to scroll. */
+            var visibleBottom = body.getBoundingClientRect().top + body.clientHeight - pad;
+            var contentBottom = last.getBoundingClientRect().bottom + body.scrollTop;
+            var spare = visibleBottom - contentBottom;
+            var next = Math.max(220, Math.min(900, box.getBoundingClientRect().height + spare - 2));
+            box.style.height = next + "px";
+        }
+
+        Promise.all([bodyPromise, choicePromise]).then(function () {
+            ready();
+            fitText();
+        }, function (err) {
+            if (root.console) root.console.error(err);
+            ready();
+        });
+
+        var isMac = /Mac|iPhone|iPad/.test(navigator.platform || "");
+        $("#savescreen").attr("title", "Save now (" + (isMac ? "\u2318" : "Ctrl") + "+S). Changes also save by themselves a few seconds after you stop typing.");
+
+        var choiceTargets = {};
+        $(".choicetext").each(function () {
+            choiceTargets[this.id] = $("#" + this.id + "id").val();
+        });
+
+        /* The editor is still on the page (not closed, not replaced by another screen). */
+        function alive() {
+            return $("#editorcontents").length > 0 && String($("#screenid").val()) === screenId;
+        }
+
+        function readState() {
+            var ed = root.tinymce.get("bodytext");
+            var state = {
+                label: String($("#screenlabel").val() || ""),
+                content: ed ? ed.getContent() : $("#bodytext").val(),
+                choices: {}
+            };
+            $(".choicetext").each(function () {
+                var ce = root.tinymce.get(this.id);
+                state.choices[this.id] = ce ? ce.getContent() : $(this).html();
+            });
+            return state;
+        }
+
+        var lastSaved = null;
+        var latest = null;
+        var autosave = null;
+        var savingSince = 0;
+        var statusTimer = null;
+
+        function setStatus(kind, text) {
+            var $s = $("#savestatus");
+            root.clearTimeout(statusTimer);
+            /* A fast save would only flash the spinner: keep it up briefly, then say "Saved". */
+            if (kind === "saved" && savingSince) {
+                var wait = Math.max(0, 450 - (Date.now() - savingSince));
+                savingSince = 0;
+                statusTimer = root.setTimeout(function () { setStatus("saved", text); }, wait);
+                return;
+            }
+            savingSince = kind === "saving" ? (savingSince || Date.now()) : 0;
+            $s.removeClass("is-saving is-dirty is-error is-saved").text(text || "");
+            if (kind) {
+                $s.addClass("is-" + kind);
+            }
+            if (kind === "saved") {
+                statusTimer = root.setTimeout(function () { $s.removeClass("is-saved").text(""); }, 2000);
+            }
+        }
+
+        /* Mark (or clear) the fields that stop a save. Returns the problems. */
+        function markProblems(state) {
+            var pr = P.screenProblems(state);
+            $("#screenlabel").toggleClass("is-invalid", !!pr.label).attr("aria-invalid", pr.label ? "true" : null);
+            $("#screenlabel_error").text(pr.label || "").prop("hidden", !pr.label);
+            $(".screened-choice").each(function () {
+                var cid = $(this).attr("data-choice");
+                var msg = pr.choices[cid] || "";
+                $(this).toggleClass("is-invalid", !!msg);
+                $("#" + cid).attr("aria-invalid", msg ? "true" : null);
+                $("#" + cid + "_error").text(msg).prop("hidden", !msg);
+            });
+            return pr;
+        }
+
+        function graphNeedsReload(state) {
+            if (state.label !== lastSaved.label) return true;
+            for (var cid in state.choices) {
+                if (state.choices[cid] !== lastSaved.choices[cid]) return true;
+            }
+            return false;
+        }
+
+        function postData(state) {
+            var data = { sid: screenId, content: state.content, screenlabel: state.label };
+            Object.keys(choiceTargets).forEach(function (cid) {
+                data[cid] = state.choices[cid];
+                data[cid + "id"] = choiceTargets[cid];
+            });
+            return data;
+        }
+
+        function tryPayload(state) {
+            return JSON.stringify({ op: "savetext", id: screenId, name: state.label, text: state.content, choices: state.choices });
+        }
+
+        function updateSaveTime() {
+            var when = typeof root.nicedatetime === "function" ? root.nicedatetime(new Date()) : new Date().toLocaleTimeString();
+            $("#savetime").text("Last saved " + when);
+        }
+
+        function saved(state, done) {
+            var reload = graphNeedsReload(state);
+            lastSaved = state;
+            updateSaveTime();
+            if (typeof root.visedScreenTextSaved === "function") {
+                root.visedScreenTextSaved(screenId, state.content);
+            }
+            done(true);
+            if (reload && typeof root.loadAdv === "function" && $("#visedcontainer").length) {
+                root.loadAdv(tryEditor ? "try" : String(cfg.advid));
+            }
+        }
+
+        function saveState(raw, reason, done) {
+            var state = JSON.parse(raw);
+            var pr = markProblems(state);
+            if (pr.count) {
+                var first = pr.label || pr.choices[Object.keys(pr.choices)[0]];
+                setStatus("error", "Not saved: " + first.charAt(0).toLowerCase() + first.slice(1));
+                done(false, false);
+                return;
+            }
+            $("#savescreen").prop("disabled", true);
+            setStatus("saving", "Saving\u2026");
+            var req = tryEditor
+                ? $.ajax({ type: "POST", url: url("ajax/trydraft.php"), contentType: "application/json; charset=UTF-8", dataType: "json", data: tryPayload(state) })
+                : $.ajax({ type: "POST", url: url("vised/saveadvscreen.php"), data: postData(state) });
+            req.done(function (response) {
+                $("#savescreen").prop("disabled", false);
+                var failed = tryEditor ? !(response && response.ok) : /^\s*Error/.test(String(response || ""));
+                if (failed) {
+                    done(false, false);
+                    setStatus("error", tryEditor ? "Not saved: the draft could not be updated." : "Not saved: " + String(response).replace(/^\s*Error:\s*/, ""));
+                    return;
+                }
+                saved(state, done);
+            }).fail(function () {
+                $("#savescreen").prop("disabled", false);
+                done(false, true);
+                setStatus("error", "Not saved (connection problem). Trying again\u2026");
+            });
+        }
+
+        function isSaveKey(e) {
+            return (e.ctrlKey || e.metaKey) && !e.altKey && (e.key === "s" || e.key === "S");
+        }
+
+        function wireEditor(ed) {
+            if (!ed || ed.__choosologyAutosave) return;
+            ed.__choosologyAutosave = true;
+            ed.on("input change undo redo keyup SetContent ExecCommand", function () {
+                if (autosave) autosave.changed();
+            });
+            /* The body editor is an iframe: its keys never reach the page's handler. */
+            ed.on("keydown", function (e) {
+                if (isSaveKey(e) && ed.id === "bodytext") {
+                    e.preventDefault();
+                    if (autosave) autosave.flush();
+                }
+            });
+        }
+
+        function start() {
+            if (autosave || !alive()) return;
+            latest = readState();
+            lastSaved = latest;
+            autosave = root.ChoosologyAutosave.create({
+                snapshot: function () {
+                    if (alive()) latest = readState();
+                    return JSON.stringify(latest);
+                },
+                save: saveState,
+                idleMs: 3000,
+                maxWaitMs: 30000,
+                onState: function (s) {
+                    /* A fixed field loses its mark as soon as it is fixed, saved or not. */
+                    if (s !== "saving" && s !== "error" && $(".is-invalid", $panel).length && !markProblems(readState()).count
+                        && $("#savestatus").hasClass("is-error")) {
+                        setStatus("", "");
+                    }
+                    if (s === "saving") setStatus("saving", "Saving\u2026");
+                    else if (s === "dirty") {
+                        if (!$("#savestatus").hasClass("is-error")) setStatus("dirty", "Unsaved changes");
+                    } else if (s === "saved") {
+                        var wasSaving = $("#savestatus").hasClass("is-saving");
+                        if (wasSaving || !$("#savestatus").hasClass("is-error")) setStatus(wasSaving ? "saved" : "", wasSaving ? "Saved" : "");
+                    }
+                    /* "error": saveState already set the message. */
+                }
+            });
+            root.choosologyScreenAutosave = autosave;
+            wireEditor(root.tinymce.get("bodytext"));
+            $(".choicetext").each(function () { wireEditor(root.tinymce.get(this.id)); });
+            $("#screenlabel").on("input", function () { autosave.changed(); });
+        }
+
+        /* Start once TinyMCE has loaded the text, so its formatting isn't mistaken for an edit. */
+        Promise.all([bodyPromise, choicePromise]).then(start, start);
+
+        /* Enter in the label would do nothing useful; keep it from submitting anything. */
+        $("#screenlabel").on("keydown", function (e) {
+            if (e.key === "Enter") e.preventDefault();
+        });
+
+        function teardown() {
+            if (autosave) autosave.stop();
+            $(document).off("keydown.screeneditor");
+            $(root).off("beforeunload.screeneditor hashchange.screeneditor resize.screeneditor");
+            if (root.choosologyScreenAutosave === autosave) root.choosologyScreenAutosave = null;
+        }
+
+        $(document).off("keydown.screeneditor").on("keydown.screeneditor", function (e) {
+            if (!alive()) return;
+            if (isSaveKey(e)) {
+                e.preventDefault();
+                if (autosave) autosave.flush();
+            } else if (e.key === "Escape" && !P.isImagePickerOpen() && !$(".tox-dialog, .tox-menu, .tox-collection--list:visible").length) {
+                e.preventDefault();
+                requestClose();
+            }
+        });
+
+        $(root).off("resize.screeneditor").on("resize.screeneditor", function () {
+            root.clearTimeout(root.__screenEditorFit);
+            root.__screenEditorFit = root.setTimeout(fitText, 150);
+        });
+
+        /* Leaving the page with unsaved text: send it without waiting. */
+        $(root).off("beforeunload.screeneditor").on("beforeunload.screeneditor", function () {
+            if (!autosave || !autosave.isDirty() || !navigator.sendBeacon || !latest || P.screenProblems(latest).count) return;
+            if (tryEditor) {
+                navigator.sendBeacon(url("ajax/trydraft.php"), new Blob([tryPayload(latest)], { type: "application/json" }));
+            } else {
+                navigator.sendBeacon(url("vised/saveadvscreen.php"), new URLSearchParams(postData(latest)));
+            }
+        });
+
+        /* Moving to another page of the site: save what was typed, then stop. */
+        $(root).off("hashchange.screeneditor").on("hashchange.screeneditor", function () {
+            if (!autosave) {
+                teardown();
+                return;
+            }
+            var a = autosave;
+            a.flushIfDirty(function () { a.stop(); });
+            $(document).off("keydown.screeneditor");
+            $(root).off("beforeunload.screeneditor hashchange.screeneditor resize.screeneditor");
+        });
+
+        function requestClose() {
+            if (!autosave) {
+                teardown();
+                root.closeScreenEditor(screenId);
+                return;
+            }
+            if (autosave.isDirty()) setStatus("saving", "Saving\u2026");
+            autosave.flushIfDirty(function (ok) {
+                if (!ok && !root.confirm("This screen has changes that could not be saved (see the message at the bottom). Close it anyway and lose them?")) {
+                    return;
+                }
+                teardown();
+                root.closeScreenEditor(screenId);
+            });
+        }
+
+        $("#screened_close, #screened_done").on("click", requestClose);
+        $("#savescreen").on("click", function () {
+            if (autosave) autosave.flush();
+        });
+    }
+
+    root.ChoosologyScreenEditor = { init: init };
+})(window);

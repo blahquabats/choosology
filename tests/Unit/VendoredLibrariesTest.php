@@ -63,7 +63,7 @@ final class VendoredLibrariesTest extends TestCase
 	}
 
 	private const TINYMCE = '/scripts/vendor/tinymce-7.6.1';
-	private const TINYMCE_USERS = array('index.php', 'vised/vised.js', 'vised/screeneditor.php', 'mystuff/account.php');
+	private const TINYMCE_USERS = array('index.php', 'vised/vised.js', 'vised/screeneditor.php', 'scripts/screen-editor.js', 'mystuff/account.php');
 
 	public function testTinyMceIsNotLoadedFromACdn(): void
 	{
@@ -88,7 +88,7 @@ final class VendoredLibrariesTest extends TestCase
 	public function testEveryConfiguredTinyMcePluginIsVendored(): void
 	{
 		$plugins = array();
-		foreach (array('vised/screeneditor.php', 'mystuff/account.php') as $file) {
+		foreach (array('scripts/screen-editor.js', 'mystuff/account.php') as $file) {
 			preg_match_all('#plugins:\s*"([^"]+)"#', (string) file_get_contents(CHOOSOLOGY_ROOT . '/' . $file), $m);
 			foreach ($m[1] as $list) {
 				foreach (preg_split('/[\s,]+/', trim($list)) as $name) {

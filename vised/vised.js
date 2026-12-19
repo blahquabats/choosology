@@ -109,14 +109,17 @@
         var url = choosologyUrl("vised/advsettings.php?advid=" + encodeURIComponent(String(typeof advid !== "undefined" ? advid : "")));
         $("#advsettingscontents").html("<div class='ajaxloader'>Loading…</div>");
         $("#advsettingscontents").load(url, function (response, status) {
-            if (status === "error" && typeof showAlert === "function") {
-                showAlert("Could not load experiment settings.", "error");
+            if (status === "error") {
+                if (typeof showAlert === "function") showAlert("Could not load experiment settings.", "error");
+                return;
             }
+            if (window.ChoosologyAdvSettings) window.ChoosologyAdvSettings.init();
         });
-        $(document).on("keydown.advsettings", function (e) {
-            if (e.keyCode === 27) {
-                closeAdvSettings();
-            }
+        /* Escape asks before throwing away unsaved settings (and closes an open image picker first). */
+        $(document).off("keydown.advsettings").on("keydown.advsettings", function (e) {
+            if (e.key !== "Escape") return;
+            if (window.ChoosologyAdvSettings) window.ChoosologyAdvSettings.requestClose();
+            else closeAdvSettings();
         });
     }
 
@@ -591,33 +594,10 @@
         ed.style.height = (height + (c.height - e.height)) + "px";
     }
 
-    function visedFitScreenEditor()
-    {
-        var ed = document.getElementById("editscreenwindow");
-        if (!ed || !ed.classList.contains("editscreenopen")) return;
-        ed.style.overflow = "hidden";
-        var box = ed.querySelector(".tox-tinymce");
-        var iframe = box ? box.querySelector("iframe") : null;
-        if (!box || !iframe) return;
-        var extra = ed.scrollHeight - ed.clientHeight;
-        if (extra <= 1) return;
-        var boxH = box.getBoundingClientRect().height;
-        var frameH = iframe.getBoundingClientRect().height;
-        var nextBox = Math.max(200, boxH - extra);
-        var shrink = boxH - nextBox;
-        box.style.height = nextBox + "px";
-        iframe.style.height = Math.max(80, frameH - shrink) + "px";
-        extra = ed.scrollHeight - ed.clientHeight;
-        if (extra > 1) {
-            nextBox = Math.max(200, nextBox - extra);
-            box.style.height = nextBox + "px";
-            iframe.style.height = Math.max(80, (parseFloat(iframe.style.height) || frameH) - extra) + "px";
-        }
-    }
-
     function editScreen(box)
     {
-        if (typeof closeAdvSettings === "function") {
+        if ($("#advsettingswindow").hasClass("advsettings-open")) {
+            if (window.ChoosologyAdvSettings && !window.ChoosologyAdvSettings.requestClose()) return false;
             closeAdvSettings();
         }
         
@@ -654,7 +634,9 @@
             ensureTinyMCE(function () {
                 var screenUrl = "vised/screeneditor.php?screenid=" + encodeURIComponent(idstuff[1]);
                 if (window.choosologyTryDraft) screenUrl += "&try=1";
-                es.load(screenUrl);
+                es.load(screenUrl, function (response, status) {
+                    if (status !== "error" && window.ChoosologyScreenEditor) window.ChoosologyScreenEditor.init();
+                });
                 resetView();
             });
         }, 400);

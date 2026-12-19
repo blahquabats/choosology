@@ -146,14 +146,16 @@ if ($adv['pic'] && choosology_adv_pic_usable_for_display($adv['pic'])) {
 // foreground/background should be screen pic->screencolor->advpic->advcolor
 /* Stored colours and styles only reach a style attribute after a check (font-options.php). */
 $advBg = choosology_css_color_or($adv['bg'] ?? '', '#ffffff');
-$scrBg = choosology_css_color_or($screen['screenbgcolor'] ?? '', '');
+/* A screen's own colours only when it opts out of the experiment's (use_defaults = 0). */
+$ownColors = choosology_screen_own_colors($screen);
+$scrBg = $ownColors['bg'];
 if ($scrBg !== '') $bg = "background-color: ".$scrBg;
 else if ($adv['bgpic'] && choosology_adv_pic_usable_for_display($adv['bgpic'])) {
 	$bgu = getPicUrl($adv['bgpic'], false);
 	$bg = $bgu !== '' ? "background-image: url(&quot;" . htmlspecialchars($bgu, ENT_QUOTES, 'UTF-8') . "&quot;)" : "background-color: ".$advBg;
 } else $bg = "background-color: ".$advBg;
 
-$scrBox = choosology_css_color_or($screen['screenboxcolor'] ?? '', '');
+$scrBox = $ownColors['box'];
 $advBox = choosology_css_color_or($adv['box'] ?? '', '');
 if($scrBox !== '') $box = "background-color: ".$scrBox;
 else if($advBox !== '') $box = "background-color: ".$advBox;

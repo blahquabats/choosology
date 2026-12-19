@@ -337,6 +337,62 @@ function choosology_style_apply_color_override(string $style, ?string $color): s
 	return rtrim($style, ';') . ';color:' . $color;
 }
 
+/** [r, g, b] for a #rgb / #rrggbb colour, or null for anything else. */
+function choosology_hex_rgb(string $color): ?array
+{
+	$hex = ltrim(trim($color), '#');
+	if (strlen($hex) === 3) {
+		$hex = $hex[0] . $hex[0] . $hex[1] . $hex[1] . $hex[2] . $hex[2];
+	}
+	if (!preg_match('/^[0-9a-f]{6}$/i', $hex)) {
+		return null;
+	}
+	return array(hexdec(substr($hex, 0, 2)), hexdec(substr($hex, 2, 2)), hexdec(substr($hex, 4, 2)));
+}
+
+/** WCAG relative luminance of an [r, g, b] colour. */
+function choosology_rgb_luminance(array $rgb): float
+{
+	$lin = array_map(static function ($c): float {
+		$c = $c / 255;
+		return $c <= 0.03928 ? $c / 12.92 : (($c + 0.055) / 1.055) ** 2.4;
+	}, $rgb);
+	return 0.2126 * $lin[0] + 0.7152 * $lin[1] + 0.0722 * $lin[2];
+}
+
+/** Below this relative luminance a panel counts as dark. */
+const CHOOSOLOGY_DARK_PANEL_LUMINANCE = 0.38;
+/** Text below this contrast with its panel counts as unreadable. */
+const CHOOSOLOGY_MIN_TEXT_CONTRAST = 3.0;
+
+/**
+ * The "Automatic" colour for text or choices: the story's own colour (from
+ * its stored style; '' means the page's ordinary black) while it is readable
+ * on the panel, otherwise light text on a dark panel or black on a light one.
+ * Colours that are not plain hex are kept as they are. The Experiment
+ * settings preview uses the same rule (ChoosologyPanels.readableColor()).
+ */
+function choosology_readable_color(string $color, string $panel): string
+{
+	$panelRgb = choosology_hex_rgb($panel);
+	$colorRgb = $color === '' ? array(0, 0, 0) : choosology_hex_rgb($color);
+	if ($panelRgb === null || $colorRgb === null) {
+		return $color;
+	}
+	$lp = choosology_rgb_luminance($panelRgb);
+	$lc = choosology_rgb_luminance($colorRgb);
+	$contrast = (max($lp, $lc) + 0.05) / (min($lp, $lc) + 0.05);
+	if ($contrast >= CHOOSOLOGY_MIN_TEXT_CONTRAST) {
+		return $color;
+	}
+	if ($lp >= CHOOSOLOGY_DARK_PANEL_LUMINANCE) {
+		return '#000000';
+	}
+	return vsprintf('#%02x%02x%02x', array_map(static function ($c): int {
+		return (int) round($c * 0.12 + 255 * 0.88);
+	}, $panelRgb));
+}
+
 /**
  * CSS declarations for adventure play typography (body or choice labels).
  *
@@ -351,6 +407,14 @@ function choosology_adv_play_typography_css(array $adv, string $role): string
 	} else {
 		$style = htmlspecialchars_decode((string) ($adv['textstyle'] ?? ''));
 		$style = choosology_style_apply_color_override($style, trim((string) ($adv['textcolor'] ?? '')));
+	}
+	/* No colour chosen ("Automatic"): the story's colour, unless it is unreadable on the panel. */
+	if (trim((string) ($adv[$role === 'choice' ? 'linkcolor' : 'textcolor'] ?? '')) === '') {
+		$current = preg_match('/(?:^|;)\s*color\s*:\s*([^;]+)/i', $style, $cm) ? trim($cm[1]) : '';
+		$readable = choosology_readable_color($current, (string) ($adv['box'] ?? ''));
+		if ($readable !== $current) {
+			$style = choosology_style_apply_color_override($style, $readable);
+		}
 	}
 	$style = choosology_style_set_font_family($style, $fontKey);
 	return choosology_css_decl_safe($style);
@@ -393,6 +457,31 @@ function choosology_css_color_safe(string $color, string $fallback): string
 }
 
 /**
+ * A screen's own colours and border, or '' for each one the experiment's
+ * settings decide. Screens made in the editor store colours but carry
+ * use_defaults = 1, so Experiment settings apply to them; only a screen with
+ * use_defaults = 0 keeps its own. (A row without the column keeps its own,
+ * for callers that pass partial rows.)
+ *
+ * @param array<string,mixed> $screen
+ * @return array{bg:string,box:string,border:string,borderwidth:?int}
+ */
+function choosology_screen_own_colors(array $screen): array
+{
+	$own = !array_key_exists('use_defaults', $screen) || (string) $screen['use_defaults'] === '0';
+	if (!$own) {
+		return array('bg' => '', 'box' => '', 'border' => '', 'borderwidth' => null);
+	}
+	$bw = $screen['screenborderwidth'] ?? null;
+	return array(
+		'bg' => choosology_css_color_or($screen['screenbgcolor'] ?? '', ''),
+		'box' => choosology_css_color_or($screen['screenboxcolor'] ?? '', ''),
+		'border' => choosology_css_color_or($screen['screenbordercolor'] ?? '', ''),
+		'borderwidth' => ($bw === null || $bw === '') ? null : (int) $bw,
+	);
+}
+
+/**
  * Reading surface for Classic and Lite. Screen colors override the adventure
  * the same way view.php does; typography comes from the adventure style columns.
  *
@@ -402,7 +491,8 @@ function choosology_css_color_safe(string $color, string $fallback): string
  */
 function choosology_adv_reading_presentation(array $adv, array $screen = array()): array
 {
-	$screenBg = trim((string) ($screen['screenbgcolor'] ?? ''));
+	$own = choosology_screen_own_colors($screen);
+	$screenBg = $own['bg'];
 	$bgPic = (string) ($adv['bgpic'] ?? '');
 	if ($screenBg !== '') {
 		$background = 'background-color:' . choosology_css_color_safe($screenBg, '#edf3ff') . ';';
@@ -417,7 +507,7 @@ function choosology_adv_reading_presentation(array $adv, array $screen = array()
 		$background = 'background-color:' . choosology_css_color_safe((string) ($adv['bg'] ?? ''), '#edf3ff') . ';';
 	}
 
-	$box = trim((string) ($screen['screenboxcolor'] ?? ''));
+	$box = $own['box'];
 	if ($box === '') {
 		$box = trim((string) ($adv['box'] ?? ''));
 	}

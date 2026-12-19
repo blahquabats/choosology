@@ -663,6 +663,8 @@ function choosology_clipboard_in_progress(mysqli $db, string $uname, int $limit 
 function choosology_editor_changes(): array
 {
 	return array(
+		array('date' => '2026-12-19', 'text' => 'Experiment Settings and the screen editor share one layout, warn before closing with unsaved changes, and say when saving will publish.'),
+		array('date' => '2026-12-19', 'text' => 'Page and panel colours from Experiment Settings now apply to every screen, and Automatic text stays readable on dark panels.'),
 		array('date' => '2026-12-13', 'text' => 'Previewing your own experiment no longer counts toward its stats, and skips "Click to reveal choices".'),
 		array('date' => '2026-12-13', 'text' => 'Experiment Settings can turn off "Click to reveal choices" for a story.'),
 		array('date' => '2026-12-12', 'text' => 'Screens save on their own as you type; Ctrl+S (Cmd+S on a Mac) saves at once.'),
