@@ -143,7 +143,7 @@ function choosology_office_ensure_schema(mysqli $db): void
 				PRIMARY KEY (item_key),
 				KEY office_catalog_kind_slot (kind, slot),
 				KEY office_catalog_sort (sort)
-			) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4'
+			) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci'
 		);
 		mysqli_query(
 			$db,
@@ -155,7 +155,7 @@ function choosology_office_ensure_schema(mysqli $db): void
 				PRIMARY KEY (uname, item_key),
 				KEY office_inventory_item (item_key),
 				KEY office_inventory_acquired (uname, acquired_at)
-			) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4'
+			) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci'
 		);
 		mysqli_query(
 			$db,
@@ -165,7 +165,7 @@ function choosology_office_ensure_schema(mysqli $db): void
 				item_key varchar(64) NOT NULL,
 				PRIMARY KEY (uname, slot),
 				KEY office_loadout_item (item_key)
-			) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4'
+			) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci'
 		);
 		mysqli_query(
 			$db,
@@ -175,7 +175,7 @@ function choosology_office_ensure_schema(mysqli $db): void
 				item_key varchar(64) DEFAULT NULL,
 				PRIMARY KEY (uname, pedestal_index),
 				KEY office_trinket_slots_item (item_key)
-			) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4'
+			) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci'
 		);
 		choosology_office_ensure_catalog_columns($db);
 		choosology_office_seed_catalog($db);

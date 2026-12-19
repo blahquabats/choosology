@@ -9,4 +9,4 @@ CREATE TABLE IF NOT EXISTS signin_failures (
 	PRIMARY KEY (id),
 	KEY ident_time (ident, failed_at),
 	KEY ip_time (ip, failed_at)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
