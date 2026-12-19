@@ -25,6 +25,8 @@ function makeCookies($name, $c1 = "", $c2 = "")
 	$code2 = bin2hex(random_bytes(20));
 	$escName = mysqli_real_escape_string($db, (string) $name);
 
+	$days = (int) CHOOSOLOGY_REMEMBER_DAYS;
+	mysqli_query($db, "DELETE FROM oven WHERE assigned < NOW() - INTERVAL $days DAY");
 	mysqli_query($db, "INSERT INTO oven (user, code1, code2, assigned) VALUES ('$escName', '$code1', '$code2', NOW())");
 	$cookie = serialize(array((string) $name, $code1, $code2));
 	$secure = choosology_request_is_https();
