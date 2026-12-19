@@ -11,6 +11,8 @@ require_once CHOOSOLOGY_ROOT . '/db-config.php';
 require_once CHOOSOLOGY_ROOT . '/paths-config.php';
 require_once CHOOSOLOGY_ROOT . '/font-options.php';
 require_once CHOOSOLOGY_ROOT . '/lib/choosology-core.php';
+require_once CHOOSOLOGY_ROOT . '/lib/request-helpers.php';
+require_once CHOOSOLOGY_ROOT . '/lib/db-helpers.php';
 require_once CHOOSOLOGY_ROOT . '/lib/ending-helpers.php';
 require_once CHOOSOLOGY_ROOT . '/lib/account-helpers.php';
 require_once CHOOSOLOGY_ROOT . '/lib/signin-helpers.php';

@@ -1,4 +1,6 @@
 <?php
+/* Reads the request as sent (AGENTS.md "Request input"). */
+define('CHOOSOLOGY_RAW_REQUEST', true);
 require_once __DIR__ . '/_bootstrap.php';
 choosology_lite_bootstrap();
 
@@ -8,7 +10,7 @@ $error = '';
 $info = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-	$action = (string) ($_POST['action'] ?? 'login');
+	$action = choosology_post('action', 'login');
 	if ($action === 'logout') {
 		if (!empty($_SESSION['user']) && function_exists('eatCookies')) {
 			eatCookies((string) $_SESSION['user']);
@@ -25,14 +27,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 	require_once dirname(__DIR__) . '/lib/signin-helpers.php';
 	$attempt = choosology_signin_attempt(
 		$db,
-		choosology_undo_connect_string_mutation((string) ($_POST['logname'] ?? '')),
-		choosology_undo_connect_string_mutation((string) ($_POST['logpass'] ?? ''))
+		choosology_post('logname'),
+		choosology_post('logpass')
 	);
 	if ($attempt['status'] === 'ok') {
 		choosology_signin_start_session($db, $attempt['user'], array('remember' => !empty($_POST['rememberlogin'])));
 		/* Sync Lite preference when signing in from Lite. */
 		choosology_ui_save_preference($db, 'lite');
-		$next = choosology_safe_redirect_path((string) ($_POST['next'] ?? ''));
+		$next = choosology_safe_redirect_path(choosology_post('next'));
 		if ($next === '') {
 			$next = choosology_lite_url('index.php');
 		}
@@ -65,7 +67,7 @@ choosology_lite_header(array(
 			<input type="hidden" name="next" value="<?php echo htmlspecialchars(choosology_lite_url('index.php'), ENT_QUOTES, 'UTF-8'); ?>">
 			<label for="logname">User name or email</label>
 			<input type="text" id="logname" name="logname" autocomplete="username" required maxlength="100"
-				value="<?php echo htmlspecialchars((string) ($_POST['logname'] ?? ''), ENT_QUOTES, 'UTF-8'); ?>">
+				value="<?php echo htmlspecialchars(choosology_post('logname'), ENT_QUOTES, 'UTF-8'); ?>">
 			<label for="logpass">Password</label>
 			<input type="password" id="logpass" name="logpass" autocomplete="current-password" required>
 			<label class="lite-check"><input type="checkbox" name="rememberlogin" value="1"> Remember me</label>

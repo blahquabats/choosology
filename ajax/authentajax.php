@@ -1,4 +1,6 @@
 <?php
+/* Reads the request as sent (AGENTS.md "Request input"). */
+define('CHOOSOLOGY_RAW_REQUEST', true);
 require_once("../connect.php");
 require_once("../auxfuncs.php");
 
@@ -9,12 +11,12 @@ if (isset($_POST['loginsubmit']))
     require_once __DIR__ . '/../lib/signin-helpers.php';
     $attempt = choosology_signin_attempt(
         $db,
-        choosology_undo_connect_string_mutation((string) ($_POST['logname'] ?? '')),
-        choosology_undo_connect_string_mutation((string) ($_POST['logpass'] ?? ''))
+        choosology_post('logname'),
+        choosology_post('logpass')
     );
     if ($attempt['status'] === 'ok')
     {
-        $remember = !empty($_POST['rememberlogin']) && $_POST['rememberlogin'] !== 'false';
+        $remember = !in_array(choosology_post('rememberlogin'), array('', '0', 'false'), true);
         choosology_signin_start_session($db, $attempt['user'], array('remember' => $remember));
         echo $attempt['user']['name'];
     }

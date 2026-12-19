@@ -4,19 +4,18 @@
  * column views. Every value from the request is reduced to a known mode, a
  * clamped number or an escaped search term before it reaches SQL.
  */
+/* Reads the request as sent (AGENTS.md "Request input"). */
+define('CHOOSOLOGY_RAW_REQUEST', true);
 require_once("connect.php");
 require_once("auxfuncs.php");
 if (!function_exists('choosology_adventure_discovery_sql')) {
     require_once __DIR__ . '/lib/adventure-review-helpers.php';
 }
 
-/** Raw text the visitor typed (connect.php has escaped $_POST strings). */
+/** Text the visitor typed, trimmed ('' for anything but a string). */
 function choosology_browse_raw_param($value): string
 {
-    if (!is_string($value)) {
-        return '';
-    }
-    return trim(choosology_undo_connect_string_mutation($value));
+    return is_string($value) ? trim($value) : '';
 }
 
 /** "a.title LIKE '%term%'" with the term escaped for SQL and for LIKE. */

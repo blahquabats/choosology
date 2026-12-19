@@ -1,7 +1,10 @@
 <?php
 require_once __DIR__ . '/db-config.php';
+require_once __DIR__ . '/lib/request-helpers.php';
+require_once __DIR__ . '/lib/db-helpers.php';
 
 choosology_staging_gate();
+choosology_enforce_same_origin();
 
 $s = choosology_db_settings('choosology');
 
@@ -41,18 +44,24 @@ mysqli_set_charset($db, 'utf8mb4');
 date_default_timezone_set('America/Los_Angeles');
 mysqli_query($db, "SET time_zone='" . date('P') . "'");
 
-/* Legacy request escaping (see AGENTS.md "Request escaping"). Nested arrays and
-   cookies are left as sent: code that uses them must escape them itself. */
-foreach ($_POST as & $post)
+/* Legacy request escaping, being retired page by page (AGENTS.md "Request input").
+   The request as sent stays readable through choosology_get()/choosology_post();
+   pages that define CHOOSOLOGY_RAW_REQUEST skip the escaping altogether. Nested
+   arrays and cookies are never escaped: code that uses them escapes them itself. */
+choosology_request_capture();
+if (!choosology_request_is_raw())
 {
-	if (is_string($post)) $post = htmlspecialchars(mysqli_real_escape_string($db, $post));
+	foreach ($_POST as & $post)
+	{
+		if (is_string($post)) $post = htmlspecialchars(mysqli_real_escape_string($db, $post));
+	}
+	unset($post);
+	foreach ($_GET as & $get)
+	{
+		if (is_string($get)) $get = htmlspecialchars(mysqli_real_escape_string($db, $get));
+	}
+	unset($get);
 }
-unset($post);
-foreach ($_GET as & $get)
-{
-	if (is_string($get)) $get = htmlspecialchars(mysqli_real_escape_string($db, $get));
-}
-unset($get);
 
 /* Same in every environment (PHP sets them, so php -S and Apache match). */
 if (!headers_sent()) {

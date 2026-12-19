@@ -1101,24 +1101,6 @@ function choosology_guide_apply_choice(array $interaction, array $progress, stri
 }
 
 /**
- * Relative return path for Lite form posts.
- */
-function choosology_guide_safe_return(string $next): string
-{
-	$next = str_replace('\\', '/', trim($next));
-	if (strpos($next, 'lite/') === 0) {
-		$next = substr($next, 5);
-	}
-	if ($next === '' || strpos($next, '..') !== false || preg_match('#^(https?:)?//#i', $next)) {
-		return 'index.php';
-	}
-	if (!preg_match('/^[a-z0-9][a-z0-9_-]*\.php(\?[a-z0-9_=&%.+-]*)?$/i', $next)) {
-		return 'index.php';
-	}
-	return $next;
-}
-
-/**
  * @param array<string, mixed> $offer
  * @param array{action?:string, next?:string} $opts
  */
