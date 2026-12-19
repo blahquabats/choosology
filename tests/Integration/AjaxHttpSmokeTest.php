@@ -49,7 +49,9 @@ final class AjaxHttpSmokeTest extends TestCase
 			'logpass' => 'wrong',
 		));
 		$this->assertSame(200, $code);
-		$this->assertSame('2', trim($body));
+		/* 2 = wrong name or password; 3 = too many failures from this address (repeated
+		   test runs against the dev server reach the 30-per-15-minutes limit). Both refuse. */
+		$this->assertContains(trim($body), array('2', '3'));
 	}
 
 	public function testAdminToolsRefuseAnonymousVisitors(): void
