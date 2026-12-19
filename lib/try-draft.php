@@ -253,12 +253,12 @@ function choosology_try_save_screen(array $draft, string $id, string $name, stri
 	if (!isset($draft['screens'][$id]) || !is_array($draft['screens'][$id])) {
 		return array('ok' => 0, 'error' => 'Screen could not be found.', 'draft' => $draft);
 	}
-	$name = trim($name);
+	$name = trim(strip_tags($name));
 	if ($name !== '') {
 		$draft['screens'][$id]['name'] = $name;
 	}
 	/* Same as choosology_screen_html_trim_tag_newlines(): no blank lines between editor paragraphs. */
-	$draft['screens'][$id]['text'] = (string) preg_replace('/>[ \t]*\r?\n[ \t\r\n]*</', '><', $text);
+	$draft['screens'][$id]['text'] = choosology_html_sanitize((string) preg_replace('/>[ \t]*\r?\n[ \t\r\n]*</', '><', $text), 'block');
 	$draft['screens'][$id]['edited'] = date('Y-m-d H:i:s');
 	foreach ($choiceLabels as $slot => $label) {
 		$slot = (string) $slot;
@@ -271,7 +271,7 @@ function choosology_try_save_screen(array $draft, string $id, string $name, stri
 		if ($target === '') {
 			continue;
 		}
-		$draft['screens'][$id][$slot] = trim((string) $label) . '|Q-D-|' . $target;
+		$draft['screens'][$id][$slot] = trim(str_replace('|Q-D-|', '', choosology_html_sanitize((string) $label, 'inline'))) . '|Q-D-|' . $target;
 	}
 	return array('ok' => 1, 'error' => '', 'draft' => $draft);
 }
@@ -319,7 +319,7 @@ function choosology_try_choice_markup(array $screen, string $fromId): string
 		}
 		/* Same as a saved adventure: decode stored HTML and emit it so a
 		   paragraph shows as words, not as a visible <p> tag. */
-		$labelHtml = htmlspecialchars_decode(htmlspecialchars_decode($label));
+		$labelHtml = choosology_choice_label_html($label);
 		$choices .= "<div class='choice' onclick=\"goToScreen('"
 			. htmlspecialchars($target, ENT_QUOTES, 'UTF-8') . "','"
 			. htmlspecialchars($fromId, ENT_QUOTES, 'UTF-8') . "',0,this)\">"
@@ -345,7 +345,7 @@ function choosology_try_screen_payload(array $draft, string $screenId): array
 		$screenId = (string) ($adv['begin'] ?? '1');
 	}
 	$screen = $draft['screens'][$screenId] ?? choosology_try_blank_screen('1', 'Start', CHOOSOLOGY_START_SCREEN_X, CHOOSOLOGY_START_SCREEN_Y, '');
-	$text = (string) ($screen['text'] ?? '');
+	$text = choosology_screen_body_html($screen['text'] ?? '');
 	$body = nl2br($text) . "<br/><div class='spacebox'>&emsp;</div>";
 	$bgColor = (string) ($screen['screenbgcolor'] ?? '');
 	if ($bgColor === '') {

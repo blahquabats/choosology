@@ -81,7 +81,7 @@ describe("Click-to-reveal choices and ending flair", () => {
     expect(js).toContain("is-choice-selected");
     expect(css).toContain(".choice-spinner");
     expect(css).toContain("@keyframes choosology-choice-spin");
-    expect(view).toContain(", '$sid', 0, this)");
+    expect(view).toContain(", '\".(int) $sid.\"', 0, this)");
     expect(ajax).toContain(",$screenid,0,this)");
   });
 

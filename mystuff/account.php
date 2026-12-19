@@ -232,7 +232,9 @@ $uiMode = choosology_ui_normalize((string) ($account['ui_mode'] ?? 'classic'));
 	}
 
 	var tinyBase = window.CHOOSOLOGY_TINYMCE_BASE || acctUrl("scripts/vendor/tinymce-7.6.1");
-	var initialAboutHtml = <?php echo json_encode((string) ($account['about'] ?? ''), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;
+	var initialAboutHtml = <?php echo json_encode(choosology_html_sanitize((string) ($account['about'] ?? ''), 'bio'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;
+	/* The editor keeps what the server keeps (lib/html-sanitizer.php). */
+	var aboutRules = <?php echo json_encode(choosology_html_editor_config('bio'), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG); ?>;
 	var accountCleanState = null;
 	var accountTouched = false;
 	var accountGuardMessage = "You have unsaved changes on My Information. Leave without saving?";
@@ -356,7 +358,7 @@ $uiMode = choosology_ui_normalize((string) ($account['ui_mode'] ?? 'classic'));
 		if (tinymce.get("acct_about")) {
 			tinymce.get("acct_about").remove();
 		}
-		tinymce.init({
+		tinymce.init(Object.assign({}, aboutRules, {
 			selector: "#acct_about",
 			base_url: tinyBase,
 			suffix: ".min",
@@ -380,7 +382,7 @@ $uiMode = choosology_ui_normalize((string) ($account['ui_mode'] ?? 'classic'));
 					accountTouched = true;
 				});
 			}
-		});
+		}));
 	});
 	window.setTimeout(updateAboutCount, 300);
 

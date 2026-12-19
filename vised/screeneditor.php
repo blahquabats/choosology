@@ -46,8 +46,8 @@ foreach ($advres as $v)
 $adv = $advres[0];
 }
 // Match ajax/screenajax.php: DB may store entity-encoded HTML (once or twice from legacy saves).
-$editor_body_html = htmlspecialchars_decode(htmlspecialchars_decode((string)($screen['text'] ?? '')));
-$editor_screen_name = htmlspecialchars_decode(htmlspecialchars_decode((string)($screen['name'] ?? '')));
+$editor_body_html = choosology_screen_body_html($screen['text'] ?? '');
+$editor_screen_name = choosology_plain_text_html($screen['name'] ?? '');
 //echoPre($advres);
 echo "<style>
 #editscreenwindow
@@ -297,7 +297,8 @@ echo "</div>
 <div class='screeneditor-label'>Page Contents:</div>
 <div class='screeneditor-maintext'>
 <textarea id='bodytext'>";
-echo $editor_body_html."
+/* Escaped for the textarea; TinyMCE reads it back as HTML. */
+echo htmlspecialchars($editor_body_html, ENT_QUOTES, 'UTF-8')."
 </textarea>
 
 <div class='screeneditor-label'>Connected Screens:</div><br/>";
@@ -309,7 +310,7 @@ for($c = 1; $c <= 8; $c++)
     {
         $connectionCount++;
         $choice = explode("|Q-D-|", $screen["choice$c"]);
-        $choice_label = htmlspecialchars_decode(htmlspecialchars_decode((string)($choice[0] ?? '')));
+        $choice_label = choosology_choice_label_html($choice[0] ?? '');
         $targetId = isset($choice[1]) ? (string) $choice[1] : '';
         $targetMeta = ($targetId !== '' && isset($allscreens[$targetId])) ? $allscreens[$targetId] : null;
         if ($targetMeta) {
@@ -461,6 +462,9 @@ $editorFontStack = choosology_font_stack_for_key(choosology_adv_default_font_key
 var advBg = <?php echo json_encode(preg_replace('/\s+/', ' ', (string)($adv['advbg'] ?? '')), JSON_UNESCAPED_UNICODE); ?>;
 var editorDefaultFont = <?php echo json_encode($editorFontStack, JSON_UNESCAPED_UNICODE); ?>;
 var editorFontFormats = <?php echo json_encode(choosology_font_tinymce_formats(), JSON_UNESCAPED_UNICODE); ?>;
+/* The editor keeps what the server keeps (lib/html-sanitizer.php), source-code view included. */
+var editorBodyRules = <?php echo json_encode(choosology_html_editor_config('block'), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG); ?>;
+var editorChoiceRules = <?php echo json_encode(choosology_html_editor_config('inline'), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG); ?>;
 var editorContentCss = (typeof choosologyUrlSafe === "function")
     ? choosologyUrlSafe("style/editor-fonts.css")
     : "style/editor-fonts.css";
@@ -481,7 +485,7 @@ var baseInit = {
     suffix: ".min"
 };
 
-var bodyPromise = tinymce.init(Object.assign({}, baseInit, {
+var bodyPromise = tinymce.init(Object.assign({}, baseInit, editorBodyRules, {
     selector: "#bodytext",
     height: 360,
     max_height: 520,
@@ -496,7 +500,7 @@ var bodyPromise = tinymce.init(Object.assign({}, baseInit, {
     }
 }));
 
-var choicePromise = tinymce.init(Object.assign({}, baseInit, {
+var choicePromise = tinymce.init(Object.assign({}, baseInit, editorChoiceRules, {
     selector: ".choicetext",
     inline: true,
     plugins: "lists link wordcount",

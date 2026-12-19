@@ -46,10 +46,11 @@ if ($sid === '') {
 	exit;
 }
 $content = choosology_screen_html_trim_tag_newlines((string) ($form['content'] ?? ''));
-$content = choosology_sanitize_screen_html_images($content);
+/* Only what the editor's formatting can produce is kept (lib/html-sanitizer.php). */
+$content = choosology_html_sanitize($content, 'block');
 $content = mysqli_real_escape_string($db, $content);
 $screenlabel = (string) ($form['screenlabel'] ?? '');
-$screenlabel = trim(preg_replace('/\<br(\s*)?\/?\>/i', PHP_EOL, str_replace("\\n", "", $screenlabel)));
+$screenlabel = trim(strip_tags(preg_replace('/\<br(\s*)?\/?\>/i', PHP_EOL, str_replace("\\n", "", $screenlabel))));
 $screenlabel = mysqli_real_escape_string($db, $screenlabel);
 
 $screeninfo = runquery_assoc("select * from advscreens where id = '$sid'");
@@ -70,9 +71,9 @@ for ($c = 1; $c <= 8; $c++)
 	}
 	$choicetext = (string) $form["choice$c"];
 	$choicetext = trim(preg_replace('/\<br(\s*)?\/?\>/i', PHP_EOL, str_replace("\\n", "", $choicetext)));
-	$choicetext = choosology_sanitize_screen_html_images($choicetext);
+	$choicetext = str_replace('|Q-D-|', '', choosology_html_sanitize($choicetext, 'inline'));
 	$cpid = mysqli_real_escape_string($db, preg_replace('/\D/', '', (string) ($form['choice' . $c . 'id'] ?? '')));
-	$choice = mysqli_real_escape_string($db, html_entity_decode($choicetext . '|Q-D-|' . $cpid));
+	$choice = mysqli_real_escape_string($db, $choicetext . '|Q-D-|' . $cpid);
 	$q .= ", choice$c = \"$choice\"";
 }
 $escUser = mysqli_real_escape_string($db, (string) $user);

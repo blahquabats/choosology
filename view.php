@@ -144,20 +144,25 @@ if ($adv['pic'] && choosology_adv_pic_usable_for_display($adv['pic'])) {
 }
 
 // foreground/background should be screen pic->screencolor->advpic->advcolor
-if ($screen['screenbgcolor']) $bg = "background-color: ".$screen['screenbgcolor'];
+/* Stored colours and styles only reach a style attribute after a check (font-options.php). */
+$advBg = choosology_css_color_or($adv['bg'] ?? '', '#ffffff');
+$scrBg = choosology_css_color_or($screen['screenbgcolor'] ?? '', '');
+if ($scrBg !== '') $bg = "background-color: ".$scrBg;
 else if ($adv['bgpic'] && choosology_adv_pic_usable_for_display($adv['bgpic'])) {
 	$bgu = getPicUrl($adv['bgpic'], false);
-	$bg = $bgu !== '' ? "background-image: url(\"" . htmlspecialchars($bgu, ENT_QUOTES, 'UTF-8') . "\")" : "background-color: ".$adv['bg'];
-} else $bg = "background-color: ".$adv['bg'];
+	$bg = $bgu !== '' ? "background-image: url(&quot;" . htmlspecialchars($bgu, ENT_QUOTES, 'UTF-8') . "&quot;)" : "background-color: ".$advBg;
+} else $bg = "background-color: ".$advBg;
 
-if($screen['screenboxcolor']) $box = "background-color: ".$screen['screenboxcolor'];
-else if($adv['box']) $box = "background-color: ".$adv['box'];
+$scrBox = choosology_css_color_or($screen['screenboxcolor'] ?? '', '');
+$advBox = choosology_css_color_or($adv['box'] ?? '', '');
+if($scrBox !== '') $box = "background-color: ".$scrBox;
+else if($advBox !== '') $box = "background-color: ".$advBox;
 else $box = "background-color: #ddd";
-$border = "border: ".$adv['borderwidth']."px solid ".$adv['border'];
-$hex = $adv['border'];
-$textstyling = htmlspecialchars_decode($adv['textstyle']);
-$choicestyling = htmlspecialchars_decode($adv['linkstyle']);
-$titlestyling = htmlspecialchars_decode($adv['titlestyle']);
+$border = "border: ".(int) ($adv['borderwidth'] ?? 0)."px solid ".choosology_css_color_or($adv['border'] ?? '', '#333333');
+$hex = choosology_css_color_or($adv['border'] ?? '', '#333333');
+$textstyling = choosology_css_decl_safe(htmlspecialchars_decode((string) $adv['textstyle']));
+$choicestyling = choosology_css_decl_safe(htmlspecialchars_decode((string) $adv['linkstyle']));
+$titlestyling = choosology_css_decl_safe(htmlspecialchars_decode((string) $adv['titlestyle']));
 $playTextCss = choosology_adv_play_typography_css($adv, 'text');
 $playChoiceCss = choosology_adv_play_typography_css($adv, 'choice');
 $playTextCssSafe = preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F<>]/', '', $playTextCss);
@@ -175,8 +180,8 @@ for ($i=1; $i <= 8; $i++)
         $c = explode("|Q-D-|", $screen['choice'.$i]);
         if(!$c[1] || !$c[0]) continue;
         if ($c[1] == $adv['begin']) continue;
-        $choicetext = htmlspecialchars_decode(htmlspecialchars_decode($c[0]));
-        $choices .= "<div class='choice' onclick = \"goToScreen('".$c[1]."', '$sid', 0, this)\">$choicetext</div>";
+        $choicetext = choosology_choice_label_html($c[0]);
+        $choices .= "<div class='choice' onclick = \"goToScreen('".(int) $c[1]."', '".(int) $sid."', 0, this)\">$choicetext</div>";
     }
 }
 if ($choices === '') {
@@ -200,9 +205,7 @@ $choicesState = $blindOn ? 'is-collapsed' : 'is-revealed';
 $choicesBlindAttr = $blindOn ? '1' : '0';
 $coverExpanded = $blindOn ? 'false' : 'true';
 //$choices = "hey look choices";
-$text = choosology_omit_unreachable_pic_images(
-	htmlspecialchars_decode(htmlspecialchars_decode((string) ($screen['text'] ?? '')))
-);
+$text = choosology_screen_body_html($screen['text'] ?? '');
 /*$text = "Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s, when an unknown printer took a galley of type and scrambled it to make a type specimen book. It has survived not only five centuries, but also the leap into electronic typesetting, remaining essentially unchanged. It was popularised in the 1960s with the release of Letraset sheets containing Lorem Ipsum passages, and more recently with desktop publishing software like Aldus PageMaker including versions of Lorem Ipsum.
 There are many variations of passages of Lorem Ipsum available, but the majority have suffered alteration in some form, by injected humour, or randomised words which don't look even slightly believable. If you are going to use a passage of Lorem Ipsum, you need to be sure there isn't anything embarrassing hidden in the middle of text. All the Lorem Ipsum generators on the Internet tend to repeat predefined chunks as necessary, making this the first true generator on the Internet. It uses a dictionary of over 200 Latin words, combined with a handful of model sentence structures, to generate Lorem Ipsum which looks reasonable. The generated Lorem Ipsum is therefore always free from repetition, injected humour, or non-characteristic words etc.";
 */
@@ -233,7 +236,7 @@ $bg;'>
 <p class='view-sidebar-exp-id'>Exp #: ".htmlspecialchars((string) $id, ENT_QUOTES, 'UTF-8')."</p>
 ".($image !== '' ? "<div class='view-sidebar-icon'>".$image."</div>" : "")."
 <h2 class='view-sidebar-title'".($titlestyling !== '' ? " style='".$titlestyling."'" : "").">".
-htmlspecialchars_decode($adv['title']).
+choosology_title_html($adv['title'] ?? '').
 "</h2>
 <p class='view-sidebar-byline'>by ".choosology_author_byline_html((string) ($adv['user'] ?? ''), 'classic')."</p>
 ".($choosologyReadTime !== '' ? "<p class='view-sidebar-readtime'>" . $choosologyReadTime . "</p>" : "")."

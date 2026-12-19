@@ -98,14 +98,7 @@ if (trim(strip_tags($read['title_html'])) === '') {
 	$read['title_html'] = htmlspecialchars($title, ENT_QUOTES, 'UTF-8');
 }
 
-$text = '';
-if (function_exists('choosology_omit_unreachable_pic_images')) {
-	$text = choosology_omit_unreachable_pic_images(
-		htmlspecialchars_decode(htmlspecialchars_decode((string) ($screen['text'] ?? '')))
-	);
-} else {
-	$text = htmlspecialchars_decode(htmlspecialchars_decode((string) ($screen['text'] ?? '')));
-}
+$text = choosology_screen_body_html($screen['text'] ?? '');
 $text = choosology_lite_constrain_html_images($text);
 
 $delim = choosology_choice_delimiter();
@@ -123,7 +116,7 @@ for ($i = 1; $i <= 8; $i++) {
 		continue;
 	}
 	$choices[] = array(
-		'label' => htmlspecialchars_decode(htmlspecialchars_decode((string) $parts[0])),
+		'label' => choosology_choice_label_html($parts[0]),
 		'target' => (int) $parts[1],
 	);
 }

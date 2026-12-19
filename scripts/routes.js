@@ -9,7 +9,6 @@
         });
         this.get(/\#(.*)\/logout/, function(context) {
                 // splat is built-in regex-grabbing 
-               // window.location.href="https://www.choosology.com?project_lazarus=go";
                 //showMenuOption("home");
         });
         this.get('#/home', function(context) {

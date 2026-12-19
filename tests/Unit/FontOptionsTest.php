@@ -66,9 +66,9 @@ final class FontOptionsTest extends TestCase
 		$this->assertStringContainsString('background-color:#fff8dc', $read['panel']);
 		$this->assertStringContainsString('3px solid #d6a84f', $read['panel']);
 		$this->assertStringContainsString('font-family', $read['text']);
-		$this->assertStringContainsString('color:#111111', $read['text']);
-		$this->assertStringContainsString('color:#0000ff', $read['choice']);
-		$this->assertStringContainsString('color:#ffccff', $read['title']);
+		$this->assertStringContainsString('color: #111111', $read['text']);
+		$this->assertStringContainsString('color: #0000ff', $read['choice']);
+		$this->assertStringContainsString('color: #ffccff', $read['title']);
 		$this->assertStringContainsString('<font color="#ffccff">Cave mouth</font>', $read['title_html']);
 	}
 

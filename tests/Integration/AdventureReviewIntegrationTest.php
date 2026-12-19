@@ -16,6 +16,11 @@ final class AdventureReviewIntegrationTest extends TestCase
 
 	protected function setUp(): void
 	{
+		if (!ChoosologyTestDb::available()) {
+			$this->markTestSkipped('choosology_test database unavailable');
+		}
+		/* Its own users (testuser, adminuser), not whatever an earlier test class left. */
+		ChoosologyTestDb::resetFixtures();
 		$this->db = ChoosologyTestDb::mysqli();
 		choosology_adventure_review_ensure_schema($this->db);
 		$_SESSION = array('user' => 'adminuser', 'usertype' => 1);
@@ -131,12 +136,15 @@ final class AdventureReviewIntegrationTest extends TestCase
 	{
 		mysqli_query($this->db, 'UPDATE advs SET featured=0, featured_at=NULL');
 		$ids = array();
+		/* The review helper records queue state; listing is the caller's job (saveadvmeta.php). */
 		$unfeatured = $this->makeAdventure('Unfeatured Public');
 		choosology_adventure_review_on_avail_change($this->db, $unfeatured, 'testuser', 'public', 'none', '');
+		mysqli_query($this->db, "UPDATE advs SET avail='public' WHERE id=$unfeatured");
 		$ids[] = $unfeatured;
 		for ($i = 0; $i < 11; $i++) {
 			$id = $this->makeAdventure('Featured Pool ' . $i);
 			choosology_adventure_review_on_avail_change($this->db, $id, 'testuser', 'public', 'none', '');
+			mysqli_query($this->db, "UPDATE advs SET avail='public' WHERE id=$id");
 			$marked = choosology_adventure_review_set_featured($this->db, $id, true);
 			$this->assertTrue($marked['ok']);
 			$stamp = sprintf('2020-01-%02d 12:00:00', $i + 1);

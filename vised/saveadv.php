@@ -27,13 +27,20 @@ if (!$own || empty($own[0]['id'])) {
 
 function addNew($name, $title)
 {
-    global $boxgroups, $user, $advidTouch;
-    $vals = array("name"=>$title, "user"=>$user, "advused"=>$advidTouch);
+    global $boxgroups, $user, $advidTouch, $db;
+    choosology_screen_defaults_ensure_schema($db);
+    /* Everything a new screen needs, so this works even before the defaults exist. */
+    $vals = array(
+        "name" => $title, "user" => $user, "advused" => $advidTouch,
+        "screenbgcolor" => "#ffffff", "screenboxcolor" => "#ccddff", "screenbordercolor" => "#9999cc",
+        "created" => date('Y-m-d H:i:s'), "wordcount" => 0,
+    );
     $newid = insert("advscreens", $vals);
     $newname = $newid;
     foreach($boxgroups as $k=>&$v) // go through everything and update the id
     {
-        if(!count($v['connections'])) continue;
+        /* jQuery leaves empty lists out of the post, so a card may have no connections. */
+        if (!is_array($v) || empty($v['connections']) || !is_array($v['connections'])) continue;
         foreach ($v['connections'] as $kk => &$c)
         {
             if(strpos($c, substr($name, 4))) 
@@ -91,14 +98,11 @@ foreach ($boxgroups as $k => $p)
     $q .= ", deleted = '" . (!empty($p['deleted']) ? 1 : 0) . "' ";
     for ($ck = 1; $ck <= 8; $ck++)
         {
-           if($p['connections'][$ck]) $q .= ", choice$ck = \"{$p['connections'][$ck]}\"";
+           if(!empty($p['connections'][$ck])) $q .= ", choice$ck = \"{$p['connections'][$ck]}\"";
            else $q .= ", choice$ck= ''";
         }
     $q .= " where id = '$id' AND user = '$escUser' AND advused = '$advidTouch'";
     
-    echo $q."
-    
-    ";
     $res[] = mysqli_query($db, $q);
 }
 mysqli_commit($db);

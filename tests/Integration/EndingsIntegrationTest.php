@@ -64,12 +64,24 @@ final class EndingsIntegrationTest extends TestCase
 		$this->assertFalse($anon['more']);
 		$this->assertSame(1, $anon['total']);
 
-		$_SESSION['user'] = 'testuser';
+		/* A reader who isn't the author: their find is saved. */
+		$_SESSION['user'] = 'adminuser';
 		$again = choosology_record_ending_find($db, $this->advid, $this->endId);
 		$this->assertSame(1, $again['found']);
 
-		$r = mysqli_query($db, "SELECT COUNT(*) AS c FROM ending_finds WHERE uname='testuser' AND adv={$this->advid}");
+		$r = mysqli_query($db, "SELECT COUNT(*) AS c FROM ending_finds WHERE uname='adminuser' AND adv={$this->advid}");
 		$row = mysqli_fetch_assoc($r);
 		$this->assertSame(1, (int) $row['c']);
+	}
+
+	public function testAuthorPreviewFindIsNotSaved(): void
+	{
+		$db = ChoosologyTestDb::mysqli();
+		$_SESSION['user'] = 'testuser';
+		$mine = choosology_record_ending_find($db, $this->advid, $this->endId);
+		$this->assertSame(1, $mine['found'], 'counted for this visit');
+
+		$r = mysqli_query($db, "SELECT COUNT(*) AS c FROM ending_finds WHERE uname='testuser' AND adv={$this->advid}");
+		$this->assertSame(0, (int) mysqli_fetch_assoc($r)['c'], 'never saved for the author');
 	}
 }

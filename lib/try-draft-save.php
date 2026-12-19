@@ -116,10 +116,7 @@ function choosology_try_draft_save_as_experiment(mysqli $db, string $user, array
 			if ($name === '') {
 				$name = 'New Screen';
 			}
-			$text = (string) ($screen['text'] ?? '');
-			if (function_exists('choosology_sanitize_screen_html_images')) {
-				$text = choosology_sanitize_screen_html_images($text);
-			}
+			$text = choosology_html_sanitize((string) ($screen['text'] ?? ''), 'block');
 			$words[$oldId] = choosology_try_draft_word_count($text);
 			$escName = mysqli_real_escape_string($db, $name);
 			$escText = mysqli_real_escape_string($db, $text);
