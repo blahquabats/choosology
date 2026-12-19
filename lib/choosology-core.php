@@ -4,6 +4,7 @@
  */
 require_once __DIR__ . '/date-format-helpers.php';
 require_once __DIR__ . '/html-sanitizer.php';
+require_once __DIR__ . '/screen-schema.php';
 
 /** Where a new experiment's starting screen sits on the graph editor canvas. */
 const CHOOSOLOGY_START_SCREEN_X = 37;
