@@ -76,7 +76,7 @@ describe("Click-to-reveal choices and ending flair", () => {
     expect(ajaxAt).toBeGreaterThan(-1);
     expect(slideAt).toBeGreaterThan(ajaxAt);
     expect(go).toContain("markSelectedChoicePending");
-    expect(go).toContain("$.parseJSON");
+    expect(go).toContain("JSON.parse(text)");
     expect(js).toContain("choice-spinner");
     expect(js).toContain("is-choice-selected");
     expect(css).toContain(".choice-spinner");
@@ -143,7 +143,7 @@ describe("Click-to-reveal choices and ending flair", () => {
     );
     expect(classicPhp).toContain('<fieldset class="ending-panel-notice">');
     expect(classicPhp).toContain(
-      '<legend class="ending-panel-legend"><span class="ending-panel-pill">END NODE</span></legend>'
+      `<legend class="ending-panel-legend"><span class="ending-panel-pill">END NODE</span>' . choosology_hint('end_node') . '</legend>`
     );
     expect(classicPhp).toContain(
       "This path through the experiment terminates here."
@@ -153,7 +153,7 @@ describe("Click-to-reveal choices and ending flair", () => {
 
     expect(litePhp).toContain('<fieldset class="lite-ending" role="status">');
     expect(litePhp).toContain(
-      '<legend class="lite-ending-legend"><span class="lite-ending-pill">END NODE</span></legend>'
+      `<legend class="lite-ending-legend"><span class="lite-ending-pill">END NODE</span>' . choosology_hint('end_node') . '</legend>`
     );
     expect(litePhp).toContain(
       "This path through the experiment terminates here."

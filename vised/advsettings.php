@@ -790,7 +790,7 @@ $bgPreviewUrl = $bgpicVal > 0 ? getPicUrl($bgpicVal, true) : '';
 	}
 
 	function clearIconAspectWarn() {
-		$("#as_pic_aspect_warn").attr("hidden", true).text("");
+		$("#as_pic_aspect_warn").prop("hidden", true).text("");
 	}
 
 	function showIconAspectWarn(w, h) {

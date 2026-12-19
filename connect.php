@@ -1,7 +1,10 @@
 <?php
 require_once __DIR__ . '/db-config.php';
+require_once __DIR__ . '/lib/request-helpers.php';
+require_once __DIR__ . '/lib/db-helpers.php';
 
 choosology_staging_gate();
+choosology_enforce_same_origin();
 
 $s = choosology_db_settings('choosology');
 
@@ -37,22 +40,36 @@ if (!$db) {
 }
 
 mysqli_set_charset($db, 'utf8mb4');
-mysqli_query($db, "SET time_zone='-07:00'");
+/* PHP and MySQL share one clock: Pacific time, following daylight saving. */
+date_default_timezone_set('America/Los_Angeles');
+mysqli_query($db, "SET time_zone='" . date('P') . "'");
 
-foreach ($_POST as & $post)
+/* Legacy request escaping, being retired page by page (AGENTS.md "Request input").
+   The request as sent stays readable through choosology_get()/choosology_post();
+   pages that define CHOOSOLOGY_RAW_REQUEST skip the escaping altogether. Nested
+   arrays and cookies are never escaped: code that uses them escapes them itself. */
+choosology_request_capture();
+if (!choosology_request_is_raw())
 {
-	if(!is_array($post)) $post = htmlspecialchars(mysqli_real_escape_string($db, $post));
-}
-foreach ($_COOKIE as & $cookie)
-{
-	//$cookie = htmlspecialchars(mysqli_real_escape_string($db, $cookie));
-}
-foreach ($_GET as & $get)
-{
-	$get = htmlspecialchars(mysqli_real_escape_string($db, $get));
+	foreach ($_POST as & $post)
+	{
+		if (is_string($post)) $post = htmlspecialchars(mysqli_real_escape_string($db, $post));
+	}
+	unset($post);
+	foreach ($_GET as & $get)
+	{
+		if (is_string($get)) $get = htmlspecialchars(mysqli_real_escape_string($db, $get));
+	}
+	unset($get);
 }
 
-$sel = "cYo";
+/* Same in every environment (PHP sets them, so php -S and Apache match). */
+if (!headers_sent()) {
+	header('X-Content-Type-Options: nosniff');
+	header('X-Frame-Options: SAMEORIGIN');
+	header('Referrer-Policy: strict-origin-when-cross-origin');
+}
+
 if (session_status() === PHP_SESSION_NONE) {
 	ini_set('session.cookie_httponly', '1');
 	ini_set('session.use_strict_mode', '1');
@@ -64,12 +81,3 @@ if (session_status() === PHP_SESSION_NONE) {
 	}
 	session_start();
 }
-if (!isset($_SESSION['user']) || $_SESSION['user'] == "")
-{
-    if (($_GET['project_lazarus'] ?? null) != "go") 
-    {
-        //echo "Not yet! :)<META http-equiv='refresh' content='0;URL=http://www.cyocyoa.com'>";
-        //die();
-    }
-}
-?>

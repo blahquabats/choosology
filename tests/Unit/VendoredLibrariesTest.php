@@ -4,7 +4,7 @@ declare(strict_types=1);
 use PHPUnit\Framework\TestCase;
 
 /**
- * jQuery UI, jQuery Cycle, Konva, MiniColors and TinyMCE are served from
+ * jQuery, jQuery Migrate, jQuery UI, jQuery Cycle, Sammy, jquery-dateFormat, Konva, MiniColors and TinyMCE are served from
  * scripts/vendor/, never from a CDN, and every vendored path a page references exists.
  */
 final class VendoredLibrariesTest extends TestCase
@@ -15,7 +15,7 @@ final class VendoredLibrariesTest extends TestCase
 	{
 		foreach (self::PAGES as $page) {
 			$src = (string) file_get_contents(CHOOSOLOGY_ROOT . '/' . $page);
-			foreach (array('jquery-ui', 'jquery.cycle', 'konva', 'minicolors') as $lib) {
+			foreach (array('jquery', 'jquery-ui', 'jquery-migrate', 'jquery.cycle', 'sammy', 'konva', 'minicolors') as $lib) {
 				$this->assertSame(0, preg_match('#https?://[^"\'\s]*' . preg_quote($lib, '#') . '#i', $src), "$page loads $lib from a CDN");
 			}
 		}
@@ -32,12 +32,29 @@ final class VendoredLibrariesTest extends TestCase
 				$this->assertFileExists(CHOOSOLOGY_ROOT . '/' . $path);
 			}
 		}
-		$this->assertSame(7, $seen);
+		$this->assertSame(11, $seen);
+	}
+
+	public function testJqueryLoadsOnceAndBeforeItsPlugins(): void
+	{
+		$src = (string) file_get_contents(CHOOSOLOGY_ROOT . '/index.php');
+		$this->assertSame(1, substr_count($src, 'jquery.min.js"'), 'index.php loads jQuery exactly once');
+		$order = array('jquery-3.8.0/jquery.min.js', 'jquery-migrate-3.6.0/jquery-migrate.min.js', 'jquery-ui-1.14.2/jquery-ui.min.js', 'sammy-0.7.5/sammy.min.js');
+		$last = -1;
+		foreach ($order as $path) {
+			$pos = strpos($src, $path);
+			$this->assertNotFalse($pos, $path);
+			$this->assertGreaterThan($last, $pos, "$path loads in order");
+			$last = $pos;
+		}
+		foreach (array('scripts/jquery.js', 'scripts/sammy.js', 'scripts/jquery-dateFormat.js') as $old) {
+			$this->assertFileDoesNotExist(CHOOSOLOGY_ROOT . '/' . $old);
+		}
 	}
 
 	public function testThemeImagesReferencedByTheJqueryUiCssExist(): void
 	{
-		$dir = CHOOSOLOGY_ROOT . '/scripts/vendor/jquery-ui-1.10.4/themes/base';
+		$dir = CHOOSOLOGY_ROOT . '/scripts/vendor/jquery-ui-1.14.2/themes/base';
 		preg_match_all('#url\("?(images/[^")]+)#', (string) file_get_contents($dir . '/jquery-ui.min.css'), $m);
 		$this->assertNotEmpty($m[1]);
 		foreach (array_unique($m[1]) as $img) {

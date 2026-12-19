@@ -88,8 +88,8 @@
 		if (!$button.length) return;
 		root.find("[data-restricted-view]").removeClass("is-active");
 		$button.addClass("is-active");
-		root.find("[data-restricted-panel]").removeClass("is-active").attr("hidden", true);
-		root.find('[data-restricted-panel="' + view + '"]').addClass("is-active").removeAttr("hidden");
+		root.find("[data-restricted-panel]").removeClass("is-active").prop("hidden", true);
+		root.find('[data-restricted-panel="' + view + '"]').addClass("is-active").prop("hidden", false);
 		if (view !== "beats") {
 			$dock().find("#restricted_preview").empty();
 		}
@@ -177,7 +177,7 @@
 	function updateMascotPreview() {
 		var $host = $dock().find("#restricted_mascot_preview");
 		if (activeView() !== "mascots") {
-			$host.empty().attr("hidden", true);
+			$host.empty().prop("hidden", true);
 			return;
 		}
 		var mascot = currentMascot();
@@ -211,7 +211,7 @@
 				$("<span>").addClass("guide-choice").text(label).appendTo($choices);
 			}
 		});
-		$host.removeAttr("hidden").empty().append($panel);
+		$host.prop("hidden", false).empty().append($panel);
 	}
 
 	function showMascot(mascot) {
@@ -458,7 +458,7 @@
 	function applyNewsKind() {
 		var isUpdate = newsKind() === "update";
 		var editing = value("#restricted_news_select") !== "";
-		root.find("[data-restricted-news-only]").attr("hidden", isUpdate);
+		root.find("[data-restricted-news-only]").prop("hidden", !!isUpdate);
 		root.find("#restricted_news_headline_label").text(isUpdate ? "Update text" : "Headline");
 		root.find("#restricted_news_headline").attr("maxlength", isUpdate ? 225 : 255);
 		root.find("input[name='restricted_news_kind']").prop("disabled", editing);

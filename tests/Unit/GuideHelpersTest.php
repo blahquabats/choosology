@@ -303,10 +303,12 @@ final class GuideHelpersTest extends TestCase
 
 	public function testSafeReturnRejectsOffsitePaths(): void
 	{
-		$this->assertSame('view.php?id=4&screen=2', choosology_guide_safe_return('view.php?id=4&screen=2'));
-		$this->assertSame('index.php', choosology_guide_safe_return('https://evil.example/'));
-		$this->assertSame('index.php', choosology_guide_safe_return('../connect.php'));
-		$this->assertSame('ledger.php', choosology_guide_safe_return('lite/ledger.php'));
+		/* lite/guide.php returns through the shared choosology_safe_lite_page(). */
+		$this->assertSame('view.php?id=4&screen=2', choosology_safe_lite_page('view.php?id=4&screen=2'));
+		$this->assertSame('index.php', choosology_safe_lite_page('https://evil.example/'));
+		$this->assertSame('index.php', choosology_safe_lite_page('../connect.php'));
+		$this->assertSame('ledger.php', choosology_safe_lite_page('lite/ledger.php'));
+		$this->assertStringContainsString('choosology_safe_lite_page(', (string) file_get_contents(CHOOSOLOGY_ROOT . '/lite/guide.php'));
 	}
 
 	public function testGuideFlagAndCookie(): void

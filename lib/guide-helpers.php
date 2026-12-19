@@ -318,7 +318,7 @@ function choosology_guide_ensure_schema(mysqli $db): void
 			sort_order int NOT NULL DEFAULT 0,
 			PRIMARY KEY (id),
 			UNIQUE KEY guide_mascots_key (mascot_key)
-		) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4'
+		) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci'
 	);
 	@mysqli_query(
 		$db,
@@ -338,7 +338,7 @@ function choosology_guide_ensure_schema(mysqli $db): void
 			PRIMARY KEY (id),
 			UNIQUE KEY guide_interactions_key (interaction_key),
 			KEY guide_interactions_event (event_key, enabled)
-		) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4'
+		) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci'
 	);
 	@mysqli_query(
 		$db,
@@ -350,7 +350,7 @@ function choosology_guide_ensure_schema(mysqli $db): void
 			first_seen_at datetime NOT NULL,
 			PRIMARY KEY (id),
 			UNIQUE KEY guide_seen_once (subject_key, feature_key, surface)
-		) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4'
+		) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci'
 	);
 	@mysqli_query(
 		$db,
@@ -364,7 +364,7 @@ function choosology_guide_ensure_schema(mysqli $db): void
 			updated_at datetime NOT NULL,
 			PRIMARY KEY (id),
 			UNIQUE KEY guide_progress_once (subject_key, interaction_key)
-		) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4'
+		) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci'
 	);
 
 	try {
@@ -1098,24 +1098,6 @@ function choosology_guide_apply_choice(array $interaction, array $progress, stri
 		'snooze_until' => null,
 		'finished' => false,
 	);
-}
-
-/**
- * Relative return path for Lite form posts.
- */
-function choosology_guide_safe_return(string $next): string
-{
-	$next = str_replace('\\', '/', trim($next));
-	if (strpos($next, 'lite/') === 0) {
-		$next = substr($next, 5);
-	}
-	if ($next === '' || strpos($next, '..') !== false || preg_match('#^(https?:)?//#i', $next)) {
-		return 'index.php';
-	}
-	if (!preg_match('/^[a-z0-9][a-z0-9_-]*\.php(\?[a-z0-9_=&%.+-]*)?$/i', $next)) {
-		return 'index.php';
-	}
-	return $next;
 }
 
 /**

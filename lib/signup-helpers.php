@@ -49,6 +49,31 @@ function choosology_signup_age_block_message($raw): ?string
 }
 
 /**
+ * Ensure signup preference columns exist (newsletter, welcome_pending).
+ */
+function choosology_users_ensure_signup_columns(mysqli $db): void
+{
+	static $done = false;
+	if ($done) {
+		return;
+	}
+	$done = true;
+	$have = array();
+	$r = @mysqli_query($db, 'SHOW COLUMNS FROM users');
+	if ($r) {
+		while ($row = mysqli_fetch_assoc($r)) {
+			$have[(string) ($row['Field'] ?? '')] = true;
+		}
+	}
+	if (empty($have['newsletter'])) {
+		@mysqli_query($db, 'ALTER TABLE users ADD COLUMN newsletter tinyint(1) NOT NULL DEFAULT 0');
+	}
+	if (empty($have['welcome_pending'])) {
+		@mysqli_query($db, 'ALTER TABLE users ADD COLUMN welcome_pending tinyint(1) NOT NULL DEFAULT 0');
+	}
+}
+
+/**
  * Create an account for someone already known to be 13 or older.
  * The age is not a parameter and is not stored.
  *
@@ -77,16 +102,12 @@ function choosology_signup_create_account(
 	if ($pass1 !== $pass2) {
 		return array('ok' => 0, 'error' => 'Passwords do not match.');
 	}
-	if (strlen($pass1) < 5) {
-		return array('ok' => 0, 'error' => 'Password must be at least 5 characters.');
-	}
-	if (strlen($pass1) > 72) {
-		return array('ok' => 0, 'error' => 'Password is too long.');
+	require_once __DIR__ . '/signin-helpers.php';
+	$passError = choosology_password_length_error($pass1, 5);
+	if ($passError !== '') {
+		return array('ok' => 0, 'error' => $passError);
 	}
 
-	if (!function_exists('choosology_users_ensure_signup_columns')) {
-		require_once dirname(__DIR__) . '/auxfuncs.php';
-	}
 	choosology_users_ensure_signup_columns($db);
 
 	$escName = mysqli_real_escape_string($db, $name);
@@ -99,11 +120,8 @@ function choosology_signup_create_account(
 		return array('ok' => 0, 'error' => 'That lab handle is already taken.');
 	}
 
-	global $sel;
-	if (!isset($sel) || $sel === '') {
-		$sel = 'cYo';
-	}
-	$hash = md5($sel . $pass1);
+	choosology_password_ensure_schema($db);
+	$hash = choosology_password_hash($pass1);
 	$authent = md5((string) random_int(10000, 99999999) . 'cyo');
 	$newsletter = $wantNewsletter ? 1 : 0;
 	$welcomePending = $wantWelcome ? 1 : 0;
@@ -150,25 +168,14 @@ function choosology_signup_create_account(
 		}
 	}
 
-	@session_regenerate_id(true);
-	$_SESSION['user'] = $name;
-	$_SESSION['usertype'] = 0;
-	if (!function_exists('choosology_guide_arm_first_login')) {
-		require_once __DIR__ . '/guide-helpers.php';
-	}
-	choosology_guide_arm_first_login($db, array(
+	/* A first visit: no previous login, so the Clipboard opens with the new-researcher checklist. */
+	choosology_signin_start_session($db, array(
 		'name' => $name,
+		'usertype' => 0,
+		'view_restricted' => 0,
 		'joined' => date('Y-m-d H:i:s'),
 		'lastlogin' => date('Y-m-d H:i:s'),
-	));
-	/* A first visit: no previous login, so the Clipboard opens with the new-researcher checklist. */
-	require_once __DIR__ . '/visit-helpers.php';
-	choosology_record_visit($db, array('name' => $name, 'lastlogin' => null, 'clipboard_auto' => 1));
-
-	if (!function_exists('choosology_datascrip_try_daily_login')) {
-		require_once __DIR__ . '/datascrip-helpers.php';
-	}
-	choosology_datascrip_try_daily_login($db, $name);
+	), array('first_visit' => true));
 
 	return array(
 		'ok' => 1,

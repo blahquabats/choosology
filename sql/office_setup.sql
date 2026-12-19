@@ -14,7 +14,7 @@ CREATE TABLE IF NOT EXISTS `office_catalog` (
   PRIMARY KEY (`item_key`),
   KEY `office_catalog_kind_slot` (`kind`, `slot`),
   KEY `office_catalog_sort` (`sort`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 CREATE TABLE IF NOT EXISTS `office_inventory` (
   `uname` varchar(45) NOT NULL,
@@ -24,7 +24,7 @@ CREATE TABLE IF NOT EXISTS `office_inventory` (
   PRIMARY KEY (`uname`, `item_key`),
   KEY `office_inventory_item` (`item_key`),
   KEY `office_inventory_acquired` (`uname`, `acquired_at`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 CREATE TABLE IF NOT EXISTS `office_loadout` (
   `uname` varchar(45) NOT NULL,
@@ -32,7 +32,7 @@ CREATE TABLE IF NOT EXISTS `office_loadout` (
   `item_key` varchar(64) NOT NULL,
   PRIMARY KEY (`uname`, `slot`),
   KEY `office_loadout_item` (`item_key`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 CREATE TABLE IF NOT EXISTS `office_trinket_slots` (
   `uname` varchar(45) NOT NULL,
@@ -40,4 +40,4 @@ CREATE TABLE IF NOT EXISTS `office_trinket_slots` (
   `item_key` varchar(64) DEFAULT NULL,
   PRIMARY KEY (`uname`, `pedestal_index`),
   KEY `office_trinket_slots_item` (`item_key`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;

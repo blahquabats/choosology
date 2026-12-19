@@ -60,8 +60,10 @@ final class VisitHelpersTest extends TestCase
 
 	public function testEveryWayOfSigningInRecordsAVisit(): void
 	{
+		/* Every sign-in goes through choosology_signin_start_session(), which records the visit. */
+		$this->assertStringContainsString('choosology_record_visit(', (string) file_get_contents(CHOOSOLOGY_ROOT . '/lib/signin-helpers.php'));
 		foreach (array('ajax/authentajax.php', 'lite/login.php', 'authent.php', 'lib/signup-helpers.php') as $file) {
-			$this->assertStringContainsString('choosology_record_visit(', (string) file_get_contents(CHOOSOLOGY_ROOT . '/' . $file), $file);
+			$this->assertStringContainsString('choosology_signin_start_session(', (string) file_get_contents(CHOOSOLOGY_ROOT . '/' . $file), $file);
 		}
 	}
 }

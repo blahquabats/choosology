@@ -22,7 +22,7 @@ function choosology_ensure_ending_finds_table(mysqli $db): void
 			PRIMARY KEY (id),
 			UNIQUE KEY ending_finds_user_adv_screen (uname, adv, screen),
 			KEY ending_finds_adv_user (adv, uname)
-		) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4'
+		) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci'
 	);
 }
 

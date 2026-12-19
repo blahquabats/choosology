@@ -80,10 +80,50 @@ function choosology_screen_is_ending(array $screen, $beginId): bool
 }
 
 /**
+ * A redirect target that stays on this site: a path ("/lite/view.php?id=3")
+ * or a relative page ("view.php"). Anything with a scheme, a host ("//x"),
+ * a backslash (browsers read "/\\x" as "//x") or control characters gives ''.
+ */
+function choosology_safe_redirect_path(string $next): string
+{
+	$next = trim($next, " \t");
+	if ($next === '' || preg_match('/[\\\\\x00-\x1f\x7f]/', $next)) {
+		return '';
+	}
+	if (strpos($next, '//') === 0 || preg_match('#^[a-z][a-z0-9+.-]*:#i', $next)) {
+		return '';
+	}
+	return $next;
+}
+
+/**
+ * A Lite page to return to: "view.php?id=3", also given as "lite/view.php?id=3"
+ * or "/lite/view.php?id=3". Built on choosology_safe_redirect_path(), and only
+ * a plain page name inside lite/ (no folders, no "..") passes; else $default.
+ * Callers add the Lite base with choosology_lite_url().
+ */
+function choosology_safe_lite_page(string $next, string $default = 'index.php'): string
+{
+	$next = choosology_safe_redirect_path($next);
+	$next = ltrim($next, '/');
+	if (strpos($next, 'lite/') === 0) {
+		$next = substr($next, 5);
+	}
+	if ($next === '' || !preg_match('/^[a-z0-9][a-z0-9_-]*\.php(?:[?#][^\s"\'<>]*)?$/i', $next) || strpos($next, '..') !== false) {
+		return $default;
+	}
+	return $next;
+}
+
+/**
  * Undo connect.php's htmlspecialchars(mysqli_real_escape_string(...)) mutation of POST/GET strings.
  */
 function choosology_undo_connect_string_mutation(string $value): string
 {
+	/* Pages that opted out of the escaping (CHOOSOLOGY_RAW_REQUEST) already hold the value as sent. */
+	if (function_exists('choosology_request_is_raw') && choosology_request_is_raw()) {
+		return $value;
+	}
 	return stripslashes(htmlspecialchars_decode($value, ENT_QUOTES | ENT_HTML5));
 }
 

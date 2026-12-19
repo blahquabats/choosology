@@ -96,7 +96,7 @@ function choosology_datascrip_ensure_schema(mysqli $db): void
 				balance int NOT NULL DEFAULT 0,
 				updated_at datetime NOT NULL,
 				PRIMARY KEY (uname)
-			) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4'
+			) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci'
 		);
 		mysqli_query(
 			$db,
@@ -114,7 +114,7 @@ function choosology_datascrip_ensure_schema(mysqli $db): void
 				UNIQUE KEY datascrip_ledger_user_idem (uname, idempotency_key),
 				KEY datascrip_ledger_user_created (uname, created_at),
 				KEY datascrip_ledger_created (created_at)
-			) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4'
+			) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci'
 		);
 	} catch (Throwable $e) {
 		$done = false;

@@ -1,30 +1,37 @@
 <?php
+/* Reads the request as sent (AGENTS.md "Request input"). */
+define('CHOOSOLOGY_RAW_REQUEST', true);
 require_once("../connect.php");
 require_once("../auxfuncs.php");
 
 $response = array();
 $response["success"] = 0;
-$_POST=$_GET;
-if (isset($_GET['try']) && (string) $_GET['try'] === '1') {
+if (choosology_get('try') === '1') {
     require_once dirname(__DIR__) . '/lib/try-draft.php';
     if (choosology_try_visitor_is_logged_in()) {
         echo json_encode(array('success' => 0));
         exit;
     }
     $draft = choosology_try_draft_get(true);
-    $payload = choosology_try_screen_payload($draft, (string) ($_GET['screen'] ?? ''));
+    $payload = choosology_try_screen_payload($draft, choosology_get('screen'));
     /* Same as a saved screen: a raw JSON string. A JSON content type makes
-       jQuery parse it before $.parseJSON, and the choice click then does nothing. */
+       jQuery parse it before view.js calls JSON.parse, and the choice click then does nothing. */
     echo json_encode($payload);
     exit;
 }
-if (isset($_POST['screen']))
+if (isset($_GET['screen']))
 {
-    $screenid = $_POST['screen'];
-    $q = "select * from advscreens, advs where advscreens.id = '$screenid' and advscreens.advused = advs.id";
-    $res = runquery_assoc($q);
-    $screen = $res[0];
+    $screenid = choosology_get_int('screen');
+    $screen = choosology_db_one($db, 'SELECT * FROM advscreens, advs WHERE advscreens.id = ? AND advscreens.advused = advs.id', array($screenid));
     if(!$screen) die(json_encode($response)); // just fail
+    /* Same rule as view.php: private, unpublished and held stories stay with their author (and admins). */
+    if (!function_exists('choosology_adventure_can_view')) {
+        require_once dirname(__DIR__) . '/lib/adventure-review-helpers.php';
+    }
+    $adv = choosology_db_one($db, 'SELECT * FROM advs WHERE id = ? LIMIT 1', array((int) $screen['advused']));
+    if ($adv === null || !choosology_adventure_can_view($adv, (string) ($_SESSION['user'] ?? ''))) {
+        die(json_encode($response));
+    }
     $advused = $screen['advused'];
     $text = choosology_omit_unreachable_pic_images(
         htmlspecialchars_decode(htmlspecialchars_decode((string) ($screen['text'] ?? '')))

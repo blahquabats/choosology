@@ -25,6 +25,7 @@ if (!$adv) {
 
 require_once dirname(__DIR__) . '/lib/adventure-review-helpers.php';
 $sessionUser = (string) ($_SESSION['user'] ?? '');
+$owner = (string) ($adv['user'] ?? '');
 $canView = choosology_adventure_can_view($adv, $sessionUser);
 if (!$canView) {
 	http_response_code(403);

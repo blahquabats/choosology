@@ -19,7 +19,7 @@ CREATE TABLE IF NOT EXISTS guide_mascots (
   sort_order int NOT NULL DEFAULT 0,
   PRIMARY KEY (id),
   UNIQUE KEY guide_mascots_key (mascot_key)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 -- Existing databases pick up `availability` from choosology_guide_ensure_schema().
 
@@ -39,7 +39,7 @@ CREATE TABLE IF NOT EXISTS guide_interactions (
   PRIMARY KEY (id),
   UNIQUE KEY guide_interactions_key (interaction_key),
   KEY guide_interactions_event (event_key, enabled)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 CREATE TABLE IF NOT EXISTS guide_seen (
   id int unsigned NOT NULL AUTO_INCREMENT,
@@ -49,7 +49,7 @@ CREATE TABLE IF NOT EXISTS guide_seen (
   first_seen_at datetime NOT NULL,
   PRIMARY KEY (id),
   UNIQUE KEY guide_seen_once (subject_key, feature_key, surface)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 CREATE TABLE IF NOT EXISTS guide_progress (
   id int unsigned NOT NULL AUTO_INCREMENT,
@@ -61,4 +61,4 @@ CREATE TABLE IF NOT EXISTS guide_progress (
   updated_at datetime NOT NULL,
   PRIMARY KEY (id),
   UNIQUE KEY guide_progress_once (subject_key, interaction_key)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;

@@ -2,101 +2,17 @@
 require_once __DIR__ . DIRECTORY_SEPARATOR . 'db-config.php';
 date_default_timezone_set('America/Los_Angeles');
 
-function registerCheck()
+/**
+ * Remember-me cookie: two random 160-bit codes stored in `oven`, valid for
+ * CHOOSOLOGY_REMEMBER_DAYS. Older cookies (md5 code1) no longer match the
+ * format and are ignored, so their holders simply sign in again.
+ */
+const CHOOSOLOGY_REMEMBER_DAYS = 30;
+
+function choosology_remember_code_ok($code): bool
 {
-	global $db, $sel;
-	$e = $_POST['exploded'] ?? '';
-  
-	if (empty($_POST['regusername']) || preg_match("/[^a-z0-9 ._-]/i", $_POST['regusername']))
-	{
-		$er = "<div class='error'>You need to enter a valid username!</div>";
-		//if (is_numeric($_POST['regusername']))
-			//$er .= " Usernames cannot be completely numeric.";
-		echo $er;
-		$_POST['regusername'] = "";
-		return false;
-	}
-
-	if (empty($_POST['regemail']) || !checkEmail($_POST['regemail']))
-	{
-		echo "<div class='error'>You need to enter a valid email address! </div>";
-		$_POST['regemail'] = "";
-		return false;
-	}
-
-	$query = "select * from users where name='{$_POST['regusername']}' or email='{$_POST['regemail']}'";
-	$res = mysqli_query($db, $query);
-	if ($match = mysqli_fetch_array($res))
-	{
-		if ($match['email'] == $_POST['regemail'])
-		{
-			echo "<div class='error'>This email address has already been used!</div>";
-		}
-		else
-			if ($match['name'] == $_POST['regusername'])
-			{
-				echo "<div class='error'>This username has been taken already.</div>";
-			}
-		return false;
-	}
-
-	if (($_POST['regpass1'] ?? null) != ($_POST['regpass2'] ?? null))
-	{
-		echo "<div class='error'>Your password confirmation didn't match the original password!</div>";
-		return false;
-	}
-	if (strlen($_POST['regpass1'] ?? '') < 5)
-	{
-		echo "<div class='error'>Your password is awfully short. Please make it at least 5 characters. For more on password length importance, see <a href='http://www.lockdown.co.uk/?pg=combi' target='_blank'>this link</a>.</div>";
-		return false;
-	}
-	$e = strtolower($e);
-	if ($e != "no" && $e != "n")
-	{
-		echo "<div class='error'>I'm sorry, you appear to be a robot. We don't serve your kind here. If you feel that you answered in error, try again, maybe this time with a simple negative response.</div>";
-		return false;
-	}
-	$rand = md5(mt_rand(10000, 99999999) . "cyo");
-	$crypted = md5($sel . $_POST['regpass1']);
-	$other=addslashes($_POST['regpass1']);
-	$query = "insert into users (name,pass,email,authent,joined, hint) values (\"{$_POST['regusername']}\",\"$crypted\",\"{$_POST['regemail']}\",\"$rand\",NOW(), \"$other\")";
-	//echo $query;
-	if (mysqli_query($db, $query))
-		return true;
-	else
-		return false;
+	return is_string($code) && preg_match('/^[0-9a-f]{40}$/', $code) === 1;
 }
-
-
-  function badBrowser()
-{
-$b=new Browser();
-$wb=$b->getBrowser();
-$wv=$b->getVersion();
-$links=array(Browser::BROWSER_FIREFOX=>"http://www.mozilla.com/en-US/firefox/upgrade.html",
-Browser::BROWSER_IE=>"http://www.microsoft.com/windows/internet-explorer/default.aspx",
-Browser::BROWSER_CHROME=>"http://www.google.com/chrome/",
-Browser::BROWSER_SAFARI=>"http://www.apple.com/safari/",
-Browser::BROWSER_OPERA=>"http://www.opera.com/");
-
-if(($wb == Browser::BROWSER_FIREFOX &&  $wv>= 3.6 ) ||
-($wb == Browser::BROWSER_IE && $wv >= 9 ) ||
-($wb == Browser::BROWSER_SAFARI && $wv >= 6 ) ||
-($wb == Browser::BROWSER_CHROME && $wv >= 11 ) ||
-($wb == Browser::BROWSER_OPERA && $wv >= 11 )) 
-  {
-     return false;
-  }
-   foreach($links as $b=>$url)
-   {
-      if($b==$wb)
-      {
-         return array("It looks like you're using an old version of {$b}. You will likely encounter errors making adventures until you <a href='$url' target='_blank'>update your current browser</a> or use another of the browsers mentioned on the <a href='about.php#browsers'>About page</a>.", $wb, $wv);
-      }
-   }
-   return array("You don't appear to be using one of the <a href='about.php#browsers'>recommended browsers</a> for editing Adventures. You may not have any trouble with the site, but if you do, consider using one of those browsers instead.", $wb, $wv);
-}
-         
 
 function makeCookies($name, $c1 = "", $c2 = "")
 {
@@ -105,95 +21,67 @@ function makeCookies($name, $c1 = "", $c2 = "")
 	{
 		eatCookies($name, $c1, $c2);
 	}
-	$code1 = md5($name . mt_rand(13, 765));
-	$code2 = sha1($code1);
+	$code1 = bin2hex(random_bytes(20));
+	$code2 = bin2hex(random_bytes(20));
+	$escName = mysqli_real_escape_string($db, (string) $name);
 
-	$q = "insert into oven (user,code1,code2,assigned) values(\"$name\",\"$code1\",\"$code2\",NOW())";
-	mysqli_query($db, $q);
-	$cookie = serialize(array($name, $code1, $code2));
+	$days = (int) CHOOSOLOGY_REMEMBER_DAYS;
+	mysqli_query($db, "DELETE FROM oven WHERE assigned < NOW() - INTERVAL $days DAY");
+	mysqli_query($db, "INSERT INTO oven (user, code1, code2, assigned) VALUES ('$escName', '$code1', '$code2', NOW())");
+	$cookie = serialize(array((string) $name, $code1, $code2));
 	$secure = choosology_request_is_https();
-	$exp = time() + 60 * 60 * 24 * 30;
-	if (PHP_VERSION_ID >= 70300) {
-		setcookie('choosologyLogin', $cookie, array(
-			'expires' => $exp,
-			'path' => '/',
-			'secure' => $secure,
-			'httponly' => true,
-			'samesite' => 'Lax',
-		));
-	} else {
-		setcookie('choosologyLogin', $cookie, $exp, '/', '', $secure, true);
-	}
+	$exp = time() + 60 * 60 * 24 * CHOOSOLOGY_REMEMBER_DAYS;
+	setcookie('choosologyLogin', $cookie, array(
+		'expires' => $exp,
+		'path' => '/',
+		'secure' => $secure,
+		'httponly' => true,
+		'samesite' => 'Lax',
+	));
 }
 
 function eatCookies($user, $c1 = "", $c2 = "")
 {
 	global $db;
+	$escUser = mysqli_real_escape_string($db, (string) $user);
 	if ($c1 && $c2)
 	{
-		$q = "delete from oven where user=\"$user\" and code1=\"$c1\" and code2=\"$c2\"";
+		$esc1 = mysqli_real_escape_string($db, (string) $c1);
+		$esc2 = mysqli_real_escape_string($db, (string) $c2);
+		$q = "DELETE FROM oven WHERE user = '$escUser' AND code1 = '$esc1' AND code2 = '$esc2'";
 	}
 	else
-		$q = "delete from oven where user=\"$user\"";
+		$q = "DELETE FROM oven WHERE user = '$escUser'";
 	mysqli_query($db, $q);
 }
 
 
-if (!empty($_POST['regsub']))
+if (empty($_SESSION['user']) && array_key_exists('choosologyLogin', $_COOKIE))
 {
-  ob_start();
-  $regsuc=registerCheck();
-  $regmess=ob_get_clean();
-  
-	if ($regsuc)
-	{
-	  session_destroy();
-	  @session_start();
-	  $_SESSION['user'] = $_POST['regusername'];
-		$_SESSION['usertype'] = 0;
-
-	}
-	
-		
-}
-
-
-if (empty($_SESSION['user']) && array_key_exists('choosologyLogin',$_COOKIE))
-{
-	$cookieData = @unserialize($_COOKIE['choosologyLogin'], ['allowed_classes' => false]);
+	/* connect.php leaves cookies untouched: everything here is validated before use. */
+	$cookieData = @unserialize((string) $_COOKIE['choosologyLogin'], ['allowed_classes' => false]);
 	if (!is_array($cookieData) || count($cookieData) !== 3) {
-		$cookieData = @unserialize(stripslashes($_COOKIE['choosologyLogin']), ['allowed_classes' => false]);
+		$cookieData = @unserialize(stripslashes((string) $_COOKIE['choosologyLogin']), ['allowed_classes' => false]);
 	}
-	if (!is_array($cookieData) || count($cookieData) !== 3) {
-		$cookieData = null;
-	}
-	if (!$cookieData) {
-		$cuser = $code1 = $code2 = null;
-	} else {
-		list($cuser, $code1, $code2) = $cookieData;
-	}
-	//	$stuff=unserialize(stripslashes($_COOKIE['choosologyLogin']));
-	//print_r($stuff);
-		//echo "cooookies";
-	$q = "select * from oven,users where user=\"$cuser\" and code1=\"$code1\" and code2=\"$code2\" and oven.user=users.name";
-	if ($cres = mysqli_query($db, $q))
+	$cuser = is_array($cookieData) && count($cookieData) === 3 ? array_values($cookieData) : null;
+	if ($cuser !== null && is_string($cuser[0]) && $cuser[0] !== ''
+		&& choosology_remember_code_ok($cuser[1]) && choosology_remember_code_ok($cuser[2]))
 	{
-		if ($cresult = mysqli_fetch_array($cres))
+		$escCuser = mysqli_real_escape_string($db, $cuser[0]);
+		$days = (int) CHOOSOLOGY_REMEMBER_DAYS;
+		$q = "SELECT users.* FROM oven JOIN users ON oven.user = users.name"
+			. " WHERE oven.user = '$escCuser' AND oven.code1 = '{$cuser[1]}' AND oven.code2 = '{$cuser[2]}'"
+			. " AND oven.assigned > NOW() - INTERVAL $days DAY LIMIT 1";
+		$cres = mysqli_query($db, $q);
+		$cresult = $cres ? mysqli_fetch_array($cres) : null;
+		if ($cresult)
 		{
-			//makeCookies($cresult['name'], $code1, $code2);
-			$alluserinfo = $cresult;
-			$_SESSION['user'] = $cresult['name'];
-			$_SESSION['usertype'] = $cresult['usertype'];
-			/* Signing back in with the Remember-me cookie starts a visit too. */
-			require_once __DIR__ . '/lib/visit-helpers.php';
-			choosology_record_visit($db, $cresult);
-            $alluserinfo['newmessages'] = getNewMessages();
-
+			/* Signing back in with the Remember-me cookie is a sign-in like any other. */
+			require_once __DIR__ . '/lib/signin-helpers.php';
+			choosology_signin_start_session($db, $cresult);
 		}
 	}
-
 }
-
 
 //else echo "no submit";
 
@@ -209,19 +97,23 @@ if (($_GET['logout'] ?? null) == 1 && !isset($_POST['loginsubmit']))
 if (!isset($error))
 	$error = "";
 
+$result2 = null;
 if (!empty($_SESSION['user']))
 {
-	$query = "select * from users where name=\"{$_SESSION['user']}\"";
-	$result = mysqli_query($db, $query) or die("No te Gusta");
-	$result2 = mysqli_fetch_array($result);
-
+	$escSessionUser = mysqli_real_escape_string($db, (string) $_SESSION['user']);
+	$result = mysqli_query($db, "SELECT * FROM users WHERE name = '$escSessionUser' LIMIT 1");
+	$result2 = $result ? mysqli_fetch_array($result) : null;
+}
+if ($result2)
+{
 	$alluserinfo = $result2;
 	$name = $alluserinfo['name'];
 	$loggedin = $name;
-    $alluserinfo['newmessages'] = getNewMessages();
+	$alluserinfo['newmessages'] = getNewMessages();
 }
 else
 {
+	/* Signed out, or the account behind this session no longer exists. */
 	$_SESSION['usertype'] = false;
 	$_SESSION['user'] = false;
 	$loggedin = false;

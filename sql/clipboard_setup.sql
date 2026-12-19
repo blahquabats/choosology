@@ -6,7 +6,7 @@ CREATE TABLE IF NOT EXISTS clipboard_pad (
 	body mediumtext NOT NULL,
 	updated_at datetime NOT NULL,
 	PRIMARY KEY (uname)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 CREATE TABLE IF NOT EXISTS clipboard_todos (
 	id int unsigned NOT NULL AUTO_INCREMENT,
@@ -19,7 +19,7 @@ CREATE TABLE IF NOT EXISTS clipboard_todos (
 	PRIMARY KEY (id),
 	KEY clipboard_todos_user_done (uname, done),
 	KEY clipboard_todos_user_sort (uname, sort_order, id)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 CREATE TABLE IF NOT EXISTS clipboard_checklist (
 	uname varchar(45) NOT NULL,
@@ -28,7 +28,7 @@ CREATE TABLE IF NOT EXISTS clipboard_checklist (
 	completed tinyint(1) NOT NULL DEFAULT 0,
 	updated_at datetime NOT NULL,
 	PRIMARY KEY (uname, item_key)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 CREATE TABLE IF NOT EXISTS user_achievements (
 	id int unsigned NOT NULL AUTO_INCREMENT,
@@ -38,4 +38,4 @@ CREATE TABLE IF NOT EXISTS user_achievements (
 	PRIMARY KEY (id),
 	UNIQUE KEY user_achievements_user_key (uname, achievement_key),
 	KEY user_achievements_user (uname)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;

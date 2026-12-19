@@ -25,11 +25,18 @@ if ($choosologyTryEditor) {
 		$allscreens[$v['id']] = array('screenid' => $v['id'], 'screenname' => $v['name']);
 	}
 } else {
-$sid = $_GET['screenid'];
+$sid = (int) ($_GET['screenid'] ?? 0);
 $res = runquery_assoc("Select * from advscreens where id = '$sid'");
-if(!$res) echo "<div class='error'>Screen could not be found!</div>";
-$screen = $res[0];
-$advid = $screen['advused'];
+$screen = is_array($res) && isset($res[0]) ? $res[0] : null;
+/* Only the experiment's author (or an admin) may open its screens in the editor. */
+$editorOwner = $screen ? runquery_assoc("SELECT user FROM advs WHERE id = '" . (int) $screen['advused'] . "' LIMIT 1") : null;
+$editorIsAdmin = !empty($_SESSION['usertype']) && (int) $_SESSION['usertype'] >= 1;
+if (!$screen || !is_array($editorOwner) || !isset($editorOwner[0])
+	|| (!$editorIsAdmin && (empty($_SESSION['user']) || (string) $editorOwner[0]['user'] !== (string) $_SESSION['user']))) {
+	echo "<div class='error'>Screen could not be found!</div>";
+	exit;
+}
+$advid = (int) $screen['advused'];
 $advres = runquery_assoc("Select advs.bg as advbg, advs.font as advfont, advs.textstyle as advtextstyle, advscreens.id as screenid, advscreens.name as screenname from advs join advscreens on advscreens.advused=advs.id where advs.id = '$advid'");
 $allscreens = array();
 foreach ($advres as $v)

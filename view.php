@@ -212,7 +212,7 @@ $out = "
     <meta charset='utf-8' />
 
         <link rel='stylesheet' href='style/view.css?v=anonrate1' />
-        <link rel='stylesheet' href='scripts/vendor/jquery-ui-1.10.4/themes/base/jquery-ui.min.css' />
+        <link rel='stylesheet' href='scripts/vendor/jquery-ui-1.14.2/themes/base/jquery-ui.min.css' />
       <style>
         .choice
         {
@@ -279,10 +279,8 @@ $text.
 
 <button type='button' class='theater-exit' id='theater_exit' hidden title='Return to normal view'>Exit theater</button>
 
-    <script src='scripts/view.js?v=blind1'></script>
+    <script src='scripts/view.js?v=jq3'></script>
 ";
 //<div style='$choicestyling;$box;$border' class='commentsholder'>See comments...</div>
-//    <script src='jquery.js'></script>
-    //<script src='jquery-ui-1.10.3/ui/jquery-ui.js'></script>
 echo $out;
 ?>
