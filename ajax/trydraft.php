@@ -6,6 +6,7 @@ ob_start();
 require_once __DIR__ . '/../connect.php';
 require_once __DIR__ . '/../auxfuncs.php';
 require_once __DIR__ . '/../lib/try-draft.php';
+require_once __DIR__ . '/../lib/screen-choice-add.php';
 ob_end_clean();
 
 header('Content-Type: application/json; charset=utf-8');
@@ -87,6 +88,29 @@ if ($op === 'savetext') {
 		'ok' => (int) $result['ok'],
 		'account' => 0,
 		'error' => (string) $result['error'],
+	), $jsonFlags);
+	exit;
+}
+
+if ($op === 'addchoice') {
+	$result = choosology_try_add_choice_screen(
+		choosology_try_draft_get(true),
+		(string) ($data['id'] ?? ''),
+		(string) ($data['label'] ?? ''),
+		(string) ($data['name'] ?? ''),
+		$data['x'] ?? null,
+		$data['y'] ?? null
+	);
+	if (!empty($result['ok'])) {
+		choosology_try_draft_store($result['draft']);
+	}
+	echo json_encode(array(
+		'ok' => empty($result['ok']) ? 0 : 1,
+		'account' => (int) ($result['account'] ?? 0),
+		'error' => (string) ($result['error'] ?? ''),
+		'field' => (string) ($result['field'] ?? ''),
+		'screen_id' => (string) ($result['screen_id'] ?? ''),
+		'slot' => (int) ($result['slot'] ?? 0),
 	), $jsonFlags);
 	exit;
 }

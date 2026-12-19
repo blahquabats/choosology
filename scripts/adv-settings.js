@@ -385,7 +385,7 @@
         $("#as_save").on("click", save);
         $("#as_cancel, #as_close").on("click", requestClose);
         /* Enter never saves: this panel can publish, so saving is always a deliberate click. */
-        $("#advsettingsform").on("keydown", "input[type=text]:not(#as_tags_input), input[type=number]", function (e) {
+        $("#advsettingsform").on("keydown", "input[type=text]:not(#as_tags_input)", function (e) {
             if (e.key === "Enter") {
                 e.preventDefault();
             }

@@ -24,6 +24,8 @@ require_once CHOOSOLOGY_ROOT . '/lib/date-format-helpers.php';
 require_once CHOOSOLOGY_ROOT . '/lib/guide-helpers.php';
 require_once CHOOSOLOGY_ROOT . '/lib/guide-admin-helpers.php';
 require_once CHOOSOLOGY_ROOT . '/lib/clipboard-helpers.php';
+require_once CHOOSOLOGY_ROOT . '/lib/try-draft.php';
+require_once CHOOSOLOGY_ROOT . '/lib/screen-choice-add.php';
 require_once CHOOSOLOGY_ROOT . '/lib/restricted-helpers.php';
 require_once CHOOSOLOGY_ROOT . '/lib/news-admin-helpers.php';
 require_once CHOOSOLOGY_ROOT . '/lib/adventure-review-helpers.php';

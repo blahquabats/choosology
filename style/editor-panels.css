@@ -394,25 +394,11 @@ textarea.labpanel-input
     padding: 8px 10px;
 }
 
-.labpanel-input--narrow
-{
-    display: inline-block;
-    width: 5.5em;
-}
-
 .labpanel .is-invalid,
 .labpanel .is-invalid:focus
 {
     border-color: var(--lp-error);
     box-shadow: 0 0 0 3px rgba(180, 35, 24, 0.16);
-}
-
-.labpanel-unit
-{
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    color: var(--lp-muted);
 }
 
 .labpanel-checks
@@ -1057,6 +1043,52 @@ textarea.labpanel-input
     border-color: var(--lp-error);
 }
 
+.screened-addchoice
+{
+    margin-top: 10px;
+}
+
+.screened-addchoice-form
+{
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr) auto;
+    gap: 0 12px;
+    align-items: end;
+    padding: 10px 12px 2px;
+    border: 1px dashed var(--lp-accent);
+    border-radius: 6px;
+    background: #fff;
+}
+
+.screened-addchoice-form[hidden]
+{
+    display: none;
+}
+
+.screened-addchoice-actions
+{
+    display: flex;
+    gap: 6px;
+    margin-bottom: 12px;
+}
+
+.screened-addchoice-error
+{
+    grid-column: 1 / -1;
+    margin: -6px 0 10px;
+}
+
+.screened-choice.is-new
+{
+    animation: labpanel-new 1.6s ease-out;
+}
+
+@keyframes labpanel-new
+{
+    from { box-shadow: 0 0 0 4px rgba(31, 122, 69, 0.55); }
+    to { box-shadow: 0 0 0 0 rgba(31, 122, 69, 0); }
+}
+
 .screened-savestatus
 {
     display: inline-flex;
@@ -1242,4 +1274,19 @@ textarea.labpanel-input
 {
     cursor: default;
     background-color: var(--lp-soft);
+}
+
+/* The colour row: the border-width dropdown matches the colour fields exactly. */
+.labpanel-grid--colors .labpanel-input,
+.labpanel-grid--colors .minicolors-theme-default .minicolors-input
+{
+    height: 35px;
+    padding-top: 0;
+    padding-bottom: 0;
+}
+
+.labpanel-grid--colors select.labpanel-input
+{
+    font-family: var(--lp-mono);
+    font-size: 0.84rem;
 }

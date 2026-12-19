@@ -12,6 +12,8 @@
     "use strict";
     var $ = root.jQuery;
     var P = root.ChoosologyPanels;
+    /* Set before the editor reloads itself (after adding a choice); read by the next init(). */
+    var pending = null;
 
     function url(path) {
         return typeof root.choosologyUrl === "function" ? root.choosologyUrl(path) : "/" + String(path).replace(/^\//, "");
@@ -24,6 +26,9 @@
             return;
         }
         var cfg = JSON.parse(cfgEl.textContent || "{}");
+        /* This editor instance; an earlier one (before a reload) must not touch the new page. */
+        var me = {};
+        root.__screenEditorInstance = me;
         var screenId = String(cfg.screenId);
         var tryEditor = !!cfg.try;
 
@@ -108,6 +113,12 @@
         Promise.all([bodyPromise, choicePromise]).then(function () {
             ready();
             fitText();
+            if (pending && pending.screenId === screenId) {
+                var $new = $(".screened-choice[data-choice='choice" + pending.slot + "']").addClass("is-new");
+                if ($new.length) $new[0].scrollIntoView({ block: "nearest" });
+                setStatus("saved", pending.message, true);
+            }
+            pending = null;
         }, function (err) {
             if (root.console) root.console.error(err);
             ready();
@@ -146,9 +157,11 @@
         var savingSince = 0;
         var statusTimer = null;
 
-        function setStatus(kind, text) {
-            var $s = $("#savestatus");
+        /* sticky: keep the message until the next change (used after adding a choice). */
+        function setStatus(kind, text, sticky) {
             root.clearTimeout(statusTimer);
+            if (root.__screenEditorInstance !== me) return;
+            var $s = $("#savestatus");
             /* A fast save would only flash the spinner: keep it up briefly, then say "Saved". */
             if (kind === "saved" && savingSince) {
                 var wait = Math.max(0, 450 - (Date.now() - savingSince));
@@ -161,7 +174,7 @@
             if (kind) {
                 $s.addClass("is-" + kind);
             }
-            if (kind === "saved") {
+            if (kind === "saved" && !sticky) {
                 statusTimer = root.setTimeout(function () { $s.removeClass("is-saved").text(""); }, 2000);
             }
         }
@@ -312,6 +325,7 @@
         });
 
         function teardown() {
+            root.clearTimeout(statusTimer);
             if (autosave) autosave.stop();
             $(document).off("keydown.screeneditor");
             $(root).off("beforeunload.screeneditor hashchange.screeneditor resize.screeneditor");
@@ -371,6 +385,115 @@
                 root.closeScreenEditor(screenId);
             });
         }
+
+        /* ---- A choice that leads to a new screen ---- */
+
+        function addChoiceError(msg) {
+            $("#addchoice_error").text(msg || "").prop("hidden", !msg);
+            $("#addchoice_label").toggleClass("is-invalid", !!msg).attr("aria-invalid", msg ? "true" : null);
+        }
+
+        function showAddChoice(open) {
+            $("#addchoice_form").prop("hidden", !open);
+            $("#addchoice_open").prop("hidden", open).attr("aria-expanded", open ? "true" : "false");
+            addChoiceError("");
+            /* The text area gives up (or takes back) the room the form needs. */
+            fitText();
+            if (open) {
+                $("#addchoice_form")[0].scrollIntoView({ block: "nearest" });
+                $("#addchoice_label").trigger("focus");
+            } else {
+                $("#addchoice_label, #addchoice_name").val("");
+                $("#addchoice_open").trigger("focus");
+            }
+        }
+
+        /* Where the graph's own "New" action would put the card. */
+        function newCardSpot() {
+            var key = "box_" + screenId;
+            if (typeof root.nextSlot !== "function" || !root.boxgroups || !root.boxgroups[key]) return {};
+            try {
+                var s = root.nextSlot(key);
+                var spot = { x: Math.round(s.x), y: Math.round(s.y) };
+                if (root.visedSnapOn && typeof root.visedSnapPoint === "function") {
+                    var snapped = root.visedSnapPoint(spot.x, spot.y);
+                    spot = { x: Math.round(snapped.x), y: Math.round(snapped.y) };
+                }
+                return spot;
+            } catch (e) {
+                return {};
+            }
+        }
+
+        function reloadEditor() {
+            teardown();
+            if (root.tinymce && typeof root.tinymce.remove === "function") {
+                try { root.tinymce.remove(); } catch (e) { /* ignore */ }
+            }
+            $("#editscreenwindow").load(url("vised/screeneditor.php?screenid=" + encodeURIComponent(screenId) + (tryEditor ? "&try=1" : "")), function (response, status) {
+                if (status !== "error") init();
+            });
+        }
+
+        function addChoice() {
+            var label = String($("#addchoice_label").val() || "").trim();
+            var name = String($("#addchoice_name").val() || "").trim();
+            if (!label) {
+                addChoiceError("Write the choice first.");
+                $("#addchoice_label").trigger("focus");
+                return;
+            }
+            var $buttons = $("#addchoice_add, #addchoice_cancel").prop("disabled", true);
+            function done(msg) {
+                $buttons.prop("disabled", false);
+                if (msg) addChoiceError(msg);
+            }
+            /* Save this screen first, so the reload shows exactly what was typed. */
+            var flush = autosave ? autosave.flushIfDirty.bind(autosave) : function (cb) { cb(true); };
+            flush(function (ok) {
+                if (!ok) {
+                    done("Fix the problem marked above first; this screen has to save before a choice can be added.");
+                    return;
+                }
+                var spot = newCardSpot();
+                var req = tryEditor
+                    ? { u: "ajax/trydraft.php", body: { op: "addchoice", id: screenId, label: label, name: name, x: spot.x, y: spot.y } }
+                    : { u: "ajax/addchoicescreen.php", body: { screen: parseInt(screenId, 10), label: label, name: name, x: spot.x, y: spot.y } };
+                $.ajax({ type: "POST", url: url(req.u), contentType: "application/json; charset=UTF-8", dataType: "json", data: JSON.stringify(req.body) })
+                    .done(function (res) {
+                        if (!res || !res.ok) {
+                            done((res && res.error) ? res.error : "Could not add the choice.");
+                            return;
+                        }
+                        pending = {
+                            screenId: screenId,
+                            slot: res.slot,
+                            message: "Added choice " + res.slot + ", leading to a new screen \u201c" + (name || label) + "\u201d."
+                        };
+                        if (typeof root.loadAdv === "function" && $("#visedcontainer").length) {
+                            root.loadAdv(tryEditor ? "try" : String(cfg.advid));
+                        }
+                        reloadEditor();
+                    })
+                    .fail(function () { done("Could not add the choice (connection problem). Try again."); });
+            });
+        }
+
+        $("#addchoice_open").on("click", function () { showAddChoice(true); });
+        $("#addchoice_cancel").on("click", function () { showAddChoice(false); });
+        $("#addchoice_add").on("click", addChoice);
+        $("#addchoice_label, #addchoice_name").on("keydown", function (e) {
+            if (e.key === "Enter") {
+                e.preventDefault();
+                addChoice();
+            } else if (e.key === "Escape") {
+                e.preventDefault();
+                e.stopPropagation();
+                showAddChoice(false);
+            }
+        }).on("input", function () {
+            if (this.id === "addchoice_label" && $(this).hasClass("is-invalid")) addChoiceError("");
+        });
 
         $("#screened_close, #screened_done").on("click", requestClose);
         $("#savescreen").on("click", function () {

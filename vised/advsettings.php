@@ -62,6 +62,8 @@ $colors = array(
 	'linkcolor' => choosology_css_color_or($adv['linkcolor'] ?? '', ''),
 );
 $borderwidth = max(0, min(20, (int) ($adv['borderwidth'] ?? 2)));
+/** Border widths the dropdown offers: 0 (none) to this many px. */
+const CHOOSOLOGY_BORDER_WIDTH_CHOICES = 10;
 /* The colours stored in the story's text and choice styles: what "Automatic" starts from. */
 $styleColor = static function ($style): string {
 	return preg_match('/(?:^|;)\s*color\s*:\s*([^;]+)/i', htmlspecialchars_decode((string) $style), $m)
@@ -256,7 +258,17 @@ $descMax = 275;
 			</div>
 			<div class="labpanel-field">
 				<label class="labpanel-label" for="as_borderwidth">Border width</label>
-				<span class="labpanel-unit"><input type="number" id="as_borderwidth" min="0" max="20" class="labpanel-input labpanel-input--narrow" value="<?php echo $borderwidth; ?>" /> px</span>
+				<select id="as_borderwidth" class="labpanel-input">
+					<?php
+					/* 0-10 px; an older, wider border stays selectable until it is changed. */
+					$widths = range(0, CHOOSOLOGY_BORDER_WIDTH_CHOICES);
+					if ($borderwidth > CHOOSOLOGY_BORDER_WIDTH_CHOICES) {
+						$widths[] = $borderwidth;
+					}
+					foreach ($widths as $w) {
+						echo '<option value="' . $w . '"' . $selected($w === $borderwidth) . '>' . ($w === 0 ? 'None' : $w . ' px') . '</option>';
+					} ?>
+				</select>
 			</div>
 			<div class="labpanel-field adv-autocolor">
 				<label class="labpanel-label" for="as_textcolor">Text</label>

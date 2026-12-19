@@ -106,14 +106,13 @@ $config = array(
 <div class="labpanel-head">
 	<div class="labpanel-head-text">
 		<p class="labpanel-eyebrow">
-			Screen <?php echo $tryEditor ? '' : '#' . $h($sid); ?><?php echo $advTitle !== '' ? ' · ' . $h($advTitle) : ''; ?>
+			<?php echo $advTitle !== '' ? $h($advTitle) . ' · ' : ''; ?>Screen<?php echo $tryEditor ? '' : ' #' . $h($sid); ?>
 			<?php if ($isStart) { ?><span class="labpanel-badge labpanel-badge--start">Starting screen</span><?php } ?>
 			<?php if (!$choices) { ?><span class="labpanel-badge labpanel-badge--end">Ending</span><?php } ?>
 		</p>
 		<div class="screened-label">
 			<label class="labpanel-sr" for="screenlabel">Screen label</label>
-			<input type="text" id="screenlabel" class="labpanel-title-input" maxlength="60" value="<?php echo $h($plain($screen['name'] ?? '')); ?>" placeholder="Name this screen" aria-describedby="screenlabel_hint screenlabel_error" autocomplete="off" />
-			<span class="labpanel-hint" id="screenlabel_hint">Names the card on the graph; readers don&rsquo;t see it.</span>
+			<input type="text" id="screenlabel" class="labpanel-title-input" maxlength="60" value="<?php echo $h($plain($screen['name'] ?? '')); ?>" placeholder="Name this screen" aria-describedby="screenlabel_error" autocomplete="off" />
 		</div>
 		<p class="labpanel-error" id="screenlabel_error" hidden></p>
 	</div>
@@ -130,7 +129,7 @@ $config = array(
 	</section>
 
 	<section class="labpanel-section labpanel-section--blue screened-choices">
-		<h3 class="labpanel-section-title"><span class="labpanel-step">02</span> Choices <span class="labpanel-section-aside">what readers click to go on &middot; draw paths on the graph</span></h3>
+		<h3 class="labpanel-section-title"><span class="labpanel-step">02</span> Choices</h3>
 		<?php if ($choices) { ?>
 		<div class="screened-choice-grid">
 			<?php foreach ($choices as $ch) { ?>
@@ -146,8 +145,30 @@ $config = array(
 			<?php } ?>
 		</div>
 		<?php } else { ?>
-		<p class="labpanel-note screened-noconnections">No choices: readers reach an ending here. To continue the story, draw a path from this screen on the graph.</p>
+		<p class="labpanel-note screened-noconnections">No choices: readers reach an ending here. To continue the story, add a choice below or draw a path on the graph.</p>
 		<?php } ?>
+		<div class="screened-addchoice">
+			<?php if (count($choices) < 8) { ?>
+			<button type="button" class="labpanel-btn labpanel-btn--small" id="addchoice_open" aria-expanded="false" aria-controls="addchoice_form">+ Choice to a new screen</button>
+			<div class="screened-addchoice-form" id="addchoice_form" hidden>
+				<div class="labpanel-field">
+					<label class="labpanel-label" for="addchoice_label">Choice</label>
+					<input type="text" id="addchoice_label" class="labpanel-input" maxlength="200" placeholder="e.g. Open the door" autocomplete="off" aria-describedby="addchoice_error" />
+				</div>
+				<div class="labpanel-field">
+					<label class="labpanel-label" for="addchoice_name">New screen&rsquo;s label <span class="labpanel-req">optional</span></label>
+					<input type="text" id="addchoice_name" class="labpanel-input" maxlength="60" placeholder="Same as the choice" autocomplete="off" />
+				</div>
+				<div class="screened-addchoice-actions">
+					<button type="button" class="labpanel-btn labpanel-btn--small labpanel-btn--primary" id="addchoice_add">Add</button>
+					<button type="button" class="labpanel-btn labpanel-btn--small labpanel-btn--quiet" id="addchoice_cancel">Cancel</button>
+				</div>
+				<p class="labpanel-error screened-addchoice-error" id="addchoice_error" hidden></p>
+			</div>
+			<?php } else { ?>
+			<p class="labpanel-hint">This screen has all eight choices a screen can hold.</p>
+			<?php } ?>
+		</div>
 	</section>
 </div>
 
