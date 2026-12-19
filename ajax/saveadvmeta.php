@@ -45,7 +45,8 @@ if (!is_array($own) || count($own) === 0) {
 $oldAvail = (string) ($own[0]['avail'] ?? '');
 $oldPublished = $own[0]['published'] ?? null;
 
-$title = isset($data['title']) ? trim((string) $data['title']) : '';
+/* Title, notes and tags are plain text (lib/html-sanitizer.php); older rows are cleaned when shown. */
+$title = isset($data['title']) ? trim(strip_tags((string) $data['title'])) : '';
 if ($title === '') {
 	echo json_encode(array('ok' => 0, 'error' => 'Title is required.'), $jsonFlags);
 	exit;
@@ -54,12 +55,12 @@ if (strlen($title) > 255) {
 	$title = substr($title, 0, 255);
 }
 
-$description = isset($data['description']) ? trim((string) $data['description']) : '';
+$description = isset($data['description']) ? trim(strip_tags((string) $data['description'])) : '';
 if (strlen($description) > 275) {
 	$description = substr($description, 0, 275);
 }
 
-$tags = isset($data['tags']) ? trim((string) $data['tags']) : '';
+$tags = isset($data['tags']) ? trim(strip_tags((string) $data['tags'])) : '';
 $tagParts = array_values(array_filter(array_map('trim', explode(',', $tags)), static function ($x) {
 	return $x !== '';
 }));
@@ -147,15 +148,15 @@ if ($bgpic > 0) {
 	}
 }
 
-$bg = isset($data['bg']) ? trim((string) $data['bg']) : '#ffffff';
+$bg = choosology_css_color_safe(isset($data['bg']) ? (string) $data['bg'] : '', '#ffffff');
 if (strlen($bg) > 20) {
 	$bg = substr($bg, 0, 20);
 }
-$box = isset($data['box']) ? trim((string) $data['box']) : '#ccddff';
+$box = choosology_css_color_safe(isset($data['box']) ? (string) $data['box'] : '', '#ccddff');
 if (strlen($box) > 20) {
 	$box = substr($box, 0, 20);
 }
-$border = isset($data['border']) ? trim((string) $data['border']) : '#9999cc';
+$border = choosology_css_color_safe(isset($data['border']) ? (string) $data['border'] : '', '#9999cc');
 if (strlen($border) > 10) {
 	$border = substr($border, 0, 10);
 }
@@ -168,13 +169,13 @@ if ($borderwidth > 20) {
 	$borderwidth = 20;
 }
 
-$textcolor = isset($data['textcolor']) ? trim((string) $data['textcolor']) : '';
+$textcolor = choosology_css_color_safe(isset($data['textcolor']) ? (string) $data['textcolor'] : '', '');
 if ($textcolor !== '' && strlen($textcolor) > 10) {
 	$textcolor = substr($textcolor, 0, 10);
 }
 $textcolorSql = ($textcolor === '') ? 'NULL' : "'" . mysqli_real_escape_string($db, $textcolor) . "'";
 
-$linkcolor = isset($data['linkcolor']) ? trim((string) $data['linkcolor']) : '';
+$linkcolor = choosology_css_color_safe(isset($data['linkcolor']) ? (string) $data['linkcolor'] : '', '');
 if ($linkcolor !== '' && strlen($linkcolor) > 10) {
 	$linkcolor = substr($linkcolor, 0, 10);
 }
@@ -190,8 +191,8 @@ $fontEsc = mysqli_real_escape_string($db, $fontLabel);
 $styleRow = runquery_assoc("SELECT textstyle, linkstyle FROM advs WHERE id = '$escAdvid' AND user = '$escUser' LIMIT 1");
 $textstyleRaw = is_array($styleRow) && isset($styleRow[0]['textstyle']) ? (string) $styleRow[0]['textstyle'] : '';
 $linkstyleRaw = is_array($styleRow) && isset($styleRow[0]['linkstyle']) ? (string) $styleRow[0]['linkstyle'] : '';
-$textstyleMerged = choosology_style_set_font_family(htmlspecialchars_decode($textstyleRaw), $fontKey);
-$linkstyleMerged = choosology_style_set_font_family(htmlspecialchars_decode($linkstyleRaw), $fontKey);
+$textstyleMerged = choosology_css_sanitize(choosology_style_set_font_family(htmlspecialchars_decode($textstyleRaw), $fontKey));
+$linkstyleMerged = choosology_css_sanitize(choosology_style_set_font_family(htmlspecialchars_decode($linkstyleRaw), $fontKey));
 $textstyleEsc = mysqli_real_escape_string($db, $textstyleMerged);
 $linkstyleEsc = mysqli_real_escape_string($db, $linkstyleMerged);
 

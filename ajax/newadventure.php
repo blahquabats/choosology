@@ -30,7 +30,8 @@ if (!is_array($data)) {
 	exit;
 }
 
-$title = isset($data['title']) ? trim((string) $data['title']) : '';
+/* Titles are plain text; styling comes from the experiment's title settings. */
+$title = isset($data['title']) ? trim(strip_tags((string) $data['title'])) : '';
 if ($title === '') {
 	echo json_encode(array('ok' => 0, 'error' => 'Please enter a name for the experiment.'), $jsonFlags);
 	exit;

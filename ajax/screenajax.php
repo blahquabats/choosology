@@ -33,9 +33,7 @@ if (isset($_GET['screen']))
         die(json_encode($response));
     }
     $advused = $screen['advused'];
-    $text = choosology_omit_unreachable_pic_images(
-        htmlspecialchars_decode(htmlspecialchars_decode((string) ($screen['text'] ?? '')))
-    );
+    $text = choosology_screen_body_html($screen['text'] ?? '');
     $response['text'] = nl2br($text)."<br/><div class='spacebox'>&emsp; &emsp; &emsp; &emsp; &emsp; &emsp; &emsp; &emsp; &emsp; &emsp; &emsp; &emsp; &emsp; &emsp; &emsp; &emsp; &emsp; &emsp; &emsp; 
     &emsp; &emsp; &emsp; &emsp; &emsp; &emsp; &emsp; &emsp; &emsp; &emsp; &emsp; &emsp; &emsp; &emsp; &emsp; &emsp; &emsp; &emsp; &emsp; &emsp; --</div>";
     
@@ -47,8 +45,8 @@ if (isset($_GET['screen']))
             $c = explode("|Q-D-|", $screen['choice'.$i]);
             if(!$c[1] || !$c[0]) continue;
             if($c[1] == $screen['begin']) continue;
-            $choicetext = htmlspecialchars_decode(htmlspecialchars_decode((string) ($c[0] ?? '')));
-            $choices .= "<div class='choice' onclick = \"goToScreen('".$c[1]."',$screenid,0,this)\">$choicetext</div>";
+            $choicetext = choosology_choice_label_html($c[0] ?? '');
+            $choices .= "<div class='choice' onclick = \"goToScreen('".(int) $c[1]."',$screenid,0,this)\">$choicetext</div>";
         }
     }
     if($choices == "") 
@@ -60,18 +58,23 @@ if (isset($_GET['screen']))
     $response['choices'] = $choices;
     
     // foreground/background should be screen pic->screencolor->advpic->advcolor
-    if ($screen['screenbgcolor']) $bg = "background-color: ".$screen['screenbgcolor'];
+    /* Stored colours only reach a style attribute after a check (font-options.php). */
+    $advBg = choosology_css_color_or($screen['bg'] ?? '', '#ffffff');
+    $scrBg = choosology_css_color_or($screen['screenbgcolor'] ?? '', '');
+    if ($scrBg !== '') $bg = "background-color: ".$scrBg;
     else if ($screen['bgpic'] && choosology_adv_pic_usable_for_display($screen['bgpic'])) {
         $bgu = getPicUrl($screen['bgpic'], false);
-        $bg = $bgu !== '' ? "background-image: url(\"" . htmlspecialchars($bgu, ENT_QUOTES, 'UTF-8') . "\")" : "background-color: ".$screen['bg'];
+        $bg = $bgu !== '' ? "background-image: url(&quot;" . htmlspecialchars($bgu, ENT_QUOTES, 'UTF-8') . "&quot;)" : "background-color: ".$advBg;
     }
-    else $bg = "background-color: ".$screen['bg'];
-    
-    if($screen['screenboxcolor']) $box = "background-color: ".$screen['screenboxcolor'];
-    else if($screen['box']) $box = "background-color: ".$screen['box'];
+    else $bg = "background-color: ".$advBg;
+
+    $scrBox = choosology_css_color_or($screen['screenboxcolor'] ?? '', '');
+    $advBox = choosology_css_color_or($screen['box'] ?? '', '');
+    if($scrBox !== '') $box = "background-color: ".$scrBox;
+    else if($advBox !== '') $box = "background-color: ".$advBox;
     else $box = "background-color: #ddd";
-    $borderwidth = ($screen['screenborderwidth']) ?: $screen['borderwidth']; 
-    $bordercolor = ($screen['screenbordercolor']) ?: $screen['border']; 
+    $borderwidth = (int) (($screen['screenborderwidth'] ?? '') !== '' && $screen['screenborderwidth'] !== null ? $screen['screenborderwidth'] : ($screen['borderwidth'] ?? 0));
+    $bordercolor = choosology_css_color_or(($screen['screenbordercolor'] ?? '') ?: ($screen['border'] ?? ''), '#333333');
     $border = "border: ".$borderwidth."px solid ".$bordercolor;
     $hex = $bordercolor;
     list($r, $g, $b) = sscanf($hex, "#%02x%02x%02x");

@@ -491,8 +491,8 @@ function choosology_clipboard_delete_todo(mysqli $db, string $uname, int $id): b
  */
 function choosology_clipboard_title_html(string $stored): string
 {
-	$html = decode($stored);
-	return trim($html) === '' ? 'Untitled' : $html;
+	$html = choosology_title_html($stored);
+	return trim(strip_tags($html)) === '' ? 'Untitled' : $html;
 }
 
 /**

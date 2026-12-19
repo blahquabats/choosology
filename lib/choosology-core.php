@@ -3,6 +3,7 @@
  * Pure / mostly-pure Choosology helpers (safe to load without connect.php).
  */
 require_once __DIR__ . '/date-format-helpers.php';
+require_once __DIR__ . '/html-sanitizer.php';
 
 /** Where a new experiment's starting screen sits on the graph editor canvas. */
 const CHOOSOLOGY_START_SCREEN_X = 37;

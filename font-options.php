@@ -6,6 +6,8 @@
  */
 declare(strict_types=1);
 
+require_once __DIR__ . '/lib/html-sanitizer.php';
+
 /**
  * Choosology site / lab UI faces (webfonts + shell stacks from choosology.css).
  *
@@ -351,18 +353,25 @@ function choosology_adv_play_typography_css(array $adv, string $role): string
 		$style = choosology_style_apply_color_override($style, trim((string) ($adv['textcolor'] ?? '')));
 	}
 	$style = choosology_style_set_font_family($style, $fontKey);
-	$style = trim(str_replace(array("\r", "\n"), '', $style), '; ');
-	return $style;
+	return choosology_css_decl_safe($style);
 }
 
 /**
- * Drop characters that would break out of a style attribute.
+ * Stored experiment CSS (textstyle, linkstyle, titlestyle) made safe for any
+ * style attribute: only allowed properties and values survive
+ * (choosology_css_sanitize()), and quotes are dropped so the result cannot
+ * end a quoted attribute (unquoted font names still work).
  */
 function choosology_css_decl_safe(string $css): string
 {
-	$css = str_replace(array("\r", "\n", "\t"), '', $css);
-	$css = preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F<>]/', '', $css) ?? '';
-	return trim($css);
+	$css = choosology_css_sanitize(str_replace(array("\r", "\n", "\t"), ' ', $css));
+	return trim(str_replace(array('"', "'"), '', $css));
+}
+
+/** A stored colour for a style attribute, or $fallback when it is not a plain colour. */
+function choosology_css_color_or(?string $color, string $fallback): string
+{
+	return choosology_css_color_safe((string) ($color ?? ''), $fallback);
 }
 
 /**
@@ -429,6 +438,6 @@ function choosology_adv_reading_presentation(array $adv, array $screen = array()
 		'text' => choosology_css_decl_safe(choosology_adv_play_typography_css($adv, 'text')),
 		'choice' => choosology_css_decl_safe(choosology_adv_play_typography_css($adv, 'choice')),
 		'title' => choosology_css_decl_safe(htmlspecialchars_decode((string) ($adv['titlestyle'] ?? ''))),
-		'title_html' => htmlspecialchars_decode((string) ($adv['title'] ?? '')),
+		'title_html' => choosology_title_html($adv['title'] ?? ''),
 	);
 }

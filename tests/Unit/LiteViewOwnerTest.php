@@ -18,11 +18,10 @@ final class LiteViewOwnerTest extends TestCase
 
 	public function testScreenAjaxCastsNullScreenTextBeforeDecode(): void
 	{
+		/* screenajax.php hands the stored text to choosology_screen_body_html(), which casts null. */
 		$src = file_get_contents(CHOOSOLOGY_ROOT . '/ajax/screenajax.php');
 		$this->assertIsString($src);
-		$this->assertStringContainsString(
-			"htmlspecialchars_decode(htmlspecialchars_decode((string) (\$screen['text'] ?? '')))",
-			$src
-		);
+		$this->assertStringContainsString("choosology_screen_body_html(\$screen['text'] ?? '')", $src);
+		$this->assertSame('', choosology_screen_body_html(null));
 	}
 }

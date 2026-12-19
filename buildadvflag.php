@@ -54,15 +54,15 @@ function buildAdvFlag($id, $user, $mini = 0, $applyBrowseAdvTone = false, string
     if ($pic !== '' && !choosology_adv_pic_usable_for_display($r['advpic'] ?? null)) {
         $pic = '';
     }
-    $bg = $r['bg'];
+    $bg = choosology_css_color_or($r['bg'] ?? '', '#ffffff');
     $bgpicUrl = getPicUrl($r['bgpic'], false);
     if ($bgpicUrl !== '')
     {
         $bgpic = "background-image: url('" . htmlspecialchars($bgpicUrl, ENT_QUOTES, 'UTF-8') . "');";
     }
     else $bgpic = "";
-    $avail = decode($r['avail']);
-    $desc = decode($r['description']);
+    $avail = (string) $r['avail'];
+    $desc = choosology_description_html($r['description'] ?? '');
     $savedrating = $r['rating'];
     $pubRaw = $r['published'] ?? null;
     $pubTs = ($pubRaw !== null && $pubRaw !== '' && $pubRaw !== '0000-00-00 00:00:00') ? strtotime((string) $pubRaw) : false;
@@ -81,7 +81,7 @@ function buildAdvFlag($id, $user, $mini = 0, $applyBrowseAdvTone = false, string
     {
         $rating = assembleRating($r['aid'], 1, 1);
         
-        $title = decode($r['advtitle'], 1);
+        $title = choosology_plain_text_html($r['advtitle']);
         $descText = trim(decode($r['description'] ?? '', 1));
         $descHtml = $descText !== '' ? htmlspecialchars($descText, ENT_QUOTES, 'UTF-8') : '';
         if($avail !=='public')
@@ -104,30 +104,29 @@ function buildAdvFlag($id, $user, $mini = 0, $applyBrowseAdvTone = false, string
                 if ($tag === '') {
                     continue;
                 }
-                $tags .= "<div class='smalltag' title='{$r['tags']}'>$tag</div>";
+                $tags .= "<div class='smalltag' title='" . choosology_plain_text_html($r['tags']) . "'>" . choosology_plain_text_html($tag) . "</div>";
             }
         }
     }
     else
     {
         $rating = assembleRating($r['aid'], 1);
-        $title = decode($r['advtitle']);
+        $title = choosology_title_html($r['advtitle']);
         if($r['tags'])
         {
             $taglist = explode(",", $r['tags']);
             foreach ($taglist as $tag)
             {
                 $tag = trim($tag);
-                $tags .= "<div class='onetag' title='{$r['tags']}'>$tag</div>";
+                $tags .= "<div class='onetag' title='" . choosology_plain_text_html($r['tags']) . "'>" . choosology_plain_text_html($tag) . "</div>";
             }
         }
     }
 
-    if($r['textstyle']) $textstyle = $r['textstyle'];
-    else $textstyle = "";
-    if($r['titlestyle']) $titlestyle = $r['titlestyle'];
-    else $titlestyle = "";
-    if($r['box']) $pagestyle = "background-color: ".$r['box']."; border: ".$r['borderwidth']."px solid ".$r['border'].";";
+    $textstyle = choosology_css_decl_safe(htmlspecialchars_decode((string) ($r['textstyle'] ?? '')));
+    $titlestyle = choosology_css_decl_safe(htmlspecialchars_decode((string) ($r['titlestyle'] ?? '')));
+    $flagBox = choosology_css_color_or($r['box'] ?? '', '');
+    if($flagBox !== '') $pagestyle = "background-color: ".$flagBox."; border: ".(int) ($r['borderwidth'] ?? 0)."px solid ".choosology_css_color_or($r['border'] ?? '', '#333333').";";
     else $pagestyle = "";
     if($mini)
     {
@@ -195,13 +194,13 @@ function buildAdvFlag($id, $user, $mini = 0, $applyBrowseAdvTone = false, string
     <div class='slidefolder author-exp-card' style=\"background-color: $bg; $bgpic\">
     <a class='author-exp-hit' href=\"$hrefAttr\" target=\"_blank\" rel=\"noopener noreferrer\" aria-label=\"Open this experiment\"></a>";
         $titleHtml = "<span class='link'>$title</span>";
-        $byHtml = "<span class='link'>{$r['advuser']}</span>";
+        $byHtml = "<span class='link'>" . htmlspecialchars((string) $r['advuser'], ENT_QUOTES, 'UTF-8') . "</span>";
         $cardClose = "</div>";
     } else {
         $out = "
     <div class='slidefolder' style = \"background-color: $bg; $bgpic\">";
         $titleHtml = "<a class='link' onclick=\"location.href='#/view/$id'\">$title</a>";
-        $byHtml = "<a class='link' onclick=\"location.href='#/mystuff/$id'\">{$r['advuser']}</a>";
+        $byHtml = "<a class='link' onclick=\"location.href='#/mystuff/" . (int) $id . "'\">" . htmlspecialchars((string) $r['advuser'], ENT_QUOTES, 'UTF-8') . "</a>";
         $cardClose = "</div>";
     }
     $out .= "
