@@ -212,9 +212,10 @@ function choosology_password_reset_confirm(
 		return array('ok' => false, 'error' => 'Password is too long (72 characters max).');
 	}
 	$name = (string) $check['name'];
-	$hash = choosology_legacy_password_hash($pass1);
+	require_once __DIR__ . '/password-helpers.php';
+	choosology_password_ensure_schema($db);
 	$escName = mysqli_real_escape_string($db, $name);
-	$escPass = mysqli_real_escape_string($db, $hash);
+	$escPass = mysqli_real_escape_string($db, choosology_password_hash($pass1));
 	$ok = mysqli_query(
 		$db,
 		"UPDATE users

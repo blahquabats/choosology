@@ -61,7 +61,6 @@ if (!headers_sent()) {
 	header('Referrer-Policy: strict-origin-when-cross-origin');
 }
 
-$sel = "cYo";
 if (session_status() === PHP_SESSION_NONE) {
 	ini_set('session.cookie_httponly', '1');
 	ini_set('session.use_strict_mode', '1');

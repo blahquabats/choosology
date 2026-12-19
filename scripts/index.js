@@ -514,7 +514,8 @@ $(function() {
                 }).done(function(response) {
             
                         response = $.trim(response);
-                        if(response != 2)
+                        /* "2" = wrong name or password, "3" = too many failed attempts (ajax/authentajax.php). */
+                        if(response != 2 && response != 3)
                         {
                             if (window.ChoosologyClipboard && typeof ChoosologyClipboard.markForceAutoOpenOnNextLoad === "function") {
                                 ChoosologyClipboard.markForceAutoOpenOnNextLoad();
@@ -530,7 +531,9 @@ $(function() {
                                 $shake = topbox;
                             }
                             $shake.find(".wrongpass").remove();
-                            $shake.append("<p class='wrongpass' role='alert'>Wrong username or password.</p>");
+                            $shake.append("<p class='wrongpass' role='alert'>" + (response == 3
+                                ? "Too many sign-in attempts. Wait a few minutes and try again."
+                                : "Wrong username or password.") + "</p>");
                             /* Vertical bump only: horizontal jQuery UI shake on the
                                right-edge login chrome walks the box off-screen. */
                             $shake.stop(true, true).effect("shake", {

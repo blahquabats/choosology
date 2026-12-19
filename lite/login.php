@@ -2,7 +2,7 @@
 require_once __DIR__ . '/_bootstrap.php';
 choosology_lite_bootstrap();
 
-global $db, $sel;
+global $db;
 
 $error = '';
 $info = '';
@@ -22,49 +22,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 		exit;
 	}
 
-	$user = strip_tags(trim(choosology_undo_connect_string_mutation((string) ($_POST['logname'] ?? ''))));
-	$password = choosology_undo_connect_string_mutation((string) ($_POST['logpass'] ?? ''));
-	$remember = !empty($_POST['rememberlogin']);
-	if ($user === '' || $password === '') {
-		$error = 'Enter a username and password.';
-	} else {
-		if (!isset($sel) || $sel === '') {
-			$sel = 'cYo';
+	require_once dirname(__DIR__) . '/lib/signin-helpers.php';
+	$attempt = choosology_signin_attempt(
+		$db,
+		choosology_undo_connect_string_mutation((string) ($_POST['logname'] ?? '')),
+		choosology_undo_connect_string_mutation((string) ($_POST['logpass'] ?? ''))
+	);
+	if ($attempt['status'] === 'ok') {
+		choosology_signin_start_session($db, $attempt['user'], array('remember' => !empty($_POST['rememberlogin'])));
+		/* Sync Lite preference when signing in from Lite. */
+		choosology_ui_save_preference($db, 'lite');
+		$next = choosology_safe_redirect_path((string) ($_POST['next'] ?? ''));
+		if ($next === '') {
+			$next = choosology_lite_url('index.php');
 		}
-		$hash = md5($sel . $password);
-		$escUser = mysqli_real_escape_string($db, $user);
-		$escHash = mysqli_real_escape_string($db, $hash);
-		$q = "SELECT * FROM users WHERE (name='$escUser' OR email='$escUser') AND pass='$escHash' LIMIT 1";
-		$result = mysqli_query($db, $q);
-		$row = $result ? mysqli_fetch_array($result) : false;
-		if ($row) {
-			session_regenerate_id(true);
-			require_once dirname(__DIR__) . '/lib/visit-helpers.php';
-			choosology_record_visit($db, $row);
-			$_SESSION['user'] = $row['name'];
-			$_SESSION['usertype'] = $row['usertype'];
-			$_SESSION['view_restricted'] = (int) ($row['view_restricted'] ?? 0);
-			choosology_guide_arm_first_login($db, $row);
-			if ($remember && function_exists('makeCookies')) {
-				if (function_exists('eatCookies')) {
-					eatCookies((string) $row['name']);
-				}
-				makeCookies((string) $row['name']);
-			}
-			require_once dirname(__DIR__) . '/lib/datascrip-helpers.php';
-			choosology_datascrip_try_daily_login($db, (string) $row['name']);
-			/* Sync Lite preference when signing in from Lite. */
-			choosology_ui_save_preference($db, 'lite');
-			$next = choosology_safe_redirect_path((string) ($_POST['next'] ?? ''));
-			if ($next === '') {
-				$next = choosology_lite_url('index.php');
-			}
-			header('Location: ' . $next);
-			exit;
-		}
-		$error = 'Wrong username or password.';
+		header('Location: ' . $next);
+		exit;
 	}
+	$error = $attempt['message'];
 }
+
 
 $loggedIn = !empty($_SESSION['user']);
 choosology_lite_header(array(

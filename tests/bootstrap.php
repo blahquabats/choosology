@@ -13,6 +13,7 @@ require_once CHOOSOLOGY_ROOT . '/font-options.php';
 require_once CHOOSOLOGY_ROOT . '/lib/choosology-core.php';
 require_once CHOOSOLOGY_ROOT . '/lib/ending-helpers.php';
 require_once CHOOSOLOGY_ROOT . '/lib/account-helpers.php';
+require_once CHOOSOLOGY_ROOT . '/lib/signin-helpers.php';
 require_once CHOOSOLOGY_ROOT . '/lib/resource-helpers.php';
 require_once CHOOSOLOGY_ROOT . '/lib/pic-list-helpers.php';
 require_once CHOOSOLOGY_ROOT . '/lib/news-helpers.php';

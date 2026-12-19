@@ -817,31 +817,6 @@ function makeFakeButton($id, $onclick, $href, $icon, $text, $color="gray", $styl
 /* nicedatetime(), checkEmail(): lib/choosology-core.php */
 
 /**
- * Ensure signup preference columns exist (newsletter, welcome_pending).
- */
-function choosology_users_ensure_signup_columns(mysqli $db): void
-{
-	static $done = false;
-	if ($done) {
-		return;
-	}
-	$done = true;
-	$have = array();
-	$r = @mysqli_query($db, 'SHOW COLUMNS FROM users');
-	if ($r) {
-		while ($row = mysqli_fetch_assoc($r)) {
-			$have[(string) ($row['Field'] ?? '')] = true;
-		}
-	}
-	if (empty($have['newsletter'])) {
-		@mysqli_query($db, 'ALTER TABLE users ADD COLUMN newsletter tinyint(1) NOT NULL DEFAULT 0');
-	}
-	if (empty($have['welcome_pending'])) {
-		@mysqli_query($db, 'ALTER TABLE users ADD COLUMN welcome_pending tinyint(1) NOT NULL DEFAULT 0');
-	}
-}
-
-/**
  * Attempt a plain-text welcome / confirmation email. Returns true if mail() accepted it.
  */
 function choosology_send_welcome_email(string $name, string $email): bool

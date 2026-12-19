@@ -6,6 +6,7 @@
  */
 
 require_once __DIR__ . '/choosology-core.php';
+require_once __DIR__ . '/password-helpers.php';
 require_once __DIR__ . '/bulletin-helpers.php';
 
 function choosology_account_plain_len(string $html): int
@@ -136,10 +137,13 @@ function choosology_account_validate_input(array $data, string $storedPassHash):
 		if (strlen($new) < 5) {
 			return $fail('New password must be at least 5 characters.');
 		}
-		if (!hash_equals($storedPassHash, choosology_legacy_password_hash($current))) {
+		if (strlen($new) > CHOOSOLOGY_PASSWORD_MAX_BYTES) {
+			return $fail('New password is too long (' . CHOOSOLOGY_PASSWORD_MAX_BYTES . ' characters max).');
+		}
+		if (!choosology_password_verify($current, $storedPassHash)) {
 			return $fail('Current password is incorrect.');
 		}
-		$out['new_pass_hash'] = choosology_legacy_password_hash($new);
+		$out['new_pass_hash'] = choosology_password_hash($new);
 	}
 
 	$out['ok'] = true;
@@ -220,6 +224,7 @@ function choosology_account_save(mysqli $db, string $user, array $data): array
 		$sets[] = "bulletin_freq = '" . mysqli_real_escape_string($db, $v['bulletin_freq']) . "'";
 	}
 	if ($v['new_pass_hash'] !== null) {
+		choosology_password_ensure_schema($db);
 		$sets[] = "pass = '" . mysqli_real_escape_string($db, $v['new_pass_hash']) . "'";
 	}
 	if ($sets && !mysqli_query($db, 'UPDATE users SET ' . implode(', ', $sets) . " WHERE name = '$escUser' LIMIT 1")) {

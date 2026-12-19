@@ -76,15 +76,9 @@ if (empty($_SESSION['user']) && array_key_exists('choosologyLogin', $_COOKIE))
 		$cresult = $cres ? mysqli_fetch_array($cres) : null;
 		if ($cresult)
 		{
-			session_regenerate_id(true);
-			$alluserinfo = $cresult;
-			$_SESSION['user'] = $cresult['name'];
-			$_SESSION['usertype'] = $cresult['usertype'];
-			$_SESSION['view_restricted'] = (int) ($cresult['view_restricted'] ?? 0);
-			/* Signing back in with the Remember-me cookie starts a visit too. */
-			require_once __DIR__ . '/lib/visit-helpers.php';
-			choosology_record_visit($db, $cresult);
-			$alluserinfo['newmessages'] = getNewMessages();
+			/* Signing back in with the Remember-me cookie is a sign-in like any other. */
+			require_once __DIR__ . '/lib/signin-helpers.php';
+			choosology_signin_start_session($db, $cresult);
 		}
 	}
 }

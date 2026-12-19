@@ -6,14 +6,8 @@
 
 function choosology_account_password_matches(string $storedHash, string $password): bool
 {
-	if (!function_exists('choosology_legacy_password_hash')) {
-		require_once __DIR__ . '/choosology-core.php';
-	}
-	$storedHash = trim($storedHash);
-	if ($storedHash === '' || $password === '') {
-		return false;
-	}
-	return hash_equals($storedHash, choosology_legacy_password_hash($password));
+	require_once __DIR__ . '/password-helpers.php';
+	return choosology_password_verify($password, $storedHash);
 }
 
 /**
@@ -53,7 +47,8 @@ function choosology_account_remove(mysqli $db, string $username, string $passwor
 			throw new RuntimeException(mysqli_error($db));
 		}
 		choosology_account_remove_experiments($db, $username);
-		$deadPass = mysqli_real_escape_string($db, bin2hex(random_bytes(16)));
+		/* Not a hash of anything: no password can match it (choosology_password_verify()). */
+		$deadPass = '!removed-' . bin2hex(random_bytes(16));
 		if (!mysqli_query(
 			$db,
 			"UPDATE users SET pass='$deadPass', email='', about='', pic=0, hint='', authent='' WHERE name='$esc' LIMIT 1"

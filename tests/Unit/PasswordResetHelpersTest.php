@@ -77,11 +77,11 @@ final class PasswordResetHelpersTest extends TestCase
 		$this->assertTrue($ok['ok']);
 		$this->assertSame('testuser', $ok['name'] ?? null);
 
-		$expected = choosology_legacy_password_hash('newlabpass');
 		$r = mysqli_query($db, "SELECT pass, reset_token, reset_expires FROM users WHERE name='testuser' LIMIT 1");
 		$row = $r ? mysqli_fetch_assoc($r) : null;
 		$this->assertNotNull($row);
-		$this->assertSame($expected, $row['pass']);
+		$this->assertTrue(choosology_password_verify('newlabpass', (string) $row['pass']));
+		$this->assertFalse(choosology_password_is_legacy((string) $row['pass']));
 		$this->assertTrue($row['reset_token'] === null || $row['reset_token'] === '');
 		$this->assertTrue($row['reset_expires'] === null || $row['reset_expires'] === '');
 
