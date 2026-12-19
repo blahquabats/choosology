@@ -47,7 +47,7 @@ final class CharsetHelpersTest extends TestCase
 				$this->fail(basename($file) . ' creates a utf8mb4 table without COLLATE=' . CHOOSOLOGY_DB_COLLATION);
 			}
 		}
-		$schema = (string) iconv('UTF-16LE', 'UTF-8', substr((string) file_get_contents(CHOOSOLOGY_ROOT . '/choosology-schema.sql'), 2));
+		$schema = (string) file_get_contents(CHOOSOLOGY_ROOT . '/choosology-schema.sql');
 		$this->assertStringNotContainsString('CHARSET=latin1', $schema);
 		$this->assertStringNotContainsString('CHARSET=utf8mb3', $schema);
 		$this->addToAssertionCount(1);
