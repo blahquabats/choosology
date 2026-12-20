@@ -45,6 +45,9 @@ admin,classic/shared,ajax/officeadmin.php,45,php-string,,2,Invalid request.
 admin,classic/shared,ajax/officeadmin.php,76,php-string,,6,The image could not be read.
 admin,classic/shared,ajax/officeadmin.php,80,php-string,,3,Could not save.
 admin,classic/shared,ajax/officeadmin.php,85,php-string,,2,Unknown action.
+admin,classic/shared,ajax/restricted.php,36,php-string,,3,Admin access required.
+admin,classic/shared,ajax/restricted.php,45,php-string,,2,Invalid request.
+admin,classic/shared,ajax/restricted.php,224,php-string,,2,Unknown action.
 admin,classic/shared,lib/adventure-review-helpers.php,163,php-string,,2,Unknown researcher.
 admin,classic/shared,lib/adventure-review-helpers.php,169,php-string,,4,Could not update probation.
 admin,classic/shared,lib/adventure-review-helpers.php,190,php-string,,3,Invalid experiment id.
@@ -105,48 +108,215 @@ admin,classic/shared,lib/office-admin-helpers.php,35,php-string,,2,ending found
 admin,classic/shared,lib/office-admin-helpers.php,35,php-string,,2,endings found
 admin,classic/shared,lib/office-admin-helpers.php,36,php-string,,2,Degree earned
 admin,classic/shared,lib/office-admin-helpers.php,36,php-string,,2,Degrees earned
-admin,classic/shared,lib/office-admin-helpers.php,236,php-string,,2,Window view
-admin,classic/shared,lib/office-admin-helpers.php,236,php-string,,2,Window frame
-admin,classic/shared,lib/office-admin-helpers.php,236,php-string,,1,Wallpaper
-admin,classic/shared,lib/office-admin-helpers.php,237,php-string,,1,Bookshelf
-admin,classic/shared,lib/office-admin-helpers.php,237,php-string,,1,Corner
-admin,classic/shared,lib/office-admin-helpers.php,237,php-string,,1,Desk
-admin,classic/shared,lib/office-admin-helpers.php,238,php-string,,1,Computer
-admin,classic/shared,lib/office-admin-helpers.php,241,php-string,,14,Only the glass shows; the window frame covers a few pixels at each edge.
-admin,classic/shared,lib/office-admin-helpers.php,243,php-string,,11,Covers the back wall. The window opening is cleared for you.
-admin,classic/shared,lib/office-admin-helpers.php,244,php-string,,6,Covers the floor below the wall.
-admin,classic/shared,lib/office-admin-helpers.php,245,php-string,,15,Stands against the left wall; its foot sits about 4 px above the bottom edge.
-admin,classic/shared,lib/office-admin-helpers.php,246,php-string,,11,"Stands on the floor beside the door, below the display shelf."
-admin,classic/shared,lib/office-admin-helpers.php,248,php-string,,15,Sits on the desk: rest its base on row 46 from the top (the desktop).
-admin,classic/shared,lib/office-admin-helpers.php,249,php-string,,11,"Covers the whole office. Use transparency for glows, tints and shadows."
-admin,classic/shared,lib/office-admin-helpers.php,261,php-string,,3,Trophy Room trinket
-admin,classic/shared,lib/office-admin-helpers.php,262,php-string,,13,Stands on a pedestal and in the Trophy Room; leave the background transparent.
-admin,classic/shared,lib/office-admin-helpers.php,351,php-string,,4,Choose a slot first.
-admin,classic/shared,lib/office-admin-helpers.php,354,php-string,,9,The image must be a PNG under 1.5 MB.
-admin,classic/shared,lib/office-admin-helpers.php,358,php-string,,7,The image must be a PNG file.
-admin,classic/shared,lib/office-admin-helpers.php,366,php-string,concat,3,The image is
-admin,classic/shared,lib/office-admin-helpers.php,366,php-string,concat,3,art needs exactly
-admin,classic/shared,lib/office-admin-helpers.php,366,php-string,concat,6,px (its area in the room).
-admin,classic/shared,lib/office-admin-helpers.php,411,php-string,,3,Choose a slot.
-admin,classic/shared,lib/office-admin-helpers.php,415,php-string,,9,Give the item a name (up to 60 characters).
-admin,classic/shared,lib/office-admin-helpers.php,419,php-string,,6,Keep the description under 200 characters.
-admin,classic/shared,lib/office-admin-helpers.php,423,php-string,,8,Cost must be between 0 and 100000 DataScrip.
-admin,classic/shared,lib/office-admin-helpers.php,430,php-string,,2,Unknown requirement.
-admin,classic/shared,lib/office-admin-helpers.php,432,php-string,,9,A requirement needs a count of at least 1.
-admin,classic/shared,lib/office-admin-helpers.php,547,php-string,,5,That item no longer exists.
-admin,classic/shared,lib/office-admin-helpers.php,555,php-string,,6,A new item needs an image.
-admin,classic/shared,lib/office-admin-helpers.php,570,php-string,,6,Could not create the upload folder.
-admin,classic/shared,lib/office-admin-helpers.php,577,php-string,,8,PHP GD is needed to place décor art.
-admin,classic/shared,lib/office-admin-helpers.php,582,php-string,,5,Could not save the image.
-admin,classic/shared,lib/office-admin-helpers.php,621,php-string,,5,Could not save the item.
-admin,classic/shared,lib/office-admin-helpers.php,687,php-string,concat,1,Reached
-admin,classic/shared,lib/office-admin-helpers.php,687,php-string,,2,Requirement reached.
-admin,classic/shared,lib/office-admin-helpers.php,690,php-string,,5,A gift from the lab.
-admin,classic/shared,lib/office-admin-helpers.php,693,php-string,,5,For cataloguing your first ending.
-admin,classic/shared,lib/office-admin-helpers.php,696,php-string,,4,Comes with the Degree.
-admin,classic/shared,lib/office-admin-helpers.php,788,php-string,,2,Degree granted
-admin,classic/shared,lib/office-admin-helpers.php,788,php-string,,4,Granted to your office
-admin,classic/shared,lib/office-admin-helpers.php,797,php-html:html-text,interpolated,4,New for your office:
+admin,classic/shared,lib/office-admin-helpers.php,245,php-string,,2,Window view
+admin,classic/shared,lib/office-admin-helpers.php,245,php-string,,2,Window frame
+admin,classic/shared,lib/office-admin-helpers.php,245,php-string,,1,Wallpaper
+admin,classic/shared,lib/office-admin-helpers.php,246,php-string,,1,Bookshelf
+admin,classic/shared,lib/office-admin-helpers.php,246,php-string,,1,Corner
+admin,classic/shared,lib/office-admin-helpers.php,246,php-string,,1,Desk
+admin,classic/shared,lib/office-admin-helpers.php,247,php-string,,1,Computer
+admin,classic/shared,lib/office-admin-helpers.php,250,php-string,,14,Only the glass shows; the window frame covers a few pixels at each edge.
+admin,classic/shared,lib/office-admin-helpers.php,252,php-string,,11,Covers the back wall. The window opening is cleared for you.
+admin,classic/shared,lib/office-admin-helpers.php,253,php-string,,6,Covers the floor below the wall.
+admin,classic/shared,lib/office-admin-helpers.php,254,php-string,,15,Stands against the left wall; its foot sits about 4 px above the bottom edge.
+admin,classic/shared,lib/office-admin-helpers.php,255,php-string,,11,"Stands on the floor beside the door, below the display shelf."
+admin,classic/shared,lib/office-admin-helpers.php,257,php-string,,15,Sits on the desk: rest its base on row 46 from the top (the desktop).
+admin,classic/shared,lib/office-admin-helpers.php,258,php-string,,11,"Covers the whole office. Use transparency for glows, tints and shadows."
+admin,classic/shared,lib/office-admin-helpers.php,270,php-string,,3,Trophy Room trinket
+admin,classic/shared,lib/office-admin-helpers.php,271,php-string,,13,Stands on a pedestal and in the Trophy Room; leave the background transparent.
+admin,classic/shared,lib/office-admin-helpers.php,360,php-string,,4,Choose a slot first.
+admin,classic/shared,lib/office-admin-helpers.php,363,php-string,,9,The image must be a PNG under 1.5 MB.
+admin,classic/shared,lib/office-admin-helpers.php,367,php-string,,7,The image must be a PNG file.
+admin,classic/shared,lib/office-admin-helpers.php,375,php-string,concat,3,The image is
+admin,classic/shared,lib/office-admin-helpers.php,375,php-string,concat,3,art needs exactly
+admin,classic/shared,lib/office-admin-helpers.php,375,php-string,concat,6,px (its area in the room).
+admin,classic/shared,lib/office-admin-helpers.php,420,php-string,,3,Choose a slot.
+admin,classic/shared,lib/office-admin-helpers.php,424,php-string,,9,Give the item a name (up to 60 characters).
+admin,classic/shared,lib/office-admin-helpers.php,428,php-string,,6,Keep the description under 200 characters.
+admin,classic/shared,lib/office-admin-helpers.php,432,php-string,,8,Cost must be between 0 and 100000 DataScrip.
+admin,classic/shared,lib/office-admin-helpers.php,439,php-string,,2,Unknown requirement.
+admin,classic/shared,lib/office-admin-helpers.php,441,php-string,,9,A requirement needs a count of at least 1.
+admin,classic/shared,lib/office-admin-helpers.php,556,php-string,,5,That item no longer exists.
+admin,classic/shared,lib/office-admin-helpers.php,564,php-string,,6,A new item needs an image.
+admin,classic/shared,lib/office-admin-helpers.php,579,php-string,,6,Could not create the upload folder.
+admin,classic/shared,lib/office-admin-helpers.php,586,php-string,,8,PHP GD is needed to place décor art.
+admin,classic/shared,lib/office-admin-helpers.php,591,php-string,,5,Could not save the image.
+admin,classic/shared,lib/office-admin-helpers.php,630,php-string,,5,Could not save the item.
+admin,classic/shared,lib/restricted-helpers.php,85,php-string,,3,Researcher username required.
+admin,classic/shared,lib/restricted-helpers.php,89,php-string,,2,Unknown researcher.
+admin,classic/shared,lib/restricted-helpers.php,112,php-string,,5,Admin and recipient are required.
+admin,classic/shared,lib/restricted-helpers.php,115,php-string,,2,Unknown Degree.
+admin,classic/shared,lib/restricted-helpers.php,120,php-string,,2,Unknown recipient.
+admin,classic/shared,lib/restricted-helpers.php,134,php-string,concat,4,already has this Degree.
+admin,classic/shared,lib/restricted-helpers.php,138,php-string,,6,The Degree could not be granted.
+admin,classic/shared,lib/restricted-helpers.php,149,php-html:html-text,interpolated,3,You received the
+admin,classic/shared,lib/restricted-helpers.php,151,php-string,concat,4,Degree from lab admin
+admin,classic/shared,lib/restricted-helpers.php,154,php-string,,1,Choosology
+admin,classic/shared,lib/restricted-helpers.php,154,php-string,,2,Degree awarded
+admin,classic/shared,lib/restricted-helpers.php,208,php-string,,5,Comments could not be approved.
+admin,classic/shared,lib/restricted-helpers.php,211,php-string,,3,Invalid comment action.
+admin,classic/shared,lib/restricted-helpers.php,218,php-string,,3,Comment not found.
+admin,lite,lite/restricted.php,19,php-html:html-text,,2,Access denied
+admin,lite,lite/restricted.php,19,php-html:html-text,,5,Lab admin authorization is required.
+admin,lite,lite/restricted.php,28,php-string,,2,Unknown action.
+admin,lite,lite/restricted.php,79,php-string,,2,Action completed.
+admin,lite,lite/restricted.php,80,php-string,,2,Action failed.
+admin,lite,lite/restricted.php,139,html-text,,4,Admin — Lab terminal
+admin,lite,lite/restricted.php,140,html-text,,3,Authorized lab administration.
+admin,lite,lite/restricted.php,144,html-text,,7,Open mascot and interaction editor in Classic
+admin,lite,lite/restricted.php,154,html-text,,2,News desk
+admin,lite,lite/restricted.php,155,html-text,,21,"News posts get a headline, byline, and full article. Minor updates are one-line patch notes in the Home and News feeds."
+admin,lite,lite/restricted.php,157,html-text,,3,New news post
+admin,lite,lite/restricted.php,158,html-text,,3,New minor update
+admin,lite,lite/restricted.php,161,html-text,,4,Edit an existing item
+admin,lite,lite/restricted.php,163,html-attr:label,,2,News posts
+admin,lite,lite/restricted.php,173,html-attr:label,,2,Minor updates
+admin,lite,lite/restricted.php,185,html-text,,1,Open
+admin,lite,lite/restricted.php,188,html-text,,5,That item no longer exists.
+admin,lite,lite/restricted.php,192,php-string,,2,minor update
+admin,lite,lite/restricted.php,192,php-string,,2,news post
+admin,lite,lite/restricted.php,195,php-string,,1,Editing
+admin,lite,lite/restricted.php,195,php-string,,1,New
+admin,lite,lite/restricted.php,206,html-text,,7,"Body (basic HTML: paragraphs, links, lists, emphasis)"
+admin,lite,lite/restricted.php,211,php-string,,2,Save changes
+admin,lite,lite/restricted.php,211,php-string,,1,Publish
+admin,lite,lite/restricted.php,215,html-text,,1,Cancel
+admin,lite,lite/restricted.php,224,html-text,,1,Degree
+admin,lite,lite/restricted.php,224,html-text,,1,Requirement
+admin,lite,lite/restricted.php,236,html-text,,2,Researcher record
+admin,lite,lite/restricted.php,239,html-text,,2,Look up
+admin,lite,lite/restricted.php,242,php-string,,2,Lookup failed.
+admin,lite,lite/restricted.php,250,html-text,interpolated,2,· Earned
+admin,lite,lite/restricted.php,252,html-text,,3,· Not held
+admin,lite,lite/restricted.php,258,html-text,,1,Grant
+admin,lite,lite/restricted.php,268,html-text,,2,Grant Degree
+admin,lite,lite/restricted.php,269,html-text,,10,"Includes the normal DataScrip reward, trophy trinket, and CLIC notice."
+admin,lite,lite/restricted.php,272,html-text,,1,Recipient
+admin,lite,lite/restricted.php,273,html-text,,1,Degree
+admin,lite,lite/restricted.php,282,html-text,,2,Grant Degree
+admin,lite,lite/restricted.php,287,html-text,,2,Award DataScrip
+admin,lite,lite/restricted.php,290,html-text,,1,Recipient
+admin,lite,lite/restricted.php,291,html-text,,3,Award every account
+admin,lite,lite/restricted.php,294,html-text,,2,Award DataScrip
+admin,lite,lite/restricted.php,299,html-text,interpolated,3,Comment review (
+admin,lite,lite/restricted.php,301,html-text,,3,Review queue clear.
+admin,lite,lite/restricted.php,305,html-text,,2,Approve all
+admin,lite,lite/restricted.php,316,html-text,,1,Approve
+admin,classic/shared,mystuff/restricted.php,11,php-html:html-text,,5,Admin: lab admin access required.
+admin,classic/shared,mystuff/restricted.php,18,html-text,interpolated,4,Admin · authorization level
+admin,classic/shared,mystuff/restricted.php,20,html-text,,9,"Lab administration: guide programming, publications, credentials, treasury, and moderation."
+admin,classic/shared,mystuff/restricted.php,25,html-attr:aria-label,,2,Admin tools
+admin,classic/shared,mystuff/restricted.php,26,html-text,,2,Mascot Packs
+admin,classic/shared,mystuff/restricted.php,27,html-text,,2,Dialog Beats
+admin,classic/shared,mystuff/restricted.php,28,html-text,,2,News Desk
+admin,classic/shared,mystuff/restricted.php,30,html-text,,2,Award DataScrip
+admin,classic/shared,mystuff/restricted.php,31,html-text,,2,Office Shop
+admin,classic/shared,mystuff/restricted.php,32,html-text,,2,Comment Review
+admin,classic/shared,mystuff/restricted.php,33,html-text,,2,Adventure Review
+admin,classic/shared,mystuff/restricted.php,42,html-text,,2,Illustrated packs
+admin,classic/shared,mystuff/restricted.php,43,html-text,,2,Mascot packs
+admin,classic/shared,mystuff/restricted.php,46,html-text,,14,"A pack owns colors, voice, button labels, and availability. Pose art is read from"
+admin,classic/shared,mystuff/restricted.php,46,html-text,,11,. The corner shows this pack’s idle pose and dialog styling.
+admin,classic/shared,mystuff/restricted.php,49,html-text,,1,Pack
+admin,classic/shared,mystuff/restricted.php,51,html-attr:aria-label,,2,Mascot pack
+admin,classic/shared,mystuff/restricted.php,52,html-text,,1,New
+admin,classic/shared,mystuff/restricted.php,57,html-text,,2,Pose images
+admin,classic/shared,mystuff/restricted.php,62,html-text,,2,Stable key
+admin,classic/shared,mystuff/restricted.php,63,html-text,,2,Display name
+admin,classic/shared,mystuff/restricted.php,64,html-text,,2,Sort order
+admin,classic/shared,mystuff/restricted.php,65,html-text,,1,Availability
+admin,classic/shared,mystuff/restricted.php,67,html-text,,1,Global
+admin,classic/shared,mystuff/restricted.php,69,html-text,,1,Earned
+admin,classic/shared,mystuff/restricted.php,73,html-text,,1,Enabled
+admin,classic/shared,mystuff/restricted.php,74,html-text,,1,Default
+admin,classic/shared,mystuff/restricted.php,78,html-text,,2,Theme tokens
+admin,classic/shared,mystuff/restricted.php,80,html-text,,1,Accent
+admin,classic/shared,mystuff/restricted.php,81,html-text,,1,Paper
+admin,classic/shared,mystuff/restricted.php,82,html-text,,1,Ink
+admin,classic/shared,mystuff/restricted.php,86,html-text,,6,Dialog lines (one variation per line)
+admin,classic/shared,mystuff/restricted.php,88,html-text,,2,Offer help
+admin,classic/shared,mystuff/restricted.php,89,html-text,,1,Explain
+admin,classic/shared,mystuff/restricted.php,90,html-text,,1,Done
+admin,classic/shared,mystuff/restricted.php,94,html-text,,2,Choice labels
+admin,classic/shared,mystuff/restricted.php,96,html-text,,1,Accept
+admin,classic/shared,mystuff/restricted.php,98,html-text,,1,Later
+admin,classic/shared,mystuff/restricted.php,99,html-text,,1,Done
+admin,classic/shared,mystuff/restricted.php,100,html-text,,1,Next
+admin,classic/shared,mystuff/restricted.php,106,html-text,,2,Save mascot
+admin,classic/shared,mystuff/restricted.php,107,html-text,,2,Reset built-in
+admin,classic/shared,mystuff/restricted.php,116,html-text,,2,Global behavior
+admin,classic/shared,mystuff/restricted.php,117,html-text,,2,Dialog beats
+admin,classic/shared,mystuff/restricted.php,119,html-text,,4,Reset my guide progress
+admin,classic/shared,mystuff/restricted.php,121,html-text,,21,These interactions are shared by every mascot. At runtime the site default pack speaks them. Choose a pack only when previewing.
+admin,classic/shared,mystuff/restricted.php,123,html-attr:aria-label,,2,Preview mascot
+admin,classic/shared,mystuff/restricted.php,131,html-text,,1,New
+admin,classic/shared,mystuff/restricted.php,135,html-text,,2,Stable key
+admin,classic/shared,mystuff/restricted.php,137,html-text,,1,Event
+admin,classic/shared,mystuff/restricted.php,138,html-text,,1,Feature
+admin,classic/shared,mystuff/restricted.php,139,html-text,,1,Surface
+admin,classic/shared,mystuff/restricted.php,141,html-text,,1,Classic
+admin,classic/shared,mystuff/restricted.php,143,html-text,,1,Both
+admin,classic/shared,mystuff/restricted.php,148,html-text,,1,Everyone
+admin,classic/shared,mystuff/restricted.php,149,html-text,,2,Signed in
+admin,classic/shared,mystuff/restricted.php,154,html-text,,1,Enabled
+admin,classic/shared,mystuff/restricted.php,158,html-text,,2,Add beat
+admin,classic/shared,mystuff/restricted.php,162,html-text,,2,Save interaction
+admin,classic/shared,mystuff/restricted.php,163,html-text,,2,Reset built-in
+admin,classic/shared,mystuff/restricted.php,177,html-text,,1,Publications
+admin,classic/shared,mystuff/restricted.php,178,html-text,,2,News Desk
+admin,classic/shared,mystuff/restricted.php,181,html-text,,26,"News posts get a headline, byline, and a full article on the News page. Minor updates are one-line patch notes in the Home and News feeds."
+admin,classic/shared,mystuff/restricted.php,184,html-text,,2,New item
+admin,classic/shared,mystuff/restricted.php,186,html-attr:aria-label,,2,News item
+admin,classic/shared,mystuff/restricted.php,187,html-text,,1,New
+admin,classic/shared,mystuff/restricted.php,191,html-text,,2,News post
+admin,classic/shared,mystuff/restricted.php,192,html-text,,2,Minor update
+admin,classic/shared,mystuff/restricted.php,197,html-text,,7,"Body (basic HTML: paragraphs, links, lists, emphasis)"
+admin,classic/shared,mystuff/restricted.php,200,html-text,,1,Publish
+admin,classic/shared,mystuff/restricted.php,209,html-text,,2,Credentials office
+admin,classic/shared,mystuff/restricted.php,213,html-text,,20,"Manual grants use the normal award path: the recipient receives the DataScrip reward, the trophy-room trinket, and a CLIC notice."
+admin,classic/shared,mystuff/restricted.php,217,html-text,,3,Grant a Degree
+admin,classic/shared,mystuff/restricted.php,219,html-text,,1,Recipient
+admin,classic/shared,mystuff/restricted.php,220,html-text,,1,Degree
+admin,classic/shared,mystuff/restricted.php,222,html-text,,2,Grant Degree
+admin,classic/shared,mystuff/restricted.php,227,html-text,,2,Researcher record
+admin,classic/shared,mystuff/restricted.php,229,html-text,,1,Researcher
+admin,classic/shared,mystuff/restricted.php,231,html-text,,2,Look up
+admin,classic/shared,mystuff/restricted.php,238,html-text,,1,Catalog
+admin,classic/shared,mystuff/restricted.php,241,html-text,,1,Degree
+admin,classic/shared,mystuff/restricted.php,241,html-text,,1,Requirement
+admin,classic/shared,mystuff/restricted.php,251,html-text,,2,Treasury authorization
+admin,classic/shared,mystuff/restricted.php,252,html-text,,2,Award DataScrip
+admin,classic/shared,mystuff/restricted.php,256,html-text,,2,All users
+admin,classic/shared,mystuff/restricted.php,258,html-text,,1,Recipient
+admin,classic/shared,mystuff/restricted.php,262,html-text,,2,Award DataScrip
+admin,classic/shared,mystuff/restricted.php,271,html-text,,2,Moderation queue
+admin,classic/shared,mystuff/restricted.php,272,html-text,,2,Comment Review
+admin,classic/shared,mystuff/restricted.php,274,html-text,,2,Approve all
+admin,classic/shared,mystuff/restricted.php,282,html-text,,2,Moderation queue
+admin,classic/shared,mystuff/restricted.php,283,html-text,,2,Adventure Review
+admin,classic/shared,mystuff/restricted.php,286,html-text,,34,Publishing stays frictionless. Every new public listing enters this queue. Held rows (probation or content flags) stay out of browse until you act. Feature places a queued experiment in the home Newly Featured set.
+admin,classic/shared,mystuff/restricted.php,288,html-text,,1,Probation
+admin,classic/shared,mystuff/restricted.php,290,html-text,,1,Researcher
+admin,classic/shared,mystuff/restricted.php,293,html-text,,5,On probation (hold new listings)
+admin,classic/shared,mystuff/restricted.php,294,html-text,,2,Clear probation
+admin,classic/shared,mystuff/restricted.php,308,html-text,,2,My Office
+admin,classic/shared,mystuff/restricted.php,309,html-text,,2,Office Shop
+admin,classic/shared,mystuff/restricted.php,312,html-text,,6,Add or edit décor and trinkets.
+admin,classic/shared,mystuff/restricted.php,312,html-text,,1,Cost
+admin,classic/shared,mystuff/restricted.php,312,html-text,,8,: anyone can buy the item with DataScrip.
+admin,classic/shared,mystuff/restricted.php,312,html-text,,1,Requirement
+admin,classic/shared,mystuff/restricted.php,312,html-text,,34,": members receive it automatically once they reach it. With both, buying skips the requirement. With neither, every member receives it as a gift. Items granted automatically are announced in the “Degree granted” toast."
+admin,classic/shared,mystuff/restricted.php,315,html-text,,2,New item
+admin,classic/shared,mystuff/restricted.php,317,html-attr:aria-label,,2,Shop item
+admin,classic/shared,mystuff/restricted.php,318,html-text,,1,New
+admin,classic/shared,mystuff/restricted.php,323,html-text,,1,Slot
+admin,classic/shared,mystuff/restricted.php,325,html-text,,1,Description
+admin,classic/shared,mystuff/restricted.php,328,html-text,,1,Requirement
+admin,classic/shared,mystuff/restricted.php,329,html-text,,1,Count
+admin,classic/shared,mystuff/restricted.php,331,html-text,,12,Offered (unticked items leave the shop; members who own them keep them)
+admin,classic/shared,mystuff/restricted.php,338,html-text,,2,Choose PNG…
+admin,classic/shared,mystuff/restricted.php,339,html-text,,2,Download template
+admin,classic/shared,mystuff/restricted.php,345,html-text,,2,Add item
 admin,classic/shared,scripts/office-admin.js,59,js-string,,2,New item…
 admin,classic/shared,scripts/office-admin.js,68,js-string,,2,not offered
 admin,classic/shared,scripts/office-admin.js,70,js-string,,2,Degree trinket
@@ -186,276 +356,99 @@ admin,classic/shared,scripts/office-admin.js,239,js-string,,1,Saving…
 admin,classic/shared,scripts/office-admin.js,254,js-string,,3,Could not save.
 admin,classic/shared,scripts/office-admin.js,260,js-string,,2,Item added.
 admin,classic/shared,scripts/office-admin.js,262,js-string,,3,Could not save.
-auth-account,classic/shared,ajax/restricted.php,36,php-string,,3,Admin access required.
-auth-account,classic/shared,ajax/restricted.php,45,php-string,,2,Invalid request.
-auth-account,classic/shared,ajax/restricted.php,224,php-string,,2,Unknown action.
+admin,classic/shared,scripts/restricted.js,145,js-string,,2,I'll manage
+admin,classic/shared,scripts/restricted.js,146,js-string,,1,Later
+admin,classic/shared,scripts/restricted.js,147,js-string,,2,Got it
+admin,classic/shared,scripts/restricted.js,148,js-string,,1,Next
+admin,classic/shared,scripts/restricted.js,161,js-string,,4,No pose names yet.
+admin,classic/shared,scripts/restricted.js,188,js-string,,3,the graph editor
+admin,classic/shared,scripts/restricted.js,190,js-string,,5,Each box is a screen.
+admin,classic/shared,scripts/restricted.js,273,js-string,,1,Role
+admin,classic/shared,scripts/restricted.js,279,js-string,,2,Add new...
+admin,classic/shared,scripts/restricted.js,294,js-string,,1,Remove
+admin,classic/shared,scripts/restricted.js,298,js-string,,3,Choices (comma separated)
+admin,classic/shared,scripts/restricted.js,437,js-string,,2,New item…
+admin,classic/shared,scripts/restricted.js,438,js-string,,2,News posts
+admin,classic/shared,scripts/restricted.js,442,js-string,,2,Minor updates
+admin,classic/shared,scripts/restricted.js,466,js-string,,1,Editing
+admin,classic/shared,scripts/restricted.js,466,js-string,,1,New
+admin,classic/shared,scripts/restricted.js,466,js-string,,2,minor update
+admin,classic/shared,scripts/restricted.js,466,js-string,,2,news post
+admin,classic/shared,scripts/restricted.js,468,js-string,,2,Save changes
+admin,classic/shared,scripts/restricted.js,468,js-string,,1,Publish
+admin,classic/shared,scripts/restricted.js,516,js-string,concat,1,Earned
+admin,classic/shared,scripts/restricted.js,518,js-string,,2,Not held
+admin,classic/shared,scripts/restricted.js,520,js-string,,1,Grant
+admin,classic/shared,scripts/restricted.js,527,js-string,,6,Enter a researcher to look up.
+admin,classic/shared,scripts/restricted.js,534,js-string,,2,Lookup failed.
+admin,classic/shared,scripts/restricted.js,541,js-string,,2,Lookup failed.
+admin,classic/shared,scripts/restricted.js,546,js-string,concat,3,Degree granted to
+admin,classic/shared,scripts/restricted.js,557,js-string,,3,Review queue clear.
+admin,classic/shared,scripts/restricted.js,567,js-string,,1,Approve
+admin,classic/shared,scripts/restricted.js,577,js-string,,4,Adventure review queue clear.
+admin,classic/shared,scripts/restricted.js,599,js-string,,2,· FEATURED
+admin,classic/shared,scripts/restricted.js,601,js-string,concat,2,· published
+admin,classic/shared,scripts/restricted.js,610,js-string,,2,Reject note
+admin,classic/shared,scripts/restricted.js,615,js-string,,4,Required only when rejecting
+admin,classic/shared,scripts/restricted.js,618,js-string,,2,8px 0
+admin,classic/shared,scripts/restricted.js,624,js-string,,1,Unfeature
+admin,classic/shared,scripts/restricted.js,624,js-string,,1,Feature
+admin,classic/shared,scripts/restricted.js,626,js-string,,1,Accept
+admin,classic/shared,scripts/restricted.js,627,js-string,,3,Accept as Restricted
+admin,classic/shared,scripts/restricted.js,628,js-string,,3,Reject & remove
+admin,classic/shared,scripts/restricted.js,635,js-string,,3,Clear author probation
+admin,classic/shared,scripts/restricted.js,635,js-string,,4,Put author on probation
+admin,classic/shared,scripts/restricted.js,689,js-string,,3,Any registered feature
+admin,classic/shared,scripts/restricted.js,712,js-string,,3,Loading authorization records…
+admin,classic/shared,scripts/restricted.js,715,js-string,,5,Could not load restricted records.
+admin,classic/shared,scripts/restricted.js,721,js-string,,5,Network error loading restricted records.
+admin,classic/shared,scripts/restricted.js,726,js-string,,1,Saving…
+admin,classic/shared,scripts/restricted.js,729,js-string,,2,Action failed.
+admin,classic/shared,scripts/restricted.js,734,js-string,,2,Network error.
+admin,classic/shared,scripts/restricted.js,809,js-string,,2,Mascot saved.
+admin,classic/shared,scripts/restricted.js,813,js-string,concat,1,Reset
+admin,classic/shared,scripts/restricted.js,813,js-string,concat,4,to its built-in definition?
+admin,classic/shared,scripts/restricted.js,814,js-string,,2,Mascot reset.
+admin,classic/shared,scripts/restricted.js,820,js-string,,2,Mascot deleted.
+admin,classic/shared,scripts/restricted.js,849,js-string,,2,Interaction saved.
+admin,classic/shared,scripts/restricted.js,856,js-string,concat,1,Reset
+admin,classic/shared,scripts/restricted.js,856,js-string,concat,4,to its built-in definition?
+admin,classic/shared,scripts/restricted.js,857,js-string,,2,Interaction reset.
+admin,classic/shared,scripts/restricted.js,863,js-string,,2,Interaction deleted.
+admin,classic/shared,scripts/restricted.js,867,js-string,,2,Rendering preview…
+admin,classic/shared,scripts/restricted.js,873,js-string,,2,Preview failed.
+admin,classic/shared,scripts/restricted.js,877,js-string,,6,Preview does not change anyone's progress.
+admin,classic/shared,scripts/restricted.js,879,js-string,,2,Preview failed.
+admin,classic/shared,scripts/restricted.js,885,js-string,,7,Preview closed; guide progress was not changed.
+admin,classic/shared,scripts/restricted.js,888,js-string,,11,Clear your own guide history so first-visit offers can run again?
+admin,classic/shared,scripts/restricted.js,889,js-string,,5,Your guide history was reset.
+admin,classic/shared,scripts/restricted.js,904,js-string,,2,Minor update
+admin,classic/shared,scripts/restricted.js,904,js-string,,2,News post
+admin,classic/shared,scripts/restricted.js,912,js-string,,2,minor update
+admin,classic/shared,scripts/restricted.js,912,js-string,,2,news post
+admin,classic/shared,scripts/restricted.js,914,js-string,,2,Item deleted.
+admin,classic/shared,scripts/restricted.js,935,js-string,,5,Award DataScrip to every account?
+admin,classic/shared,scripts/restricted.js,943,js-string,,2,DataScrip awarded.
+admin,classic/shared,scripts/restricted.js,955,js-string,,2,Comment deleted.
+admin,classic/shared,scripts/restricted.js,955,js-string,,2,Comment approved.
+admin,classic/shared,scripts/restricted.js,958,js-string,,6,Approve every comment currently awaiting review?
+admin,classic/shared,scripts/restricted.js,959,js-string,,3,Review queue approved.
+admin,classic/shared,scripts/restricted.js,969,js-string,,2,Experiment featured.
+admin,classic/shared,scripts/restricted.js,969,js-string,,5,Experiment removed from Newly Featured.
+admin,classic/shared,scripts/restricted.js,983,js-string,,8,A reject note for the creator is required.
+admin,classic/shared,scripts/restricted.js,986,js-string,,8,Remove this experiment permanently and message the creator?
+admin,classic/shared,scripts/restricted.js,994,js-string,,5,Experiment removed and creator notified.
+admin,classic/shared,scripts/restricted.js,994,js-string,,3,Adventure review saved.
+admin,classic/shared,scripts/restricted.js,1003,js-string,,4,Author placed on probation.
+admin,classic/shared,scripts/restricted.js,1003,js-string,,2,Probation cleared.
+admin,classic/shared,scripts/restricted.js,1010,js-string,,2,Probation updated.
 auth-account,classic/shared,lib/password-reset-helpers.php,94,php-html:html-text,interpolated,2,Choosology Lab
 auth-account,classic/shared,lib/password-reset-helpers.php,96,php-string,concat,3,Content-Type: text/plain; charset=UTF-8
-auth-account,classic/shared,lib/restricted-helpers.php,85,php-string,,3,Researcher username required.
-auth-account,classic/shared,lib/restricted-helpers.php,89,php-string,,2,Unknown researcher.
-auth-account,classic/shared,lib/restricted-helpers.php,112,php-string,,5,Admin and recipient are required.
-auth-account,classic/shared,lib/restricted-helpers.php,115,php-string,,2,Unknown Degree.
-auth-account,classic/shared,lib/restricted-helpers.php,120,php-string,,2,Unknown recipient.
-auth-account,classic/shared,lib/restricted-helpers.php,134,php-string,concat,4,already has this Degree.
-auth-account,classic/shared,lib/restricted-helpers.php,138,php-string,,6,The Degree could not be granted.
-auth-account,classic/shared,lib/restricted-helpers.php,149,php-html:html-text,interpolated,3,You received the
-auth-account,classic/shared,lib/restricted-helpers.php,151,php-string,concat,4,Degree from lab admin
-auth-account,classic/shared,lib/restricted-helpers.php,154,php-string,,1,Choosology
-auth-account,classic/shared,lib/restricted-helpers.php,154,php-string,,2,Degree awarded
-auth-account,classic/shared,lib/restricted-helpers.php,208,php-string,,5,Comments could not be approved.
-auth-account,classic/shared,lib/restricted-helpers.php,211,php-string,,3,Invalid comment action.
-auth-account,classic/shared,lib/restricted-helpers.php,218,php-string,,3,Comment not found.
 auth-account,lite,lite/forgot.php,58,html-text,,2,Lab fax
-auth-account,lite,lite/restricted.php,19,php-html:html-text,,2,Access denied
-auth-account,lite,lite/restricted.php,19,php-html:html-text,,5,Lab admin authorization is required.
-auth-account,lite,lite/restricted.php,28,php-string,,2,Unknown action.
-auth-account,lite,lite/restricted.php,79,php-string,,2,Action completed.
-auth-account,lite,lite/restricted.php,80,php-string,,2,Action failed.
-auth-account,lite,lite/restricted.php,139,html-text,,4,Admin — Lab terminal
-auth-account,lite,lite/restricted.php,140,html-text,,3,Authorized lab administration.
-auth-account,lite,lite/restricted.php,144,html-text,,7,Open mascot and interaction editor in Classic
-auth-account,lite,lite/restricted.php,154,html-text,,2,News desk
-auth-account,lite,lite/restricted.php,155,html-text,,21,"News posts get a headline, byline, and full article. Minor updates are one-line patch notes in the Home and News feeds."
-auth-account,lite,lite/restricted.php,157,html-text,,3,New news post
-auth-account,lite,lite/restricted.php,158,html-text,,3,New minor update
-auth-account,lite,lite/restricted.php,161,html-text,,4,Edit an existing item
-auth-account,lite,lite/restricted.php,163,html-attr:label,,2,News posts
-auth-account,lite,lite/restricted.php,173,html-attr:label,,2,Minor updates
-auth-account,lite,lite/restricted.php,185,html-text,,1,Open
-auth-account,lite,lite/restricted.php,188,html-text,,5,That item no longer exists.
-auth-account,lite,lite/restricted.php,192,php-string,,2,minor update
-auth-account,lite,lite/restricted.php,192,php-string,,2,news post
-auth-account,lite,lite/restricted.php,195,php-string,,1,Editing
-auth-account,lite,lite/restricted.php,195,php-string,,1,New
-auth-account,lite,lite/restricted.php,206,html-text,,7,"Body (basic HTML: paragraphs, links, lists, emphasis)"
-auth-account,lite,lite/restricted.php,211,php-string,,2,Save changes
-auth-account,lite,lite/restricted.php,211,php-string,,1,Publish
-auth-account,lite,lite/restricted.php,215,html-text,,1,Cancel
-auth-account,lite,lite/restricted.php,224,html-text,,1,Degree
-auth-account,lite,lite/restricted.php,224,html-text,,1,Requirement
-auth-account,lite,lite/restricted.php,236,html-text,,2,Researcher record
-auth-account,lite,lite/restricted.php,239,html-text,,2,Look up
-auth-account,lite,lite/restricted.php,242,php-string,,2,Lookup failed.
-auth-account,lite,lite/restricted.php,250,html-text,interpolated,2,· Earned
-auth-account,lite,lite/restricted.php,252,html-text,,3,· Not held
-auth-account,lite,lite/restricted.php,258,html-text,,1,Grant
-auth-account,lite,lite/restricted.php,268,html-text,,2,Grant Degree
-auth-account,lite,lite/restricted.php,269,html-text,,10,"Includes the normal DataScrip reward, trophy trinket, and CLIC notice."
-auth-account,lite,lite/restricted.php,272,html-text,,1,Recipient
-auth-account,lite,lite/restricted.php,273,html-text,,1,Degree
-auth-account,lite,lite/restricted.php,282,html-text,,2,Grant Degree
-auth-account,lite,lite/restricted.php,287,html-text,,2,Award DataScrip
-auth-account,lite,lite/restricted.php,290,html-text,,1,Recipient
-auth-account,lite,lite/restricted.php,291,html-text,,3,Award every account
-auth-account,lite,lite/restricted.php,294,html-text,,2,Award DataScrip
-auth-account,lite,lite/restricted.php,299,html-text,interpolated,3,Comment review (
-auth-account,lite,lite/restricted.php,301,html-text,,3,Review queue clear.
-auth-account,lite,lite/restricted.php,305,html-text,,2,Approve all
-auth-account,lite,lite/restricted.php,316,html-text,,1,Approve
 auth-account,lite,lite/signup.php,104,html-text,,2,Lab fax
 auth-account,classic/shared,mystuff/account.php,422,html-text,,5,""", { class: ""acct-pic-tile-img"" }).append($("""
-auth-account,classic/shared,mystuff/restricted.php,11,php-html:html-text,,5,Admin: lab admin access required.
-auth-account,classic/shared,mystuff/restricted.php,18,html-text,interpolated,4,Admin · authorization level
-auth-account,classic/shared,mystuff/restricted.php,20,html-text,,9,"Lab administration: guide programming, publications, credentials, treasury, and moderation."
-auth-account,classic/shared,mystuff/restricted.php,25,html-attr:aria-label,,2,Admin tools
-auth-account,classic/shared,mystuff/restricted.php,26,html-text,,2,Mascot Packs
-auth-account,classic/shared,mystuff/restricted.php,27,html-text,,2,Dialog Beats
-auth-account,classic/shared,mystuff/restricted.php,28,html-text,,2,News Desk
-auth-account,classic/shared,mystuff/restricted.php,30,html-text,,2,Award DataScrip
-auth-account,classic/shared,mystuff/restricted.php,31,html-text,,2,Office Shop
-auth-account,classic/shared,mystuff/restricted.php,32,html-text,,2,Comment Review
-auth-account,classic/shared,mystuff/restricted.php,33,html-text,,2,Adventure Review
-auth-account,classic/shared,mystuff/restricted.php,42,html-text,,2,Illustrated packs
-auth-account,classic/shared,mystuff/restricted.php,43,html-text,,2,Mascot packs
-auth-account,classic/shared,mystuff/restricted.php,46,html-text,,14,"A pack owns colors, voice, button labels, and availability. Pose art is read from"
-auth-account,classic/shared,mystuff/restricted.php,46,html-text,,11,. The corner shows this pack’s idle pose and dialog styling.
-auth-account,classic/shared,mystuff/restricted.php,49,html-text,,1,Pack
-auth-account,classic/shared,mystuff/restricted.php,51,html-attr:aria-label,,2,Mascot pack
-auth-account,classic/shared,mystuff/restricted.php,52,html-text,,1,New
-auth-account,classic/shared,mystuff/restricted.php,57,html-text,,2,Pose images
-auth-account,classic/shared,mystuff/restricted.php,62,html-text,,2,Stable key
-auth-account,classic/shared,mystuff/restricted.php,63,html-text,,2,Display name
-auth-account,classic/shared,mystuff/restricted.php,64,html-text,,2,Sort order
-auth-account,classic/shared,mystuff/restricted.php,65,html-text,,1,Availability
-auth-account,classic/shared,mystuff/restricted.php,67,html-text,,1,Global
-auth-account,classic/shared,mystuff/restricted.php,69,html-text,,1,Earned
-auth-account,classic/shared,mystuff/restricted.php,73,html-text,,1,Enabled
-auth-account,classic/shared,mystuff/restricted.php,74,html-text,,1,Default
-auth-account,classic/shared,mystuff/restricted.php,78,html-text,,2,Theme tokens
-auth-account,classic/shared,mystuff/restricted.php,80,html-text,,1,Accent
-auth-account,classic/shared,mystuff/restricted.php,81,html-text,,1,Paper
-auth-account,classic/shared,mystuff/restricted.php,82,html-text,,1,Ink
-auth-account,classic/shared,mystuff/restricted.php,86,html-text,,6,Dialog lines (one variation per line)
-auth-account,classic/shared,mystuff/restricted.php,88,html-text,,2,Offer help
-auth-account,classic/shared,mystuff/restricted.php,89,html-text,,1,Explain
-auth-account,classic/shared,mystuff/restricted.php,90,html-text,,1,Done
-auth-account,classic/shared,mystuff/restricted.php,94,html-text,,2,Choice labels
-auth-account,classic/shared,mystuff/restricted.php,96,html-text,,1,Accept
-auth-account,classic/shared,mystuff/restricted.php,98,html-text,,1,Later
-auth-account,classic/shared,mystuff/restricted.php,99,html-text,,1,Done
-auth-account,classic/shared,mystuff/restricted.php,100,html-text,,1,Next
-auth-account,classic/shared,mystuff/restricted.php,106,html-text,,2,Save mascot
-auth-account,classic/shared,mystuff/restricted.php,107,html-text,,2,Reset built-in
-auth-account,classic/shared,mystuff/restricted.php,116,html-text,,2,Global behavior
-auth-account,classic/shared,mystuff/restricted.php,117,html-text,,2,Dialog beats
-auth-account,classic/shared,mystuff/restricted.php,119,html-text,,4,Reset my guide progress
-auth-account,classic/shared,mystuff/restricted.php,121,html-text,,21,These interactions are shared by every mascot. At runtime the site default pack speaks them. Choose a pack only when previewing.
-auth-account,classic/shared,mystuff/restricted.php,123,html-attr:aria-label,,2,Preview mascot
-auth-account,classic/shared,mystuff/restricted.php,131,html-text,,1,New
-auth-account,classic/shared,mystuff/restricted.php,135,html-text,,2,Stable key
-auth-account,classic/shared,mystuff/restricted.php,137,html-text,,1,Event
-auth-account,classic/shared,mystuff/restricted.php,138,html-text,,1,Feature
-auth-account,classic/shared,mystuff/restricted.php,139,html-text,,1,Surface
-auth-account,classic/shared,mystuff/restricted.php,141,html-text,,1,Classic
-auth-account,classic/shared,mystuff/restricted.php,143,html-text,,1,Both
-auth-account,classic/shared,mystuff/restricted.php,148,html-text,,1,Everyone
-auth-account,classic/shared,mystuff/restricted.php,149,html-text,,2,Signed in
-auth-account,classic/shared,mystuff/restricted.php,154,html-text,,1,Enabled
-auth-account,classic/shared,mystuff/restricted.php,158,html-text,,2,Add beat
-auth-account,classic/shared,mystuff/restricted.php,162,html-text,,2,Save interaction
-auth-account,classic/shared,mystuff/restricted.php,163,html-text,,2,Reset built-in
-auth-account,classic/shared,mystuff/restricted.php,177,html-text,,1,Publications
-auth-account,classic/shared,mystuff/restricted.php,178,html-text,,2,News Desk
-auth-account,classic/shared,mystuff/restricted.php,181,html-text,,26,"News posts get a headline, byline, and a full article on the News page. Minor updates are one-line patch notes in the Home and News feeds."
-auth-account,classic/shared,mystuff/restricted.php,184,html-text,,2,New item
-auth-account,classic/shared,mystuff/restricted.php,186,html-attr:aria-label,,2,News item
-auth-account,classic/shared,mystuff/restricted.php,187,html-text,,1,New
-auth-account,classic/shared,mystuff/restricted.php,191,html-text,,2,News post
-auth-account,classic/shared,mystuff/restricted.php,192,html-text,,2,Minor update
-auth-account,classic/shared,mystuff/restricted.php,197,html-text,,7,"Body (basic HTML: paragraphs, links, lists, emphasis)"
-auth-account,classic/shared,mystuff/restricted.php,200,html-text,,1,Publish
-auth-account,classic/shared,mystuff/restricted.php,209,html-text,,2,Credentials office
-auth-account,classic/shared,mystuff/restricted.php,213,html-text,,20,"Manual grants use the normal award path: the recipient receives the DataScrip reward, the trophy-room trinket, and a CLIC notice."
-auth-account,classic/shared,mystuff/restricted.php,217,html-text,,3,Grant a Degree
-auth-account,classic/shared,mystuff/restricted.php,219,html-text,,1,Recipient
-auth-account,classic/shared,mystuff/restricted.php,220,html-text,,1,Degree
-auth-account,classic/shared,mystuff/restricted.php,222,html-text,,2,Grant Degree
-auth-account,classic/shared,mystuff/restricted.php,227,html-text,,2,Researcher record
-auth-account,classic/shared,mystuff/restricted.php,229,html-text,,1,Researcher
-auth-account,classic/shared,mystuff/restricted.php,231,html-text,,2,Look up
-auth-account,classic/shared,mystuff/restricted.php,238,html-text,,1,Catalog
-auth-account,classic/shared,mystuff/restricted.php,241,html-text,,1,Degree
-auth-account,classic/shared,mystuff/restricted.php,241,html-text,,1,Requirement
-auth-account,classic/shared,mystuff/restricted.php,251,html-text,,2,Treasury authorization
-auth-account,classic/shared,mystuff/restricted.php,252,html-text,,2,Award DataScrip
-auth-account,classic/shared,mystuff/restricted.php,256,html-text,,2,All users
-auth-account,classic/shared,mystuff/restricted.php,258,html-text,,1,Recipient
-auth-account,classic/shared,mystuff/restricted.php,262,html-text,,2,Award DataScrip
-auth-account,classic/shared,mystuff/restricted.php,271,html-text,,2,Moderation queue
-auth-account,classic/shared,mystuff/restricted.php,272,html-text,,2,Comment Review
-auth-account,classic/shared,mystuff/restricted.php,274,html-text,,2,Approve all
-auth-account,classic/shared,mystuff/restricted.php,282,html-text,,2,Moderation queue
-auth-account,classic/shared,mystuff/restricted.php,283,html-text,,2,Adventure Review
-auth-account,classic/shared,mystuff/restricted.php,286,html-text,,34,Publishing stays frictionless. Every new public listing enters this queue. Held rows (probation or content flags) stay out of browse until you act. Feature places a queued experiment in the home Newly Featured set.
-auth-account,classic/shared,mystuff/restricted.php,288,html-text,,1,Probation
-auth-account,classic/shared,mystuff/restricted.php,290,html-text,,1,Researcher
-auth-account,classic/shared,mystuff/restricted.php,293,html-text,,5,On probation (hold new listings)
-auth-account,classic/shared,mystuff/restricted.php,294,html-text,,2,Clear probation
-auth-account,classic/shared,mystuff/restricted.php,308,html-text,,2,My Office
-auth-account,classic/shared,mystuff/restricted.php,309,html-text,,2,Office Shop
-auth-account,classic/shared,mystuff/restricted.php,312,html-text,,6,Add or edit décor and trinkets.
-auth-account,classic/shared,mystuff/restricted.php,312,html-text,,1,Cost
-auth-account,classic/shared,mystuff/restricted.php,312,html-text,,8,: anyone can buy the item with DataScrip.
-auth-account,classic/shared,mystuff/restricted.php,312,html-text,,1,Requirement
-auth-account,classic/shared,mystuff/restricted.php,312,html-text,,34,": members receive it automatically once they reach it. With both, buying skips the requirement. With neither, every member receives it as a gift. Items granted automatically are announced in the “Degree granted” toast."
-auth-account,classic/shared,mystuff/restricted.php,315,html-text,,2,New item
-auth-account,classic/shared,mystuff/restricted.php,317,html-attr:aria-label,,2,Shop item
-auth-account,classic/shared,mystuff/restricted.php,318,html-text,,1,New
-auth-account,classic/shared,mystuff/restricted.php,323,html-text,,1,Slot
-auth-account,classic/shared,mystuff/restricted.php,325,html-text,,1,Description
-auth-account,classic/shared,mystuff/restricted.php,328,html-text,,1,Requirement
-auth-account,classic/shared,mystuff/restricted.php,329,html-text,,1,Count
-auth-account,classic/shared,mystuff/restricted.php,331,html-text,,12,Offered (unticked items leave the shop; members who own them keep them)
-auth-account,classic/shared,mystuff/restricted.php,338,html-text,,2,Choose PNG…
-auth-account,classic/shared,mystuff/restricted.php,339,html-text,,2,Download template
-auth-account,classic/shared,mystuff/restricted.php,345,html-text,,2,Add item
 auth-account,classic/shared,resetpass.php,56,html-text,interpolated,2,— Choosology
-auth-account,classic/shared,scripts/restricted.js,145,js-string,,2,I'll manage
-auth-account,classic/shared,scripts/restricted.js,146,js-string,,1,Later
-auth-account,classic/shared,scripts/restricted.js,147,js-string,,2,Got it
-auth-account,classic/shared,scripts/restricted.js,148,js-string,,1,Next
-auth-account,classic/shared,scripts/restricted.js,161,js-string,,4,No pose names yet.
-auth-account,classic/shared,scripts/restricted.js,188,js-string,,3,the graph editor
-auth-account,classic/shared,scripts/restricted.js,190,js-string,,5,Each box is a screen.
-auth-account,classic/shared,scripts/restricted.js,273,js-string,,1,Role
-auth-account,classic/shared,scripts/restricted.js,279,js-string,,2,Add new...
-auth-account,classic/shared,scripts/restricted.js,294,js-string,,1,Remove
-auth-account,classic/shared,scripts/restricted.js,298,js-string,,3,Choices (comma separated)
-auth-account,classic/shared,scripts/restricted.js,437,js-string,,2,New item…
-auth-account,classic/shared,scripts/restricted.js,438,js-string,,2,News posts
-auth-account,classic/shared,scripts/restricted.js,442,js-string,,2,Minor updates
-auth-account,classic/shared,scripts/restricted.js,466,js-string,,1,Editing
-auth-account,classic/shared,scripts/restricted.js,466,js-string,,1,New
-auth-account,classic/shared,scripts/restricted.js,466,js-string,,2,minor update
-auth-account,classic/shared,scripts/restricted.js,466,js-string,,2,news post
-auth-account,classic/shared,scripts/restricted.js,468,js-string,,2,Save changes
-auth-account,classic/shared,scripts/restricted.js,468,js-string,,1,Publish
-auth-account,classic/shared,scripts/restricted.js,516,js-string,concat,1,Earned
-auth-account,classic/shared,scripts/restricted.js,518,js-string,,2,Not held
-auth-account,classic/shared,scripts/restricted.js,520,js-string,,1,Grant
-auth-account,classic/shared,scripts/restricted.js,527,js-string,,6,Enter a researcher to look up.
-auth-account,classic/shared,scripts/restricted.js,534,js-string,,2,Lookup failed.
-auth-account,classic/shared,scripts/restricted.js,541,js-string,,2,Lookup failed.
-auth-account,classic/shared,scripts/restricted.js,546,js-string,concat,3,Degree granted to
-auth-account,classic/shared,scripts/restricted.js,557,js-string,,3,Review queue clear.
-auth-account,classic/shared,scripts/restricted.js,567,js-string,,1,Approve
-auth-account,classic/shared,scripts/restricted.js,577,js-string,,4,Adventure review queue clear.
-auth-account,classic/shared,scripts/restricted.js,599,js-string,,2,· FEATURED
-auth-account,classic/shared,scripts/restricted.js,601,js-string,concat,2,· published
-auth-account,classic/shared,scripts/restricted.js,610,js-string,,2,Reject note
-auth-account,classic/shared,scripts/restricted.js,615,js-string,,4,Required only when rejecting
-auth-account,classic/shared,scripts/restricted.js,618,js-string,,2,8px 0
-auth-account,classic/shared,scripts/restricted.js,624,js-string,,1,Unfeature
-auth-account,classic/shared,scripts/restricted.js,624,js-string,,1,Feature
-auth-account,classic/shared,scripts/restricted.js,626,js-string,,1,Accept
-auth-account,classic/shared,scripts/restricted.js,627,js-string,,3,Accept as Restricted
-auth-account,classic/shared,scripts/restricted.js,628,js-string,,3,Reject & remove
-auth-account,classic/shared,scripts/restricted.js,635,js-string,,3,Clear author probation
-auth-account,classic/shared,scripts/restricted.js,635,js-string,,4,Put author on probation
-auth-account,classic/shared,scripts/restricted.js,689,js-string,,3,Any registered feature
-auth-account,classic/shared,scripts/restricted.js,712,js-string,,3,Loading authorization records…
-auth-account,classic/shared,scripts/restricted.js,715,js-string,,5,Could not load restricted records.
-auth-account,classic/shared,scripts/restricted.js,721,js-string,,5,Network error loading restricted records.
-auth-account,classic/shared,scripts/restricted.js,726,js-string,,1,Saving…
-auth-account,classic/shared,scripts/restricted.js,729,js-string,,2,Action failed.
-auth-account,classic/shared,scripts/restricted.js,734,js-string,,2,Network error.
-auth-account,classic/shared,scripts/restricted.js,809,js-string,,2,Mascot saved.
-auth-account,classic/shared,scripts/restricted.js,813,js-string,concat,1,Reset
-auth-account,classic/shared,scripts/restricted.js,813,js-string,concat,4,to its built-in definition?
-auth-account,classic/shared,scripts/restricted.js,814,js-string,,2,Mascot reset.
-auth-account,classic/shared,scripts/restricted.js,820,js-string,,2,Mascot deleted.
-auth-account,classic/shared,scripts/restricted.js,849,js-string,,2,Interaction saved.
-auth-account,classic/shared,scripts/restricted.js,856,js-string,concat,1,Reset
-auth-account,classic/shared,scripts/restricted.js,856,js-string,concat,4,to its built-in definition?
-auth-account,classic/shared,scripts/restricted.js,857,js-string,,2,Interaction reset.
-auth-account,classic/shared,scripts/restricted.js,863,js-string,,2,Interaction deleted.
-auth-account,classic/shared,scripts/restricted.js,867,js-string,,2,Rendering preview…
-auth-account,classic/shared,scripts/restricted.js,873,js-string,,2,Preview failed.
-auth-account,classic/shared,scripts/restricted.js,877,js-string,,6,Preview does not change anyone's progress.
-auth-account,classic/shared,scripts/restricted.js,879,js-string,,2,Preview failed.
-auth-account,classic/shared,scripts/restricted.js,885,js-string,,7,Preview closed; guide progress was not changed.
-auth-account,classic/shared,scripts/restricted.js,888,js-string,,11,Clear your own guide history so first-visit offers can run again?
-auth-account,classic/shared,scripts/restricted.js,889,js-string,,5,Your guide history was reset.
-auth-account,classic/shared,scripts/restricted.js,904,js-string,,2,Minor update
-auth-account,classic/shared,scripts/restricted.js,904,js-string,,2,News post
-auth-account,classic/shared,scripts/restricted.js,912,js-string,,2,minor update
-auth-account,classic/shared,scripts/restricted.js,912,js-string,,2,news post
-auth-account,classic/shared,scripts/restricted.js,914,js-string,,2,Item deleted.
-auth-account,classic/shared,scripts/restricted.js,935,js-string,,5,Award DataScrip to every account?
-auth-account,classic/shared,scripts/restricted.js,943,js-string,,2,DataScrip awarded.
-auth-account,classic/shared,scripts/restricted.js,955,js-string,,2,Comment deleted.
-auth-account,classic/shared,scripts/restricted.js,955,js-string,,2,Comment approved.
-auth-account,classic/shared,scripts/restricted.js,958,js-string,,6,Approve every comment currently awaiting review?
-auth-account,classic/shared,scripts/restricted.js,959,js-string,,3,Review queue approved.
-auth-account,classic/shared,scripts/restricted.js,969,js-string,,2,Experiment featured.
-auth-account,classic/shared,scripts/restricted.js,969,js-string,,5,Experiment removed from Newly Featured.
-auth-account,classic/shared,scripts/restricted.js,983,js-string,,8,A reject note for the creator is required.
-auth-account,classic/shared,scripts/restricted.js,986,js-string,,8,Remove this experiment permanently and message the creator?
-auth-account,classic/shared,scripts/restricted.js,994,js-string,,5,Experiment removed and creator notified.
-auth-account,classic/shared,scripts/restricted.js,994,js-string,,3,Adventure review saved.
-auth-account,classic/shared,scripts/restricted.js,1003,js-string,,4,Author placed on probation.
-auth-account,classic/shared,scripts/restricted.js,1003,js-string,,2,Probation cleared.
-auth-account,classic/shared,scripts/restricted.js,1010,js-string,,2,Probation updated.
+browse-home-news,classic/shared,ajax/storymetrics.php,20,php-string,,2,Admins only.
 browse-home-news,classic/shared,author.php,12,php-html:html-text,,1,Profile
 browse-home-news,classic/shared,author.php,12,php-html:html-text,,6,No public profile for that name.
 browse-home-news,classic/shared,author.php,27,html-text,,2,Field notes
@@ -547,6 +540,16 @@ browse-home-news,classic/shared,lib/news-helpers.php,101,php-string,,2,", whenpo
 browse-home-news,classic/shared,lib/news-helpers.php,104,php-string,,2,", body"
 browse-home-news,classic/shared,lib/news-helpers.php,106,php-string,,2,", `text`"
 browse-home-news,classic/shared,lib/news-helpers.php,108,php-string,,2,id DESC
+browse-home-news,classic/shared,lib/story-metrics-report.php,23,php-string,,1,Looping
+browse-home-news,classic/shared,lib/story-metrics.php,203,php-string,,1,Looping
+browse-home-news,classic/shared,lib/story-metrics.php,377,php-string,,6,One playthrough takes under 3 minutes.
+browse-home-news,classic/shared,lib/story-metrics.php,378,php-string,,7,One playthrough takes 3 to 10 minutes.
+browse-home-news,classic/shared,lib/story-metrics.php,379,php-string,,7,One playthrough takes 10 minutes or more.
+browse-home-news,classic/shared,lib/story-metrics.php,382,php-string,,7,Linear: one path from start to finish.
+browse-home-news,classic/shared,lib/story-metrics.php,383,php-string,,12,Branching: a few paths; a couple of readings show most of it.
+browse-home-news,classic/shared,lib/story-metrics.php,384,php-string,,10,Wide: many paths; it takes several readings to see everything.
+browse-home-news,classic/shared,lib/story-metrics.php,385,php-string,,9,Sprawling: a great many paths and endings to explore.
+browse-home-news,classic/shared,lib/story-metrics.php,386,php-string,,9,Looping: no ending; the paths circle back on themselves.
 browse-home-news,lite,lite/author.php,16,php-string,,1,Profile
 browse-home-news,lite,lite/author.php,17,php-html:html-text,,1,Profile
 browse-home-news,lite,lite/author.php,17,php-html:html-text,,6,No public profile for that name.
@@ -661,6 +664,11 @@ common-misc,classic/shared,lib/charset-helpers.php,177,php-string,concat,2,WHERE
 common-misc,classic/shared,lib/choosology-core.php,222,php-string,,3,No rating yet
 common-misc,classic/shared,lib/choosology-core.php,228,php-html:html-text,concat,2,not rated
 common-misc,classic/shared,lib/date-format-helpers.php,165,php-string,concat,2,g:ia \o
+common-misc,classic/shared,lib/hints.php,41,php-string,,20,"Experiments are the stories here: each screen ends in choices, and your choices decide which screen and ending come next."
+common-misc,classic/shared,lib/hints.php,42,php-string,,13,"Everyone in the lab: the readers, and the writers who build the experiments."
+common-misc,classic/shared,lib/hints.php,43,php-string,,20,"A free account. It lets you write experiments, rate and comment, and keep track of the endings you have found."
+common-misc,classic/shared,lib/hints.php,44,php-string,,25,"DataScrip is the lab's play money. You earn it by signing in, reading and finding endings, and can spend it on décor for your office."
+common-misc,classic/shared,lib/hints.php,45,php-string,,16,This is an ending. Most experiments have several; the count shows how many you have found.
 common-misc,classic/shared,lib/html-sanitizer.php,317,php-string,,3,noopener noreferrer nofollow
 common-misc,classic/shared,lib/lite-helpers.php,189,php-string,,2,(no experiment)
 common-misc,classic/shared,lib/lite-helpers.php,195,php-string,,3,(experiment not found)
@@ -705,50 +713,12 @@ common-misc,classic/shared,scripts/lite-suggest.js,125,js-html:html-text,interpo
 common-misc,classic/shared,scripts/lite-suggest.js,127,js-string,concat,3,""">Switch to Lite"
 editor,classic/shared,ajax/deleteadventure.php,70,php-string,,4,No experiment row deleted.
 editor,classic/shared,ajax/newadventure.php,56,php-string,,4,No adventure id returned.
-editor,classic/shared,ajax/newadventure.php,64,php-string,,1,Start
 editor,classic/shared,ajax/newadventure.php,94,php-string,,4,No screen id returned.
 editor,classic/shared,ajax/screenajax.php,84,php-string,concat,3,px; left: -
-editor,classic/shared,lib/datascrip-helpers.php,157,php-string,,2,Invalid grant.
-editor,classic/shared,lib/datascrip-helpers.php,214,php-string,,2,Insufficient DataScrip.
-editor,classic/shared,lib/datascrip-helpers.php,250,php-string,,3,Ledger write failed.
-editor,classic/shared,lib/datascrip-helpers.php,257,php-string,,2,Transaction failed.
-editor,classic/shared,lib/datascrip-helpers.php,326,php-string,concat,1,Degree:
-editor,classic/shared,lib/datascrip-helpers.php,329,php-string,,2,Degree award
-editor,classic/shared,lib/datascrip-helpers.php,333,php-string,,3,Daily lab check-in
-editor,classic/shared,lib/datascrip-helpers.php,335,php-string,,4,Played an experiment today
-editor,classic/shared,lib/datascrip-helpers.php,337,php-string,,4,Catalogued an end screen
-editor,classic/shared,lib/datascrip-helpers.php,339,php-string,,3,Admin DataScrip award
-editor,classic/shared,lib/datascrip-helpers.php,341,php-string,,3,Lab-wide DataScrip award
-editor,classic/shared,lib/datascrip-helpers.php,343,php-string,,3,Office décor purchase
-editor,classic/shared,lib/datascrip-helpers.php,345,php-string,,2,DataScrip movement
-editor,classic/shared,lib/datascrip-helpers.php,396,php-string,concat,4,Daily lab check-in (
-editor,classic/shared,lib/datascrip-helpers.php,426,php-string,concat,1,Degree:
-editor,classic/shared,lib/datascrip-helpers.php,447,php-string,concat,4,Played an experiment (
-editor,classic/shared,lib/datascrip-helpers.php,466,php-string,concat,4,Catalogued end screen #
-editor,classic/shared,lib/datascrip-helpers.php,466,php-string,concat,3,in experiment #
-editor,classic/shared,lib/datascrip-helpers.php,489,php-string,,7,Admin and a positive amount are required.
-editor,classic/shared,lib/datascrip-helpers.php,492,php-string,,5,Amount too large (max 100000).
-editor,classic/shared,lib/datascrip-helpers.php,509,php-string,,3,Recipient username required.
-editor,classic/shared,lib/datascrip-helpers.php,514,php-string,,2,Unknown recipient.
-editor,classic/shared,lib/datascrip-helpers.php,521,php-string,,3,No recipients found.
-editor,classic/shared,lib/datascrip-helpers.php,527,php-string,concat,3,Lab-wide award from
-editor,classic/shared,lib/datascrip-helpers.php,528,php-string,concat,2,Award from
-editor,classic/shared,lib/datascrip-helpers.php,540,php-html:html-text,interpolated,2,You received
-editor,classic/shared,lib/datascrip-helpers.php,545,php-html:html-text,interpolated,4,Awarded by lab admin
-editor,classic/shared,lib/datascrip-helpers.php,547,php-string,,1,Choosology
-editor,classic/shared,lib/datascrip-helpers.php,547,php-string,,2,DataScrip award
-editor,classic/shared,lib/datascrip-helpers.php,557,php-string,,3,No grants applied.
-editor,classic/shared,lib/hints.php,41,php-string,,20,"Experiments are the stories here: each screen ends in choices, and your choices decide which screen and ending come next."
-editor,classic/shared,lib/hints.php,42,php-string,,13,"Everyone in the lab: the readers, and the writers who build the experiments."
-editor,classic/shared,lib/hints.php,43,php-string,,20,"A free account. It lets you write experiments, rate and comment, and keep track of the endings you have found."
-editor,classic/shared,lib/hints.php,44,php-string,,25,"DataScrip is the lab's play money. You earn it by signing in, reading and finding endings, and can spend it on décor for your office."
-editor,classic/shared,lib/hints.php,45,php-string,,16,This is an ending. Most experiments have several; the count shows how many you have found.
 editor,classic/shared,lib/screen-choice-add.php,104,php-string,,2,slot taken
 editor,classic/shared,lib/structure-templates.php,214,php-string,concat,3,WHERE id =
 editor,classic/shared,lib/try-draft-save.php,109,php-string,,4,No adventure id returned.
-editor,classic/shared,lib/try-draft-save.php,117,php-string,,2,New Screen
 editor,classic/shared,lib/try-draft-save.php,140,php-string,,4,No screen id returned.
-editor,classic/shared,lib/try-draft.php,348,php-string,,1,Start
 editor,classic/shared,lib/try-draft.php,378,php-string,concat,4,border: 2px solid rgb(
 editor,classic/shared,lib/try-draft.php,379,php-string,concat,3,px; left: -
 editor,classic/shared,scripts/adv-settings.js,358,js-string,,3,"input, select, textarea"
@@ -760,7 +730,6 @@ editor,classic/shared,scripts/screen-editor.js,84,js-string,,9,fontfamily | bold
 editor,classic/shared,scripts/screen-editor.js,128,js-string,,1,Ctrl
 editor,classic/shared,scripts/screen-editor.js,248,js-string,,2,application/json; charset=UTF-8
 editor,classic/shared,scripts/screen-editor.js,462,js-string,,2,application/json; charset=UTF-8
-editor,classic/shared,vised.php,18,php-string,,3,No id found.
 editor,classic/shared,vised/saveadvscreen.php,59,php-string,concat,1,Error:
 editor,classic/shared,vised/saveadvscreen.php,63,php-string,concat,1,Error:
 editor,classic/shared,vised/saveadvscreen.php,91,php-string,concat,1,Error:
@@ -776,7 +745,6 @@ editor,classic/shared,vised/setup.js,554,js-string,,4,"rgba(36, 48, 68, 0.001)"
 editor,classic/shared,vised/setup.js,568,js-string,,4,"rgba(36, 48, 68, 0.12)"
 editor,classic/shared,vised/setup.js,573,js-string,,4,"rgba(36, 48, 68, 0.001)"
 editor,classic/shared,vised/vised.js,83,js-string,,2,application/json; charset=UTF-8
-editor,classic/shared,vised/vised.js,110,js-html:html-text,,1,Loading…
 editor,classic/shared,vised/vised.js,157,js-string,,2,application/json; charset=UTF-8
 editor,classic/shared,vised/vised.js,292,js-string,,4,"rgba(32, 23, 15, 0.42)"
 editor,classic/shared,vised/vised.js,371,js-string,,4,"rgba(29, 37, 24, 0.14)"
@@ -1083,300 +1051,94 @@ messages-comments,classic/shared,scripts/messages.js,579,js-html:html-text,conca
 messages-comments,classic/shared,scripts/messages.js,580,js-html:html-attr:aria-label,concat,1,Close
 messages-comments,classic/shared,scripts/messages.js,585,js-html:html-text,concat,3,Open full inbox
 messages-comments,classic/shared,scripts/messages.js,636,js-html:html-text,,1,Loading…
-office-dashboard,classic/shared,ajax/clipboard.php,30,php-string,,3,Not signed in.
-office-dashboard,classic/shared,ajax/clipboard.php,83,php-string,,4,Enter a to-do item.
-office-dashboard,classic/shared,ajax/clipboard.php,116,php-string,,3,Unknown checklist item.
-office-dashboard,classic/shared,ajax/clipboard.php,149,php-string,,3,Unknown checklist item.
-office-dashboard,classic/shared,ajax/clipboard.php,157,php-string,,7,Finish this task before marking it done.
-office-dashboard,classic/shared,ajax/office.php,28,php-string,,3,Not signed in.
-office-dashboard,classic/shared,ajax/office.php,92,php-string,,2,Unknown action.
-office-dashboard,classic/shared,ajax/storymetrics.php,20,php-string,,2,Admins only.
-office-dashboard,classic/shared,lib/clipboard-helpers.php,100,php-string,,2,Lab Initiate
-office-dashboard,classic/shared,lib/clipboard-helpers.php,101,php-string,,5,Created your first experiment draft.
-office-dashboard,classic/shared,lib/clipboard-helpers.php,106,php-string,,6,Saved content on an experiment screen.
-office-dashboard,classic/shared,lib/clipboard-helpers.php,110,php-string,,2,Field Release
-office-dashboard,classic/shared,lib/clipboard-helpers.php,111,php-string,,7,Published an experiment for others to play.
-office-dashboard,classic/shared,lib/clipboard-helpers.php,115,php-string,,2,Clipboard Clerk
-office-dashboard,classic/shared,lib/clipboard-helpers.php,116,php-string,,4,Opened your office clipboard.
-office-dashboard,classic/shared,lib/clipboard-helpers.php,120,php-string,,1,Scribbler
-office-dashboard,classic/shared,lib/clipboard-helpers.php,121,php-string,,5,Saved a free-form clipboard note.
-office-dashboard,classic/shared,lib/clipboard-helpers.php,125,php-string,,1,Taskmaster
-office-dashboard,classic/shared,lib/clipboard-helpers.php,126,php-string,,7,Added a personal to-do on the clipboard.
-office-dashboard,classic/shared,lib/clipboard-helpers.php,130,php-string,,2,Results Analyst
-office-dashboard,classic/shared,lib/clipboard-helpers.php,131,php-string,,10,Reviewed experiment usage metrics from the My Office Results chart.
-office-dashboard,classic/shared,lib/clipboard-helpers.php,135,php-string,,2,Orientation Complete
-office-dashboard,classic/shared,lib/clipboard-helpers.php,136,php-string,,8,Cleared every item from the new researcher checklist.
-office-dashboard,classic/shared,lib/clipboard-helpers.php,153,php-string,,4,Draft your first experiment
-office-dashboard,classic/shared,lib/clipboard-helpers.php,154,php-string,,7,My Office → Experiments → New experiment
-office-dashboard,classic/shared,lib/clipboard-helpers.php,160,php-string,,3,Edit a screen
-office-dashboard,classic/shared,lib/clipboard-helpers.php,161,php-string,,8,Open the graph editor and save screen text
-office-dashboard,classic/shared,lib/clipboard-helpers.php,167,php-string,,3,Publish an experiment
-office-dashboard,classic/shared,lib/clipboard-helpers.php,168,php-string,,7,Set availability to Public in Experiment Settings
-office-dashboard,classic/shared,lib/clipboard-helpers.php,174,php-string,,3,Visit your clipboard
-office-dashboard,classic/shared,lib/clipboard-helpers.php,175,php-string,,6,Open Clip beside your login name
-office-dashboard,classic/shared,lib/clipboard-helpers.php,181,php-string,,4,Save a personal note
-office-dashboard,classic/shared,lib/clipboard-helpers.php,182,php-string,,7,Use the free-form pad on the clipboard
-office-dashboard,classic/shared,lib/clipboard-helpers.php,188,php-string,,4,Add a to-do item
-office-dashboard,classic/shared,lib/clipboard-helpers.php,189,php-string,,7,Capture one lab task on the clipboard
-office-dashboard,classic/shared,lib/clipboard-helpers.php,195,php-string,,3,Review experiment results
-office-dashboard,classic/shared,lib/clipboard-helpers.php,196,php-string,,16,Open My Office → Results wall chart for full metrics (highlights also appear on the clipboard)
-office-dashboard,classic/shared,lib/clipboard-helpers.php,666,php-string,,19,"The screen editor can add a choice that leads to a brand-new screen, without going back to the graph."
-office-dashboard,classic/shared,lib/clipboard-helpers.php,667,php-string,,21,"Experiment Settings and the screen editor share one layout, warn before closing with unsaved changes, and say when saving will publish."
-office-dashboard,classic/shared,lib/clipboard-helpers.php,669,php-string,,16,"Previewing your own experiment no longer counts toward its stats, and skips ""Click to reveal choices""."
-office-dashboard,classic/shared,lib/clipboard-helpers.php,670,php-string,,12,"Experiment Settings can turn off ""Click to reveal choices"" for a story."
-office-dashboard,classic/shared,lib/clipboard-helpers.php,671,php-string,,16,Screens save on their own as you type; Ctrl+S (Cmd+S on a Mac) saves at once.
-office-dashboard,classic/shared,lib/clipboard-helpers.php,672,php-string,,11,Undo in the toolbar brings back a deleted screen or connection.
-office-dashboard,classic/shared,lib/clipboard-helpers.php,673,php-string,,15,"A new experiment can start from a ready-made structure (toolbar, while it has one screen)."
-office-dashboard,classic/shared,lib/clipboard-helpers.php,674,php-string,,11,Connections and moved screens save as soon as you make them.
-office-dashboard,classic/shared,lib/office-helpers.php,32,php-string,,3,Plain Lab Green
-office-dashboard,classic/shared,lib/office-helpers.php,32,php-string,,3,Institutional sage wash.
-office-dashboard,classic/shared,lib/office-helpers.php,33,php-string,,2,Blueprint Grid
-office-dashboard,classic/shared,lib/office-helpers.php,33,php-string,,3,Faint graph-paper wall.
-office-dashboard,classic/shared,lib/office-helpers.php,34,php-string,,2,Cork Pinboard
-office-dashboard,classic/shared,lib/office-helpers.php,34,php-string,,5,Warm cork with pin marks.
-office-dashboard,classic/shared,lib/office-helpers.php,37,php-string,,2,Lab Linoleum
-office-dashboard,classic/shared,lib/office-helpers.php,37,php-string,,3,Speckled institutional floor.
-office-dashboard,classic/shared,lib/office-helpers.php,38,php-string,,2,Checker Tile
-office-dashboard,classic/shared,lib/office-helpers.php,38,php-string,,3,Muted two-tone tile.
-office-dashboard,classic/shared,lib/office-helpers.php,39,php-string,,2,Oak Strip
-office-dashboard,classic/shared,lib/office-helpers.php,39,php-string,,3,Worn office hardwood.
-office-dashboard,classic/shared,lib/office-helpers.php,42,php-string,,2,Basic CRT
-office-dashboard,classic/shared,lib/office-helpers.php,42,php-string,,3,Amber terminal glow.
-office-dashboard,classic/shared,lib/office-helpers.php,43,php-string,,3,Beige Tower Set
-office-dashboard,classic/shared,lib/office-helpers.php,43,php-string,,3,Late-90s lab workstation.
-office-dashboard,classic/shared,lib/office-helpers.php,44,php-string,,2,Slate Terminal
-office-dashboard,classic/shared,lib/office-helpers.php,44,php-string,,4,Cool slate CRT stack.
-office-dashboard,classic/shared,lib/office-helpers.php,47,php-string,,2,Beige Desk
-office-dashboard,classic/shared,lib/office-helpers.php,47,php-string,,3,Simple laminate desk.
-office-dashboard,classic/shared,lib/office-helpers.php,48,php-string,,3,Metal Lab Bench
-office-dashboard,classic/shared,lib/office-helpers.php,48,php-string,,3,Steel-edged work surface.
-office-dashboard,classic/shared,lib/office-helpers.php,49,php-string,,3,Oak Writing Desk
-office-dashboard,classic/shared,lib/office-helpers.php,49,php-string,,5,Warm wood with drawer pulls.
-office-dashboard,classic/shared,lib/office-helpers.php,52,php-string,,2,Sparse Shelf
-office-dashboard,classic/shared,lib/office-helpers.php,52,php-string,,4,Mostly empty metal shelf.
-office-dashboard,classic/shared,lib/office-helpers.php,53,php-string,,2,Filled Stack
-office-dashboard,classic/shared,lib/office-helpers.php,53,php-string,,4,Binders and field manuals.
-office-dashboard,classic/shared,lib/office-helpers.php,54,php-string,,3,Glass Case Shelf
-office-dashboard,classic/shared,lib/office-helpers.php,54,php-string,,2,Display-friendly cabinet.
-office-dashboard,classic/shared,lib/office-helpers.php,57,php-string,,2,Sparse Corner
-office-dashboard,classic/shared,lib/office-helpers.php,57,php-string,,5,A lonely box and cable.
-office-dashboard,classic/shared,lib/office-helpers.php,58,php-string,,2,Corner Plant
-office-dashboard,classic/shared,lib/office-helpers.php,58,php-string,,4,A hardy lab fern.
-office-dashboard,classic/shared,lib/office-helpers.php,59,php-string,,2,Archive Crates
-office-dashboard,classic/shared,lib/office-helpers.php,59,php-string,,3,Stacked specimen crates.
-office-dashboard,classic/shared,lib/office-helpers.php,62,php-string,,2,Overhead Fluorescents
-office-dashboard,classic/shared,lib/office-helpers.php,62,php-string,,3,Cool institutional tubes.
-office-dashboard,classic/shared,lib/office-helpers.php,63,php-string,,2,Desk Lamp
-office-dashboard,classic/shared,lib/office-helpers.php,63,php-string,,5,Warm cone of desk light.
-office-dashboard,classic/shared,lib/office-helpers.php,64,php-string,,2,Gallery Spots
-office-dashboard,classic/shared,lib/office-helpers.php,64,php-string,,4,Soft amber accent spots.
-office-dashboard,classic/shared,lib/office-helpers.php,65,php-string,,2,Lonely Lightbulb
-office-dashboard,classic/shared,lib/office-helpers.php,65,php-string,,13,One bare bulb over the desk; the rest of the lab in shadow.
-office-dashboard,classic/shared,lib/office-helpers.php,68,php-string,,2,Painted Frame
-office-dashboard,classic/shared,lib/office-helpers.php,68,php-string,,5,Standard-issue window frame and sill.
-office-dashboard,classic/shared,lib/office-helpers.php,69,php-string,,2,Broken Blinds
-office-dashboard,classic/shared,lib/office-helpers.php,69,php-string,,7,Venetian blinds with a few slats missing.
-office-dashboard,classic/shared,lib/office-helpers.php,72,php-string,,2,Gray Courtyard
-office-dashboard,classic/shared,lib/office-helpers.php,72,php-string,,3,Muted concrete courtyard.
-office-dashboard,classic/shared,lib/office-helpers.php,73,php-string,,2,Dusk Skyline
-office-dashboard,classic/shared,lib/office-helpers.php,73,php-string,,4,Soft evening lab campus.
-office-dashboard,classic/shared,lib/office-helpers.php,74,php-string,,2,Rain Pane
-office-dashboard,classic/shared,lib/office-helpers.php,74,php-string,,4,"Streaked glass, gray day."
-office-dashboard,classic/shared,lib/office-helpers.php,95,php-string,,3,Lab Initiate Plaque
-office-dashboard,classic/shared,lib/office-helpers.php,95,php-string,,3,First draft credential.
-office-dashboard,classic/shared,lib/office-helpers.php,96,php-string,,2,Screenwright Quill
-office-dashboard,classic/shared,lib/office-helpers.php,96,php-string,,4,A tiny saved-screen token.
-office-dashboard,classic/shared,lib/office-helpers.php,97,php-string,,3,Field Release Pin
-office-dashboard,classic/shared,lib/office-helpers.php,97,php-string,,3,Public release commemorative.
-office-dashboard,classic/shared,lib/office-helpers.php,98,php-string,,2,Clipboard Clip
-office-dashboard,classic/shared,lib/office-helpers.php,98,php-string,,3,Desk clipboard miniature.
-office-dashboard,classic/shared,lib/office-helpers.php,99,php-string,,2,Scribbler Pad
-office-dashboard,classic/shared,lib/office-helpers.php,99,php-string,,4,Pocket note pad trophy.
-office-dashboard,classic/shared,lib/office-helpers.php,100,php-string,,2,Taskmaster Check
-office-dashboard,classic/shared,lib/office-helpers.php,100,php-string,,4,A finished checklist badge.
-office-dashboard,classic/shared,lib/office-helpers.php,101,php-string,,2,Results Chart
-office-dashboard,classic/shared,lib/office-helpers.php,101,php-string,,4,Tiny metrics wall chart.
-office-dashboard,classic/shared,lib/office-helpers.php,102,php-string,,2,Terminal Specimen
-office-dashboard,classic/shared,lib/office-helpers.php,102,php-string,,4,First catalogued end screen.
-office-dashboard,classic/shared,lib/office-helpers.php,103,php-string,,2,Orientation Compass
-office-dashboard,classic/shared,lib/office-helpers.php,103,php-string,,6,Found your way around the lab.
-office-dashboard,classic/shared,lib/office-helpers.php,658,php-string,,2,Invalid request.
-office-dashboard,classic/shared,lib/office-helpers.php,664,php-string,,2,Unknown item.
-office-dashboard,classic/shared,lib/office-helpers.php,671,php-string,,5,Item is not for sale.
-office-dashboard,classic/shared,lib/office-helpers.php,675,php-string,,5,Item is not for sale.
-office-dashboard,classic/shared,lib/office-helpers.php,679,php-string,,2,Already owned.
-office-dashboard,classic/shared,lib/office-helpers.php,688,php-string,concat,2,Office shop:
-office-dashboard,classic/shared,lib/office-helpers.php,695,php-string,,2,Purchase failed.
-office-dashboard,classic/shared,lib/office-helpers.php,717,php-string,,2,Invalid request.
-office-dashboard,classic/shared,lib/office-helpers.php,720,php-string,,2,Invalid slot.
-office-dashboard,classic/shared,lib/office-helpers.php,725,php-string,,6,Item does not fit that slot.
-office-dashboard,classic/shared,lib/office-helpers.php,729,php-string,,4,Item not in inventory.
-office-dashboard,classic/shared,lib/office-helpers.php,750,php-string,,2,Invalid pedestal.
-office-dashboard,classic/shared,lib/office-helpers.php,769,php-string,,3,Not a trinket.
-office-dashboard,classic/shared,lib/office-helpers.php,773,php-string,,3,Trinket not owned.
-office-dashboard,classic/shared,lib/story-metrics-report.php,23,php-string,,1,Looping
-office-dashboard,classic/shared,lib/story-metrics.php,203,php-string,,1,Looping
-office-dashboard,classic/shared,lib/story-metrics.php,377,php-string,,6,One playthrough takes under 3 minutes.
-office-dashboard,classic/shared,lib/story-metrics.php,378,php-string,,7,One playthrough takes 3 to 10 minutes.
-office-dashboard,classic/shared,lib/story-metrics.php,379,php-string,,7,One playthrough takes 10 minutes or more.
-office-dashboard,classic/shared,lib/story-metrics.php,382,php-string,,7,Linear: one path from start to finish.
-office-dashboard,classic/shared,lib/story-metrics.php,383,php-string,,12,Branching: a few paths; a couple of readings show most of it.
-office-dashboard,classic/shared,lib/story-metrics.php,384,php-string,,10,Wide: many paths; it takes several readings to see everything.
-office-dashboard,classic/shared,lib/story-metrics.php,385,php-string,,9,Sprawling: a great many paths and endings to explore.
-office-dashboard,classic/shared,lib/story-metrics.php,386,php-string,,9,Looping: no ending; the paths circle back on themselves.
-office-dashboard,lite,lite/ledger.php,10,php-html:html-text,,3,Sign in required
-office-dashboard,lite,lite/ledger.php,11,php-html:html-text,,7,Sign in to view your DataScrip ledger.
-office-dashboard,lite,lite/ledger.php,12,php-string,concat,2,""">Sign in"
-office-dashboard,lite,lite/ledger.php,34,html-text,,2,DataScrip Ledger
-office-dashboard,lite,lite/ledger.php,35,html-text,,1,Balance:
-office-dashboard,lite,lite/ledger.php,36,html-text,interpolated,3,entries · page
-office-dashboard,lite,lite/ledger.php,38,html-text,,10,"No transactions yet. Daily check-ins, Degrees, and play earn DataScrip."
-office-dashboard,lite,lite/ledger.php,42,html-text,,1,When
-office-dashboard,lite,lite/ledger.php,42,html-text,,1,Balance
-office-dashboard,lite,lite/ledger.php,64,html-attr:aria-label,,2,Ledger pages
-office-dashboard,lite,lite/ledger.php,66,html-text,,2,← Newer
-office-dashboard,lite,lite/ledger.php,68,html-text,interpolated,1,Page
-office-dashboard,lite,lite/ledger.php,70,html-text,,2,Older →
-office-dashboard,classic/shared,mystuff/degrees.php,10,php-html:html-text,,7,Please sign in to view your degrees.
-office-dashboard,classic/shared,mystuff/degrees.php,33,html-text,,1,Credentials
-office-dashboard,classic/shared,mystuff/degrees.php,34,html-text,,2,My Degrees
-office-dashboard,classic/shared,mystuff/degrees.php,35,html-text,,8,Awards unlocked by checklist progress and authoring milestones.
-office-dashboard,classic/shared,mystuff/degrees.php,56,html-text,interpolated,1,Earned
-office-dashboard,classic/shared,mystuff/degrees.php,58,html-text,,2,Not yet
-office-dashboard,classic/shared,mystuff/degrees.php,65,html-text,,3,Tip: open the
-office-dashboard,classic/shared,mystuff/degrees.php,65,html-text,,1,Clip
-office-dashboard,classic/shared,mystuff/degrees.php,65,html-text,,10,button beside your login name for the new researcher checklist.
-office-dashboard,classic/shared,mystuff/ledger.php,7,php-html:html-text,,8,Please sign in to view your DataScrip ledger.
-office-dashboard,classic/shared,mystuff/ledger.php,21,html-text,,1,Balance:
-office-dashboard,classic/shared,mystuff/ledger.php,22,html-text,interpolated,7,Full historical transparency for DataScrip movements (
-office-dashboard,classic/shared,mystuff/ledger.php,22,html-text,interpolated,3,). Showing the
-office-dashboard,classic/shared,mystuff/ledger.php,22,html-text,interpolated,3,most recent of
-office-dashboard,classic/shared,mystuff/ledger.php,26,html-text,,15,"No ledger entries yet. Check in daily, earn Degrees, and play experiments to collect DataScrip."
-office-dashboard,classic/shared,mystuff/ledger.php,31,html-text,,1,When
-office-dashboard,classic/shared,mystuff/ledger.php,33,html-text,,1,Balance
-office-dashboard,classic/shared,mystuff/ledger.php,51,html-text,interpolated,2,· by
-office-dashboard,classic/shared,mystuff/office.php,11,php-html:html-text,,7,Please sign in to open your office.
-office-dashboard,classic/shared,mystuff/office.php,29,php-string,,1,Experiments
-office-dashboard,classic/shared,mystuff/office.php,30,php-string,,1,Resources
-office-dashboard,classic/shared,mystuff/office.php,32,php-string,,1,Results
-office-dashboard,classic/shared,mystuff/office.php,32,php-string,,2,Experiment Results
-office-dashboard,classic/shared,mystuff/office.php,35,php-string,,1,Profile
-office-dashboard,classic/shared,mystuff/office.php,35,php-string,,2,My Information
-office-dashboard,classic/shared,mystuff/office.php,36,php-string,,2,Trophy Room
-office-dashboard,classic/shared,mystuff/office.php,44,html-text,,1,Workstation
-office-dashboard,classic/shared,mystuff/office.php,45,html-text,,2,My Office
-office-dashboard,classic/shared,mystuff/office.php,46,html-text,,15,Furnish your lab quarters. Hotspots open your folders; the door leads to the Trophy Room.
-office-dashboard,classic/shared,mystuff/office.php,48,html-attr:aria-label,,2,Office tools
-office-dashboard,classic/shared,mystuff/office.php,50,html-text,,1,Shop
-office-dashboard,classic/shared,mystuff/office.php,51,html-text,,1,Inventory
-office-dashboard,classic/shared,mystuff/office.php,52,html-text,,2,Trophy Room
-office-dashboard,classic/shared,mystuff/office.php,57,html-attr:aria-label,,3,My Office scene
-office-dashboard,classic/shared,mystuff/office.php,100,php-string,,2,Empty pedestal
-office-dashboard,classic/shared,mystuff/office.php,118,html-text,,1,Panel
-office-dashboard,classic/shared,mystuff/office.php,119,html-attr:aria-label,,1,Close
-office-dashboard,classic/shared,mystuff/office.php,127,html-text,,4,← Back to Office
-office-dashboard,classic/shared,mystuff/office.php,128,html-text,,2,Trophy Room
-office-dashboard,classic/shared,mystuff/office.php,129,html-text,,13,Scroll sideways to browse your collection. Display up to three in the office.
-office-dashboard,classic/shared,mystuff/results.php,11,php-html:html-text,,7,Please sign in to open your office.
-office-dashboard,classic/shared,mystuff/results.php,50,html-text,,2,Lab analytics
-office-dashboard,classic/shared,mystuff/results.php,51,html-text,,2,Experiment Results
-office-dashboard,classic/shared,mystuff/results.php,52,html-text,,13,Usage signals for experiments you own. Everyday notes and checklist live on your
-office-dashboard,classic/shared,mystuff/results.php,58,html-text,,2,Search title
-office-dashboard,classic/shared,mystuff/results.php,59,html-attr:placeholder,,3,Filter by name…
-office-dashboard,classic/shared,mystuff/results.php,62,html-text,,1,Availability
-office-dashboard,classic/shared,mystuff/results.php,64,html-text,,1,Any
-office-dashboard,classic/shared,mystuff/results.php,71,html-text,,1,Apply
-office-dashboard,classic/shared,mystuff/results.php,75,html-text,,2,Detailed metrics
-office-dashboard,classic/shared,mystuff/results.php,76,html-text,,8,"Plays, comments, ratings, ending finds, and structure size."
-office-dashboard,classic/shared,mystuff/results.php,78,php-string,,5,No experiments to measure yet.
-office-dashboard,classic/shared,mystuff/results.php,78,php-string,,5,No experiments match this filter.
-office-dashboard,classic/shared,mystuff/results.php,84,html-text,,1,Experiment
-office-dashboard,classic/shared,mystuff/results.php,87,html-text,,1,Comments
-office-dashboard,classic/shared,mystuff/results.php,88,html-text,,1,Ratings
-office-dashboard,classic/shared,mystuff/results.php,89,html-text,,1,Avg
-office-dashboard,classic/shared,mystuff/results.php,90,html-text,,2,Endings found
-office-dashboard,classic/shared,mystuff/results.php,92,html-text,,2,Last played
-office-dashboard,classic/shared,mystuff/results.php,93,html-text,,1,Links
-office-dashboard,classic/shared,mystuff/results.php,118,html-text,,1,View
-office-dashboard,classic/shared,mystuff/results.php,119,html-text,,1,Edit
-office-dashboard,classic/shared,scripts/awards.js,28,js-html:html-text,interpolated,4,New for your office:
-office-dashboard,classic/shared,scripts/awards.js,30,js-string,concat,7,Find it in My Office → Inventory.
-office-dashboard,classic/shared,scripts/awards.js,48,js-string,,2,Degree granted
-office-dashboard,classic/shared,scripts/awards.js,48,js-string,,4,Granted to your office
-office-dashboard,classic/shared,scripts/clipboard.js,58,js-html:html-text,concat,2,Desk clipboard
-office-dashboard,classic/shared,scripts/clipboard.js,59,js-html:html-text,concat,1,Clipboard
-office-dashboard,classic/shared,scripts/clipboard.js,61,js-html:html-attr:aria-label,concat,2,Close clipboard
-office-dashboard,classic/shared,scripts/clipboard.js,117,js-html:html-text,,3,No to-dos yet.
-office-dashboard,classic/shared,scripts/clipboard.js,126,js-html:html-text,concat,1,Remove
-office-dashboard,classic/shared,scripts/clipboard.js,138,js-html:html-text,,6,Checklist clear. See Degrees for awards.
-office-dashboard,classic/shared,scripts/clipboard.js,149,js-html:html-text,,1,Complete
-office-dashboard,classic/shared,scripts/clipboard.js,163,js-html:html-text,interpolated,4,No experiment results yet.
-office-dashboard,classic/shared,scripts/clipboard.js,164,js-html:html-text,concat,3,Open My Office
-office-dashboard,classic/shared,scripts/clipboard.js,164,js-html:html-text,concat,5,when you have published work.
-office-dashboard,classic/shared,scripts/clipboard.js,174,js-string,concat,2,plays ·
-office-dashboard,classic/shared,scripts/clipboard.js,175,js-string,concat,3,comments · avg
-office-dashboard,classic/shared,scripts/clipboard.js,216,js-html:html-text,concat,1,Balance:
-office-dashboard,classic/shared,scripts/clipboard.js,219,js-html:html-text,,10,"No transactions yet. Daily check-ins, Degrees, and play earn DataScrip."
-office-dashboard,classic/shared,scripts/clipboard.js,265,js-html:html-text,interpolated,4,Nothing unpublished right now.
-office-dashboard,classic/shared,scripts/clipboard.js,266,js-string,concat,2,""">Return to"
-office-dashboard,classic/shared,scripts/clipboard.js,269,js-html:html-text,interpolated,3,No experiments yet.
-office-dashboard,classic/shared,scripts/clipboard.js,272,js-html:html-text,,2,All experiments
-office-dashboard,classic/shared,scripts/clipboard.js,281,js-string,,2,new comment
-office-dashboard,classic/shared,scripts/clipboard.js,281,js-string,,2,new comments
-office-dashboard,classic/shared,scripts/clipboard.js,285,js-string,,2,new rating
-office-dashboard,classic/shared,scripts/clipboard.js,285,js-string,,2,new ratings
-office-dashboard,classic/shared,scripts/clipboard.js,288,js-html:html-text,concat,2,Lab note:
-office-dashboard,classic/shared,scripts/clipboard.js,290,js-html:html-text,interpolated,6,Welcome back. Your last visit was
-office-dashboard,classic/shared,scripts/clipboard.js,290,js-string,,3,a while ago
-office-dashboard,classic/shared,scripts/clipboard.js,293,js-html:html-text,,10,No new comments or ratings on your experiments since then.
-office-dashboard,classic/shared,scripts/clipboard.js,295,js-html:html-text,,4,New in the editor
-office-dashboard,classic/shared,scripts/clipboard.js,311,js-html:html-text,concat,4,Since your last visit
-office-dashboard,classic/shared,scripts/clipboard.js,315,js-html:html-text,concat,2,In progress
-office-dashboard,classic/shared,scripts/clipboard.js,318,js-html:html-text,concat,3,Recent DataScrip movements.
-office-dashboard,classic/shared,scripts/clipboard.js,323,js-html:html-text,concat,3,New researcher checklist
-office-dashboard,classic/shared,scripts/clipboard.js,324,js-html:html-text,concat,11,Complete each item by doing the task. Dismiss anything you skip.
-office-dashboard,classic/shared,scripts/clipboard.js,329,js-html:html-text,concat,2,Personal notepad
-office-dashboard,classic/shared,scripts/clipboard.js,333,js-html:html-text,concat,2,Save note
-office-dashboard,classic/shared,scripts/clipboard.js,335,js-html:html-text,concat,2,To-do list
-office-dashboard,classic/shared,scripts/clipboard.js,337,js-html:html-attr:placeholder,concat,4,Add a lab task…
-office-dashboard,classic/shared,scripts/clipboard.js,341,js-html:html-text,concat,2,Recent results
-office-dashboard,classic/shared,scripts/clipboard.js,356,js-string,,1,Saving…
-office-dashboard,classic/shared,scripts/clipboard.js,358,js-string,,3,Could not save.
-office-dashboard,classic/shared,scripts/clipboard.js,360,js-string,,3,Could not save.
-office-dashboard,classic/shared,scripts/clipboard.js,406,js-html:html-text,interpolated,2,Checklist cleared
-office-dashboard,classic/shared,scripts/clipboard.js,407,js-string,concat,4,added to your Degrees
-office-dashboard,classic/shared,scripts/clipboard.js,448,js-string,,4,Could not load clipboard.
-office-dashboard,classic/shared,scripts/clipboard.js,457,js-html:html-text,,4,Network error loading clipboard.
-office-dashboard,classic/shared,scripts/office.js,8,js-string,,1,Experiments
-office-dashboard,classic/shared,scripts/office.js,10,js-string,,1,Resources
-office-dashboard,classic/shared,scripts/office.js,13,js-string,,2,My Information
-office-dashboard,classic/shared,scripts/office.js,14,js-string,,2,Experiment Results
-office-dashboard,classic/shared,scripts/office.js,15,js-string,,2,Office Shop
-office-dashboard,classic/shared,scripts/office.js,16,js-string,,1,Inventory
-office-dashboard,classic/shared,scripts/office.js,75,js-string,,1,Trinket
-office-dashboard,classic/shared,scripts/office.js,84,js-string,,2,Empty pedestal
-office-dashboard,classic/shared,scripts/office.js,118,js-string,,1,Panel
-office-dashboard,classic/shared,scripts/office.js,124,js-html:html-text,,5,Could not load this panel.
-office-dashboard,classic/shared,scripts/office.js,154,js-html:html-text,,12,No trinkets yet. Earn Degrees and catalogue endings to fill the hall.
-office-dashboard,classic/shared,scripts/office.js,174,js-html:html-text,,2,In office
-office-dashboard,classic/shared,scripts/office.js,175,js-html:html-text,,1,Display
-office-dashboard,classic/shared,scripts/office.js,222,js-html:html-text,,5,No décor in the catalog.
-office-dashboard,classic/shared,scripts/office.js,223,js-html:html-text,,3,Inventory is empty.
-office-dashboard,classic/shared,scripts/office.js,255,js-string,,3,Or free at
-office-dashboard,classic/shared,scripts/office.js,255,js-string,,2,Unlocks at
-office-dashboard,classic/shared,scripts/office.js,264,js-string,concat,3,""">Display in office"
-office-dashboard,classic/shared,scripts/office.js,267,js-html:html-text,,1,Locked
-office-dashboard,classic/shared,scripts/office.js,275,js-string,,1,Equipped
-office-dashboard,classic/shared,scripts/office.js,275,js-string,,1,Equip
-office-dashboard,classic/shared,scripts/office.js,292,js-string,,1,Equipped
-office-dashboard,classic/shared,scripts/office.js,292,js-string,,1,Equip
-office-dashboard,classic/shared,scripts/office.js,298,js-string,concat,3,""">Display in office"
-office-dashboard,classic/shared,scripts/office.js,320,js-string,,13,"All 3 office pedestals are filled. Enter pedestal to replace (1–3), or Cancel."
-office-dashboard,classic/shared,scripts/office.js,326,js-string,,5,"Choose 1, 2, or 3."
-office-dashboard,classic/shared,scripts/office.js,332,js-string,,4,Could not place trinket.
-office-dashboard,classic/shared,scripts/office.js,407,js-string,,3,Clear this pedestal?
-office-dashboard,classic/shared,scripts/office.js,420,js-string,,2,Purchase failed.
-office-dashboard,classic/shared,scripts/office.js,433,js-string,,3,Could not equip.
+office-dashboard,classic/shared,lib/datascrip-helpers.php,386,php-string,,2,Office shop:
+office-dashboard,classic/shared,lib/datascrip-helpers.php,456,php-string,concat,4,Daily lab check-in (
+office-dashboard,classic/shared,lib/datascrip-helpers.php,486,php-string,concat,1,Degree:
+office-dashboard,classic/shared,lib/datascrip-helpers.php,507,php-string,concat,4,Played an experiment (
+office-dashboard,classic/shared,lib/datascrip-helpers.php,526,php-string,concat,4,Catalogued end screen #
+office-dashboard,classic/shared,lib/datascrip-helpers.php,526,php-string,concat,3,in experiment #
+office-dashboard,classic/shared,lib/datascrip-helpers.php,549,php-string,,7,Admin and a positive amount are required.
+office-dashboard,classic/shared,lib/datascrip-helpers.php,552,php-string,,5,Amount too large (max 100000).
+office-dashboard,classic/shared,lib/datascrip-helpers.php,569,php-string,,3,Recipient username required.
+office-dashboard,classic/shared,lib/datascrip-helpers.php,574,php-string,,2,Unknown recipient.
+office-dashboard,classic/shared,lib/datascrip-helpers.php,581,php-string,,3,No recipients found.
+office-dashboard,classic/shared,lib/datascrip-helpers.php,587,php-string,concat,3,Lab-wide award from
+office-dashboard,classic/shared,lib/datascrip-helpers.php,588,php-string,concat,2,Award from
+office-dashboard,classic/shared,lib/datascrip-helpers.php,605,php-string,,1,Choosology
+office-dashboard,classic/shared,lib/datascrip-helpers.php,615,php-string,,3,No grants applied.
+office-dashboard,classic/shared,lib/office-helpers.php,70,php-string,,3,Plain Lab Green
+office-dashboard,classic/shared,lib/office-helpers.php,70,php-string,,3,Institutional sage wash.
+office-dashboard,classic/shared,lib/office-helpers.php,71,php-string,,2,Blueprint Grid
+office-dashboard,classic/shared,lib/office-helpers.php,71,php-string,,3,Faint graph-paper wall.
+office-dashboard,classic/shared,lib/office-helpers.php,72,php-string,,2,Cork Pinboard
+office-dashboard,classic/shared,lib/office-helpers.php,72,php-string,,5,Warm cork with pin marks.
+office-dashboard,classic/shared,lib/office-helpers.php,75,php-string,,2,Lab Linoleum
+office-dashboard,classic/shared,lib/office-helpers.php,75,php-string,,3,Speckled institutional floor.
+office-dashboard,classic/shared,lib/office-helpers.php,76,php-string,,2,Checker Tile
+office-dashboard,classic/shared,lib/office-helpers.php,76,php-string,,3,Muted two-tone tile.
+office-dashboard,classic/shared,lib/office-helpers.php,77,php-string,,2,Oak Strip
+office-dashboard,classic/shared,lib/office-helpers.php,77,php-string,,3,Worn office hardwood.
+office-dashboard,classic/shared,lib/office-helpers.php,80,php-string,,2,Basic CRT
+office-dashboard,classic/shared,lib/office-helpers.php,80,php-string,,3,Amber terminal glow.
+office-dashboard,classic/shared,lib/office-helpers.php,81,php-string,,3,Beige Tower Set
+office-dashboard,classic/shared,lib/office-helpers.php,81,php-string,,3,Late-90s lab workstation.
+office-dashboard,classic/shared,lib/office-helpers.php,82,php-string,,2,Slate Terminal
+office-dashboard,classic/shared,lib/office-helpers.php,82,php-string,,4,Cool slate CRT stack.
+office-dashboard,classic/shared,lib/office-helpers.php,85,php-string,,2,Beige Desk
+office-dashboard,classic/shared,lib/office-helpers.php,85,php-string,,3,Simple laminate desk.
+office-dashboard,classic/shared,lib/office-helpers.php,86,php-string,,3,Metal Lab Bench
+office-dashboard,classic/shared,lib/office-helpers.php,86,php-string,,3,Steel-edged work surface.
+office-dashboard,classic/shared,lib/office-helpers.php,87,php-string,,3,Oak Writing Desk
+office-dashboard,classic/shared,lib/office-helpers.php,87,php-string,,5,Warm wood with drawer pulls.
+office-dashboard,classic/shared,lib/office-helpers.php,90,php-string,,2,Sparse Shelf
+office-dashboard,classic/shared,lib/office-helpers.php,90,php-string,,4,Mostly empty metal shelf.
+office-dashboard,classic/shared,lib/office-helpers.php,91,php-string,,2,Filled Stack
+office-dashboard,classic/shared,lib/office-helpers.php,91,php-string,,4,Binders and field manuals.
+office-dashboard,classic/shared,lib/office-helpers.php,92,php-string,,3,Glass Case Shelf
+office-dashboard,classic/shared,lib/office-helpers.php,92,php-string,,2,Display-friendly cabinet.
+office-dashboard,classic/shared,lib/office-helpers.php,95,php-string,,2,Sparse Corner
+office-dashboard,classic/shared,lib/office-helpers.php,95,php-string,,5,A lonely box and cable.
+office-dashboard,classic/shared,lib/office-helpers.php,96,php-string,,2,Corner Plant
+office-dashboard,classic/shared,lib/office-helpers.php,96,php-string,,4,A hardy lab fern.
+office-dashboard,classic/shared,lib/office-helpers.php,97,php-string,,2,Archive Crates
+office-dashboard,classic/shared,lib/office-helpers.php,97,php-string,,3,Stacked specimen crates.
+office-dashboard,classic/shared,lib/office-helpers.php,100,php-string,,2,Overhead Fluorescents
+office-dashboard,classic/shared,lib/office-helpers.php,100,php-string,,3,Cool institutional tubes.
+office-dashboard,classic/shared,lib/office-helpers.php,101,php-string,,2,Desk Lamp
+office-dashboard,classic/shared,lib/office-helpers.php,101,php-string,,5,Warm cone of desk light.
+office-dashboard,classic/shared,lib/office-helpers.php,102,php-string,,2,Gallery Spots
+office-dashboard,classic/shared,lib/office-helpers.php,102,php-string,,4,Soft amber accent spots.
+office-dashboard,classic/shared,lib/office-helpers.php,103,php-string,,2,Lonely Lightbulb
+office-dashboard,classic/shared,lib/office-helpers.php,103,php-string,,13,One bare bulb over the desk; the rest of the lab in shadow.
+office-dashboard,classic/shared,lib/office-helpers.php,106,php-string,,2,Painted Frame
+office-dashboard,classic/shared,lib/office-helpers.php,106,php-string,,5,Standard-issue window frame and sill.
+office-dashboard,classic/shared,lib/office-helpers.php,107,php-string,,2,Broken Blinds
+office-dashboard,classic/shared,lib/office-helpers.php,107,php-string,,7,Venetian blinds with a few slats missing.
+office-dashboard,classic/shared,lib/office-helpers.php,110,php-string,,2,Gray Courtyard
+office-dashboard,classic/shared,lib/office-helpers.php,110,php-string,,3,Muted concrete courtyard.
+office-dashboard,classic/shared,lib/office-helpers.php,111,php-string,,2,Dusk Skyline
+office-dashboard,classic/shared,lib/office-helpers.php,111,php-string,,4,Soft evening lab campus.
+office-dashboard,classic/shared,lib/office-helpers.php,112,php-string,,2,Rain Pane
+office-dashboard,classic/shared,lib/office-helpers.php,112,php-string,,4,"Streaked glass, gray day."
+office-dashboard,classic/shared,lib/office-helpers.php,133,php-string,,3,Lab Initiate Plaque
+office-dashboard,classic/shared,lib/office-helpers.php,133,php-string,,3,First draft credential.
+office-dashboard,classic/shared,lib/office-helpers.php,134,php-string,,2,Screenwright Quill
+office-dashboard,classic/shared,lib/office-helpers.php,134,php-string,,4,A tiny saved-screen token.
+office-dashboard,classic/shared,lib/office-helpers.php,135,php-string,,3,Field Release Pin
+office-dashboard,classic/shared,lib/office-helpers.php,135,php-string,,3,Public release commemorative.
+office-dashboard,classic/shared,lib/office-helpers.php,136,php-string,,2,Clipboard Clip
+office-dashboard,classic/shared,lib/office-helpers.php,136,php-string,,3,Desk clipboard miniature.
+office-dashboard,classic/shared,lib/office-helpers.php,137,php-string,,2,Scribbler Pad
+office-dashboard,classic/shared,lib/office-helpers.php,137,php-string,,4,Pocket note pad trophy.
+office-dashboard,classic/shared,lib/office-helpers.php,138,php-string,,2,Taskmaster Check
+office-dashboard,classic/shared,lib/office-helpers.php,138,php-string,,4,A finished checklist badge.
+office-dashboard,classic/shared,lib/office-helpers.php,139,php-string,,2,Results Chart
+office-dashboard,classic/shared,lib/office-helpers.php,139,php-string,,4,Tiny metrics wall chart.
+office-dashboard,classic/shared,lib/office-helpers.php,140,php-string,,2,Terminal Specimen
+office-dashboard,classic/shared,lib/office-helpers.php,140,php-string,,4,First catalogued end screen.
+office-dashboard,classic/shared,lib/office-helpers.php,141,php-string,,2,Orientation Compass
+office-dashboard,classic/shared,lib/office-helpers.php,141,php-string,,6,Found your way around the lab.
+office-dashboard,classic/shared,lib/office-helpers.php,728,php-string,concat,2,Office shop:
 reader,classic/shared,lib/ending-helpers.php,294,php-string,concat,3,", 0, this)"">"
 reader,classic/shared,lib/play-surface.php,114,php-string,concat,3,) / SUM(
 reader,classic/shared,lib/play-surface.php,182,php-string,concat,2,published experiment

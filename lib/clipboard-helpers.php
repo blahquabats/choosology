@@ -97,43 +97,43 @@ function choosology_achievement_catalog(): array
 {
 	return array(
 		'lab_initiate' => array(
-			'label' => 'Lab Initiate',
-			'blurb' => 'Created your first experiment draft.',
+			'label' => t('office.degree.lab_initiate'),
+			'blurb' => t('office.degree.lab_initiate_blurb'),
 			'group' => 'authoring',
 		),
 		'screenwright' => array(
-			'label' => 'Screenwright',
-			'blurb' => 'Saved content on an experiment screen.',
+			'label' => t('office.degree.screenwright'),
+			'blurb' => t('office.degree.screenwright_blurb'),
 			'group' => 'authoring',
 		),
 		'field_release' => array(
-			'label' => 'Field Release',
-			'blurb' => 'Published an experiment for others to play.',
+			'label' => t('office.degree.field_release'),
+			'blurb' => t('office.degree.field_release_blurb'),
 			'group' => 'authoring',
 		),
 		'clipboard_clerk' => array(
-			'label' => 'Clipboard Clerk',
-			'blurb' => 'Opened your office clipboard.',
+			'label' => t('office.degree.clipboard_clerk'),
+			'blurb' => t('office.degree.clipboard_clerk_blurb'),
 			'group' => 'office',
 		),
 		'scribbler' => array(
-			'label' => 'Scribbler',
-			'blurb' => 'Saved a free-form clipboard note.',
+			'label' => t('office.degree.scribbler'),
+			'blurb' => t('office.degree.scribbler_blurb'),
 			'group' => 'office',
 		),
 		'taskmaster' => array(
-			'label' => 'Taskmaster',
-			'blurb' => 'Added a personal to-do on the clipboard.',
+			'label' => t('office.degree.taskmaster'),
+			'blurb' => t('office.degree.taskmaster_blurb'),
 			'group' => 'office',
 		),
 		'results_analyst' => array(
-			'label' => 'Results Analyst',
-			'blurb' => 'Reviewed experiment usage metrics from the My Office Results chart.',
+			'label' => t('office.degree.results_analyst'),
+			'blurb' => t('office.degree.results_analyst_blurb'),
 			'group' => 'office',
 		),
 		'orientation_complete' => array(
-			'label' => 'Orientation Complete',
-			'blurb' => 'Cleared every item from the new researcher checklist.',
+			'label' => t('office.degree.orientation_complete'),
+			'blurb' => t('office.degree.orientation_complete_blurb'),
 			'group' => 'office',
 		),
 	);
@@ -150,50 +150,50 @@ function choosology_clipboard_checklist_defs(): array
 	return array(
 		array(
 			'key' => 'create_experiment',
-			'label' => 'Draft your first experiment',
-			'hint' => 'My Office → Experiments → New experiment',
+			'label' => t('office.check.create_experiment'),
+			'hint' => t('office.check.create_experiment_hint'),
 			'achievement' => 'lab_initiate',
 			'auto' => 'has_adventure',
 		),
 		array(
 			'key' => 'edit_screen',
-			'label' => 'Edit a screen',
-			'hint' => 'Open the graph editor and save screen text',
+			'label' => t('office.check.edit_screen'),
+			'hint' => t('office.check.edit_screen_hint'),
 			'achievement' => 'screenwright',
 			'auto' => 'has_screenwright',
 		),
 		array(
 			'key' => 'publish_experiment',
-			'label' => 'Publish an experiment',
-			'hint' => 'Set availability to Public in Experiment Settings',
+			'label' => t('office.check.publish_experiment'),
+			'hint' => t('office.check.publish_experiment_hint'),
 			'achievement' => 'field_release',
 			'auto' => 'has_public',
 		),
 		array(
 					'key' => 'open_clipboard',
-			'label' => 'Visit your clipboard',
-			'hint' => 'Open Clip beside your login name',
+			'label' => t('office.check.open_clipboard'),
+			'hint' => t('office.check.open_clipboard_hint'),
 			'achievement' => 'clipboard_clerk',
 			'auto' => 'visited_clipboard',
 		),
 		array(
 			'key' => 'write_note',
-			'label' => 'Save a personal note',
-			'hint' => 'Use the free-form pad on the clipboard',
+			'label' => t('office.check.write_note'),
+			'hint' => t('office.check.write_note_hint'),
 			'achievement' => 'scribbler',
 			'auto' => 'has_note',
 		),
 		array(
 			'key' => 'add_todo',
-			'label' => 'Add a to-do item',
-			'hint' => 'Capture one lab task on the clipboard',
+			'label' => t('office.check.add_todo'),
+			'hint' => t('office.check.add_todo_hint'),
 			'achievement' => 'taskmaster',
 			'auto' => 'has_todo',
 		),
 		array(
 			'key' => 'review_results',
-			'label' => 'Review experiment results',
-			'hint' => 'Open My Office → Results wall chart for full metrics (highlights also appear on the clipboard)',
+			'label' => t('office.check.review_results'),
+			'hint' => t('office.check.review_results_hint'),
 			'achievement' => 'results_analyst',
 			'auto' => 'visited_results',
 		),
@@ -656,22 +656,23 @@ function choosology_clipboard_in_progress(mysqli $db, string $uname, int $limit 
 
 /**
  * Editor changes worth a refresher for members returning after a while, newest first.
- * Add a line here when the editor changes in a way a returning author should know about.
+ * Add a line here when the editor changes in a way a returning author should know about
+ * (its wording goes in lang/en/office.json as office.editor_change.<name>).
  *
  * @return list<array{date:string,text:string}>
  */
 function choosology_editor_changes(): array
 {
 	return array(
-		array('date' => '2026-12-19', 'text' => 'The screen editor can add a choice that leads to a brand-new screen, without going back to the graph.'),
-		array('date' => '2026-12-19', 'text' => 'Experiment Settings and the screen editor share one layout, warn before closing with unsaved changes, and say when saving will publish.'),
-		array('date' => '2026-12-19', 'text' => 'Page and panel colours from Experiment Settings now apply to every screen, and Automatic text stays readable on dark panels.'),
-		array('date' => '2026-12-13', 'text' => 'Previewing your own experiment no longer counts toward its stats, and skips "Click to reveal choices".'),
-		array('date' => '2026-12-13', 'text' => 'Experiment Settings can turn off "Click to reveal choices" for a story.'),
-		array('date' => '2026-12-12', 'text' => 'Screens save on their own as you type; Ctrl+S (Cmd+S on a Mac) saves at once.'),
-		array('date' => '2026-12-12', 'text' => 'Undo in the toolbar brings back a deleted screen or connection.'),
-		array('date' => '2026-12-12', 'text' => 'A new experiment can start from a ready-made structure (toolbar, while it has one screen).'),
-		array('date' => '2026-12-12', 'text' => 'Connections and moved screens save as soon as you make them.'),
+		array('date' => '2026-12-19', 'text' => t('office.editor_change.add_choice_screen')),
+		array('date' => '2026-12-19', 'text' => t('office.editor_change.panels')),
+		array('date' => '2026-12-19', 'text' => t('office.editor_change.colours')),
+		array('date' => '2026-12-13', 'text' => t('office.editor_change.preview')),
+		array('date' => '2026-12-13', 'text' => t('office.editor_change.blind')),
+		array('date' => '2026-12-12', 'text' => t('office.editor_change.autosave')),
+		array('date' => '2026-12-12', 'text' => t('office.editor_change.undo')),
+		array('date' => '2026-12-12', 'text' => t('office.editor_change.structures')),
+		array('date' => '2026-12-12', 'text' => t('office.editor_change.instant_save')),
 	);
 }
 

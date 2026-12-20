@@ -8,7 +8,7 @@ require_once("../auxfuncs.php");
 require_once("../lib/clipboard-helpers.php");
 
 if (empty($_SESSION['user'])) {
-	echo "<div class='intabs'><p class='error'>Please sign in to open your office.</p></div>";
+	echo "<div class='intabs'><p class='error'>" . th('office.room.sign_in') . "</p></div>";
 	return;
 }
 
@@ -47,56 +47,62 @@ foreach ($metrics as $m) {
 <div class="intabs ms-office-page" data-office-panel="results">
 	<div class="ms-office-paper">
 		<div class="ms-office-head">
-			<p class="ms-office-eyebrow">Lab analytics <span class="ms-office-eyebrow-tag">results</span></p>
-			<h2 class="ms-office-title">Experiment Results</h2>
-			<p class="ms-office-lede">Usage signals for experiments you own. Everyday notes and checklist live on your
-				<button type="button" class="ms-office-linkish" id="ms_office_open_clipboard">clipboard</button>.</p>
+			<p class="ms-office-eyebrow"><?php echo th('office.results.eyebrow'); ?> <span class="ms-office-eyebrow-tag"><?php echo th('office.results.eyebrow_tag'); ?></span></p>
+			<h2 class="ms-office-title"><?php echo th('office.results.title'); ?></h2>
+			<p class="ms-office-lede"><?php echo th('office.results.lede', array(), array('clipboard' => '<button type="button" class="ms-office-linkish" id="ms_office_open_clipboard">' . th('office.results.clipboard') . '</button>')); ?></p>
 		</div>
 
 		<form class="ms-office-filters" id="ms_office_filters" onsubmit="return false;">
 			<label class="ms-office-filter">
-				<span>Search title</span>
-				<input type="search" id="ms_office_q" class="ms-office-input" value="<?php echo htmlspecialchars($q, ENT_QUOTES, 'UTF-8'); ?>" placeholder="Filter by name…" autocomplete="off">
+				<span><?php echo th('office.results.search'); ?></span>
+				<input type="search" id="ms_office_q" class="ms-office-input" value="<?php echo htmlspecialchars($q, ENT_QUOTES, 'UTF-8'); ?>" placeholder="<?php echo ta('office.results.search_placeholder'); ?>" autocomplete="off">
 			</label>
 			<label class="ms-office-filter">
-				<span>Availability</span>
+				<span><?php echo th('office.results.availability'); ?></span>
 				<select id="ms_office_avail" class="ms-office-input">
-					<option value="">Any</option>
-					<option value="public"<?php echo $availFilter === 'public' ? ' selected' : ''; ?>>public</option>
-					<option value="private"<?php echo $availFilter === 'private' ? ' selected' : ''; ?>>private</option>
-					<option value="none"<?php echo $availFilter === 'none' ? ' selected' : ''; ?>>none</option>
-					<option value="all"<?php echo $availFilter === 'all' ? ' selected' : ''; ?>>all</option>
+					<option value=""><?php echo th('office.results.any'); ?></option>
+					<option value="public"<?php echo $availFilter === 'public' ? ' selected' : ''; ?>><?php echo th('office.results.status_public'); ?></option>
+					<option value="private"<?php echo $availFilter === 'private' ? ' selected' : ''; ?>><?php echo th('office.results.status_private'); ?></option>
+					<option value="none"<?php echo $availFilter === 'none' ? ' selected' : ''; ?>><?php echo th('office.results.status_none'); ?></option>
+					<option value="all"<?php echo $availFilter === 'all' ? ' selected' : ''; ?>><?php echo th('office.results.all'); ?></option>
 				</select>
 			</label>
-			<button type="button" class="ms-office-btn" id="ms_office_filter_apply">Apply</button>
+			<button type="button" class="ms-office-btn" id="ms_office_filter_apply"><?php echo th('office.results.apply'); ?></button>
 		</form>
 
 		<section class="ms-office-card" aria-labelledby="ms-office-results-h">
-			<h3 id="ms-office-results-h">Detailed metrics</h3>
-			<p class="ms-office-hint">Plays, comments, ratings, ending finds, and structure size.</p>
+			<h3 id="ms-office-results-h"><?php echo th('office.results.metrics_title'); ?></h3>
+			<p class="ms-office-hint"><?php echo th('office.results.metrics_hint'); ?></p>
 			<?php if (count($filtered) === 0) { ?>
-			<p class="ms-office-empty"><?php echo count($metrics) === 0 ? 'No experiments to measure yet.' : 'No experiments match this filter.'; ?></p>
+			<p class="ms-office-empty"><?php echo th(count($metrics) === 0 ? 'office.results.none' : 'office.results.no_match'); ?></p>
 			<?php } else { ?>
 			<div class="ms-office-metrics-wrap">
 				<table class="ms-office-metrics">
 					<thead>
 						<tr>
-							<th scope="col">Experiment</th>
-							<th scope="col">Status</th>
-							<th scope="col">Plays</th>
-							<th scope="col">Comments</th>
-							<th scope="col">Ratings</th>
-							<th scope="col">Avg</th>
-							<th scope="col">Endings found</th>
-							<th scope="col">Screens</th>
-							<th scope="col">Last played</th>
-							<th scope="col">Links</th>
+							<th scope="col"><?php echo th('office.results.col_experiment'); ?></th>
+							<th scope="col"><?php echo th('office.results.col_status'); ?></th>
+							<th scope="col"><?php echo th('office.results.col_plays'); ?></th>
+							<th scope="col"><?php echo th('office.results.col_comments'); ?></th>
+							<th scope="col"><?php echo th('office.results.col_ratings'); ?></th>
+							<th scope="col"><?php echo th('office.results.col_avg'); ?></th>
+							<th scope="col"><?php echo th('office.results.col_endings'); ?></th>
+							<th scope="col"><?php echo th('office.results.col_screens'); ?></th>
+							<th scope="col"><?php echo th('office.results.col_last_played'); ?></th>
+							<th scope="col"><?php echo th('office.results.col_links'); ?></th>
 						</tr>
 					</thead>
 					<tbody>
 					<?php foreach ($filtered as $m) {
 						$title = htmlspecialchars(strip_tags(html_entity_decode((string) $m['title'])), ENT_QUOTES, 'UTF-8');
-						$avail = htmlspecialchars((string) $m['avail'], ENT_QUOTES, 'UTF-8');
+						$availRaw = (string) $m['avail'];
+						$availLabels = array(
+							'public' => t('office.results.status_public'),
+							'restricted' => t('office.results.status_restricted'),
+							'private' => t('office.results.status_private'),
+							'none' => t('office.results.status_none'),
+						);
+						$avail = htmlspecialchars($availLabels[$availRaw] ?? $availRaw, ENT_QUOTES, 'UTF-8');
 						$id = (int) $m['id'];
 						$lastPlayed = '';
 						if (!empty($m['last_played'])) {
@@ -115,8 +121,8 @@ foreach ($metrics as $m) {
 							<td><?php echo (int) $m['screens']; ?></td>
 							<td><?php echo $lastPlayed !== '' ? $lastPlayed : '—'; ?></td>
 							<td class="ms-office-metrics-links">
-								<a class="ms-office-link" href="#/view/<?php echo $id; ?>">View</a>
-								<a class="ms-office-link" href="#/edit/<?php echo $id; ?>">Edit</a>
+								<a class="ms-office-link" href="#/view/<?php echo $id; ?>"><?php echo th('office.results.view'); ?></a>
+								<a class="ms-office-link" href="#/edit/<?php echo $id; ?>"><?php echo th('office.results.edit'); ?></a>
 							</td>
 						</tr>
 					<?php } ?>

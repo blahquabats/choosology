@@ -4,16 +4,17 @@
 (function (window, $) {
   "use strict";
 
+  var T = function (key, params) { return window.i18n.t(key, params); };
   var HOTSPOT_TITLES = {
-    experiments: "Experiments",
-    messages: "CLIC",
-    resources: "Resources",
-    ledger: "Ledger",
-    degrees: "Degrees",
-    account: "My Information",
-    results: "Experiment Results",
-    shop: "Office Shop",
-    inventory: "Inventory"
+    experiments: T("office.hotspot.experiments"),
+    messages: T("office.hotspot.messages"),
+    resources: T("office.hotspot.resources"),
+    ledger: T("office.hotspot.ledger"),
+    degrees: T("office.hotspot.degrees"),
+    account: T("office.hotspot.account_title"),
+    results: T("office.hotspot.results_title"),
+    shop: T("office.hotspot.shop_title"),
+    inventory: T("office.room.inventory")
   };
 
   var HOTSPOT_URLS = {
@@ -72,7 +73,7 @@
       var $p = $root.find('.ms-room-pedestal[data-pedestal="' + ped.index + '"]');
       if (!$p.length) return;
       if (ped.item_key && ped.asset_url) {
-        $p.addClass("is-filled").attr("title", ped.label || "Trinket");
+        $p.addClass("is-filled").attr("title", ped.label || T("office.room.trinket"));
         $p.html(
           '<img src="' +
             String(ped.asset_url).replace(/"/g, "&quot;") +
@@ -81,7 +82,7 @@
             '" draggable="false">'
         );
       } else {
-        $p.removeClass("is-filled").attr("title", "Empty pedestal");
+        $p.removeClass("is-filled").attr("title", T("office.room.empty_pedestal"));
         $p.html('<span class="ms-room-pedestal-empty">+</span>');
       }
     });
@@ -115,13 +116,13 @@
     if (!$root) return;
     var $ov = $root.find("#ms_room_overlay");
     var $body = $root.find("#ms_room_panel_body");
-    $root.find("#ms_room_overlay_title").text(title || "Panel");
+    $root.find("#ms_room_overlay_title").text(title || T("office.room.panel"));
     $ov.removeClass("ms-room-overlay--hidden").attr("aria-hidden", "false");
     if (isUrl) {
       $body.html('<div class="ajaxloader"></div>');
       $body.load(htmlOrUrl, function (response, status) {
         if (status === "error") {
-          $body.html("<p class='error'>Could not load this panel.</p>");
+          $body.html("<p class='error'>" + window.i18n.th("office.room.panel_failed") + "</p>");
         }
       });
     } else {
@@ -151,7 +152,7 @@
 
     if (!trinkets.length) {
       html =
-        '<div class="ms-trophy-bay ms-trophy-bay--empty"><p>No trinkets yet. Earn Degrees and catalogue endings to fill the hall.</p></div>';
+        '<div class="ms-trophy-bay ms-trophy-bay--empty"><p>' + window.i18n.th("office.trophy.empty") + '</p></div>';
     } else {
       trinkets.forEach(function (t, i) {
         var onDisplay = Object.prototype.hasOwnProperty.call(placed, t.item_key);
@@ -171,8 +172,8 @@
           $("<div>").text(t.label || "").html() +
           "</span>" +
           (onDisplay
-            ? '<span class="ms-trophy-item-badge">In office</span>'
-            : '<span class="ms-trophy-item-badge ms-trophy-item-badge--action">Display</span>') +
+            ? '<span class="ms-trophy-item-badge">' + window.i18n.th("office.trophy.in_office") + '</span>'
+            : '<span class="ms-trophy-item-badge ms-trophy-item-badge--action">' + window.i18n.th("office.trophy.display") + '</span>') +
           "</button></div>";
         if ((i + 1) % 3 === 0) {
           /* keep dense rhythm; bays are CSS flex children */
@@ -219,8 +220,8 @@
     if (!items.length) {
       html +=
         mode === "shop"
-          ? "<p class='ms-room-empty'>No décor in the catalog.</p>"
-          : "<p class='ms-room-empty'>Inventory is empty.</p>";
+          ? "<p class='ms-room-empty'>" + window.i18n.th("office.shop.empty") + "</p>"
+          : "<p class='ms-room-empty'>" + window.i18n.th("office.inventory.empty") + "</p>";
     }
     items.forEach(function (item) {
       var owned = !!item.owned;
@@ -245,26 +246,25 @@
       if (item.kind === "decor") {
         html +=
           '<span class="ms-room-tile-slot">' +
-          $("<div>").text(item.slot || "").html() +
+          $("<div>").text(item.slot_label || item.slot || "").html() +
           "</span>";
       }
       /* Requirement: free once reached (buying, when priced, skips it). */
       if (mode === "shop" && !owned && item.req_label) {
         html +=
           '<span class="ms-room-tile-req">' +
-          (item.buyable ? "Or free at " : "Unlocks at ") +
-          $("<div>").text(item.req_label).html() +
-          " (you: " + (item.req_progress || 0) + ")</span>";
+          window.i18n.th(item.buyable ? "office.shop.or_free_at" : "office.shop.unlocks_at", { requirement: item.req_label, progress: item.req_progress || 0 }) +
+          "</span>";
       }
       html += "</div><div class='ms-room-tile-actions'>";
       if (mode === "shop" && owned && item.kind === "trinket") {
         html +=
           '<button type="button" class="ms-room-btn" data-display-key="' +
           String(item.item_key).replace(/"/g, "&quot;") +
-          '">Display in office</button>';
+          '">' + window.i18n.th("office.shop.display") + '</button>';
       } else if (mode === "shop") {
         if (!owned && !item.buyable) {
-          html += '<span class="ms-room-tile-locked">Locked</span>';
+          html += '<span class="ms-room-tile-locked">' + window.i18n.th("office.shop.locked") + '</span>';
         } else if (owned) {
           html +=
             '<button type="button" class="ms-room-btn" data-equip-key="' +
@@ -272,14 +272,13 @@
             '" data-equip-slot="' +
             String(item.slot || "").replace(/"/g, "&quot;") +
             '">' +
-            (equipped ? "Equipped" : "Equip") +
+            window.i18n.th(equipped ? "office.shop.equipped" : "office.shop.equip") +
             "</button>";
         } else {
           html +=
             '<button type="button" class="ms-room-btn ms-room-btn--accent" data-buy-key="' +
             String(item.item_key).replace(/"/g, "&quot;") +
-            '">Buy ' +
-            (item.price || 0) +
+            '">' + window.i18n.th("office.shop.buy", { price: item.price || 0 }) +
             "</button>";
         }
       } else if (item.kind === "decor") {
@@ -289,13 +288,13 @@
           '" data-equip-slot="' +
           String(item.slot || "").replace(/"/g, "&quot;") +
           '">' +
-          (equipped ? "Equipped" : "Equip") +
+          window.i18n.th(equipped ? "office.shop.equipped" : "office.shop.equip") +
           "</button>";
       } else {
         html +=
           '<button type="button" class="ms-room-btn" data-display-key="' +
           String(item.item_key).replace(/"/g, "&quot;") +
-          '">Display in office</button>';
+          '">' + window.i18n.th("office.shop.display") + '</button>';
       }
       html += "</div></div>";
     });
@@ -317,19 +316,19 @@
     var idx = free;
     if (idx < 0) {
       var choice = window.prompt(
-        "All 3 office pedestals are filled. Enter pedestal to replace (1–3), or Cancel.",
+        T("office.room.pedestals_full"),
         "1"
       );
       if (choice === null) return;
       idx = parseInt(choice, 10) - 1;
       if (isNaN(idx) || idx < 0 || idx > 2) {
-        window.alert("Choose 1, 2, or 3.");
+        window.alert(T("office.room.choose_pedestal"));
         return;
       }
     }
     post("place_trinket", { pedestal_index: idx, item_key: itemKey }).done(function (res) {
       if (!res || !res.ok) {
-        window.alert((res && res.error) || "Could not place trinket.");
+        window.alert((res && res.error) || T("office.room.place_failed"));
         return;
       }
       applyState(res.state);
@@ -404,7 +403,7 @@
         e.preventDefault();
         var idx = parseInt($(this).attr("data-pedestal"), 10);
         if ($(this).hasClass("is-filled")) {
-          if (!window.confirm("Clear this pedestal?")) return;
+          if (!window.confirm(T("office.room.clear_pedestal"))) return;
           post("clear_trinket", { pedestal_index: idx }).done(function (res) {
             if (res && res.ok) applyState(res.state);
           });
@@ -417,7 +416,7 @@
         var key = $(this).attr("data-buy-key");
         post("buy", { item_key: key }).done(function (res) {
           if (!res || !res.ok) {
-            window.alert((res && res.error) || "Purchase failed.");
+            window.alert((res && res.error) || T("office.room.buy_failed"));
             return;
           }
           applyState(res.state);
@@ -430,7 +429,7 @@
         var slot = $(this).attr("data-equip-slot");
         post("equip_decor", { item_key: key, slot: slot }).done(function (res) {
           if (!res || !res.ok) {
-            window.alert((res && res.error) || "Could not equip.");
+            window.alert((res && res.error) || T("office.room.equip_failed"));
             return;
           }
           applyState(res.state);

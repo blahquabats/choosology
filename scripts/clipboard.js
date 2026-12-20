@@ -7,6 +7,10 @@
 (function (window, $) {
 	"use strict";
 
+	/* Wording: lang/<locale>/office.json (office.clip.*), sent by index.php. */
+	function T(key, params) { return window.i18n.t(key, params); }
+	function TH(key, params, html) { return window.i18n.th(key, params, html); }
+
 	function apiUrl() {
 		if (typeof choosologyUrlSafeGlobal === "function") {
 			return choosologyUrlSafeGlobal("ajax/clipboard.php");
@@ -55,10 +59,10 @@
 			'  <div class="clip-modal-panel" role="dialog" aria-modal="true" aria-labelledby="clipboard_modal_title">' +
 			'    <div class="clip-modal-header">' +
 			'      <div class="clip-modal-heading">' +
-			'        <p class="clip-modal-eyebrow">Desk clipboard <span class="clip-modal-eyebrow-tag">personal</span></p>' +
-			'        <h2 class="clip-modal-title" id="clipboard_modal_title">Clipboard</h2>' +
+			'        <p class="clip-modal-eyebrow">' + TH("office.clip.eyebrow") + ' <span class="clip-modal-eyebrow-tag">' + TH("office.clip.eyebrow_tag") + '</span></p>' +
+			'        <h2 class="clip-modal-title" id="clipboard_modal_title">' + TH("office.clip.title") + '</h2>' +
 			'      </div>' +
-			'      <button type="button" class="clip-modal-x" id="clipboard_modal_close" aria-label="Close clipboard">&times;</button>' +
+			'      <button type="button" class="clip-modal-x" id="clipboard_modal_close" aria-label="' + esc(T("office.clip.close")) + '">&times;</button>' +
 			'    </div>' +
 			'    <div class="clip-modal-body" id="clipboard_modal_body"></div>' +
 			'  </div>' +
@@ -80,7 +84,7 @@
 			.css("max-height", "");
 		$("#clipboard_modal_body")
 			.addClass("clip-modal-body--loading")
-			.html('<div class="ajaxloader" role="status" aria-label="Loading"></div>');
+			.html('<div class="ajaxloader" role="status" aria-label="' + esc(T("office.clip.loading")) + '"></div>');
 	}
 
 	/** After content is in the DOM, grow the panel from the compact loading height. */
@@ -114,7 +118,7 @@
 
 	function renderTodos(todos) {
 		if (!todos || !todos.length) {
-			return '<p class="clip-empty" id="clip_todos_empty">No to-dos yet.</p><ul class="clip-todos" id="clip_todos"></ul>';
+			return '<p class="clip-empty" id="clip_todos_empty">' + TH("office.clip.todo_empty") + '</p><ul class="clip-todos" id="clip_todos"></ul>';
 		}
 		var html = '<ul class="clip-todos" id="clip_todos">';
 		todos.forEach(function (t) {
@@ -123,7 +127,7 @@
 				'<label class="clip-todo-label">' +
 				'<input type="checkbox" class="clip-todo-check"' + (t.done ? " checked" : "") + ">" +
 				"<span>" + esc(t.body) + "</span></label>" +
-				'<button type="button" class="clip-btn clip-btn--ghost clip-btn--small" data-todo-delete>Remove</button>' +
+				'<button type="button" class="clip-btn clip-btn--ghost clip-btn--small" data-todo-delete>' + TH("office.clip.todo_remove") + '</button>' +
 				"</li>";
 		});
 		html += "</ul>";
@@ -135,7 +139,7 @@
 			return !it.dismissed;
 		});
 		if (!visible.length) {
-			return '<p class="clip-empty">Checklist clear. See Degrees for awards.</p>';
+			return '<p class="clip-empty">' + TH("office.clip.check_clear") + '</p>';
 		}
 		var html = '<ul class="clip-checklist" id="clip_checklist">';
 		visible.forEach(function (it) {
@@ -146,10 +150,10 @@
 				'<span class="clip-check-hint">' + esc(it.hint) + "</span>" +
 				'</div><div class="clip-check-actions">';
 			if (it.completed) {
-				html += '<span class="clip-badge">Complete</span>';
+				html += '<span class="clip-badge">' + TH("office.clip.check_complete") + '</span>';
 			}
 			html +=
-				'<button type="button" class="clip-check-x" data-check-dismiss title="Dismiss task" aria-label="Dismiss task: ' + esc(it.label) + '">&times;</button>' +
+				'<button type="button" class="clip-check-x" data-check-dismiss title="' + esc(T("office.clip.check_dismiss")) + '" aria-label="' + esc(T("office.clip.check_dismiss_label", { task: it.label })) + '">&times;</button>' +
 				"</div></li>";
 		});
 		html += "</ul>";
@@ -160,8 +164,7 @@
 		var rows = metrics || [];
 		if (!rows.length) {
 			return (
-				'<p class="clip-empty">No experiment results yet. ' +
-				'<a class="clip-link" href="#/mystuff/office">Open My Office</a> when you have published work.</p>'
+				'<p class="clip-empty">' + TH("office.clip.results_empty", {}, { link_start: '<a class="clip-link" href="#/mystuff/office">', link_end: "</a>" }) + "</p>"
 			);
 		}
 		var top = rows.slice(0, 3);
@@ -169,12 +172,10 @@
 		top.forEach(function (m) {
 			html +=
 				'<li class="clip-results-item">' +
-				'<div class="clip-results-title">' + (m.title || "Untitled") + "</div>" +
+				'<div class="clip-results-title">' + (m.title || esc(T("office.clip.untitled"))) + "</div>" +
 				'<div class="clip-results-meta">' +
-				esc(String(m.play_starts || 0)) + " plays · " +
-				esc(String(m.comments || 0)) + " comments · avg " +
-				esc(String(m.rating || "NA")) +
-				' · <a class="clip-link" href="#/view/' + esc(String(m.id)) + '">View</a>' +
+				TH("office.clip.results_meta", { plays: parseInt(m.play_starts, 10) || 0, comments: parseInt(m.comments, 10) || 0, rating: String(m.rating || "NA") }) +
+				' · <a class="clip-link" href="#/view/' + esc(String(m.id)) + '">' + TH("office.clip.view") + '</a>' +
 				"</div></li>";
 		});
 		html += "</ul>";
@@ -213,10 +214,10 @@
 			: datascripAmountHtml(ds, ds.balance || 0);
 		var recent = ds.recent || [];
 		var html =
-			'<p class="clip-scrip-balance">Balance: <strong>' + balHtml + "</strong></p>";
+			'<p class="clip-scrip-balance">' + TH("office.clip.balance", {}, { amount: balHtml }) + "</p>";
 		if (!recent.length) {
 			html +=
-				'<p class="clip-empty">No transactions yet. Daily check-ins, Degrees, and play earn DataScrip.</p>';
+				'<p class="clip-empty">' + TH("office.clip.ledger_empty") + '</p>';
 		} else {
 			html += '<ul class="clip-ledger-list">';
 			recent.forEach(function (row) {
@@ -236,11 +237,7 @@
 
 	/* Titles arrive as stored HTML; show them as plain text. */
 	function titleText(html) {
-		return $("<div/>").html(String(html || "")).text() || "Untitled";
-	}
-
-	function plural(n, one, many) {
-		return n + " " + (n === 1 ? one : many);
+		return $("<div/>").html(String(html || "")).text() || T("office.clip.untitled");
 	}
 
 	/* In-progress (unpublished) experiments, most recently edited first, each with Resume. */
@@ -253,23 +250,21 @@
 				html +=
 					'<li class="clip-progress-item">' +
 					'<span class="clip-progress-title">' + esc(titleText(it.title)) + "</span>" +
-					'<span class="clip-muted clip-progress-meta">edited ' + esc(it.edited || "") + "</span>" +
+					'<span class="clip-muted clip-progress-meta">' + TH("office.clip.edited", { when: it.edited || "" }) + "</span>" +
 					'<span class="clip-progress-actions">' +
-					'<a class="clip-link clip-progress-resume" href="#/edit/' + id + '">Resume</a>' +
+					'<a class="clip-link clip-progress-resume" href="#/edit/' + id + '">' + TH("office.clip.resume") + '</a>' +
 					'<span class="clip-sep">·</span>' +
-					'<a class="clip-link" href="#/view/' + id + '">Preview</a></span></li>';
+					'<a class="clip-link" href="#/view/' + id + '">' + TH("office.clip.preview") + '</a></span></li>';
 			});
 			html += "</ul>";
 		} else if (last && last.id) {
 			html +=
-				'<p class="clip-empty">Nothing unpublished right now. ' +
-				'<a class="clip-link" href="#/edit/' + esc(String(last.id)) + '">Return to ' + esc(titleText(last.title)) + "</a>.</p>";
+				'<p class="clip-empty">' + TH("office.clip.nothing_unpublished", { title: titleText(last.title) }, { link_start: '<a class="clip-link" href="#/edit/' + esc(String(last.id)) + '">', link_end: "</a>" }) + "</p>";
 		} else {
 			html +=
-				'<p class="clip-empty">No experiments yet. ' +
-				'<a class="clip-link" href="#/mystuff/experiments">Create one</a>.</p>';
+				'<p class="clip-empty">' + TH("office.clip.no_experiments", {}, { link_start: '<a class="clip-link" href="#/mystuff/experiments">', link_end: "</a>" }) + "</p>";
 		}
-		html += '<p class="clip-activity-line"><a class="clip-link" href="#/mystuff/experiments">All experiments</a></p>';
+		html += '<p class="clip-activity-line"><a class="clip-link" href="#/mystuff/experiments">' + TH("office.clip.all_experiments") + '</a></p>';
 		return html;
 	}
 
@@ -277,22 +272,20 @@
 	function renderSinceVisit(sv) {
 		var lines = [];
 		(sv.comments || []).forEach(function (c) {
-			lines.push('<li><a class="clip-link" href="#/view/' + esc(String(c.id)) + '">' +
-				esc(plural(c.count, "new comment", "new comments")) + "</a> on " + esc(titleText(c.title)) + "</li>");
+			lines.push("<li>" + TH("office.clip.on_title", { title: titleText(c.title) }, { link: '<a class="clip-link" href="#/view/' + esc(String(c.id)) + '">' + TH("office.clip.new_comments", { count: c.count }) + "</a>" }) + "</li>");
 		});
 		(sv.ratings || []).forEach(function (r) {
-			lines.push('<li><a class="clip-link" href="#/view/' + esc(String(r.id)) + '">' +
-				esc(plural(r.count, "new rating", "new ratings")) + "</a> on " + esc(titleText(r.title)) + "</li>");
+			lines.push("<li>" + TH("office.clip.on_title", { title: titleText(r.title) }, { link: '<a class="clip-link" href="#/view/' + esc(String(r.id)) + '">' + TH("office.clip.new_ratings", { count: r.count }) + "</a>" }) + "</li>");
 		});
 		(sv.notes || []).forEach(function (n) {
-			lines.push('<li>Lab note: <a class="clip-link" href="#/news/' + esc(String(n.id)) + '">' + esc(n.headline) + "</a></li>");
+			lines.push("<li>" + TH("office.clip.lab_note", {}, { link: '<a class="clip-link" href="#/news/' + esc(String(n.id)) + '">' + esc(n.headline) + "</a>" }) + "</li>");
 		});
-		var html = '<p class="clip-hint">Welcome back. Your last visit was ' + esc(sv.since || "a while ago") + ".</p>";
+		var html = '<p class="clip-hint">' + TH("office.clip.welcome_back", { since: sv.since || T("office.clip.since_unknown") }) + "</p>";
 		html += lines.length
 			? '<ul class="clip-since">' + lines.join("") + "</ul>"
-			: '<p class="clip-empty">No new comments or ratings on your experiments since then.</p>';
+			: '<p class="clip-empty">' + TH("office.clip.since_nothing") + '</p>';
 		if (sv.editor && sv.editor.length) {
-			html += '<p class="clip-since-sub">New in the editor</p><ul class="clip-since clip-since--editor">';
+			html += '<p class="clip-since-sub">' + TH("office.clip.editor_new") + '</p><ul class="clip-since clip-since--editor">';
 			sv.editor.forEach(function (t) {
 				html += "<li>" + esc(t) + "</li>";
 			});
@@ -308,37 +301,37 @@
 		if (data.since_visit) {
 			html +=
 				'<section class="clip-section clip-section--since" aria-labelledby="clip_since_h">' +
-				'<h3 id="clip_since_h">Since your last visit</h3>' + renderSinceVisit(data.since_visit) + "</section>";
+				'<h3 id="clip_since_h">' + TH("office.clip.since_title") + '</h3>' + renderSinceVisit(data.since_visit) + "</section>";
 		}
 		html +=
 			'<section class="clip-section" aria-labelledby="clip_progress_h">' +
-			'<h3 id="clip_progress_h">In progress</h3>' + renderInProgress(data.in_progress, data.last_edited) + "</section>" +
+			'<h3 id="clip_progress_h">' + TH("office.clip.progress_title") + '</h3>' + renderInProgress(data.in_progress, data.last_edited) + "</section>" +
 			'<section class="clip-section" aria-labelledby="clip_ledger_h">' +
-			'<h3 id="clip_ledger_h">Ledger</h3>' +
-			'<p class="clip-hint">Recent DataScrip movements.</p>' +
+			'<h3 id="clip_ledger_h">' + TH("office.clip.ledger_title") + '</h3>' +
+			'<p class="clip-hint">' + TH("office.clip.ledger_hint") + '</p>' +
 			renderLedger(data.datascrip) + "</section>";
 		if (!data.checklist_cleared) {
 			html +=
 				'<section class="clip-section" aria-labelledby="clip_check_h">' +
-				'<h3 id="clip_check_h">New researcher checklist</h3>' +
-				'<p class="clip-hint">Complete each item by doing the task. Dismiss anything you skip.</p>' +
+				'<h3 id="clip_check_h">' + TH("office.clip.check_title") + '</h3>' +
+				'<p class="clip-hint">' + TH("office.clip.check_hint") + '</p>' +
 				renderChecklist(data.checklist) + "</section>";
 		}
 		html +=
 			'<section class="clip-section" aria-labelledby="clip_pad_h">' +
-			'<h3 id="clip_pad_h">Personal notepad</h3>' +
+			'<h3 id="clip_pad_h">' + TH("office.clip.pad_title") + '</h3>' +
 			'<textarea id="clip_pad" class="clip-pad" rows="5" maxlength="50000">' + esc(padBody) + "</textarea>" +
 			'<div class="clip-row clip-row--pad-save">' +
 			'<span id="clip_pad_status" class="clip-status" aria-live="polite"></span>' +
-			'<button type="button" class="clip-btn" id="clip_pad_save">Save note</button></div></section>' +
+			'<button type="button" class="clip-btn" id="clip_pad_save">' + TH("office.clip.pad_save") + '</button></div></section>' +
 			'<section class="clip-section" aria-labelledby="clip_todo_h">' +
-			'<h3 id="clip_todo_h">To-do list</h3>' +
+			'<h3 id="clip_todo_h">' + TH("office.clip.todo_title") + '</h3>' +
 			'<form id="clip_todo_form" class="clip-todo-form" onsubmit="return false;">' +
-			'<input type="text" id="clip_todo_input" class="clip-input" maxlength="500" placeholder="Add a lab task…" autocomplete="off">' +
-			'<button type="submit" class="clip-btn" id="clip_todo_add">Add</button></form>' +
+			'<input type="text" id="clip_todo_input" class="clip-input" maxlength="500" placeholder="' + esc(T("office.clip.todo_placeholder")) + '" autocomplete="off">' +
+			'<button type="submit" class="clip-btn" id="clip_todo_add">' + TH("office.clip.todo_add") + '</button></form>' +
 			renderTodos(data.todos) + "</section>" +
 			'<section class="clip-section" aria-labelledby="clip_results_h">' +
-			'<h3 id="clip_results_h">Recent results</h3>' +
+			'<h3 id="clip_results_h">' + TH("office.clip.results_title") + '</h3>' +
 			renderHighLevelResults(data.metrics) + "</section>";
 
 		$("#clipboard_modal_body").html(html);
@@ -353,11 +346,11 @@
 
 	function bindBodyHandlers() {
 		$("#clip_pad_save").off("click").on("click", function () {
-			var $status = $("#clip_pad_status").text("Saving…");
+			var $status = $("#clip_pad_status").text(T("office.clip.saving"));
 			post("save_pad", { body: $("#clip_pad").val() }).done(function (res) {
-				$status.text(res && res.ok ? "Saved." : ((res && res.error) || "Could not save."));
+				$status.text(res && res.ok ? T("office.clip.saved") : ((res && res.error) || T("office.clip.save_failed")));
 			}).fail(function () {
-				$status.text("Could not save.");
+				$status.text(T("office.clip.save_failed"));
 			});
 		});
 
@@ -403,8 +396,8 @@
 						/* Last item gone: the checklist leaves for good. */
 						var $section = $("#clip_check_h").closest(".clip-section");
 						$section.find(".clip-hint, #clip_checklist, .clip-empty").remove();
-						$section.append('<p class="clip-empty">Checklist cleared' +
-							(res.awarded ? ". " + esc(res.awarded) + " added to your Degrees" : "") + ".</p>");
+						$section.append('<p class="clip-empty">' +
+							(res.awarded ? TH("office.clip.check_cleared_award", { degree: res.awarded }) : TH("office.clip.check_cleared")) + "</p>");
 					}
 				});
 			});
@@ -445,7 +438,7 @@
 			finishOpen(function () {
 				if (!res || !res.ok) {
 					$("#clipboard_modal_body").html(
-						'<p class="clip-hint">' + esc((res && res.error) || "Could not load clipboard.") + "</p>"
+						'<p class="clip-hint">' + esc((res && res.error) || T("office.clip.load_failed")) + "</p>"
 					);
 					return;
 				}
@@ -454,7 +447,7 @@
 			});
 		}).fail(function () {
 			finishOpen(function () {
-				$("#clipboard_modal_body").html('<p class="clip-hint">Network error loading clipboard.</p>');
+				$("#clipboard_modal_body").html('<p class="clip-hint">' + TH("office.clip.load_network") + '</p>');
 			});
 		});
 		window.CHOOSOLOGY_CLIPBOARD_AUTO = 0;

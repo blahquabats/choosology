@@ -49,4 +49,20 @@ final class DataScripHelpersTest extends TestCase
 		$_COOKIE[CHOOSOLOGY_DATE_FMT_COOKIE] = 'dmy';
 		$this->assertSame('08/10/2026', choosology_datascrip_memo_day(null, '2026-10-08'));
 	}
+
+	/** Memos the system wrote in English are rebuilt from the entry, so they follow the reader's language. */
+	public function testLedgerLabelsAreRebuiltFromTheEntry(): void
+	{
+		$day = choosology_datascrip_memo_day(null, '2020-06-03');
+		$this->assertMatchesRegularExpression('#^(06/03|03/06)/2020$#', $day);
+		$this->assertSame('Daily lab check-in (' . $day . ')', choosology_datascrip_entry_label('daily_login', 'Daily lab check-in (06/03/2020)', 'daily_login:2020-06-03'));
+		$this->assertSame('Played an experiment (' . $day . ')', choosology_datascrip_entry_label('daily_play', 'x', 'daily_play:2020-06-03'));
+		$this->assertSame('Catalogued end screen #12 in experiment #5', choosology_datascrip_entry_label('ending_find', '', 'ending_find:5:12'));
+		$this->assertSame('Office shop: Corner Plant', choosology_datascrip_entry_label('office_shop', 'Office shop: Corner Plant', 'office_shop:ada:corner__plant'));
+		$this->assertSame('Office shop: My Lamp', choosology_datascrip_entry_label('office_shop', 'Office shop: My Lamp', 'office_shop:ada:admin__lamp'));
+		$this->assertSame('Award from Bo', choosology_datascrip_entry_label('admin_grant', 'Award from Bo', 'admin:Bo:1:ada', 'Bo'));
+		/* What an admin typed stays as typed. */
+		$this->assertSame('For the contest', choosology_datascrip_entry_label('admin_grant', 'For the contest', 'admin:Bo:1:ada', 'Bo'));
+		$this->assertSame('Degree: Lab Initiate', choosology_datascrip_entry_label('achievement:lab_initiate', 'Degree: Lab Initiate', 'achievement:lab_initiate'));
+	}
 }

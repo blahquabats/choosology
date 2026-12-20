@@ -5,6 +5,44 @@
 
 require_once __DIR__ . '/datascrip-helpers.php';
 
+/**
+ * Built-in items show their name and description from lang/<locale>/office.json
+ * (office.item.<item_key>.label / .blurb); items an admin added or edited show what was typed.
+ */
+function choosology_office_item_translated(array $item): array
+{
+	if (!empty($item['admin_edited'])) {
+		return $item;
+	}
+	$key = (string) ($item['item_key'] ?? '');
+	$label = choosology_i18n_message('office.item.' . $key . '.label');
+	$blurb = choosology_i18n_message('office.item.' . $key . '.blurb');
+	if ($label !== null) {
+		$item['label'] = $label;
+	}
+	if ($blurb !== null) {
+		$item['blurb'] = $blurb;
+	}
+	return $item;
+}
+
+/** A décor slot's name for people. */
+function choosology_office_slot_label(string $slot): string
+{
+	switch ($slot) {
+		case 'wallpaper': return t('office.slot.wallpaper');
+		case 'flooring': return t('office.slot.flooring');
+		case 'computer': return t('office.slot.computer');
+		case 'desk': return t('office.slot.desk');
+		case 'bookshelf': return t('office.slot.bookshelf');
+		case 'corner': return t('office.slot.corner');
+		case 'lighting': return t('office.slot.lighting');
+		case 'window': return t('office.slot.window');
+		case 'frame': return t('office.slot.frame');
+	}
+	return $slot;
+}
+
 /** Décor slot keys (exactly one equipped each). */
 function choosology_office_decor_slots(): array
 {
@@ -278,11 +316,12 @@ function choosology_office_catalog_map(mysqli $db): array
 				'active' => (int) ($row['active'] ?? 1) === 1,
 				'admin_edited' => (int) ($row['admin_edited'] ?? 0) === 1,
 			);
+			$map[$key] = choosology_office_item_translated($map[$key]);
 		}
 	}
 	if (count($map) === 0) {
 		foreach (choosology_office_catalog_defs() as $row) {
-			$map[$row['item_key']] = $row;
+			$map[$row['item_key']] = choosology_office_item_translated($row);
 		}
 	}
 	return $map;
@@ -587,6 +626,7 @@ function choosology_office_state(mysqli $db, string $uname): array
 			'item_key' => $key,
 			'kind' => $item['kind'],
 			'slot' => $item['slot'],
+			'slot_label' => $item['slot'] !== null ? choosology_office_slot_label((string) $item['slot']) : '',
 			'label' => $item['label'],
 			'blurb' => $item['blurb'],
 			'price' => (int) $item['price'],
@@ -655,28 +695,28 @@ function choosology_office_buy(mysqli $db, string $uname, string $itemKey): arra
 	$uname = trim($uname);
 	$itemKey = trim($itemKey);
 	if ($uname === '' || $itemKey === '') {
-		return array('ok' => false, 'error' => 'Invalid request.');
+		return array('ok' => false, 'error' => t('office.error.invalid_request'));
 	}
 	choosology_office_ensure_schema($db);
 	choosology_office_ensure_starter($db, $uname);
 	$catalog = choosology_office_catalog_map($db);
 	if (!isset($catalog[$itemKey])) {
-		return array('ok' => false, 'error' => 'Unknown item.');
+		return array('ok' => false, 'error' => t('office.error.unknown_item'));
 	}
 	$item = $catalog[$itemKey];
 	if (!function_exists('choosology_office_item_buyable')) {
 		require_once __DIR__ . '/office-admin-helpers.php';
 	}
 	if (!choosology_office_item_buyable($item)) {
-		return array('ok' => false, 'error' => 'Item is not for sale.');
+		return array('ok' => false, 'error' => t('office.error.not_for_sale'));
 	}
 	$price = (int) ($item['price'] ?? 0);
 	if ($price <= 0) {
-		return array('ok' => false, 'error' => 'Item is not for sale.');
+		return array('ok' => false, 'error' => t('office.error.not_for_sale'));
 	}
 	$owned = array_fill_keys(choosology_office_owned_keys($db, $uname), true);
 	if (isset($owned[$itemKey])) {
-		return array('ok' => false, 'error' => 'Already owned.', 'balance' => choosology_datascrip_balance($db, $uname));
+		return array('ok' => false, 'error' => t('office.error.owned'), 'balance' => choosology_datascrip_balance($db, $uname));
 	}
 
 	$idem = 'office_shop:' . $uname . ':' . $itemKey;
@@ -692,7 +732,7 @@ function choosology_office_buy(mysqli $db, string $uname, string $itemKey): arra
 	if (empty($result['ok'])) {
 		return array(
 			'ok' => false,
-			'error' => (string) ($result['error'] ?? 'Purchase failed.'),
+			'error' => (string) ($result['error'] ?? t('office.room.buy_failed')),
 			'balance' => (int) ($result['balance'] ?? choosology_datascrip_balance($db, $uname)),
 		);
 	}
@@ -714,19 +754,19 @@ function choosology_office_equip_decor(mysqli $db, string $uname, string $slot, 
 	$slot = trim($slot);
 	$itemKey = trim($itemKey);
 	if ($uname === '' || $slot === '' || $itemKey === '') {
-		return array('ok' => false, 'error' => 'Invalid request.');
+		return array('ok' => false, 'error' => t('office.error.invalid_request'));
 	}
 	if (!in_array($slot, choosology_office_decor_slots(), true)) {
-		return array('ok' => false, 'error' => 'Invalid slot.');
+		return array('ok' => false, 'error' => t('office.error.invalid_slot'));
 	}
 	choosology_office_ensure_schema($db);
 	$catalog = choosology_office_catalog_map($db);
 	if (!isset($catalog[$itemKey]) || ($catalog[$itemKey]['kind'] ?? '') !== 'decor' || ($catalog[$itemKey]['slot'] ?? '') !== $slot) {
-		return array('ok' => false, 'error' => 'Item does not fit that slot.');
+		return array('ok' => false, 'error' => t('office.error.wrong_slot'));
 	}
 	$owned = array_fill_keys(choosology_office_owned_keys($db, $uname), true);
 	if (!isset($owned[$itemKey])) {
-		return array('ok' => false, 'error' => 'Item not in inventory.');
+		return array('ok' => false, 'error' => t('office.error.not_in_inventory'));
 	}
 	$escU = mysqli_real_escape_string($db, $uname);
 	$escS = mysqli_real_escape_string($db, $slot);
@@ -747,7 +787,7 @@ function choosology_office_place_trinket(mysqli $db, string $uname, int $pedesta
 	$uname = trim($uname);
 	$n = choosology_office_pedestal_count();
 	if ($uname === '' || $pedestalIndex < 0 || $pedestalIndex >= $n) {
-		return array('ok' => false, 'error' => 'Invalid pedestal.');
+		return array('ok' => false, 'error' => t('office.error.invalid_pedestal'));
 	}
 	choosology_office_ensure_schema($db);
 	choosology_office_ensure_starter($db, $uname);
@@ -766,11 +806,11 @@ function choosology_office_place_trinket(mysqli $db, string $uname, int $pedesta
 	$itemKey = trim($itemKey);
 	$catalog = choosology_office_catalog_map($db);
 	if (!isset($catalog[$itemKey]) || ($catalog[$itemKey]['kind'] ?? '') !== 'trinket') {
-		return array('ok' => false, 'error' => 'Not a trinket.');
+		return array('ok' => false, 'error' => t('office.error.not_trinket'));
 	}
 	$owned = array_fill_keys(choosology_office_owned_keys($db, $uname), true);
 	if (!isset($owned[$itemKey])) {
-		return array('ok' => false, 'error' => 'Trinket not owned.');
+		return array('ok' => false, 'error' => t('office.error.trinket_not_owned'));
 	}
 
 	/* Clear from any other pedestal first. */

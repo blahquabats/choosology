@@ -46,6 +46,15 @@ function choosology_office_requirement_label(array $item): string
 	if ($type === '' || $count < 1 || !isset($types[$type])) {
 		return '';
 	}
+	switch ($type) {
+		case 'published': return t('office.req.published', array('count' => $count));
+		case 'plays': return t('office.req.plays', array('count' => $count));
+		case 'ratings_received': return t('office.req.ratings_received', array('count' => $count));
+		case 'ratings_given': return t('office.req.ratings_given', array('count' => $count));
+		case 'login_days': return t('office.req.login_days', array('count' => $count));
+		case 'endings': return t('office.req.endings', array('count' => $count));
+		case 'degrees': return t('office.req.degrees', array('count' => $count));
+	}
 	return $count . ' ' . $types[$type][$count === 1 ? 0 : 1];
 }
 
@@ -684,16 +693,16 @@ function choosology_awards_item_reason(array $item, string $source): string
 {
 	if ($source === 'requirement') {
 		$label = choosology_office_requirement_label($item);
-		return $label !== '' ? 'Reached ' . $label . '.' : 'Requirement reached.';
+		return $label !== '' ? t('office.awards.reason_reached', array('requirement' => $label)) : t('office.awards.reason_requirement');
 	}
 	if ($source === 'gift') {
-		return 'A gift from the lab.';
+		return t('office.awards.reason_gift');
 	}
 	if ($source === 'ending_find') {
-		return 'For cataloguing your first ending.';
+		return t('office.awards.reason_ending');
 	}
 	if (strpos($source, 'degree:') === 0) {
-		return 'Comes with the Degree.';
+		return t('office.awards.reason_degree');
 	}
 	return '';
 }
@@ -785,16 +794,16 @@ function choosology_awards_lite_html(array $awards): string
 	$h = static function (string $s): string {
 		return htmlspecialchars($s, ENT_QUOTES, 'UTF-8');
 	};
-	$title = in_array('degree', array_column($awards, 'kind'), true) ? 'Degree granted' : 'Granted to your office';
+	$title = th(in_array('degree', array_column($awards, 'kind'), true) ? 'office.awards.degree_title' : 'office.awards.item_title');
 	$html = '<fieldset class="lite-panel lite-awards" role="status"><legend>' . $title . '</legend><ul>';
 	foreach ($awards as $a) {
 		$html .= '<li>';
 		if ($a['kind'] === 'degree') {
 			$html .= '<strong>' . $h($a['label']) . '</strong>';
 			$html .= $a['blurb'] !== '' ? ' — ' . $h($a['blurb']) : '';
-			$html .= $a['scrip'] > 0 ? ' <span class="lite-muted">(+' . (int) $a['scrip'] . ' DataScrip)</span>' : '';
+			$html .= $a['scrip'] > 0 ? ' <span class="lite-muted">(' . th('office.awards.scrip', array('amount' => (int) $a['scrip'])) . ')</span>' : '';
 		} else {
-			$html .= 'New for your office: <strong>' . $h($a['label']) . '</strong>';
+			$html .= th('office.awards.new_item', array(), array('label' => '<strong>' . $h($a['label']) . '</strong>'));
 			$html .= $a['blurb'] !== '' ? ' — ' . $h($a['blurb']) : '';
 			$html .= $a['reason'] !== '' ? ' <span class="lite-muted">' . $h($a['reason']) . '</span>' : '';
 		}

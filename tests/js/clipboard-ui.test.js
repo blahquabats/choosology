@@ -42,7 +42,7 @@ describe("Clipboard UI polish", () => {
   });
 
   test("Recent results titles insert server-decoded title HTML", () => {
-    expect(js).toContain('<div class="clip-results-title">\' + (m.title || "Untitled")');
+    expect(js).toContain('<div class="clip-results-title">\' + (m.title || esc(T("office.clip.untitled")))');
     expect(js).not.toContain("esc(m.title");
     expect(js).not.toContain("esc(last.title");
   });

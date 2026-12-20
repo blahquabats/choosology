@@ -20,14 +20,14 @@
 				'<span class="awards-toast-seal" aria-hidden="true">&#10022;</span><div>' +
 				'<strong>' + esc(a.label) + '</strong>' +
 				(a.blurb ? '<span>' + esc(a.blurb) + '</span>' : '') +
-				(a.scrip > 0 ? '<small>+' + esc(a.scrip) + ' DataScrip</small>' : '') +
+				(a.scrip > 0 ? '<small>' + window.i18n.th("office.awards.scrip", { amount: a.scrip }) + '</small>' : '') +
 				'</div></li>';
 		}
 		return '<li class="awards-toast-item awards-toast-item--item">' +
 			(a.thumb_url ? '<img src="' + esc(a.thumb_url) + '" alt="">' : '') + '<div>' +
-			'<strong>New for your office: ' + esc(a.label) + '</strong>' +
+			'<strong>' + window.i18n.th("office.awards.new_item", { label: a.label }) + '</strong>' +
 			(a.blurb ? '<span>' + esc(a.blurb) + '</span>' : '') +
-			'<small>' + esc(a.reason ? a.reason + ' ' : '') + 'Find it in My Office &rarr; Inventory.</small>' +
+			'<small>' + esc(a.reason ? a.reason + ' ' : '') + window.i18n.th("office.awards.find_it") + '</small>' +
 			'</div></li>';
 	}
 
@@ -36,7 +36,7 @@
 		if (!$toast.length) {
 			$toast = $('<div id="awards_toast" class="awards-toast" role="status" aria-live="polite">' +
 				'<div class="awards-toast-head"><strong class="awards-toast-title"></strong>' +
-				'<button type="button" class="awards-toast-x" aria-label="Dismiss">&times;</button></div>' +
+				'<button type="button" class="awards-toast-x" aria-label="' + esc(window.i18n.t("office.awards.dismiss")) + '">&times;</button></div>' +
 				'<ul class="awards-toast-list"></ul></div>').appendTo("body");
 			$toast.on("click", ".awards-toast-x", function () { $toast.remove(); });
 			$toast.on("mouseenter", function () { clearTimeout(hideTimer); });
@@ -45,7 +45,7 @@
 		var $list = $toast.find(".awards-toast-list");
 		awards.forEach(function (a) { $list.append(itemHtml(a)); });
 		var hasDegree = $list.find(".awards-toast-item--degree").length > 0;
-		$toast.find(".awards-toast-title").text(hasDegree ? "Degree granted" : "Granted to your office");
+		$toast.find(".awards-toast-title").text(window.i18n.t(hasDegree ? "office.awards.degree_title" : "office.awards.item_title"));
 		schedule($toast);
 	}
 

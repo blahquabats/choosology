@@ -1,0 +1,1326 @@
+{
+	"_meta": {
+		"namespace": "office",
+		"description": "Classic My Office and everything off it: the room, Shop, Inventory, Trophy Room, the clipboard, Degrees, Results, the DataScrip ledger (Classic and Lite) and the awards toast. DataScrip is the site's play money.",
+		"dynamic_prefixes": [
+			"office.item."
+		],
+		"dynamic_note": "office.item.<item_key>.label/.blurb name the built-in office items (lib/office-helpers.php choosology_office_catalog_defs()); items an admin adds or edits show what was typed instead."
+	},
+	"office.room.sign_in": {
+		"message": "Please sign in to open your office.",
+		"context": "Classic My Office (and Results) opened while signed out"
+	},
+	"office.room.eyebrow": {
+		"message": "Workstation",
+		"context": "My Office: small label above the title"
+	},
+	"office.room.eyebrow_tag": {
+		"message": "classic",
+		"context": "My Office: tag after the small label"
+	},
+	"office.room.title": {
+		"message": "My Office",
+		"context": "My Office title"
+	},
+	"office.room.lede": {
+		"message": "Furnish your lab quarters. Hotspots open your folders; the door leads to the Trophy Room.",
+		"context": "My Office: intro line"
+	},
+	"office.room.tools_label": {
+		"message": "Office tools",
+		"context": "Accessible name of the toolbar (screen readers only)"
+	},
+	"office.room.shop": {
+		"message": "Shop",
+		"context": "My Office toolbar button: buy décor with DataScrip"
+	},
+	"office.room.inventory": {
+		"message": "Inventory",
+		"context": "My Office toolbar button: items the member owns"
+	},
+	"office.room.trophy": {
+		"message": "Trophy Room",
+		"context": "My Office toolbar button and door hotspot: hall of collected trinkets"
+	},
+	"office.room.scene_label": {
+		"message": "My Office scene",
+		"context": "Accessible name of the room picture (screen readers only)"
+	},
+	"office.room.panel": {
+		"message": "Panel",
+		"context": "Default title of the overlay panel"
+	},
+	"office.room.panel_failed": {
+		"message": "Could not load this panel.",
+		"context": "Overlay panel failed to load"
+	},
+	"office.room.empty_pedestal": {
+		"message": "Empty pedestal",
+		"context": "Tooltip on an empty display pedestal"
+	},
+	"office.room.trinket": {
+		"message": "Trinket",
+		"context": "Tooltip on a pedestal whose trinket has no name"
+	},
+	"office.room.clear_pedestal": {
+		"message": "Clear this pedestal?",
+		"context": "Browser confirmation before taking a trinket off a pedestal"
+	},
+	"office.room.pedestals_full": {
+		"message": "All 3 office pedestals are filled. Enter pedestal to replace (1–3), or Cancel.",
+		"context": "Browser prompt when every pedestal is in use"
+	},
+	"office.room.choose_pedestal": {
+		"message": "Choose 1, 2, or 3.",
+		"context": "Browser alert after an invalid pedestal number"
+	},
+	"office.room.place_failed": {
+		"message": "Could not place trinket.",
+		"context": "Placing a trinket failed"
+	},
+	"office.room.buy_failed": {
+		"message": "Purchase failed.",
+		"context": "Buying an item failed"
+	},
+	"office.room.equip_failed": {
+		"message": "Could not equip.",
+		"context": "Equipping décor failed"
+	},
+	"office.hotspot.experiments": {
+		"message": "Experiments",
+		"context": "Hotspot label and panel title: the member's experiments"
+	},
+	"office.hotspot.resources": {
+		"message": "Resources",
+		"context": "Hotspot label and panel title: uploaded images"
+	},
+	"office.hotspot.degrees": {
+		"message": "Degrees",
+		"context": "Hotspot label and panel title: earned achievements"
+	},
+	"office.hotspot.results": {
+		"message": "Results",
+		"context": "Hotspot label on the wall chart"
+	},
+	"office.hotspot.results_title": {
+		"message": "Experiment Results",
+		"context": "Panel title and tooltip for the Results hotspot"
+	},
+	"office.hotspot.messages": {
+		"message": "CLIC",
+		"context": "Hotspot label: the site's messages (Choosology Labs Internal Communications)"
+	},
+	"office.hotspot.ledger": {
+		"message": "Ledger",
+		"context": "Hotspot label and panel title: DataScrip history"
+	},
+	"office.hotspot.account": {
+		"message": "Profile",
+		"context": "Hotspot label on the nameplate"
+	},
+	"office.hotspot.account_title": {
+		"message": "My Information",
+		"context": "Panel title and tooltip for the Profile hotspot"
+	},
+	"office.hotspot.shop_title": {
+		"message": "Office Shop",
+		"context": "Panel title of the shop"
+	},
+	"office.trophy.back": {
+		"message": "← Back to Office",
+		"context": "Trophy Room button"
+	},
+	"office.trophy.hint": {
+		"message": "Scroll sideways to browse your collection. Display up to three in the office.",
+		"context": "Trophy Room hint"
+	},
+	"office.trophy.empty": {
+		"message": "No trinkets yet. Earn Degrees and catalogue endings to fill the hall.",
+		"context": "Trophy Room with nothing in it"
+	},
+	"office.trophy.in_office": {
+		"message": "In office",
+		"context": "Badge on a trinket already on a pedestal"
+	},
+	"office.trophy.display": {
+		"message": "Display",
+		"context": "Badge/action on a trinket that isn't on a pedestal"
+	},
+	"office.shop.empty": {
+		"message": "No décor in the catalog.",
+		"context": "Shop with nothing for sale"
+	},
+	"office.inventory.empty": {
+		"message": "Inventory is empty.",
+		"context": "Inventory with nothing in it"
+	},
+	"office.shop.or_free_at": {
+		"message": "Or free at {requirement} (you: {progress})",
+		"context": "Shop tile: the item is also free once a goal is reached. requirement = e.g. '5 published experiments'"
+	},
+	"office.shop.unlocks_at": {
+		"message": "Unlocks at {requirement} (you: {progress})",
+		"context": "Shop tile: the item can only be earned"
+	},
+	"office.shop.display": {
+		"message": "Display in office",
+		"context": "Button putting a trinket on a pedestal"
+	},
+	"office.shop.locked": {
+		"message": "Locked",
+		"context": "Shop tile: not yet earned"
+	},
+	"office.shop.equipped": {
+		"message": "Equipped",
+		"context": "Décor button: already in use"
+	},
+	"office.shop.equip": {
+		"message": "Equip",
+		"context": "Décor button: put it in the room"
+	},
+	"office.shop.buy": {
+		"message": "Buy {price}",
+		"context": "Shop button. price = DataScrip cost"
+	},
+	"office.slot.wallpaper": {
+		"message": "Wallpaper",
+		"context": "Décor slot name"
+	},
+	"office.slot.flooring": {
+		"message": "Flooring",
+		"context": "Décor slot name"
+	},
+	"office.slot.computer": {
+		"message": "Computer",
+		"context": "Décor slot name"
+	},
+	"office.slot.desk": {
+		"message": "Desk",
+		"context": "Décor slot name"
+	},
+	"office.slot.bookshelf": {
+		"message": "Bookshelf",
+		"context": "Décor slot name"
+	},
+	"office.slot.corner": {
+		"message": "Corner",
+		"context": "Décor slot name"
+	},
+	"office.slot.lighting": {
+		"message": "Lighting",
+		"context": "Décor slot name"
+	},
+	"office.slot.window": {
+		"message": "Window view",
+		"context": "Décor slot name: what's seen through the window"
+	},
+	"office.slot.frame": {
+		"message": "Window frame",
+		"context": "Décor slot name"
+	},
+	"office.req.published": {
+		"message": "{count, plural, one {# published experiment} other {# published experiments}}",
+		"context": "Shop goal"
+	},
+	"office.req.plays": {
+		"message": "{count, plural, one {# play of your experiments} other {# plays of your experiments}}",
+		"context": "Shop goal"
+	},
+	"office.req.ratings_received": {
+		"message": "{count, plural, one {# rating on your experiments} other {# ratings on your experiments}}",
+		"context": "Shop goal"
+	},
+	"office.req.ratings_given": {
+		"message": "{count, plural, one {# rating given} other {# ratings given}}",
+		"context": "Shop goal"
+	},
+	"office.req.login_days": {
+		"message": "{count, plural, one {# day signed in} other {# days signed in}}",
+		"context": "Shop goal"
+	},
+	"office.req.endings": {
+		"message": "{count, plural, one {# ending found} other {# endings found}}",
+		"context": "Shop goal"
+	},
+	"office.req.degrees": {
+		"message": "{count, plural, one {# Degree earned} other {# Degrees earned}}",
+		"context": "Shop goal"
+	},
+	"office.error.invalid_request": {
+		"message": "Invalid request.",
+		"context": "Office action error (rarely seen)"
+	},
+	"office.error.unknown_item": {
+		"message": "Unknown item.",
+		"context": "Office action error"
+	},
+	"office.error.not_for_sale": {
+		"message": "Item is not for sale.",
+		"context": "Office action error"
+	},
+	"office.error.owned": {
+		"message": "Already owned.",
+		"context": "Office action error"
+	},
+	"office.error.invalid_slot": {
+		"message": "Invalid slot.",
+		"context": "Office action error"
+	},
+	"office.error.wrong_slot": {
+		"message": "Item does not fit that slot.",
+		"context": "Office action error"
+	},
+	"office.error.not_in_inventory": {
+		"message": "Item not in inventory.",
+		"context": "Office action error"
+	},
+	"office.error.invalid_pedestal": {
+		"message": "Invalid pedestal.",
+		"context": "Office action error"
+	},
+	"office.error.not_trinket": {
+		"message": "Not a trinket.",
+		"context": "Office action error"
+	},
+	"office.error.trinket_not_owned": {
+		"message": "Trinket not owned.",
+		"context": "Office action error"
+	},
+	"office.error.unknown_action": {
+		"message": "Unknown action.",
+		"context": "Office request error (rarely seen)"
+	},
+	"office.awards.degree_title": {
+		"message": "Degree granted",
+		"context": "Toast title when a Degree was earned"
+	},
+	"office.awards.item_title": {
+		"message": "Granted to your office",
+		"context": "Toast title when only office items arrived"
+	},
+	"office.awards.dismiss": {
+		"message": "Dismiss",
+		"context": "Accessible name of the toast's × button (screen readers only)"
+	},
+	"office.awards.scrip": {
+		"message": "+{amount} DataScrip",
+		"context": "Toast: DataScrip that came with a Degree"
+	},
+	"office.awards.new_item": {
+		"message": "New for your office: {label}",
+		"context": "Toast line for an item that arrived"
+	},
+	"office.awards.find_it": {
+		"message": "Find it in My Office → Inventory.",
+		"context": "Toast: where the new item is"
+	},
+	"office.awards.reason_reached": {
+		"message": "Reached {requirement}.",
+		"context": "Why an item arrived: a goal was reached"
+	},
+	"office.awards.reason_requirement": {
+		"message": "Requirement reached.",
+		"context": "Why an item arrived (no goal label)"
+	},
+	"office.awards.reason_gift": {
+		"message": "A gift from the lab.",
+		"context": "Why an item arrived: an admin gave it to everyone"
+	},
+	"office.awards.reason_ending": {
+		"message": "For cataloguing your first ending.",
+		"context": "Why an item arrived"
+	},
+	"office.awards.reason_degree": {
+		"message": "Comes with the Degree.",
+		"context": "Why an item arrived"
+	},
+	"office.degrees.sign_in": {
+		"message": "Please sign in to view your degrees.",
+		"context": "Degrees page opened while signed out"
+	},
+	"office.degrees.eyebrow": {
+		"message": "Credentials",
+		"context": "Degrees page: small label above the title"
+	},
+	"office.degrees.eyebrow_tag": {
+		"message": "lab",
+		"context": "Degrees page: tag after the small label"
+	},
+	"office.degrees.title": {
+		"message": "My Degrees",
+		"context": "Degrees page title"
+	},
+	"office.degrees.lede": {
+		"message": "Awards unlocked by checklist progress and authoring milestones.",
+		"context": "Degrees page intro"
+	},
+	"office.degrees.count": {
+		"message": "<strong>{earned}</strong> of <strong>{total}</strong> earned.",
+		"context": "Degrees page: how many are earned"
+	},
+	"office.degrees.earned": {
+		"message": "Earned {date}",
+		"context": "A Degree's earned date"
+	},
+	"office.degrees.not_yet": {
+		"message": "Not yet",
+		"context": "A Degree not earned yet"
+	},
+	"office.degrees.tip": {
+		"message": "Tip: open the <strong>Clip</strong> button beside your login name for the new researcher checklist.",
+		"context": "Degrees page footer. Clip = the clipboard button"
+	},
+	"office.degrees.group_authoring": {
+		"message": "authoring",
+		"context": "Degree group label (lower case is the look)"
+	},
+	"office.degrees.group_office": {
+		"message": "office",
+		"context": "Degree group label (lower case is the look)"
+	},
+	"office.degree.lab_initiate": {
+		"message": "Lab Initiate",
+		"context": "Degree name"
+	},
+	"office.degree.lab_initiate_blurb": {
+		"message": "Created your first experiment draft.",
+		"context": "Degree description"
+	},
+	"office.degree.screenwright": {
+		"message": "Screenwright",
+		"context": "Degree name"
+	},
+	"office.degree.screenwright_blurb": {
+		"message": "Saved content on an experiment screen.",
+		"context": "Degree description"
+	},
+	"office.degree.field_release": {
+		"message": "Field Release",
+		"context": "Degree name"
+	},
+	"office.degree.field_release_blurb": {
+		"message": "Published an experiment for others to play.",
+		"context": "Degree description"
+	},
+	"office.degree.clipboard_clerk": {
+		"message": "Clipboard Clerk",
+		"context": "Degree name"
+	},
+	"office.degree.clipboard_clerk_blurb": {
+		"message": "Opened your office clipboard.",
+		"context": "Degree description"
+	},
+	"office.degree.scribbler": {
+		"message": "Scribbler",
+		"context": "Degree name"
+	},
+	"office.degree.scribbler_blurb": {
+		"message": "Saved a free-form clipboard note.",
+		"context": "Degree description"
+	},
+	"office.degree.taskmaster": {
+		"message": "Taskmaster",
+		"context": "Degree name"
+	},
+	"office.degree.taskmaster_blurb": {
+		"message": "Added a personal to-do on the clipboard.",
+		"context": "Degree description"
+	},
+	"office.degree.results_analyst": {
+		"message": "Results Analyst",
+		"context": "Degree name"
+	},
+	"office.degree.results_analyst_blurb": {
+		"message": "Reviewed experiment usage metrics from the My Office Results chart.",
+		"context": "Degree description"
+	},
+	"office.degree.orientation_complete": {
+		"message": "Orientation Complete",
+		"context": "Degree name"
+	},
+	"office.degree.orientation_complete_blurb": {
+		"message": "Cleared every item from the new researcher checklist.",
+		"context": "Degree description"
+	},
+	"office.check.create_experiment": {
+		"message": "Draft your first experiment",
+		"context": "Checklist task"
+	},
+	"office.check.create_experiment_hint": {
+		"message": "My Office → Experiments → New experiment",
+		"context": "Checklist hint: where to do it"
+	},
+	"office.check.edit_screen": {
+		"message": "Edit a screen",
+		"context": "Checklist task"
+	},
+	"office.check.edit_screen_hint": {
+		"message": "Open the graph editor and save screen text",
+		"context": "Checklist hint"
+	},
+	"office.check.publish_experiment": {
+		"message": "Publish an experiment",
+		"context": "Checklist task"
+	},
+	"office.check.publish_experiment_hint": {
+		"message": "Set availability to Public in Experiment Settings",
+		"context": "Checklist hint"
+	},
+	"office.check.open_clipboard": {
+		"message": "Visit your clipboard",
+		"context": "Checklist task"
+	},
+	"office.check.open_clipboard_hint": {
+		"message": "Open Clip beside your login name",
+		"context": "Checklist hint"
+	},
+	"office.check.write_note": {
+		"message": "Save a personal note",
+		"context": "Checklist task"
+	},
+	"office.check.write_note_hint": {
+		"message": "Use the free-form pad on the clipboard",
+		"context": "Checklist hint"
+	},
+	"office.check.add_todo": {
+		"message": "Add a to-do item",
+		"context": "Checklist task"
+	},
+	"office.check.add_todo_hint": {
+		"message": "Capture one lab task on the clipboard",
+		"context": "Checklist hint"
+	},
+	"office.check.review_results": {
+		"message": "Review experiment results",
+		"context": "Checklist task"
+	},
+	"office.check.review_results_hint": {
+		"message": "Open My Office → Results wall chart for full metrics (highlights also appear on the clipboard)",
+		"context": "Checklist hint"
+	},
+	"office.clip.eyebrow": {
+		"message": "Desk clipboard",
+		"context": "Clipboard: small label above the title"
+	},
+	"office.clip.eyebrow_tag": {
+		"message": "personal",
+		"context": "Clipboard: tag after the small label"
+	},
+	"office.clip.title": {
+		"message": "Clipboard",
+		"context": "Clipboard title"
+	},
+	"office.clip.close": {
+		"message": "Close clipboard",
+		"context": "Accessible name of the × button (screen readers only)"
+	},
+	"office.clip.loading": {
+		"message": "Loading",
+		"context": "Accessible name of the loading spinner (screen readers only)"
+	},
+	"office.clip.since_title": {
+		"message": "Since your last visit",
+		"context": "Clipboard section after a few days away"
+	},
+	"office.clip.welcome_back": {
+		"message": "Welcome back. Your last visit was {since}.",
+		"context": "Clipboard. since = a date"
+	},
+	"office.clip.since_unknown": {
+		"message": "a while ago",
+		"context": "Stand-in when the last visit date is unknown"
+	},
+	"office.clip.new_comments": {
+		"message": "{count, plural, one {# new comment} other {# new comments}}",
+		"context": "Clipboard: link text"
+	},
+	"office.clip.new_ratings": {
+		"message": "{count, plural, one {# new rating} other {# new ratings}}",
+		"context": "Clipboard: link text"
+	},
+	"office.clip.on_title": {
+		"message": "{link} on {title}",
+		"context": "Clipboard line: e.g. '3 new comments on The Beaker'. link = the linked count"
+	},
+	"office.clip.lab_note": {
+		"message": "Lab note: {link}",
+		"context": "Clipboard line for new site news. link = the linked headline"
+	},
+	"office.clip.since_nothing": {
+		"message": "No new comments or ratings on your experiments since then.",
+		"context": "Clipboard: nothing new"
+	},
+	"office.clip.editor_new": {
+		"message": "New in the editor",
+		"context": "Clipboard: heading over recent editor changes"
+	},
+	"office.clip.progress_title": {
+		"message": "In progress",
+		"context": "Clipboard section: unpublished experiments"
+	},
+	"office.clip.edited": {
+		"message": "edited {when}",
+		"context": "Clipboard: when an in-progress experiment was last edited"
+	},
+	"office.clip.resume": {
+		"message": "Resume",
+		"context": "Clipboard link: open the experiment in the editor"
+	},
+	"office.clip.preview": {
+		"message": "Preview",
+		"context": "Clipboard link: play the experiment"
+	},
+	"office.clip.nothing_unpublished": {
+		"message": "Nothing unpublished right now. {link_start}Return to {title}{link_end}.",
+		"context": "Clipboard: no drafts, link to the last edited experiment"
+	},
+	"office.clip.no_experiments": {
+		"message": "No experiments yet. {link_start}Create one{link_end}.",
+		"context": "Clipboard: no experiments"
+	},
+	"office.clip.all_experiments": {
+		"message": "All experiments",
+		"context": "Clipboard link"
+	},
+	"office.clip.untitled": {
+		"message": "Untitled",
+		"context": "Stand-in title for an experiment with no title"
+	},
+	"office.clip.ledger_title": {
+		"message": "Ledger",
+		"context": "Clipboard section: recent DataScrip"
+	},
+	"office.clip.ledger_hint": {
+		"message": "Recent DataScrip movements.",
+		"context": "Clipboard ledger hint"
+	},
+	"office.clip.balance": {
+		"message": "Balance: <strong>{amount}</strong>",
+		"context": "Clipboard: DataScrip balance. amount is formatted markup"
+	},
+	"office.clip.ledger_empty": {
+		"message": "No transactions yet. Daily check-ins, Degrees, and play earn DataScrip.",
+		"context": "Clipboard and Lite ledger: no entries"
+	},
+	"office.clip.check_title": {
+		"message": "New researcher checklist",
+		"context": "Clipboard section"
+	},
+	"office.clip.check_hint": {
+		"message": "Complete each item by doing the task. Dismiss anything you skip.",
+		"context": "Clipboard checklist hint"
+	},
+	"office.clip.check_clear": {
+		"message": "Checklist clear. See Degrees for awards.",
+		"context": "Clipboard: every checklist item done"
+	},
+	"office.clip.check_complete": {
+		"message": "Complete",
+		"context": "Badge on a finished checklist item"
+	},
+	"office.clip.check_dismiss": {
+		"message": "Dismiss task",
+		"context": "Tooltip on a checklist item's ×"
+	},
+	"office.clip.check_dismiss_label": {
+		"message": "Dismiss task: {task}",
+		"context": "Accessible name of a checklist item's × (screen readers only)"
+	},
+	"office.clip.check_cleared": {
+		"message": "Checklist cleared.",
+		"context": "After dismissing the last checklist item"
+	},
+	"office.clip.check_cleared_award": {
+		"message": "Checklist cleared. {degree} added to your Degrees.",
+		"context": "Same, when it earned a Degree"
+	},
+	"office.clip.pad_title": {
+		"message": "Personal notepad",
+		"context": "Clipboard section"
+	},
+	"office.clip.pad_save": {
+		"message": "Save note",
+		"context": "Clipboard notepad button"
+	},
+	"office.clip.saving": {
+		"message": "Saving…",
+		"context": "Clipboard notepad status"
+	},
+	"office.clip.saved": {
+		"message": "Saved.",
+		"context": "Clipboard notepad status"
+	},
+	"office.clip.save_failed": {
+		"message": "Could not save.",
+		"context": "Clipboard notepad status"
+	},
+	"office.clip.todo_title": {
+		"message": "To-do list",
+		"context": "Clipboard section"
+	},
+	"office.clip.todo_placeholder": {
+		"message": "Add a lab task…",
+		"context": "To-do field placeholder"
+	},
+	"office.clip.todo_add": {
+		"message": "Add",
+		"context": "To-do add button"
+	},
+	"office.clip.todo_empty": {
+		"message": "No to-dos yet.",
+		"context": "Empty to-do list"
+	},
+	"office.clip.todo_remove": {
+		"message": "Remove",
+		"context": "To-do remove button"
+	},
+	"office.clip.results_title": {
+		"message": "Recent results",
+		"context": "Clipboard section"
+	},
+	"office.clip.results_empty": {
+		"message": "No experiment results yet. {link_start}Open My Office{link_end} when you have published work.",
+		"context": "Clipboard: no published experiments"
+	},
+	"office.clip.results_meta": {
+		"message": "{plays, plural, one {# play} other {# plays}} · {comments, plural, one {# comment} other {# comments}} · avg {rating}",
+		"context": "Clipboard results line. rating = average or NA"
+	},
+	"office.clip.view": {
+		"message": "View",
+		"context": "Clipboard link: play the experiment"
+	},
+	"office.clip.load_failed": {
+		"message": "Could not load clipboard.",
+		"context": "Clipboard failed to load"
+	},
+	"office.clip.load_network": {
+		"message": "Network error loading clipboard.",
+		"context": "Clipboard failed to load (connection)"
+	},
+	"office.clip.error_todo": {
+		"message": "Enter a to-do item.",
+		"context": "Clipboard error"
+	},
+	"office.clip.error_check": {
+		"message": "Unknown checklist item.",
+		"context": "Clipboard error (rarely seen)"
+	},
+	"office.clip.error_finish": {
+		"message": "Finish this task before marking it done.",
+		"context": "Clipboard error"
+	},
+	"office.editor_change.add_choice_screen": {
+		"message": "The screen editor can add a choice that leads to a brand-new screen, without going back to the graph.",
+		"context": "Clipboard 'New in the editor' line"
+	},
+	"office.editor_change.panels": {
+		"message": "Experiment Settings and the screen editor share one layout, warn before closing with unsaved changes, and say when saving will publish.",
+		"context": "Clipboard 'New in the editor' line"
+	},
+	"office.editor_change.colours": {
+		"message": "Page and panel colours from Experiment Settings now apply to every screen, and Automatic text stays readable on dark panels.",
+		"context": "Clipboard 'New in the editor' line"
+	},
+	"office.editor_change.preview": {
+		"message": "Previewing your own experiment no longer counts toward its stats, and skips “Click to reveal choices”.",
+		"context": "Clipboard 'New in the editor' line"
+	},
+	"office.editor_change.blind": {
+		"message": "Experiment Settings can turn off “Click to reveal choices” for a story.",
+		"context": "Clipboard 'New in the editor' line"
+	},
+	"office.editor_change.autosave": {
+		"message": "Screens save on their own as you type; Ctrl+S (Cmd+S on a Mac) saves at once.",
+		"context": "Clipboard 'New in the editor' line"
+	},
+	"office.editor_change.undo": {
+		"message": "Undo in the toolbar brings back a deleted screen or connection.",
+		"context": "Clipboard 'New in the editor' line"
+	},
+	"office.editor_change.structures": {
+		"message": "A new experiment can start from a ready-made structure (toolbar, while it has one screen).",
+		"context": "Clipboard 'New in the editor' line"
+	},
+	"office.editor_change.instant_save": {
+		"message": "Connections and moved screens save as soon as you make them.",
+		"context": "Clipboard 'New in the editor' line"
+	},
+	"office.results.eyebrow": {
+		"message": "Lab analytics",
+		"context": "Results page: small label above the title"
+	},
+	"office.results.eyebrow_tag": {
+		"message": "results",
+		"context": "Results page: tag after the small label"
+	},
+	"office.results.title": {
+		"message": "Experiment Results",
+		"context": "Results page title"
+	},
+	"office.results.lede": {
+		"message": "Usage signals for experiments you own. Everyday notes and checklist live on your {clipboard}.",
+		"context": "Results page intro. clipboard = a button that opens the clipboard"
+	},
+	"office.results.clipboard": {
+		"message": "clipboard",
+		"context": "Results page: the button inside the intro"
+	},
+	"office.results.search": {
+		"message": "Search title",
+		"context": "Results filter label"
+	},
+	"office.results.search_placeholder": {
+		"message": "Filter by name…",
+		"context": "Results filter placeholder"
+	},
+	"office.results.availability": {
+		"message": "Availability",
+		"context": "Results filter label"
+	},
+	"office.results.any": {
+		"message": "Any",
+		"context": "Availability filter: no filter"
+	},
+	"office.results.all": {
+		"message": "all",
+		"context": "Availability filter option: every experiment"
+	},
+	"office.results.apply": {
+		"message": "Apply",
+		"context": "Results filter button"
+	},
+	"office.results.metrics_title": {
+		"message": "Detailed metrics",
+		"context": "Results section"
+	},
+	"office.results.metrics_hint": {
+		"message": "Plays, comments, ratings, ending finds, and structure size.",
+		"context": "Results section hint"
+	},
+	"office.results.none": {
+		"message": "No experiments to measure yet.",
+		"context": "Results with no experiments"
+	},
+	"office.results.no_match": {
+		"message": "No experiments match this filter.",
+		"context": "Results filter found nothing"
+	},
+	"office.results.col_experiment": {
+		"message": "Experiment",
+		"context": "Results table column"
+	},
+	"office.results.col_status": {
+		"message": "Status",
+		"context": "Results table column"
+	},
+	"office.results.col_plays": {
+		"message": "Plays",
+		"context": "Results table column"
+	},
+	"office.results.col_comments": {
+		"message": "Comments",
+		"context": "Results table column"
+	},
+	"office.results.col_ratings": {
+		"message": "Ratings",
+		"context": "Results table column"
+	},
+	"office.results.col_avg": {
+		"message": "Avg",
+		"context": "Results table column: average rating"
+	},
+	"office.results.col_endings": {
+		"message": "Endings found",
+		"context": "Results table column"
+	},
+	"office.results.col_screens": {
+		"message": "Screens",
+		"context": "Results table column"
+	},
+	"office.results.col_last_played": {
+		"message": "Last played",
+		"context": "Results table column"
+	},
+	"office.results.col_links": {
+		"message": "Links",
+		"context": "Results table column"
+	},
+	"office.results.status_public": {
+		"message": "public",
+		"context": "Status value (lower case is the look)"
+	},
+	"office.results.status_restricted": {
+		"message": "restricted",
+		"context": "Status value"
+	},
+	"office.results.status_private": {
+		"message": "private",
+		"context": "Status value"
+	},
+	"office.results.status_none": {
+		"message": "none",
+		"context": "Status value: unpublished"
+	},
+	"office.results.view": {
+		"message": "View",
+		"context": "Results link"
+	},
+	"office.results.edit": {
+		"message": "Edit",
+		"context": "Results link"
+	},
+	"office.ledger.sign_in": {
+		"message": "Please sign in to view your DataScrip ledger.",
+		"context": "Classic ledger opened while signed out"
+	},
+	"office.ledger.eyebrow": {
+		"message": "DataScrip",
+		"context": "Ledger page: small label above the title. DataScrip is the site's play money"
+	},
+	"office.ledger.title": {
+		"message": "Ledger",
+		"context": "Ledger page title"
+	},
+	"office.ledger.balance": {
+		"message": "Balance: <strong>{amount}</strong>",
+		"context": "Ledger: DataScrip balance. amount is formatted markup"
+	},
+	"office.ledger.note": {
+		"message": "Full historical transparency for DataScrip movements ({sign}). Showing the {shown} most recent of {total, plural, one {# entry} other {# entries}}.",
+		"context": "Classic ledger intro. sign = the DataScrip symbol"
+	},
+	"office.ledger.empty": {
+		"message": "No ledger entries yet. Check in daily, earn Degrees, and play experiments to collect DataScrip.",
+		"context": "Classic ledger: no entries"
+	},
+	"office.ledger.col_when": {
+		"message": "When",
+		"context": "Ledger column"
+	},
+	"office.ledger.col_amount": {
+		"message": "Amount",
+		"context": "Ledger column"
+	},
+	"office.ledger.col_balance": {
+		"message": "Balance",
+		"context": "Ledger column"
+	},
+	"office.ledger.col_memo": {
+		"message": "Memo",
+		"context": "Ledger column: what the movement was for"
+	},
+	"office.ledger.by": {
+		"message": "· by {name}",
+		"context": "After an entry an admin made"
+	},
+	"office.ledger.lite_sign_in_title": {
+		"message": "Sign in required",
+		"context": "Lite ledger opened while signed out"
+	},
+	"office.ledger.lite_sign_in": {
+		"message": "Sign in to view your DataScrip ledger.",
+		"context": "Lite ledger opened while signed out"
+	},
+	"office.ledger.lite_title": {
+		"message": "DataScrip Ledger",
+		"context": "Lite ledger heading"
+	},
+	"office.ledger.lite_meta": {
+		"message": "Balance: <strong>{amount}</strong> · {total, plural, one {# entry} other {# entries}} · page {page} / {pages}",
+		"context": "Lite ledger summary"
+	},
+	"office.ledger.pages_label": {
+		"message": "Ledger pages",
+		"context": "Accessible name of the pager (screen readers only)"
+	},
+	"office.ledger.newer": {
+		"message": "← Newer",
+		"context": "Lite ledger pager"
+	},
+	"office.ledger.older": {
+		"message": "Older →",
+		"context": "Lite ledger pager"
+	},
+	"office.ledger.page": {
+		"message": "Page {page} / {pages}",
+		"context": "Lite ledger pager"
+	},
+	"office.reason.daily_login": {
+		"message": "Daily lab check-in",
+		"context": "Ledger entry"
+	},
+	"office.reason.daily_login_on": {
+		"message": "Daily lab check-in ({date})",
+		"context": "Ledger entry with its date"
+	},
+	"office.reason.daily_play": {
+		"message": "Played an experiment today",
+		"context": "Ledger entry"
+	},
+	"office.reason.daily_play_on": {
+		"message": "Played an experiment ({date})",
+		"context": "Ledger entry with its date"
+	},
+	"office.reason.ending_find": {
+		"message": "Catalogued an end screen",
+		"context": "Ledger entry"
+	},
+	"office.reason.ending_find_in": {
+		"message": "Catalogued end screen #{screen} in experiment #{experiment}",
+		"context": "Ledger entry"
+	},
+	"office.reason.degree": {
+		"message": "Degree: {label}",
+		"context": "Ledger entry for a Degree's DataScrip"
+	},
+	"office.reason.degree_award": {
+		"message": "Degree award",
+		"context": "Ledger entry when the Degree is unknown"
+	},
+	"office.reason.admin_grant": {
+		"message": "Admin DataScrip award",
+		"context": "Ledger entry"
+	},
+	"office.reason.admin_grant_from": {
+		"message": "Award from {admin}",
+		"context": "Ledger entry for an admin's award without a note"
+	},
+	"office.reason.admin_grant_all": {
+		"message": "Lab-wide DataScrip award",
+		"context": "Ledger entry"
+	},
+	"office.reason.admin_grant_all_from": {
+		"message": "Lab-wide award from {admin}",
+		"context": "Ledger entry for a lab-wide award without a note"
+	},
+	"office.reason.office_shop": {
+		"message": "Office décor purchase",
+		"context": "Ledger entry"
+	},
+	"office.reason.office_shop_item": {
+		"message": "Office shop: {item}",
+		"context": "Ledger entry for a purchase"
+	},
+	"office.reason.other": {
+		"message": "DataScrip movement",
+		"context": "Ledger entry of an unknown kind"
+	},
+	"office.scrip.error_grant": {
+		"message": "Invalid grant.",
+		"context": "DataScrip error (rarely seen)"
+	},
+	"office.scrip.error_insufficient": {
+		"message": "Insufficient DataScrip.",
+		"context": "Buying with too little DataScrip"
+	},
+	"office.scrip.error_write": {
+		"message": "Ledger write failed.",
+		"context": "DataScrip error (database)"
+	},
+	"office.scrip.error_transaction": {
+		"message": "Transaction failed.",
+		"context": "DataScrip error (database)"
+	},
+	"office.scrip.award_subject": {
+		"message": "DataScrip award",
+		"context": "Subject of the CLIC message a member gets when an admin awards DataScrip"
+	},
+	"office.scrip.award_body": {
+		"message": "You received <strong>{amount}</strong> DataScrip.",
+		"context": "CLIC message body. amount is formatted markup"
+	},
+	"office.scrip.award_by": {
+		"message": "Awarded by lab admin {admin}.",
+		"context": "CLIC message, last line"
+	},
+	"office.item.wallpaper__plain.label": {
+		"message": "Plain Lab Green",
+		"context": "Name of a office décor (Wallpaper)"
+	},
+	"office.item.wallpaper__plain.blurb": {
+		"message": "Institutional sage wash.",
+		"context": "One-line description of the office décor (Wallpaper) named 'Plain Lab Green'"
+	},
+	"office.item.wallpaper__blueprint.label": {
+		"message": "Blueprint Grid",
+		"context": "Name of a office décor (Wallpaper)"
+	},
+	"office.item.wallpaper__blueprint.blurb": {
+		"message": "Faint graph-paper wall.",
+		"context": "One-line description of the office décor (Wallpaper) named 'Blueprint Grid'"
+	},
+	"office.item.wallpaper__cork.label": {
+		"message": "Cork Pinboard",
+		"context": "Name of a office décor (Wallpaper)"
+	},
+	"office.item.wallpaper__cork.blurb": {
+		"message": "Warm cork with pin marks.",
+		"context": "One-line description of the office décor (Wallpaper) named 'Cork Pinboard'"
+	},
+	"office.item.flooring__linoleum.label": {
+		"message": "Lab Linoleum",
+		"context": "Name of a office décor (Flooring)"
+	},
+	"office.item.flooring__linoleum.blurb": {
+		"message": "Speckled institutional floor.",
+		"context": "One-line description of the office décor (Flooring) named 'Lab Linoleum'"
+	},
+	"office.item.flooring__tile.label": {
+		"message": "Checker Tile",
+		"context": "Name of a office décor (Flooring)"
+	},
+	"office.item.flooring__tile.blurb": {
+		"message": "Muted two-tone tile.",
+		"context": "One-line description of the office décor (Flooring) named 'Checker Tile'"
+	},
+	"office.item.flooring__wood.label": {
+		"message": "Oak Strip",
+		"context": "Name of a office décor (Flooring)"
+	},
+	"office.item.flooring__wood.blurb": {
+		"message": "Worn office hardwood.",
+		"context": "One-line description of the office décor (Flooring) named 'Oak Strip'"
+	},
+	"office.item.computer__crt.label": {
+		"message": "Basic CRT",
+		"context": "Name of a office décor (Computer)"
+	},
+	"office.item.computer__crt.blurb": {
+		"message": "Amber terminal glow.",
+		"context": "One-line description of the office décor (Computer) named 'Basic CRT'"
+	},
+	"office.item.computer__beige.label": {
+		"message": "Beige Tower Set",
+		"context": "Name of a office décor (Computer)"
+	},
+	"office.item.computer__beige.blurb": {
+		"message": "Late-90s lab workstation.",
+		"context": "One-line description of the office décor (Computer) named 'Beige Tower Set'"
+	},
+	"office.item.computer__slate.label": {
+		"message": "Slate Terminal",
+		"context": "Name of a office décor (Computer)"
+	},
+	"office.item.computer__slate.blurb": {
+		"message": "Cool slate CRT stack.",
+		"context": "One-line description of the office décor (Computer) named 'Slate Terminal'"
+	},
+	"office.item.desk__beige.label": {
+		"message": "Beige Desk",
+		"context": "Name of a office décor (Desk)"
+	},
+	"office.item.desk__beige.blurb": {
+		"message": "Simple laminate desk.",
+		"context": "One-line description of the office décor (Desk) named 'Beige Desk'"
+	},
+	"office.item.desk__metal.label": {
+		"message": "Metal Lab Bench",
+		"context": "Name of a office décor (Desk)"
+	},
+	"office.item.desk__metal.blurb": {
+		"message": "Steel-edged work surface.",
+		"context": "One-line description of the office décor (Desk) named 'Metal Lab Bench'"
+	},
+	"office.item.desk__oak.label": {
+		"message": "Oak Writing Desk",
+		"context": "Name of a office décor (Desk)"
+	},
+	"office.item.desk__oak.blurb": {
+		"message": "Warm wood with drawer pulls.",
+		"context": "One-line description of the office décor (Desk) named 'Oak Writing Desk'"
+	},
+	"office.item.bookshelf__empty.label": {
+		"message": "Sparse Shelf",
+		"context": "Name of a office décor (Bookshelf)"
+	},
+	"office.item.bookshelf__empty.blurb": {
+		"message": "Mostly empty metal shelf.",
+		"context": "One-line description of the office décor (Bookshelf) named 'Sparse Shelf'"
+	},
+	"office.item.bookshelf__filled.label": {
+		"message": "Filled Stack",
+		"context": "Name of a office décor (Bookshelf)"
+	},
+	"office.item.bookshelf__filled.blurb": {
+		"message": "Binders and field manuals.",
+		"context": "One-line description of the office décor (Bookshelf) named 'Filled Stack'"
+	},
+	"office.item.bookshelf__glass.label": {
+		"message": "Glass Case Shelf",
+		"context": "Name of a office décor (Bookshelf)"
+	},
+	"office.item.bookshelf__glass.blurb": {
+		"message": "Display-friendly cabinet.",
+		"context": "One-line description of the office décor (Bookshelf) named 'Glass Case Shelf'"
+	},
+	"office.item.corner__sparse.label": {
+		"message": "Sparse Corner",
+		"context": "Name of a office décor (Corner décor)"
+	},
+	"office.item.corner__sparse.blurb": {
+		"message": "A lonely box and cable.",
+		"context": "One-line description of the office décor (Corner décor) named 'Sparse Corner'"
+	},
+	"office.item.corner__plant.label": {
+		"message": "Corner Plant",
+		"context": "Name of a office décor (Corner décor)"
+	},
+	"office.item.corner__plant.blurb": {
+		"message": "A hardy lab fern.",
+		"context": "One-line description of the office décor (Corner décor) named 'Corner Plant'"
+	},
+	"office.item.corner__crates.label": {
+		"message": "Archive Crates",
+		"context": "Name of a office décor (Corner décor)"
+	},
+	"office.item.corner__crates.blurb": {
+		"message": "Stacked specimen crates.",
+		"context": "One-line description of the office décor (Corner décor) named 'Archive Crates'"
+	},
+	"office.item.lighting__fluorescent.label": {
+		"message": "Overhead Fluorescents",
+		"context": "Name of a office décor (Lighting)"
+	},
+	"office.item.lighting__fluorescent.blurb": {
+		"message": "Cool institutional tubes.",
+		"context": "One-line description of the office décor (Lighting) named 'Overhead Fluorescents'"
+	},
+	"office.item.lighting__desk_lamp.label": {
+		"message": "Desk Lamp",
+		"context": "Name of a office décor (Lighting)"
+	},
+	"office.item.lighting__desk_lamp.blurb": {
+		"message": "Warm cone of desk light.",
+		"context": "One-line description of the office décor (Lighting) named 'Desk Lamp'"
+	},
+	"office.item.lighting__spot.label": {
+		"message": "Gallery Spots",
+		"context": "Name of a office décor (Lighting)"
+	},
+	"office.item.lighting__spot.blurb": {
+		"message": "Soft amber accent spots.",
+		"context": "One-line description of the office décor (Lighting) named 'Gallery Spots'"
+	},
+	"office.item.lighting__lonely_bulb.label": {
+		"message": "Lonely Lightbulb",
+		"context": "Name of a office décor (Lighting)"
+	},
+	"office.item.lighting__lonely_bulb.blurb": {
+		"message": "One bare bulb over the desk; the rest of the lab in shadow.",
+		"context": "One-line description of the office décor (Lighting) named 'Lonely Lightbulb'"
+	},
+	"office.item.frame__painted.label": {
+		"message": "Painted Frame",
+		"context": "Name of a office décor (Window frame)"
+	},
+	"office.item.frame__painted.blurb": {
+		"message": "Standard-issue window frame and sill.",
+		"context": "One-line description of the office décor (Window frame) named 'Painted Frame'"
+	},
+	"office.item.frame__broken_blinds.label": {
+		"message": "Broken Blinds",
+		"context": "Name of a office décor (Window frame)"
+	},
+	"office.item.frame__broken_blinds.blurb": {
+		"message": "Venetian blinds with a few slats missing.",
+		"context": "One-line description of the office décor (Window frame) named 'Broken Blinds'"
+	},
+	"office.item.window__courtyard.label": {
+		"message": "Gray Courtyard",
+		"context": "Name of a office décor (Window view)"
+	},
+	"office.item.window__courtyard.blurb": {
+		"message": "Muted concrete courtyard.",
+		"context": "One-line description of the office décor (Window view) named 'Gray Courtyard'"
+	},
+	"office.item.window__dusk.label": {
+		"message": "Dusk Skyline",
+		"context": "Name of a office décor (Window view)"
+	},
+	"office.item.window__dusk.blurb": {
+		"message": "Soft evening lab campus.",
+		"context": "One-line description of the office décor (Window view) named 'Dusk Skyline'"
+	},
+	"office.item.window__rain.label": {
+		"message": "Rain Pane",
+		"context": "Name of a office décor (Window view)"
+	},
+	"office.item.window__rain.blurb": {
+		"message": "Streaked glass, gray day.",
+		"context": "One-line description of the office décor (Window view) named 'Rain Pane'"
+	},
+	"office.item.trinket__lab_initiate.label": {
+		"message": "Lab Initiate Plaque",
+		"context": "Name of a trinket for the Trophy Room"
+	},
+	"office.item.trinket__lab_initiate.blurb": {
+		"message": "First draft credential.",
+		"context": "One-line description of the trinket for the Trophy Room named 'Lab Initiate Plaque'"
+	},
+	"office.item.trinket__screenwright.label": {
+		"message": "Screenwright Quill",
+		"context": "Name of a trinket for the Trophy Room"
+	},
+	"office.item.trinket__screenwright.blurb": {
+		"message": "A tiny saved-screen token.",
+		"context": "One-line description of the trinket for the Trophy Room named 'Screenwright Quill'"
+	},
+	"office.item.trinket__field_release.label": {
+		"message": "Field Release Pin",
+		"context": "Name of a trinket for the Trophy Room"
+	},
+	"office.item.trinket__field_release.blurb": {
+		"message": "Public release commemorative.",
+		"context": "One-line description of the trinket for the Trophy Room named 'Field Release Pin'"
+	},
+	"office.item.trinket__clipboard_clerk.label": {
+		"message": "Clipboard Clip",
+		"context": "Name of a trinket for the Trophy Room"
+	},
+	"office.item.trinket__clipboard_clerk.blurb": {
+		"message": "Desk clipboard miniature.",
+		"context": "One-line description of the trinket for the Trophy Room named 'Clipboard Clip'"
+	},
+	"office.item.trinket__scribbler.label": {
+		"message": "Scribbler Pad",
+		"context": "Name of a trinket for the Trophy Room"
+	},
+	"office.item.trinket__scribbler.blurb": {
+		"message": "Pocket note pad trophy.",
+		"context": "One-line description of the trinket for the Trophy Room named 'Scribbler Pad'"
+	},
+	"office.item.trinket__taskmaster.label": {
+		"message": "Taskmaster Check",
+		"context": "Name of a trinket for the Trophy Room"
+	},
+	"office.item.trinket__taskmaster.blurb": {
+		"message": "A finished checklist badge.",
+		"context": "One-line description of the trinket for the Trophy Room named 'Taskmaster Check'"
+	},
+	"office.item.trinket__results_analyst.label": {
+		"message": "Results Chart",
+		"context": "Name of a trinket for the Trophy Room"
+	},
+	"office.item.trinket__results_analyst.blurb": {
+		"message": "Tiny metrics wall chart.",
+		"context": "One-line description of the trinket for the Trophy Room named 'Results Chart'"
+	},
+	"office.item.trinket__terminal_specimen.label": {
+		"message": "Terminal Specimen",
+		"context": "Name of a trinket for the Trophy Room"
+	},
+	"office.item.trinket__terminal_specimen.blurb": {
+		"message": "First catalogued end screen.",
+		"context": "One-line description of the trinket for the Trophy Room named 'Terminal Specimen'"
+	},
+	"office.item.trinket__orientation_complete.label": {
+		"message": "Orientation Compass",
+		"context": "Name of a trinket for the Trophy Room"
+	},
+	"office.item.trinket__orientation_complete.blurb": {
+		"message": "Found your way around the lab.",
+		"context": "One-line description of the trinket for the Trophy Room named 'Orientation Compass'"
+	}
+}
