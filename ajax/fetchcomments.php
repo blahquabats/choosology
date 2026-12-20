@@ -15,6 +15,12 @@ $isAdmin = choosology_restricted_is_admin();
 $error = '0';
 $total = 0;
 
+/* Catalog text placed in the XML. In <comments> the client inserts the text as HTML, so it is escaped for HTML (th) and again for XML. */
+function choosology_comments_xml_html(string $key): string
+{
+	return htmlspecialchars(th($key), ENT_XML1 | ENT_QUOTES, 'UTF-8');
+}
+
   $board = isset($_GET['name']) ? mysqli_real_escape_string($db, $_GET['name']) : '';
   $screen = isset($_GET['screen']) ? mysqli_real_escape_string($db, $_GET['screen']) : '0';
   if(!$screen) $screen=0;
@@ -36,11 +42,11 @@ $total = 0;
    // first any inserting
    if(!empty($_POST['text']) && $user)
    {
-       if($_POST['text'] == "Enter your comment here...") 
+       if(trim((string) $_POST['text']) === '')
        {
            echo "<insertion>-1</insertion>
            ";
-           $error = "Nothing entered!";
+           $error = t('messages.comments.nothing');
        }
        else 
        {
@@ -61,13 +67,13 @@ $total = 0;
               {
               echo "<insertion>-1</insertion>
               ";
-              $error="Comment blocked: Too quick!";
+              $error = t('messages.comments.too_quick');
               }
           }
           else 
           {
              echo "<insertion>-1</insertion>";
-             $error="Something went awry saving your comment!";
+             $error = t('messages.comments.save_failed');
           }
        }
       //echo "<iq>$iq</iq>";
@@ -87,13 +93,13 @@ $total = 0;
            {
                echo "<deletion>-1</deletion>
           ";
-               $error="Post not found!";
+               $error = t('messages.comments.not_found');
            }
        }
        else
        {
            echo "<deletion>-1</deletion>";
-           $error="Something went awry deleting your comment!";
+           $error = t('messages.comments.delete_failed');
        }
 
    }
@@ -176,7 +182,6 @@ if ($bresult = @mysqli_fetch_array($bres))
             $first=0;
         }
         $nameEsc = htmlspecialchars((string)$bresult['name'], ENT_QUOTES, 'UTF-8');
-        $idEsc = htmlspecialchars((string)$bresult['id'], ENT_QUOTES, 'UTF-8');
         $dateEsc = htmlspecialchars((string)$bresult['timestamp'], ENT_QUOTES, 'UTF-8');
         $picId = isset($bresult['pic']) ? (int)$bresult['pic'] : 0;
         if ($picId > 0) {
@@ -185,7 +190,7 @@ if ($bresult = @mysqli_fetch_array($bres))
             $initial = $nameEsc !== '' ? strtoupper(substr($nameEsc, 0, 1)) : '?';
             $avatar = "&lt;span class='CAavatar CAavatar--fallback' aria-hidden='true'&gt;{$initial}&lt;/span&gt;";
         }
-        $extrainfo = "{$avatar}&lt;a class='CAusername' href='profile.php?user={$idEsc}'&gt;{$nameEsc}&lt;/a&gt; (&lt;div class='mstar'&gt;&lt;/div&gt; $stars)";
+        $extrainfo = "{$avatar}&lt;a class='CAusername' href='#/author/" . rawurlencode((string) $bresult['name']) . "'&gt;{$nameEsc}&lt;/a&gt; (&lt;div class='mstar'&gt;&lt;/div&gt; $stars)";
         if(substr($board, 0, 6) == "byuser") $extrainfo = "";
 	  $comments.="&lt;div class='CAbyline'&gt;
     &lt;span class='CAbyline-main'&gt;{$count}. {$extrainfo} &lt;span class='CAdate'&gt;{$dateEsc}&lt;/span&gt;";
@@ -194,7 +199,7 @@ if ($bresult = @mysqli_fetch_array($bres))
     if($user == $bresult['name'] || $isAdmin)
     {
         $comments .= "&lt;div class='CAbylineopts'&gt;";
-        if(substr($board, 0, 6) !== "byuser") $comments .= "&lt;a onclick=\"deleteCAComment('{$bresult['commentid']}', '{$bresult['whichboard']}')\"&gt;delete&lt;/a&gt;";
+        if(substr($board, 0, 6) !== "byuser") $comments .= "&lt;a onclick=\"deleteCAComment('{$bresult['commentid']}', '{$bresult['whichboard']}')\"&gt;" . choosology_comments_xml_html('messages.comments.delete') . "&lt;/a&gt;";
         $comments .= "&lt;/div&gt;";
     }
     $comments.="
@@ -213,12 +218,12 @@ if ($bresult = @mysqli_fetch_array($bres))
 	$total = mysqli_fetch_array($cres);
   $total=$total['total'];
 }
-else echo "<comments>No comments yet</comments>";
+else echo "<comments>" . choosology_comments_xml_html('messages.comments.none') . "</comments>";
   if(!$total) $total=0;     
   echo "<num>$total</num>";
   echo "<pagesize>$pagesize</pagesize>";
   if(!$error) $error="0";
-  echo "<error>$error</error>";
+  echo "<error>" . htmlspecialchars((string) $error, ENT_XML1, 'UTF-8') . "</error>";
   echo "</response>";
 
 ?>

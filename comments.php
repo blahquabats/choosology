@@ -8,15 +8,15 @@
       var $script = "";
       var $screenid = 0;
       var $style = "";
-      var $commentstext = "Comments";
+      var $commentstext = "";
       /*
       which = adv123, 
       
       */
       
-      function __construct($which, $public=true,$readonly=false, $screenid=0, $style="", $commentstext="Comments")
+      function __construct($which, $public=true,$readonly=false, $screenid=0, $style="", $commentstext="")
       {
-          $this->commentstext = $commentstext;
+          $this->commentstext = $commentstext !== '' ? $commentstext : t('messages.comments.heading');
           $this->which=$which;
           $this->ispublic=$public;
           $this->readonly=$readonly;
@@ -35,10 +35,10 @@
           <div class='CAentercommentloader' id='CAloader".$this->which."'>
           </div>
           <span id='CAmessage".$this->which."'></span>
-          <textarea id='CAtext".$this->which."' class='CAtextarea empty' onfocus=\"checkCATextArea(this, 'f')\" onblur=\"checkCATextArea(this, 'b')\" maxlength='500'>Enter your comment here...</textarea>
+          <textarea id='CAtext".$this->which."' class='CAtextarea' placeholder='" . ta('messages.comments.placeholder') . "' maxlength='500'></textarea>
           <div class='CAentercomment-actions'>
-          <span class='CAentercomment-hint'>(500 characters max)</span>
-          <button type='button' class='choosology-btn choosology-btn--primary' id='subcombutton' onclick=\"submitCAComment('".$this->which."', '".$this->screenid."')\"><span id='CAsubmit".$this->which."'>Submit</span></button>
+          <span class='CAentercomment-hint'>" . th('messages.comments.max') . "</span>
+          <button type='button' class='choosology-btn choosology-btn--primary' id='subcombutton' onclick=\"submitCAComment('".$this->which."', '".$this->screenid."')\"><span id='CAsubmit".$this->which."'>" . th('messages.comments.submit') . "</span></button>
           </div>
           </div>";                                    
           $this->html.=$html;
@@ -55,7 +55,7 @@
            <h4>
            <div class='CAcommentslastpage' id='CAcommentslastpage{$this->which}'></div>
            <div class='CAcommentsheaderholder'>
-           {$this->commentstext} <br>
+           " . htmlspecialchars((string) $this->commentstext, ENT_QUOTES, 'UTF-8') . " <br>
            <span id='CAcommentscountbegin{$this->which}'></span>
            <span id='CAcommentscountend{$this->which}'></span>
            <span id='CAcommentscountfull{$this->which}'></span>
@@ -63,7 +63,7 @@
            <div class='CAcommentsnextpage' id='CAcommentsnextpage{$this->which}'></div>
            </h4>
            <br><br>
-           <div class='CAcommentsholder' id='CAcommentsholder{$this->which}'>Loading comments...</div>
+           <div class='CAcommentsholder' id='CAcommentsholder{$this->which}'>" . th('messages.comments.loading') . "</div>
            </div>
            ";
            $this->html.=$html;

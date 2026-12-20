@@ -25,7 +25,7 @@ function choosology_messages_json($payload, int $flags): void
 }
 
 if (empty($_SESSION['user'])) {
-	choosology_messages_json(array('ok' => 0, 'error' => 'Not signed in.'), $jsonFlags);
+	choosology_messages_json(array('ok' => 0, 'error' => t('common.not_signed_in')), $jsonFlags);
 }
 
 $user = (string) $_SESSION['user'];
@@ -137,7 +137,7 @@ if ($action === 'list') {
 if ($action === 'get') {
 	$id = isset($data['id']) ? (int) $data['id'] : 0;
 	if ($id < 1) {
-		choosology_messages_json(array('ok' => 0, 'error' => 'Invalid id.'), $jsonFlags);
+		choosology_messages_json(array('ok' => 0, 'error' => t('messages.error.invalid_id')), $jsonFlags);
 	}
 	$res = mysqli_query(
 		$db,
@@ -147,7 +147,7 @@ if ($action === 'get') {
 		 LIMIT 1"
 	);
 	if (!$res || mysqli_num_rows($res) < 1) {
-		choosology_messages_json(array('ok' => 0, 'error' => 'Message not found.'), $jsonFlags);
+		choosology_messages_json(array('ok' => 0, 'error' => t('messages.error.not_found')), $jsonFlags);
 	}
 	$row = mysqli_fetch_assoc($res);
 	if ((string) $row['to_user'] === $user && (int) $row['seen'] === 0) {
@@ -188,11 +188,9 @@ if ($action === 'send') {
 	$body = isset($data['body']) ? trim((string) $data['body']) : '';
 	$replyTo = isset($data['reply_to']) ? (int) $data['reply_to'] : 0;
 	if ($to === '' || $body === '') {
-		choosology_messages_json(array('ok' => 0, 'error' => 'Recipient and body are required.'), $jsonFlags);
+		choosology_messages_json(array('ok' => 0, 'error' => t('messages.error.recipient_body')), $jsonFlags);
 	}
-	if ($title === '') {
-		$title = '(no subject)';
-	}
+	/* No subject is stored as '' and shown as "(no subject)" in the reader's language. */
 	// Strip tags from user-composed body for safety; allow simple newlines
 	$bodySafe = nl2br(htmlspecialchars($body, ENT_QUOTES, 'UTF-8'));
 	$titleSafe = htmlspecialchars($title, ENT_QUOTES, 'UTF-8');
@@ -206,17 +204,14 @@ if ($action === 'send') {
 			$orig = mysqli_fetch_assoc($chk);
 			$to = (string) $orig['from_user'];
 			$ot = (string) ($orig['title'] ?? '');
-			if ($title === '(no subject)' || $title === '') {
-				$titleSafe = (stripos($ot, 'Re:') === 0) ? $ot : ('Re: ' . $ot);
-				if (strlen($titleSafe) > 55) {
-					$titleSafe = substr($titleSafe, 0, 55);
-				}
+			if ($title === '') {
+				$titleSafe = $ot !== '' ? choosology_message_reply_subject($ot) : '';
 			}
 		}
 	}
 	$id = choosology_send_message($to, $user, $titleSafe, $bodySafe, 'normal');
 	if ($id < 1) {
-		choosology_messages_json(array('ok' => 0, 'error' => 'Could not send (unknown recipient?).'), $jsonFlags);
+		choosology_messages_json(array('ok' => 0, 'error' => t('messages.error.unknown_recipient')), $jsonFlags);
 	}
 	choosology_messages_json(array('ok' => 1, 'id' => $id, 'unread' => choosology_unread_message_count($user)), $jsonFlags);
 }
@@ -225,18 +220,18 @@ if ($action === 'report') {
 	$id = isset($data['id']) ? (int) $data['id'] : 0;
 	$note = isset($data['note']) ? trim((string) $data['note']) : '';
 	if ($id < 1) {
-		choosology_messages_json(array('ok' => 0, 'error' => 'Invalid id.'), $jsonFlags);
+		choosology_messages_json(array('ok' => 0, 'error' => t('messages.error.invalid_id')), $jsonFlags);
 	}
 	$chk = mysqli_query(
 		$db,
 		"SELECT id FROM messages WHERE id = $id AND to_user = '$userEsc' LIMIT 1"
 	);
 	if (!$chk || mysqli_num_rows($chk) < 1) {
-		choosology_messages_json(array('ok' => 0, 'error' => 'Message not found.'), $jsonFlags);
+		choosology_messages_json(array('ok' => 0, 'error' => t('messages.error.not_found')), $jsonFlags);
 	}
 	$n = choosology_report_message($id, $user, $note);
 	if ($n < 1) {
-		choosology_messages_json(array('ok' => 0, 'error' => 'No admin recipients available.'), $jsonFlags);
+		choosology_messages_json(array('ok' => 0, 'error' => t('messages.error.no_admins')), $jsonFlags);
 	}
 	choosology_messages_json(array('ok' => 1, 'reported_to' => $n), $jsonFlags);
 }
@@ -268,4 +263,4 @@ if ($action === 'award_scrip') {
 	), $jsonFlags);
 }
 
-choosology_messages_json(array('ok' => 0, 'error' => 'Unknown action.'), $jsonFlags);
+choosology_messages_json(array('ok' => 0, 'error' => t('messages.error.unknown_action')), $jsonFlags);

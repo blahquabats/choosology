@@ -146,12 +146,8 @@ function choosology_restricted_grant_degree(
 	}
 	$label = (string) $catalog[$degreeKey]['label'];
 	if (function_exists('choosology_send_message')) {
-		$body = 'You received the <strong>'
-			. htmlspecialchars($label, ENT_QUOTES, 'UTF-8')
-			. '</strong> Degree from lab admin '
-			. htmlspecialchars($admin, ENT_QUOTES, 'UTF-8')
-			. '.';
-		choosology_send_message($target, 'Choosology', 'Degree awarded', $body, 'system');
+		$body = th('messages.system.degree_body', array('degree' => $label, 'admin' => $admin));
+		choosology_send_message($target, 'Choosology', t('messages.system.degree_subject'), $body, 'system');
 	}
 
 	return array(

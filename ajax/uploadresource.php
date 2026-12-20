@@ -23,7 +23,7 @@ function choosology_resource_upload_json(array $payload): void
 require_once __DIR__ . '/../lib/resource-helpers.php';
 
 if (empty($_SESSION['user'])) {
-	choosology_resource_upload_json(array('ok' => 0, 'error' => 'Not signed in.'));
+	choosology_resource_upload_json(array('ok' => 0, 'error' => t('common.not_signed_in')));
 }
 
 if (!choosology_gd_available()) {
@@ -37,7 +37,7 @@ $user = (string) $_SESSION['user'];
 $dir = playerDir($user);
 $thumbDir = $dir . DIRECTORY_SEPARATOR . 'thumbs';
 if (!is_dir($thumbDir) && !mkdir($thumbDir, 0775, true)) {
-	choosology_resource_upload_json(array('ok' => 0, 'error' => 'Could not create thumbnail directory.'));
+	choosology_resource_upload_json(array('ok' => 0, 'error' => t('resources.error.no_thumb_dir')));
 }
 
 $files = array();
@@ -57,7 +57,7 @@ if (!empty($_FILES['images']) && is_array($_FILES['images']) && is_array($_FILES
 }
 
 if (count($files) === 0) {
-	choosology_resource_upload_json(array('ok' => 0, 'error' => 'No image uploaded.'));
+	choosology_resource_upload_json(array('ok' => 0, 'error' => t('resources.error.no_image')));
 }
 
 $names = isset($_POST['imagename']) && is_array($_POST['imagename']) ? $_POST['imagename'] : array($_POST['imagename'] ?? '');
@@ -67,18 +67,18 @@ $escUser = mysqli_real_escape_string($db, $user);
 
 foreach ($files as $idx => $file) {
 	if (!empty($file['error'])) {
-		choosology_resource_upload_json(array('ok' => 0, 'error' => 'Upload failed for one of the images.'));
+		choosology_resource_upload_json(array('ok' => 0, 'error' => t('resources.error.upload_failed')));
 	}
 	$size = (int) ($file['size'] ?? 0);
 	if ($size < 1) {
-		choosology_resource_upload_json(array('ok' => 0, 'error' => 'One uploaded file is empty.'));
+		choosology_resource_upload_json(array('ok' => 0, 'error' => t('resources.error.empty_file')));
 	}
 	if ($size > 1024 * 1024) {
-		choosology_resource_upload_json(array('ok' => 0, 'error' => 'Each image must be 1 MB or smaller.'));
+		choosology_resource_upload_json(array('ok' => 0, 'error' => t('resources.error.too_large')));
 	}
 	$tmp = (string) ($file['tmp_name'] ?? '');
 	if ($tmp === '' || !is_uploaded_file($tmp)) {
-		choosology_resource_upload_json(array('ok' => 0, 'error' => 'Upload was not accepted.'));
+		choosology_resource_upload_json(array('ok' => 0, 'error' => t('resources.error.not_accepted')));
 	}
 
 	$mime = '';
@@ -93,17 +93,17 @@ foreach ($files as $idx => $file) {
 	}
 	$ext = choosology_resource_ext_for_mime($mime);
 	if ($ext === '') {
-		choosology_resource_upload_json(array('ok' => 0, 'error' => 'Only JPG, PNG, GIF, and WebP images are supported.'));
+		choosology_resource_upload_json(array('ok' => 0, 'error' => t('resources.error.type')));
 	}
 	if (!@getimagesize($tmp)) {
-		choosology_resource_upload_json(array('ok' => 0, 'error' => 'Uploaded file is not a valid image.'));
+		choosology_resource_upload_json(array('ok' => 0, 'error' => t('resources.error.not_image')));
 	}
 
 	$filename = substr('pic_' . date('YmdHis') . '_' . bin2hex(random_bytes(5)) . '.' . $ext, 0, 75);
 	$dest = $dir . DIRECTORY_SEPARATOR . $filename;
 	$thumbDest = $thumbDir . DIRECTORY_SEPARATOR . $filename;
 	if (!move_uploaded_file($tmp, $dest)) {
-		choosology_resource_upload_json(array('ok' => 0, 'error' => 'Could not save uploaded image.'));
+		choosology_resource_upload_json(array('ok' => 0, 'error' => t('resources.error.save_file')));
 	}
 	if (!choosology_make_image_thumb($dest, $thumbDest, $mime)) {
 		@unlink($dest);
@@ -136,7 +136,7 @@ foreach ($files as $idx => $file) {
 	if (!mysqli_query($db, $q)) {
 		@unlink($dest);
 		@unlink($thumbDest);
-		choosology_resource_upload_json(array('ok' => 0, 'error' => 'Could not save image record.'));
+		choosology_resource_upload_json(array('ok' => 0, 'error' => t('resources.error.save_record')));
 	}
 	$ids[] = (int) mysqli_insert_id($db);
 }

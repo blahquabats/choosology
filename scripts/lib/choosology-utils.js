@@ -72,11 +72,13 @@
     return CLIC_THEMES.indexOf(theme) >= 0 ? theme : "amber";
   }
 
+  /* The tab label comes from the message catalog (scripts/i18n.js must be loaded first). */
   function formatUnreadBadge(unread) {
     var n = parseInt(unread, 10) || 0;
+    var i18n = window.i18n;
     return {
       count: n,
-      label: n > 0 ? "CLIC (" + n + ")" : "CLIC",
+      label: n > 0 ? i18n.t("common.tab.clic_count", { count: n }) : i18n.t("common.tab.clic"),
       badgeText: n > 99 ? "99+" : String(n),
       showBadge: n > 0
     };

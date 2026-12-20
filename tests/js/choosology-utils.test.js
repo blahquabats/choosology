@@ -1,5 +1,7 @@
 const utils = require("../../scripts/lib/choosology-utils.js");
 
+require("./helpers/i18n")(["common"]);
+
 describe("ChoosologyUtils", () => {
   test("count counts own enumerable values", () => {
     expect(utils.count({ a: 1, b: 2, c: undefined })).toBe(2);

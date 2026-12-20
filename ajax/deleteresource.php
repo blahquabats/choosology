@@ -21,25 +21,25 @@ function choosology_resource_delete_json(array $payload): void
 }
 
 if (empty($_SESSION['user'])) {
-	choosology_resource_delete_json(array('ok' => 0, 'error' => 'Not signed in.'));
+	choosology_resource_delete_json(array('ok' => 0, 'error' => t('common.not_signed_in')));
 }
 
 $raw = file_get_contents('php://input');
 $data = json_decode($raw, true);
 if (!is_array($data)) {
-	choosology_resource_delete_json(array('ok' => 0, 'error' => 'Invalid JSON.'));
+	choosology_resource_delete_json(array('ok' => 0, 'error' => t('common.invalid_json')));
 }
 
 $id = isset($data['id']) ? (int) $data['id'] : 0;
 if ($id < 1) {
-	choosology_resource_delete_json(array('ok' => 0, 'error' => 'Invalid picture id.'));
+	choosology_resource_delete_json(array('ok' => 0, 'error' => t('resources.error.invalid_id')));
 }
 
 $user = (string) $_SESSION['user'];
 $escUser = mysqli_real_escape_string($db, $user);
 $rows = runquery_assoc("SELECT * FROM pics WHERE id = '$id' AND user = '$escUser' LIMIT 1");
 if (!is_array($rows) || !isset($rows[0])) {
-	choosology_resource_delete_json(array('ok' => 0, 'error' => 'Picture not found or not yours.'));
+	choosology_resource_delete_json(array('ok' => 0, 'error' => t('resources.error.not_found_yours')));
 }
 $row = $rows[0];
 
@@ -47,7 +47,7 @@ $full = choosology_pic_filesystem_path($row, false);
 $thumb = choosology_pic_filesystem_path($row, true);
 
 if (!mysqli_query($db, "DELETE FROM pics WHERE id = '$id' AND user = '$escUser' LIMIT 1")) {
-	choosology_resource_delete_json(array('ok' => 0, 'error' => 'Could not delete picture.'));
+	choosology_resource_delete_json(array('ok' => 0, 'error' => t('resources.error.delete')));
 }
 
 foreach (array($full, $thumb) as $path) {

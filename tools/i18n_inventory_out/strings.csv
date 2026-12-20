@@ -66,15 +66,11 @@ admin,classic/shared,lib/adventure-review-helpers.php,493,php-string,,4,Could no
 admin,classic/shared,lib/adventure-review-helpers.php,506,php-string,,5,Could not mark experiment Restricted.
 admin,classic/shared,lib/adventure-review-helpers.php,513,php-string,,10,A brief note for the creator is required when rejecting.
 admin,classic/shared,lib/adventure-review-helpers.php,520,php-string,,4,Could not remove experiment.
-admin,classic/shared,lib/adventure-review-helpers.php,525,php-string,concat,3,Your experiment “
-admin,classic/shared,lib/adventure-review-helpers.php,525,php-string,concat,11,” was not accepted for public listing and has been removed.
-admin,classic/shared,lib/adventure-review-helpers.php,526,php-string,concat,2,Moderator note:
-admin,classic/shared,lib/adventure-review-helpers.php,530,php-string,,3,Experiment not accepted
-admin,classic/shared,lib/adventure-review-helpers.php,557,php-string,,3,Admin access required.
-admin,classic/shared,lib/adventure-review-helpers.php,560,php-string,,3,Invalid experiment id.
-admin,classic/shared,lib/adventure-review-helpers.php,569,php-string,,3,Experiment not found.
-admin,classic/shared,lib/adventure-review-helpers.php,572,php-string,,7,Feature an experiment from the review queue.
-admin,classic/shared,lib/adventure-review-helpers.php,592,php-string,,6,Could not update the feature flag.
+admin,classic/shared,lib/adventure-review-helpers.php,559,php-string,,3,Admin access required.
+admin,classic/shared,lib/adventure-review-helpers.php,562,php-string,,3,Invalid experiment id.
+admin,classic/shared,lib/adventure-review-helpers.php,571,php-string,,3,Experiment not found.
+admin,classic/shared,lib/adventure-review-helpers.php,574,php-string,,7,Feature an experiment from the review queue.
+admin,classic/shared,lib/adventure-review-helpers.php,594,php-string,,6,Could not update the feature flag.
 admin,classic/shared,lib/news-admin-helpers.php,47,php-string,,3,Unknown item type.
 admin,classic/shared,lib/news-admin-helpers.php,51,php-string,,3,Invalid item id.
 admin,classic/shared,lib/news-admin-helpers.php,57,php-string,,3,Headline is required.
@@ -149,13 +145,10 @@ admin,classic/shared,lib/restricted-helpers.php,115,php-string,,2,Unknown Degree
 admin,classic/shared,lib/restricted-helpers.php,120,php-string,,2,Unknown recipient.
 admin,classic/shared,lib/restricted-helpers.php,134,php-string,concat,4,already has this Degree.
 admin,classic/shared,lib/restricted-helpers.php,138,php-string,,6,The Degree could not be granted.
-admin,classic/shared,lib/restricted-helpers.php,149,php-html:html-text,interpolated,3,You received the
-admin,classic/shared,lib/restricted-helpers.php,151,php-string,concat,4,Degree from lab admin
-admin,classic/shared,lib/restricted-helpers.php,154,php-string,,1,Choosology
-admin,classic/shared,lib/restricted-helpers.php,154,php-string,,2,Degree awarded
-admin,classic/shared,lib/restricted-helpers.php,208,php-string,,5,Comments could not be approved.
-admin,classic/shared,lib/restricted-helpers.php,211,php-string,,3,Invalid comment action.
-admin,classic/shared,lib/restricted-helpers.php,218,php-string,,3,Comment not found.
+admin,classic/shared,lib/restricted-helpers.php,150,php-string,,1,Choosology
+admin,classic/shared,lib/restricted-helpers.php,204,php-string,,5,Comments could not be approved.
+admin,classic/shared,lib/restricted-helpers.php,207,php-string,,3,Invalid comment action.
+admin,classic/shared,lib/restricted-helpers.php,214,php-string,,3,Comment not found.
 admin,lite,lite/restricted.php,19,php-html:html-text,,2,Access denied
 admin,lite,lite/restricted.php,19,php-html:html-text,,5,Lab admin authorization is required.
 admin,lite,lite/restricted.php,28,php-string,,2,Unknown action.
@@ -500,12 +493,6 @@ common-misc,classic/shared,lib/site-config.php,153,php-string,,7,Staging site. A
 common-misc,lite,lite/_bootstrap.php,217,php-string,concat,2,> mm/dd/yyyy
 common-misc,lite,lite/_bootstrap.php,218,php-string,concat,2,> dd/mm/yyyy
 common-misc,classic/shared,scripts/choosology.js,61,js-string,concat,2,h:mma on
-common-misc,classic/shared,scripts/choosology.js,214,js-string,,4,Enter your comment here...
-common-misc,classic/shared,scripts/choosology.js,215,js-string,,2,CAtextarea empty
-common-misc,classic/shared,scripts/choosology.js,242,js-string,,8,Are you sure you want to delete this?
-common-misc,classic/shared,scripts/choosology.js,301,js-string,,2,Comment deleted!
-common-misc,classic/shared,scripts/choosology.js,314,js-string,,2,Comment posted!
-common-misc,classic/shared,scripts/choosology.js,351,js-string,concat,2,")"">Older ->"
 common-misc,classic/shared,scripts/i18n.js,184,js-string,concat,4,choosology i18n: missing message
 common-misc,classic/shared,scripts/lite-route.js,38,js-string,,2,(pointer: coarse)
 common-misc,classic/shared,scripts/lite-suggest.js,75,js-string,,2,(pointer: coarse)
@@ -714,91 +701,17 @@ legal,lite,lite/terms.php,5,php-string,,3,Terms and Conditions
 legal,lite,lite/terms.php,8,html-text,,3,Terms and Conditions
 legal,classic/shared,privacy.php,7,html-text,,2,Privacy Policy
 legal,classic/shared,terms.php,7,html-text,,3,Terms and Conditions
-messages-comments,classic/shared,ajax/fetchcomments.php,28,php-html:html-text,,2,Not authorized.
-messages-comments,classic/shared,ajax/fetchcomments.php,43,php-string,,2,Nothing entered!
-messages-comments,classic/shared,ajax/fetchcomments.php,64,php-string,,4,Comment blocked: Too quick!
-messages-comments,classic/shared,ajax/fetchcomments.php,70,php-string,,6,Something went awry saving your comment!
-messages-comments,classic/shared,ajax/fetchcomments.php,90,php-string,,3,Post not found!
-messages-comments,classic/shared,ajax/fetchcomments.php,96,php-string,,6,Something went awry deleting your comment!
-messages-comments,classic/shared,ajax/fetchcomments.php,204,php-string,,2,<br />
-messages-comments,classic/shared,ajax/fetchcomments.php,216,php-html:html-text,,3,No comments yet
-messages-comments,classic/shared,ajax/messages.php,28,php-string,,3,Not signed in.
-messages-comments,classic/shared,ajax/messages.php,140,php-string,,2,Invalid id.
-messages-comments,classic/shared,ajax/messages.php,150,php-string,,3,Message not found.
-messages-comments,classic/shared,ajax/messages.php,191,php-string,,5,Recipient and body are required.
-messages-comments,classic/shared,ajax/messages.php,194,php-string,,2,(no subject)
-messages-comments,classic/shared,ajax/messages.php,219,php-string,,5,Could not send (unknown recipient?).
-messages-comments,classic/shared,ajax/messages.php,228,php-string,,2,Invalid id.
-messages-comments,classic/shared,ajax/messages.php,235,php-string,,3,Message not found.
-messages-comments,classic/shared,ajax/messages.php,239,php-string,,4,No admin recipients available.
-messages-comments,classic/shared,ajax/messages.php,246,php-string,,3,Admin access required.
-messages-comments,classic/shared,ajax/messages.php,258,php-string,,2,Award failed.
-messages-comments,classic/shared,ajax/messages.php,271,php-string,,2,Unknown action.
-messages-comments,classic/shared,comments.php,11,php-string,,1,Comments
-messages-comments,classic/shared,comments.php,17,php-string,,1,Comments
-messages-comments,classic/shared,comments.php,38,php-html:html-text,concat,4,Enter your comment here...
-messages-comments,classic/shared,comments.php,40,php-html:html-text,concat,3,(500 characters max)
-messages-comments,classic/shared,comments.php,66,php-html:html-text,,2,Loading comments...
-messages-comments,classic/shared,messagesfunc.php,78,php-html:html-text,,2,Message sent!
-messages-comments,classic/shared,messagesfunc.php,81,php-html:html-text,,8,Couldn't figure out which user to send to!
-messages-comments,classic/shared,messagesfunc.php,217,php-string,concat,3,Report: message #
-messages-comments,classic/shared,messagesfunc.php,227,php-string,concat,3,reported a message.
-messages-comments,classic/shared,messagesfunc.php,229,php-html:html-text,interpolated,1,Note:
-messages-comments,classic/shared,messagesfunc.php,231,php-html:html-text,concat,2,→ To:
-messages-comments,classic/shared,messagesfunc.php,232,php-string,concat,1,Sent:
-messages-comments,classic/shared,messagesfunc.php,235,php-string,concat,3,""">Open in Messages"
-messages-comments,classic/shared,messagesfunc.php,270,php-html:html-text,interpolated,4,See the new comment
-messages-comments,classic/shared,messagesfunc.php,270,php-html:html-text,,3,in My Office
-messages-comments,classic/shared,messagesfunc.php,270,php-html:html-text,interpolated,4,or on your profile.
-messages-comments,classic/shared,messagesfunc.php,271,php-string,,1,Choosology
-messages-comments,classic/shared,messagesfunc.php,293,php-string,,1,Experiment
-messages-comments,classic/shared,messagesfunc.php,298,php-string,concat,4,left a comment on
-messages-comments,classic/shared,messagesfunc.php,300,php-string,concat,2,""">Open experiment"
-messages-comments,classic/shared,messagesfunc.php,302,php-string,concat,2,""">Open screen"
-messages-comments,classic/shared,messagesfunc.php,305,php-string,,1,Choosology
-messages-comments,classic/shared,messagesfunc.php,318,php-string,,2,'s profile
-messages-comments,classic/shared,messagesfunc.php,430,php-string,concat,3,) / SUM(
-messages-comments,classic/shared,messagesfunc.php,463,php-string,,1,Experiment
-messages-comments,classic/shared,messagesfunc.php,464,php-string,,1,Experiment
-messages-comments,classic/shared,messagesfunc.php,468,php-html:html-text,concat,3,Activity digest for
-messages-comments,classic/shared,messagesfunc.php,469,php-html:html-text,concat,2,New comments:
-messages-comments,classic/shared,messagesfunc.php,471,php-html:html-text,concat,2,Ending discoveries:
-messages-comments,classic/shared,messagesfunc.php,474,php-html:html-text,concat,3,Ratings on file:
-messages-comments,classic/shared,messagesfunc.php,480,php-html:html-text,concat,2,Open experiment
-messages-comments,classic/shared,messagesfunc.php,480,php-html:html-text,concat,1,Inbox
-messages-comments,classic/shared,messagesfunc.php,483,php-string,,1,Choosology
-messages-comments,classic/shared,mystuff/messages.php,6,php-html:html-text,,6,Please sign in to view messages.
-messages-comments,classic/shared,mystuff/messages.php,16,html-text,,4,Choosology Labs Internal Communications
-messages-comments,classic/shared,mystuff/messages.php,20,html-attr:title,,4,Preview CLIC visual themes
-messages-comments,classic/shared,mystuff/messages.php,21,html-text,,2,Skin preview
-messages-comments,classic/shared,mystuff/messages.php,22,html-text,,2,Amber ledger
-messages-comments,classic/shared,mystuff/messages.php,23,html-text,,2,Violet wire
-messages-comments,classic/shared,mystuff/messages.php,24,html-text,,2,Slate ticker
-messages-comments,classic/shared,mystuff/messages.php,27,html-text,,1,Search
-messages-comments,classic/shared,mystuff/messages.php,28,html-attr:placeholder,,4,"Title, body, or handle…"
-messages-comments,classic/shared,mystuff/messages.php,31,html-text,,1,Inbox
-messages-comments,classic/shared,mystuff/messages.php,32,html-text,,1,Sent
-messages-comments,classic/shared,mystuff/messages.php,34,html-text,,1,Compose
+messages-comments,classic/shared,ajax/fetchcomments.php,34,php-html:html-text,,2,Not authorized.
+messages-comments,classic/shared,ajax/fetchcomments.php,209,php-string,,2,<br />
+messages-comments,classic/shared,ajax/messages.php,241,php-string,,3,Admin access required.
+messages-comments,classic/shared,ajax/messages.php,253,php-string,,2,Award failed.
+messages-comments,classic/shared,messagesfunc.php,284,php-string,,1,Choosology
+messages-comments,classic/shared,messagesfunc.php,314,php-string,,1,Choosology
+messages-comments,classic/shared,messagesfunc.php,327,php-string,,2,'s profile
+messages-comments,classic/shared,messagesfunc.php,439,php-string,concat,3,) / SUM(
+messages-comments,classic/shared,messagesfunc.php,488,php-string,,1,Choosology
 messages-comments,classic/shared,mystuff/messages.php,36,html-attr:title,,4,Award DataScrip to researchers
 messages-comments,classic/shared,mystuff/messages.php,36,html-text,,2,Award DataScrip
-messages-comments,classic/shared,mystuff/messages.php,42,html-attr:aria-label,,2,Message list
-messages-comments,classic/shared,mystuff/messages.php,43,php-string,,3,All caught up
-messages-comments,classic/shared,mystuff/messages.php,46,html-text,,1,Newer
-messages-comments,classic/shared,mystuff/messages.php,54,html-text,,2,No selection
-messages-comments,classic/shared,mystuff/messages.php,64,html-text,,1,Reply
-messages-comments,classic/shared,mystuff/messages.php,65,html-text,,1,Report
-messages-comments,classic/shared,mystuff/messages.php,76,html-text,,3,CLIC · Outbound
-messages-comments,classic/shared,mystuff/messages.php,77,html-text,,1,Compose
-messages-comments,classic/shared,mystuff/messages.php,79,html-attr:aria-label,,1,Close
-messages-comments,classic/shared,mystuff/messages.php,85,html-text,,1,Subject
-messages-comments,classic/shared,mystuff/messages.php,91,html-text,,1,Cancel
-messages-comments,classic/shared,mystuff/messages.php,103,html-text,,3,CLIC · Escalation
-messages-comments,classic/shared,mystuff/messages.php,104,html-text,,2,Report message
-messages-comments,classic/shared,mystuff/messages.php,106,html-attr:aria-label,,1,Close
-messages-comments,classic/shared,mystuff/messages.php,110,html-text,,14,This sends the original message plus your note to Lab admins (usertype ≥ 1).
-messages-comments,classic/shared,mystuff/messages.php,111,html-text,,4,Why are you reporting?
-messages-comments,classic/shared,mystuff/messages.php,114,html-text,,2,Send report
-messages-comments,classic/shared,mystuff/messages.php,115,html-text,,1,Cancel
 messages-comments,classic/shared,mystuff/messages.php,127,html-text,,3,CLIC · Treasury
 messages-comments,classic/shared,mystuff/messages.php,128,html-text,,2,Award DataScrip
 messages-comments,classic/shared,mystuff/messages.php,130,html-attr:aria-label,,1,Close
@@ -809,46 +722,12 @@ messages-comments,classic/shared,mystuff/messages.php,138,html-text,,2,All users
 messages-comments,classic/shared,mystuff/messages.php,141,html-text,interpolated,2,Amount (
 messages-comments,classic/shared,mystuff/messages.php,143,html-text,,2,Memo (optional)
 messages-comments,classic/shared,mystuff/messages.php,147,html-text,,1,Cancel
-messages-comments,classic/shared,scripts/messages.js,81,js-string,concat,2,CLIC (
-messages-comments,classic/shared,scripts/messages.js,130,js-string,,1,Loading…
-messages-comments,classic/shared,scripts/messages.js,133,js-string,,3,Failed to load.
-messages-comments,classic/shared,scripts/messages.js,140,js-string,,2,No matches.
-messages-comments,classic/shared,scripts/messages.js,140,js-string,,4,No messages here yet.
-messages-comments,classic/shared,scripts/messages.js,152,js-string,,2,(no subject)
-messages-comments,classic/shared,scripts/messages.js,161,js-string,concat,1,Page
-messages-comments,classic/shared,scripts/messages.js,168,js-string,,2,Network error.
-messages-comments,classic/shared,scripts/messages.js,180,js-string,,2,(no subject)
-messages-comments,classic/shared,scripts/messages.js,191,js-string,,4,Could not open message.
-messages-comments,classic/shared,scripts/messages.js,211,js-string,,1,Reply
-messages-comments,classic/shared,scripts/messages.js,211,js-string,,1,Compose
-messages-comments,classic/shared,scripts/messages.js,300,js-string,,3,Enter a username.
-messages-comments,classic/shared,scripts/messages.js,304,js-string,,4,Enter a positive amount.
-messages-comments,classic/shared,scripts/messages.js,307,js-string,,5,Award DataScrip to ALL users?
-messages-comments,classic/shared,scripts/messages.js,310,js-string,,1,Awarding…
-messages-comments,classic/shared,scripts/messages.js,313,js-string,,2,Award failed.
-messages-comments,classic/shared,scripts/messages.js,324,js-string,,2,Network error.
-messages-comments,classic/shared,scripts/messages.js,354,js-string,,1,Sending…
-messages-comments,classic/shared,scripts/messages.js,357,js-string,,2,Send failed.
-messages-comments,classic/shared,scripts/messages.js,360,js-string,,1,Sent.
-messages-comments,classic/shared,scripts/messages.js,363,js-string,,2,Message sent.
-messages-comments,classic/shared,scripts/messages.js,370,js-string,,2,Network error.
-messages-comments,classic/shared,scripts/messages.js,379,js-string,,2,Report failed.
-messages-comments,classic/shared,scripts/messages.js,385,js-string,,4,Report sent to admins.
-messages-comments,classic/shared,scripts/messages.js,418,js-string,concat,2,New (
-messages-comments,classic/shared,scripts/messages.js,418,js-string,,1,New
-messages-comments,classic/shared,scripts/messages.js,435,js-html:html-text,,3,No new notifications.
-messages-comments,classic/shared,scripts/messages.js,445,js-html:html-attr:title,,5,Click to mark as read
-messages-comments,classic/shared,scripts/messages.js,449,js-string,,2,(no subject)
-messages-comments,classic/shared,scripts/messages.js,457,js-string,,3,Open / reply
-messages-comments,classic/shared,scripts/messages.js,457,js-string,,1,Open
-messages-comments,classic/shared,scripts/messages.js,465,js-string,,1,Report
-messages-comments,classic/shared,scripts/messages.js,478,js-string,,3,Could not load.
-messages-comments,classic/shared,scripts/messages.js,489,js-html:html-text,,2,Network error.
-messages-comments,classic/shared,scripts/messages.js,577,js-html:html-text,concat,1,New
-messages-comments,classic/shared,scripts/messages.js,579,js-html:html-text,concat,4,Mark all as read
-messages-comments,classic/shared,scripts/messages.js,580,js-html:html-attr:aria-label,concat,1,Close
-messages-comments,classic/shared,scripts/messages.js,585,js-html:html-text,concat,3,Open full inbox
-messages-comments,classic/shared,scripts/messages.js,636,js-html:html-text,,1,Loading…
+messages-comments,classic/shared,scripts/messages.js,326,js-string,,3,Enter a username.
+messages-comments,classic/shared,scripts/messages.js,330,js-string,,4,Enter a positive amount.
+messages-comments,classic/shared,scripts/messages.js,333,js-string,,5,Award DataScrip to ALL users?
+messages-comments,classic/shared,scripts/messages.js,336,js-string,,1,Awarding…
+messages-comments,classic/shared,scripts/messages.js,339,js-string,,2,Award failed.
+messages-comments,classic/shared,scripts/messages.js,350,js-string,,2,Network error.
 office-dashboard,classic/shared,lib/datascrip-helpers.php,386,php-string,,2,Office shop:
 office-dashboard,classic/shared,lib/datascrip-helpers.php,456,php-string,concat,4,Daily lab check-in (
 office-dashboard,classic/shared,lib/datascrip-helpers.php,486,php-string,concat,1,Degree:
@@ -943,62 +822,6 @@ reader,classic/shared,lib/rating-helpers.php,105,php-string,concat,4,' WHERE id 
 reader,classic/shared,lib/share-helpers.php,90,php-string,,1,Choosology
 reader,classic/shared,scripts/share-story.js,59,js-string,,2,(pointer: coarse)
 reader,classic/shared,view.php,196,php-string,concat,3,px; left: -
-resources-images,classic/shared,ajax/deleteresource.php,24,php-string,,3,Not signed in.
-resources-images,classic/shared,ajax/deleteresource.php,30,php-string,,2,Invalid JSON.
-resources-images,classic/shared,ajax/deleteresource.php,35,php-string,,3,Invalid picture id.
-resources-images,classic/shared,ajax/deleteresource.php,42,php-string,,6,Picture not found or not yours.
-resources-images,classic/shared,ajax/deleteresource.php,50,php-string,,4,Could not delete picture.
-resources-images,classic/shared,ajax/listaccountpics.php,20,php-string,,3,Not signed in.
-resources-images,classic/shared,ajax/listresources.php,17,php-string,,3,Not signed in.
-resources-images,classic/shared,ajax/listuserpics.php,25,php-string,,3,Not signed in.
-resources-images,classic/shared,ajax/listuserpics.php,33,php-string,,4,Missing or invalid advid.
-resources-images,classic/shared,ajax/listuserpics.php,41,php-string,,6,Experiment not found or not yours.
-resources-images,classic/shared,ajax/listuserpics.php,119,php-string,,17,Picture files for this library were not copied onto this machine. Showing images that exist on disk.
 resources-images,classic/shared,ajax/pic.php,17,php-string,,2,Bad id
-resources-images,classic/shared,ajax/saveresource.php,24,php-string,,3,Not signed in.
-resources-images,classic/shared,ajax/saveresource.php,30,php-string,,2,Invalid JSON.
-resources-images,classic/shared,ajax/saveresource.php,35,php-string,,3,Invalid picture id.
-resources-images,classic/shared,ajax/saveresource.php,41,php-string,,3,Name is required.
-resources-images,classic/shared,ajax/saveresource.php,57,php-string,,3,Picture not found.
-resources-images,classic/shared,ajax/saveresource.php,62,php-string,,5,Could not save picture info.
-resources-images,classic/shared,ajax/uploadresource.php,26,php-string,,3,Not signed in.
 resources-images,classic/shared,ajax/uploadresource.php,32,php-string,,20,"Image uploads require the PHP GD extension (install php-gd / php8.3-gd). Without it, thumbnails become full-size and break the UI."
-resources-images,classic/shared,ajax/uploadresource.php,40,php-string,,5,Could not create thumbnail directory.
-resources-images,classic/shared,ajax/uploadresource.php,60,php-string,,3,No image uploaded.
-resources-images,classic/shared,ajax/uploadresource.php,70,php-string,,7,Upload failed for one of the images.
-resources-images,classic/shared,ajax/uploadresource.php,74,php-string,,5,One uploaded file is empty.
-resources-images,classic/shared,ajax/uploadresource.php,77,php-string,,8,Each image must be 1 MB or smaller.
-resources-images,classic/shared,ajax/uploadresource.php,81,php-string,,4,Upload was not accepted.
-resources-images,classic/shared,ajax/uploadresource.php,96,php-string,,9,"Only JPG, PNG, GIF, and WebP images are supported."
-resources-images,classic/shared,ajax/uploadresource.php,99,php-string,,7,Uploaded file is not a valid image.
-resources-images,classic/shared,ajax/uploadresource.php,106,php-string,,5,Could not save uploaded image.
 resources-images,classic/shared,ajax/uploadresource.php,113,php-string,,12,Could not create image thumbnail. Ensure PHP GD supports this image type.
-resources-images,classic/shared,ajax/uploadresource.php,139,php-string,,5,Could not save image record.
-resources-images,classic/shared,mystuff/resources.php,6,php-html:html-text,,6,Please sign in to manage resources.
-resources-images,classic/shared,mystuff/resources.php,13,html-text,,2,Resource drawer
-resources-images,classic/shared,mystuff/resources.php,15,html-text,,16,"Upload image resources for experiments, then name and categorize them here. Maximum upload size: 1 MB."
-resources-images,classic/shared,mystuff/resources.php,19,html-text,,2,Add picture
-resources-images,classic/shared,mystuff/resources.php,23,html-text,,13,"or click to choose files. JPG, PNG, GIF, or WebP; 1 MB each."
-resources-images,classic/shared,mystuff/resources.php,27,html-text,,3,Save uploaded pictures
-resources-images,classic/shared,mystuff/resources.php,34,html-text,,2,Your pictures
-resources-images,classic/shared,mystuff/resources.php,38,html-text,,1,Recency
-resources-images,classic/shared,mystuff/resources.php,39,html-text,,1,Category
-resources-images,classic/shared,mystuff/resources.php,47,html-text,,2,Picture info
-resources-images,classic/shared,mystuff/resources.php,54,html-text,,1,Category
-resources-images,classic/shared,mystuff/resources.php,57,html-text,,1,Uploaded
-resources-images,classic/shared,mystuff/resources.php,61,html-text,,2,Save info
-resources-images,classic/shared,mystuff/resources.php,85,js-string,,8,You have unsaved resource changes. Leave without saving?
-resources-images,classic/shared,mystuff/resources.php,153,js-string,,4,No pictures uploaded yet.
-resources-images,classic/shared,mystuff/resources.php,223,js-string,,4,Could not load pictures.
-resources-images,classic/shared,mystuff/resources.php,255,js-string,,3,(over 1 MB)
-resources-images,classic/shared,mystuff/resources.php,263,js-string,,1,Category
-resources-images,classic/shared,mystuff/resources.php,274,js-string,,1,Remove
-resources-images,classic/shared,mystuff/resources.php,321,js-string,,5,Choose or drop images first.
-resources-images,classic/shared,mystuff/resources.php,326,js-string,,7,Remove files over 1 MB before saving.
-resources-images,classic/shared,mystuff/resources.php,337,js-string,concat,1,Uploading
-resources-images,classic/shared,mystuff/resources.php,347,js-string,,2,Upload failed.
-resources-images,classic/shared,mystuff/resources.php,350,js-string,concat,1,Uploaded
-resources-images,classic/shared,mystuff/resources.php,357,js-string,,2,Upload failed.
-resources-images,classic/shared,mystuff/resources.php,379,js-string,,2,Save failed.
-resources-images,classic/shared,mystuff/resources.php,387,js-string,,2,Save failed.
-resources-images,classic/shared,mystuff/resources.php,394,js-string,,2,this picture

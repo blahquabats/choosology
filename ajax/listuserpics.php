@@ -22,7 +22,7 @@ if (defined('JSON_INVALID_UTF8_SUBSTITUTE')) {
 }
 
 if (empty($_SESSION['user'])) {
-	echo json_encode(array('ok' => 0, 'error' => 'Not signed in.'), $jsonFlags);
+	echo json_encode(array('ok' => 0, 'error' => t('common.not_signed_in')), $jsonFlags);
 	exit;
 }
 
@@ -30,7 +30,7 @@ $user = (string) $_SESSION['user'];
 $advid = isset($_GET['advid']) ? trim((string) $_GET['advid']) : '';
 
 if ($advid === '' || !ctype_digit($advid)) {
-	echo json_encode(array('ok' => 0, 'error' => 'Missing or invalid advid.'), $jsonFlags);
+	echo json_encode(array('ok' => 0, 'error' => t('resources.error.advid')), $jsonFlags);
 	exit;
 }
 
@@ -38,7 +38,7 @@ $advidInt = (int) $advid;
 $escUser = mysqli_real_escape_string($db, $user);
 $own = runquery_assoc("SELECT id FROM advs WHERE id = '$advidInt' AND user = '$escUser' LIMIT 1");
 if (!is_array($own) || count($own) === 0) {
-	echo json_encode(array('ok' => 0, 'error' => 'Experiment not found or not yours.'), $jsonFlags);
+	echo json_encode(array('ok' => 0, 'error' => t('resources.error.adv_not_yours')), $jsonFlags);
 	exit;
 }
 
@@ -116,7 +116,7 @@ foreach ($pics as $pic) {
 
 $notice = '';
 if ($libraryRows > 0 && $libraryOnDisk === 0) {
-	$notice = 'Picture files for this library were not copied onto this machine. Showing images that exist on disk.';
+	$notice = t('resources.missing_files');
 }
 echo json_encode(array(
 	'ok' => 1,

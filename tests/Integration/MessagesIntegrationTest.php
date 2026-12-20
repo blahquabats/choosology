@@ -88,4 +88,35 @@ final class MessagesIntegrationTest extends TestCase
 		$this->assertSame(1, choosology_unread_message_count('adminuser'));
 		$this->assertGreaterThan(0, $otherUserMsg);
 	}
+
+	public function testCommentNoticeIsBuiltFromTheCatalog(): void
+	{
+		$db = ChoosologyTestDb::mysqli();
+		mysqli_query(
+			$db,
+			"INSERT INTO advs (user, created, title, status, edited, avail, pass, font, titlefont, bg, box, borderwidth, usesimplestyling, totalwordcount, titlestyle, textstyle, linkstyle)
+			 VALUES ('testuser', NOW(), 'Tom &amp; Jerry <i>Lab</i>', '0', NOW(), 'public', '', 'Arial', 'Arial', '#ffffff', '#ccddff', 2, 1, 0, '', '', '')"
+		);
+		$adv = (int) mysqli_insert_id($db);
+		$this->assertTrue(checkSendMessage('adminuser', 'adv' . $adv, 7));
+
+		$row = choosology_db_one($db, "SELECT title, body, from_user, message_type FROM messages WHERE to_user = 'testuser' ORDER BY id DESC LIMIT 1");
+		$this->assertSame(t('messages.system.adv_comment_subject', array('name' => 'adminuser')), $row['title']);
+		$this->assertSame('adminuser commented on your experiment', $row['title']);
+		$this->assertStringContainsString('<strong>adminuser</strong> left a comment on <em>Tom &amp; Jerry Lab</em>.', $row['body']);
+		$this->assertStringContainsString('>Open experiment</a>', $row['body']);
+		$this->assertStringContainsString('view.php?id=' . $adv . '&screen=7">Open screen</a>', $row['body']);
+		$this->assertSame('system', $row['message_type']);
+	}
+
+	public function testSubjectsAreCutWithoutBreakingCharacters(): void
+	{
+		$long = str_repeat('é', 40);
+		$cut = choosology_message_subject($long);
+		$this->assertLessThanOrEqual(55, strlen($cut));
+		$this->assertSame(1, preg_match('//u', $cut), 'still valid UTF-8');
+		$this->assertSame('Re: Hello', choosology_message_reply_subject('Hello'));
+		$this->assertSame('Re: Hello', choosology_message_reply_subject('Re: Hello'));
+		$this->assertSame('RE: Hello', choosology_message_reply_subject('RE: Hello'));
+	}
 }
