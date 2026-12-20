@@ -179,14 +179,15 @@ function choosology_author_stats_line(array $profile): string
 {
 	$n = (int) ($profile['published_count'] ?? 0);
 	$plays = (int) ($profile['play_starts'] ?? 0);
-	$line = $n . ' published experiment' . ($n === 1 ? '' : 's');
-	$line .= ' · ' . $plays . ' play' . ($plays === 1 ? '' : 's');
+	$line = t('browse.stats.line', array('published' => $n, 'plays' => $plays));
 	$count = (int) ($profile['rating_count'] ?? 0);
 	if ($count > 0 && isset($profile['rating_avg']) && $profile['rating_avg'] !== null) {
-		$line .= ' · average rating ' . number_format((float) $profile['rating_avg'], 1);
-		$line .= ' (' . choosology_rating_count_label($count) . ')';
+		$line .= t('browse.stats.rating', array(
+			'average' => number_format((float) $profile['rating_avg'], 1),
+			'count_label' => choosology_rating_count_label($count),
+		));
 	} else {
-		$line .= ' · no ratings yet';
+		$line .= t('browse.stats.no_ratings');
 	}
 	return $line;
 }
@@ -224,16 +225,16 @@ function choosology_author_badge_html(array $profile, string $picUrl, string $su
 	$name = (string) ($profile['name'] ?? '');
 	$safeName = htmlspecialchars($name, ENT_QUOTES, 'UTF-8');
 	$number = choosology_author_badge_number((int) ($profile['id'] ?? 0));
-	$role = !empty($profile['staff']) ? 'Lab staff' : 'Researcher';
+	$role = !empty($profile['staff']) ? th('browse.badge.staff') : th('browse.badge.researcher');
 	$count = (int) ($profile['rating_count'] ?? 0);
 	$avg = $profile['rating_avg'] ?? null;
 	$rating = ($count > 0 && $avg !== null) ? number_format((float) $avg, 1) : '—';
-	$ratingNote = ($count > 0 && $avg !== null) ? choosology_rating_count_label($count) : 'no ratings yet';
+	$ratingNote = ($count > 0 && $avg !== null) ? choosology_rating_count_label($count) : t('browse.badge.no_ratings');
 	$stats = array(
-		array('Experiments', (string) (int) ($profile['published_count'] ?? 0), ''),
-		array('Plays', (string) (int) ($profile['play_starts'] ?? 0), ''),
-		array('Rating', $rating, $ratingNote),
-		array('Degrees', (string) (int) ($profile['degrees'] ?? 0), ''),
+		array(th('browse.badge.experiments'), (string) (int) ($profile['published_count'] ?? 0), ''),
+		array(th('browse.badge.plays'), (string) (int) ($profile['play_starts'] ?? 0), ''),
+		array(th('browse.badge.rating'), $rating, $ratingNote),
+		array(th('browse.badge.degrees'), (string) (int) ($profile['degrees'] ?? 0), ''),
 	);
 
 	$bars = '';
@@ -247,7 +248,7 @@ function choosology_author_badge_html(array $profile, string $picUrl, string $su
 	}
 	$html .= '<div class="author-badge-card">';
 	$html .= '<span class="author-badge-slot" aria-hidden="true"></span>';
-	$html .= '<div class="author-badge-band"><span class="author-badge-org">Choosology Labs</span>'
+	$html .= '<div class="author-badge-band"><span class="author-badge-org">' . th('browse.badge.org') . '</span>'
 		. '<span class="author-badge-role">' . $role . '</span></div>';
 	$html .= '<div class="author-badge-photo">';
 	if ($picUrl !== '') {
@@ -255,12 +256,12 @@ function choosology_author_badge_html(array $profile, string $picUrl, string $su
 		$html .= '<img src="' . htmlspecialchars($picUrl, ENT_QUOTES, 'UTF-8') . '" alt=""'
 			. ' onerror="this.parentNode.className+=\' is-empty\';this.remove()">';
 	}
-	$html .= '<span class="author-badge-nophoto">No photo<br>on file</span>';
+	$html .= '<span class="author-badge-nophoto">' . th('browse.badge.no_photo') . '</span>';
 	$html .= '</div>';
 	$html .= '<h2 class="author-badge-name">' . $safeName . '</h2>';
-	$html .= '<p class="author-badge-meta"><span>ID ' . $number . '</span>';
+	$html .= '<p class="author-badge-meta"><span>' . th('browse.badge.id', array('number' => $number)) . '</span>';
 	if (($profile['joined'] ?? '') !== '') {
-		$html .= '<span>Since ' . htmlspecialchars((string) $profile['joined'], ENT_QUOTES, 'UTF-8') . '</span>';
+		$html .= '<span>' . th('browse.badge.since', array('date' => (string) $profile['joined'])) . '</span>';
 	}
 	$html .= '</p>';
 	$html .= '<dl class="author-badge-stats">';

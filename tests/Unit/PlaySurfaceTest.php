@@ -74,7 +74,7 @@ final class PlaySurfaceTest extends TestCase
 		foreach (array('author.php', 'lite/author.php') as $page) {
 			$src = (string) file_get_contents(dirname(__DIR__, 2) . '/' . $page);
 			$this->assertStringContainsString('choosology_author_badge_html($profile, $picUrl,', $src, $page);
-			$this->assertStringContainsString('Field notes', $src, $page);
+			$this->assertStringContainsString("th('browse.author.notes')", $src, $page);
 		}
 	}
 
@@ -82,7 +82,8 @@ final class PlaySurfaceTest extends TestCase
 	{
 		$root = dirname(__DIR__, 2);
 		$flag = (string) file_get_contents($root . '/buildadvflag.php');
-		$this->assertStringContainsString("<em class='expnotes-none'>None provided</em>", $flag);
+		$this->assertStringContainsString("<em class='expnotes-none'>\" . th('browse.card.notes_none') . \"</em>", $flag);
+		$this->assertSame('None provided', choosology_i18n_message('browse.card.notes_none', 'en'));
 		$aux = str_replace("\r\n", "\n", (string) file_get_contents($root . '/auxfuncs.php'));
 		$this->assertStringContainsString('$mine = $isAuthor ? 0 : (', $aux);
 	}

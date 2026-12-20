@@ -129,7 +129,7 @@ function choosology_echo_feed_item(array $item, string $extraClass = ''): void
 	$stamp = (string) ($item['whenposted'] ?? '');
 	$label = htmlspecialchars(choosology_feed_date_label($stamp), ENT_QUOTES, 'UTF-8');
 	$iso = choosology_feed_date_iso($stamp);
-	$badge = $type === 'news' ? 'News' : 'Update';
+	$badge = $type === 'news' ? th('browse.feed.news') : th('browse.feed.update');
 	$cls = 'lab-feed-item lab-feed-item--' . $type;
 	if ($extraClass !== '') {
 		$cls .= ' ' . $extraClass;
@@ -155,7 +155,7 @@ function choosology_echo_updates_feed(mysqli $db, int $page = 1): void
 {
 	$ready = choosology_updates_table_ready($db);
 	if (!$ready[0]) {
-		echo '<p class="news-empty">' . ($ready[1] ?? 'Updates unavailable.') . '</p>';
+		echo '<p class="news-empty">' . ($ready[1] ?? th('browse.news.updates_unavailable')) . '</p>';
 		return;
 	}
 
@@ -168,7 +168,7 @@ function choosology_echo_updates_feed(mysqli $db, int $page = 1): void
 
 	echo '<div class="updates-feed" data-page="' . $page . '" data-pages="' . $totalPages . '">';
 	if ($total === 0) {
-		echo '<p class="news-empty">No patch notes yet. Add rows to the <code>updates</code> table or run <code>sql/updates_setup.sql</code>.</p>';
+		echo '<p class="news-empty">' . th('browse.news.updates_none', array(), array('table' => '<code>updates</code>', 'file' => '<code>sql/updates_setup.sql</code>')) . '</p>';
 	} else {
 		echo '<div class="lab-feed-list lab-feed-list--updates">';
 		foreach ($rows as $row) {
@@ -182,17 +182,17 @@ function choosology_echo_updates_feed(mysqli $db, int $page = 1): void
 		}
 		echo '</div>';
 		if ($totalPages > 1) {
-			echo '<nav class="updates-pager" aria-label="Updates pages">';
+			echo '<nav class="updates-pager" aria-label="' . ta('browse.news.updates_pages') . '">';
 			if ($page > 1) {
-				echo '<button type="button" class="updates-pager-btn" data-updates-page="' . ($page - 1) . '">Prev</button>';
+				echo '<button type="button" class="updates-pager-btn" data-updates-page="' . ($page - 1) . '">' . th('browse.news.prev') . '</button>';
 			} else {
-				echo '<span class="updates-pager-btn updates-pager-btn--disabled">Prev</span>';
+				echo '<span class="updates-pager-btn updates-pager-btn--disabled">' . th('browse.news.prev') . '</span>';
 			}
-			echo '<span class="updates-pager-status">Page ' . $page . ' of ' . $totalPages . '</span>';
+			echo '<span class="updates-pager-status">' . th('browse.news.page', array('page' => $page, 'pages' => $totalPages)) . '</span>';
 			if ($page < $totalPages) {
-				echo '<button type="button" class="updates-pager-btn" data-updates-page="' . ($page + 1) . '">Next</button>';
+				echo '<button type="button" class="updates-pager-btn" data-updates-page="' . ($page + 1) . '">' . th('browse.news.next') . '</button>';
 			} else {
-				echo '<span class="updates-pager-btn updates-pager-btn--disabled">Next</span>';
+				echo '<span class="updates-pager-btn updates-pager-btn--disabled">' . th('browse.news.next') . '</span>';
 			}
 			echo '</nav>';
 		}

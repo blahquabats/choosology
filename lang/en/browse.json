@@ -1,0 +1,661 @@
+{
+  "_meta": {
+    "description": "Home, Browse, experiment cards, News, author profiles and story length/shape labels, Classic and Lite."
+  },
+  "browse.home.logo_alt": {
+    "message": "Choosology",
+    "context": "Alt text of the logo on the home page"
+  },
+  "browse.home.eyebrow": {
+    "message": "Interactive storytelling laboratory",
+    "context": "Classic home: small label above the welcome"
+  },
+  "browse.home.title": {
+    "message": "Welcome to Choosology Labs",
+    "context": "Classic home: main heading"
+  },
+  "browse.home.sections_label": {
+    "message": "Lab overview, featured experiments, and recent notes",
+    "context": "Accessible name of the home page sections (screen readers only)"
+  },
+  "browse.home.about_heading": {
+    "message": "About Choosology Labs",
+    "context": "Hidden heading of the intro card (screen readers only)"
+  },
+  "browse.home.intro": {
+    "message": "Here at Choosology Labs, we're at the forefront of interactive storytelling technology. Our {choosologists} discover new elements of fiction, efficient exposition, and novel uses for the written word.",
+    "context": "Classic home intro. choosologists = the word 'Choosologists' with a help bubble"
+  },
+  "browse.home.choosologists": {
+    "message": "Choosologists",
+    "context": "The site's word for its members; shown with a help bubble"
+  },
+  "browse.home.experiments_word": {
+    "message": "experiments",
+    "context": "The site's word for stories; shown with a help bubble inside sentences"
+  },
+  "browse.home.intro_visitor": {
+    "message": "{link_start}Sign in{link_end} above for your workstation, or browse {experiments} and lab notes below.",
+    "context": "Classic home, signed out. experiments = the word 'experiments' with a help bubble"
+  },
+  "browse.home.intro_member": {
+    "message": "Your workstation is in {link_start}My Office{link_end}, or browse experiments and lab notes below.",
+    "context": "Classic home, signed in"
+  },
+  "browse.home.browse": {
+    "message": "Browse experiments",
+    "context": "Home button"
+  },
+  "browse.home.news": {
+    "message": "Read lab notes",
+    "context": "Classic home button: site news"
+  },
+  "browse.home.about": {
+    "message": "About",
+    "context": "Home button"
+  },
+  "browse.home.try": {
+    "message": "Try it yourself",
+    "context": "Home button for visitors: build a draft without an account"
+  },
+  "browse.home.featured": {
+    "message": "Newly Featured",
+    "context": "Home: card of experiments an admin picked"
+  },
+  "browse.home.featured_prev": {
+    "message": "Previous featured experiment",
+    "context": "Slideshow button (screen readers only)"
+  },
+  "browse.home.featured_next": {
+    "message": "Next featured experiment",
+    "context": "Slideshow button (screen readers only)"
+  },
+  "browse.home.featured_none": {
+    "message": "No featured experiments yet.",
+    "context": "Home: nothing featured"
+  },
+  "browse.home.updates": {
+    "message": "Recent Updates",
+    "context": "Home: card of recent news and patch notes"
+  },
+  "browse.home.updates_none": {
+    "message": "No recent lab notes or patch notes yet.",
+    "context": "Home: no news"
+  },
+  "browse.home.all_notes": {
+    "message": "View all lab notes",
+    "context": "Home: link to News"
+  },
+  "browse.lite_home.title": {
+    "message": "Home",
+    "context": "Lite page title"
+  },
+  "browse.lite_home.welcome": {
+    "message": "Welcome",
+    "context": "Lite home: first panel heading"
+  },
+  "browse.lite_home.intro": {
+    "message": "Here at Choosology Labs, {choosologists} discover new elements of fiction through branching {experiments}.",
+    "context": "Lite home intro. Both values are words with help bubbles"
+  },
+  "browse.lite_home.news": {
+    "message": "Lab notes",
+    "context": "Lite home button: site news"
+  },
+  "browse.lite_home.sign_in": {
+    "message": "Sign in",
+    "context": "Lite home button for visitors"
+  },
+  "browse.lite_home.recent": {
+    "message": "Recent lab notes",
+    "context": "Lite home panel"
+  },
+  "browse.lite_home.recent_none": {
+    "message": "No recent notes yet.",
+    "context": "Lite home: no news"
+  },
+  "browse.lite_home.all_notes": {
+    "message": "All lab notes →",
+    "context": "Lite home link"
+  },
+  "browse.lite_home.featured": {
+    "message": "Newly featured",
+    "context": "Lite home panel"
+  },
+  "browse.lite_home.featured_none": {
+    "message": "No featured public experiments yet.",
+    "context": "Lite home: nothing featured"
+  },
+  "browse.feed.news": {
+    "message": "News",
+    "context": "Badge on a news post in the feed"
+  },
+  "browse.feed.update": {
+    "message": "Update",
+    "context": "Badge on a patch note in the feed"
+  },
+  "browse.by": {
+    "message": "by {author}",
+    "context": "After an experiment title"
+  },
+  "browse.browse.eyebrow": {
+    "message": "Lab directory",
+    "context": "Classic Browse: small label above the title"
+  },
+  "browse.browse.eyebrow_tag": {
+    "message": "public catalog",
+    "context": "Classic Browse: tag after the small label"
+  },
+  "browse.browse.title": {
+    "message": "Browse {experiments}",
+    "context": "Browse page heading. experiments = the word with a help bubble"
+  },
+  "browse.browse.participate": {
+    "message": "Participate",
+    "context": "Classic Browse section"
+  },
+  "browse.browse.intro": {
+    "message": "We are always looking for new subjects on whom to experiment. After you have completed your experience, please rate the experiment and perhaps even leave a comment for the Choosologist in charge.",
+    "context": "Classic Browse intro (tongue-in-cheek lab tone)"
+  },
+  "browse.browse.intro_2": {
+    "message": "You may browse the offerings below or search for a particular experiment.",
+    "context": "Classic Browse intro, second line"
+  },
+  "browse.browse.catalog": {
+    "message": "Catalog view",
+    "context": "Classic Browse section"
+  },
+  "browse.browse.preset": {
+    "message": "Preset",
+    "context": "Classic Browse: dropdown label"
+  },
+  "browse.browse.preset_gs": {
+    "message": "General Survey",
+    "context": "Browse preset: a bit of each list"
+  },
+  "browse.browse.preset_tr": {
+    "message": "Top Rated All-Time",
+    "context": "Browse preset"
+  },
+  "browse.browse.preset_rp": {
+    "message": "Recently Published",
+    "context": "Browse preset"
+  },
+  "browse.browse.preset_re": {
+    "message": "Recently Edited",
+    "context": "Browse preset"
+  },
+  "browse.browse.preset_fa": {
+    "message": "From The Archives (random unrated experiments)",
+    "context": "Browse preset"
+  },
+  "browse.browse.preset_as": {
+    "message": "Advanced Search…",
+    "context": "Browse preset: opens the search field"
+  },
+  "browse.browse.title_contains": {
+    "message": "Title contains",
+    "context": "Search field label"
+  },
+  "browse.browse.search": {
+    "message": "Search",
+    "context": "Search button"
+  },
+  "browse.browse.quick": {
+    "message": "Quick title lookup",
+    "context": "Classic Browse section"
+  },
+  "browse.browse.quick_hint": {
+    "message": "Type at least three letters",
+    "context": "Classic Browse: quick lookup label"
+  },
+  "browse.browse.quick_placeholder": {
+    "message": "Experiment title…",
+    "context": "Classic Browse: quick lookup placeholder"
+  },
+  "browse.browse.loading": {
+    "message": "Fetching experiments…",
+    "context": "Classic Browse: while loading"
+  },
+  "browse.browse.see_more": {
+    "message": "See more...",
+    "context": "Quick lookup: more than ten matches"
+  },
+  "browse.browse.no_matches": {
+    "message": "No adventures found!",
+    "context": "Quick lookup: nothing matched"
+  },
+  "browse.browse.col_top_rated": {
+    "message": "Top Rated",
+    "context": "Browse column heading"
+  },
+  "browse.browse.col_archives": {
+    "message": "From The Archives",
+    "context": "Browse column heading"
+  },
+  "browse.browse.col_recently_edited": {
+    "message": "Recently Edited",
+    "context": "Browse column heading"
+  },
+  "browse.browse.col_recently_published": {
+    "message": "Recently Published",
+    "context": "Browse column heading"
+  },
+  "browse.browse.col_advanced": {
+    "message": "Advanced Search",
+    "context": "Browse column heading"
+  },
+  "browse.browse.col_title_search": {
+    "message": "Search by title",
+    "context": "Browse column heading for a quick-lookup search"
+  },
+  "browse.browse.see_more_col": {
+    "message": "see more...",
+    "context": "Link under a Browse column (lower case is the look)"
+  },
+  "browse.browse.no_results": {
+    "message": "(No results)",
+    "context": "Browse column with nothing in it"
+  },
+  "browse.browse.range": {
+    "message": "({start}–{end} of {total} results)",
+    "context": "Browse column: which results are shown"
+  },
+  "browse.browse.range_short": {
+    "message": "({start}–{end} of {total})",
+    "context": "Browse toolbar: which results are shown"
+  },
+  "browse.browse.previous": {
+    "message": "← previous",
+    "context": "Browse pager"
+  },
+  "browse.browse.next": {
+    "message": "next →",
+    "context": "Browse pager"
+  },
+  "browse.browse.nav_label": {
+    "message": "Result navigation",
+    "context": "Accessible name of the Browse pager (screen readers only)"
+  },
+  "browse.card.published": {
+    "message": "Published {date}",
+    "context": "Experiment card date line"
+  },
+  "browse.card.created": {
+    "message": "Created {date}",
+    "context": "Experiment card date line (unpublished)"
+  },
+  "browse.card.private": {
+    "message": "(private)",
+    "context": "After the title of the member's own private experiment"
+  },
+  "browse.card.unpublished": {
+    "message": "(<b>unpublished</b>)",
+    "context": "After the title of the member's own unpublished experiment"
+  },
+  "browse.card.restricted": {
+    "message": "(restricted)",
+    "context": "After the title of a restricted experiment"
+  },
+  "browse.card.public": {
+    "message": "(public)",
+    "context": "After the title of a public experiment"
+  },
+  "browse.card.held": {
+    "message": "(held for review)",
+    "context": "After the title of an experiment waiting for admin review"
+  },
+  "browse.card.no_ratings": {
+    "message": "No Ratings",
+    "context": "Experiment card: not rated"
+  },
+  "browse.card.edit": {
+    "message": "Edit",
+    "context": "Button on the member's own experiment card"
+  },
+  "browse.card.tagged": {
+    "message": "Tagged",
+    "context": "Before an experiment's tags"
+  },
+  "browse.card.open": {
+    "message": "Open this experiment",
+    "context": "Accessible name of the card link (screen readers only)"
+  },
+  "browse.card.notes": {
+    "message": "Experiment notes",
+    "context": "Heading over an experiment's description"
+  },
+  "browse.card.notes_none": {
+    "message": "None provided",
+    "context": "No description"
+  },
+  "browse.card.untitled": {
+    "message": "Experiment #{id}",
+    "context": "Stand-in title for an experiment with no title"
+  },
+  "browse.lite_browse.title": {
+    "message": "Browse",
+    "context": "Lite page title"
+  },
+  "browse.lite_browse.show": {
+    "message": "Show",
+    "context": "Lite Browse: list picker label"
+  },
+  "browse.lite_browse.rp": {
+    "message": "Recently published",
+    "context": "Lite Browse list"
+  },
+  "browse.lite_browse.tr": {
+    "message": "Top rated",
+    "context": "Lite Browse list"
+  },
+  "browse.lite_browse.re": {
+    "message": "Recently edited",
+    "context": "Lite Browse list"
+  },
+  "browse.lite_browse.fa": {
+    "message": "From archives",
+    "context": "Lite Browse list"
+  },
+  "browse.lite_browse.results": {
+    "message": "Results",
+    "context": "Lite Browse panel"
+  },
+  "browse.lite_browse.summary": {
+    "message": "{total, plural, one {# public experiment} other {# public experiments}} · page {page} of {pages}",
+    "context": "Lite Browse results line"
+  },
+  "browse.lite_browse.none": {
+    "message": "No experiments matched.",
+    "context": "Lite Browse: nothing matched"
+  },
+  "browse.lite_browse.not_rated": {
+    "message": "not rated",
+    "context": "Lite Browse: no ratings yet"
+  },
+  "browse.lite_browse.rating": {
+    "message": "rating {rating} ({count_label})",
+    "context": "Lite Browse: average rating and a rounded count"
+  },
+  "browse.lite_browse.meta": {
+    "message": "by {author}{metrics} · {rating} · plays {plays}",
+    "context": "Lite Browse line under a title. metrics = ' · length · shape' or nothing"
+  },
+  "browse.lite_browse.pages_label": {
+    "message": "Results pages",
+    "context": "Accessible name of the pager (screen readers only)"
+  },
+  "browse.lite_browse.previous": {
+    "message": "← Previous",
+    "context": "Lite pager"
+  },
+  "browse.lite_browse.next": {
+    "message": "Next →",
+    "context": "Lite pager"
+  },
+  "browse.lite_browse.page": {
+    "message": "Page {page} / {pages}",
+    "context": "Lite pager"
+  },
+  "browse.news.eyebrow": {
+    "message": "Lab communications",
+    "context": "News page: small label above the title"
+  },
+  "browse.news.eyebrow_tag": {
+    "message": "announcements",
+    "context": "News page: tag after the small label"
+  },
+  "browse.news.title": {
+    "message": "News & notes",
+    "context": "News page title"
+  },
+  "browse.news.recent_items": {
+    "message": "Recent items",
+    "context": "News page: list of posts"
+  },
+  "browse.news.recent_updates": {
+    "message": "Recent updates",
+    "context": "News page: patch notes"
+  },
+  "browse.news.none": {
+    "message": "No items yet. Add rows to the {table} table or re-run {file}.",
+    "context": "News page with no posts (mostly seen while setting up the site)"
+  },
+  "browse.news.byline": {
+    "message": "By {name}",
+    "context": "News post author"
+  },
+  "browse.news.discussion": {
+    "message": "Discussion",
+    "context": "Heading over comments on a news post"
+  },
+  "browse.news.not_found": {
+    "message": "Not found",
+    "context": "News post that doesn't exist: heading"
+  },
+  "browse.news.not_found_text": {
+    "message": "That news item does not exist or was removed.",
+    "context": "News post that doesn't exist"
+  },
+  "browse.news.back": {
+    "message": "← Back to all notes",
+    "context": "Link back to the news list"
+  },
+  "browse.news.no_body": {
+    "message": "No body text for this item yet.",
+    "context": "News post without text"
+  },
+  "browse.news.updates_unavailable": {
+    "message": "Updates unavailable.",
+    "context": "Patch notes failed to load"
+  },
+  "browse.news.updates_none": {
+    "message": "No patch notes yet. Add rows to the {table} table or run {file}.",
+    "context": "No patch notes (mostly seen while setting up)"
+  },
+  "browse.news.updates_pages": {
+    "message": "Updates pages",
+    "context": "Accessible name of the patch-notes pager"
+  },
+  "browse.news.prev": {
+    "message": "Prev",
+    "context": "Patch-notes pager"
+  },
+  "browse.news.next": {
+    "message": "Next",
+    "context": "Patch-notes pager"
+  },
+  "browse.news.page": {
+    "message": "Page {page} of {pages}",
+    "context": "Patch-notes pager"
+  },
+  "browse.news.load_updates_failed": {
+    "message": "Could not load updates.",
+    "context": "Classic News: patch notes failed to load"
+  },
+  "browse.news.load_item_failed": {
+    "message": "Could not load this item.",
+    "context": "Classic News: a post failed to load"
+  },
+  "browse.lite_news.title": {
+    "message": "News",
+    "context": "Lite page title"
+  },
+  "browse.lite_news.legend": {
+    "message": "Lab notes",
+    "context": "Lite News panel"
+  },
+  "browse.lite_news.unavailable": {
+    "message": "News unavailable.",
+    "context": "Lite News: news failed to load"
+  },
+  "browse.lite_news.load_failed": {
+    "message": "Could not load news items.",
+    "context": "Lite News: list failed to load"
+  },
+  "browse.lite_news.none": {
+    "message": "No news items yet.",
+    "context": "Lite News: no posts"
+  },
+  "browse.lite_news.all": {
+    "message": "All items",
+    "context": "Lite News: list panel"
+  },
+  "browse.lite_news.archive_none": {
+    "message": "No items in the archive.",
+    "context": "Lite News: empty list"
+  },
+  "browse.lite_news.nav_label": {
+    "message": "News items",
+    "context": "Accessible name of the list (screen readers only)"
+  },
+  "browse.lite_news.item": {
+    "message": "Item #{id}",
+    "context": "Stand-in title for a post with no headline"
+  },
+  "browse.author.profile": {
+    "message": "Profile",
+    "context": "Author page heading when the name is unknown"
+  },
+  "browse.author.unknown": {
+    "message": "No public profile for that name.",
+    "context": "Author page for an unknown name"
+  },
+  "browse.author.notes": {
+    "message": "Field notes",
+    "context": "Author page section: the member's bio"
+  },
+  "browse.author.no_bio": {
+    "message": "This researcher has not written a bio.",
+    "context": "Author page: no bio"
+  },
+  "browse.author.published": {
+    "message": "Published experiments",
+    "context": "Author page section"
+  },
+  "browse.badge.org": {
+    "message": "Choosology Labs",
+    "context": "Top band of the ID badge"
+  },
+  "browse.badge.staff": {
+    "message": "Lab staff",
+    "context": "Badge role for admins"
+  },
+  "browse.badge.researcher": {
+    "message": "Researcher",
+    "context": "Badge role for members"
+  },
+  "browse.badge.no_photo": {
+    "message": "No photo<br>on file",
+    "context": "Empty photo frame on the badge"
+  },
+  "browse.badge.id": {
+    "message": "ID {number}",
+    "context": "Badge number"
+  },
+  "browse.badge.since": {
+    "message": "Since {date}",
+    "context": "Badge: join date"
+  },
+  "browse.badge.experiments": {
+    "message": "Experiments",
+    "context": "Badge stat box"
+  },
+  "browse.badge.plays": {
+    "message": "Plays",
+    "context": "Badge stat box"
+  },
+  "browse.badge.rating": {
+    "message": "Rating",
+    "context": "Badge stat box"
+  },
+  "browse.badge.degrees": {
+    "message": "Degrees",
+    "context": "Badge stat box"
+  },
+  "browse.badge.no_ratings": {
+    "message": "no ratings yet",
+    "context": "Badge rating box with no ratings"
+  },
+  "browse.stats.line": {
+    "message": "{published, plural, one {# published experiment} other {# published experiments}} · {plays, plural, one {# play} other {# plays}}",
+    "context": "Author summary line"
+  },
+  "browse.stats.rating": {
+    "message": " · average rating {average} ({count_label})",
+    "context": "Author summary line, continued. Starts with a space"
+  },
+  "browse.stats.no_ratings": {
+    "message": " · no ratings yet",
+    "context": "Author summary line, continued. Starts with a space"
+  },
+  "browse.metrics.under_3": {
+    "message": "< 3 min",
+    "context": "Story length label: one playthrough under 3 minutes"
+  },
+  "browse.metrics.3_to_10": {
+    "message": "3–10 min",
+    "context": "Story length label"
+  },
+  "browse.metrics.10_plus": {
+    "message": "10+ min",
+    "context": "Story length label"
+  },
+  "browse.metrics.linear": {
+    "message": "Linear",
+    "context": "Story shape label: one path"
+  },
+  "browse.metrics.branching": {
+    "message": "Branching",
+    "context": "Story shape label: a few paths"
+  },
+  "browse.metrics.wide": {
+    "message": "Wide",
+    "context": "Story shape label: many paths"
+  },
+  "browse.metrics.sprawling": {
+    "message": "Sprawling",
+    "context": "Story shape label: a great many paths"
+  },
+  "browse.metrics.looping": {
+    "message": "Looping",
+    "context": "Story shape label: no ending, paths loop"
+  },
+  "browse.metrics.label": {
+    "message": "{length} · {shape}",
+    "context": "Length and shape together, e.g. '< 3 min · Branching'"
+  },
+  "browse.metrics.hint_under_3": {
+    "message": "One playthrough takes under 3 minutes.",
+    "context": "Help bubble for the length label"
+  },
+  "browse.metrics.hint_3_to_10": {
+    "message": "One playthrough takes 3 to 10 minutes.",
+    "context": "Help bubble for the length label"
+  },
+  "browse.metrics.hint_10_plus": {
+    "message": "One playthrough takes 10 minutes or more.",
+    "context": "Help bubble for the length label"
+  },
+  "browse.metrics.hint_linear": {
+    "message": "Linear: one path from start to finish.",
+    "context": "Help bubble for the shape label"
+  },
+  "browse.metrics.hint_branching": {
+    "message": "Branching: a few paths; a couple of readings show most of it.",
+    "context": "Help bubble for the shape label"
+  },
+  "browse.metrics.hint_wide": {
+    "message": "Wide: many paths; it takes several readings to see everything.",
+    "context": "Help bubble for the shape label"
+  },
+  "browse.metrics.hint_sprawling": {
+    "message": "Sprawling: a great many paths and endings to explore.",
+    "context": "Help bubble for the shape label"
+  },
+  "browse.metrics.hint_looping": {
+    "message": "Looping: no ending; the paths circle back on themselves.",
+    "context": "Help bubble for the shape label"
+  }
+}

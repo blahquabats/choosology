@@ -603,14 +603,14 @@ from advs a, advscreens s
 where $discovery $where and s.id = a.`begin`";
     $res = runquery_assoc($query);
     $cres = runquery_assoc($countquery);
-    $titleid = strtolower(preg_replace("/\s/","", $title));
     $whichJs = htmlspecialchars(json_encode((string) $which), ENT_QUOTES, 'UTF-8');
     $limitinterval = (int) $limitinterval;
     $page = (int) $page;
     $out = "";
-    if($title) $out .= <<<EOD
-<div class='columntitle'>$title
-EOD;
+    $seeMore = th('browse.browse.see_more_col');
+    $previous = th('browse.browse.previous');
+    $next = th('browse.browse.next');
+    if ($title) $out .= "<div class='columntitle'>" . htmlspecialchars((string) $title, ENT_QUOTES, 'UTF-8');
     else $out .= "<div class='columntitle'>&nbsp;";
     $advstart = $limits[0]+1;
     $advcount = $limits[1]*3;
@@ -622,21 +622,19 @@ EOD;
     {
     	case "more":
     		    $out .= <<<EOD
-    <a href='#' class='seemore' id = '$titleid' onclick = 'triggerSearch($whichJs, $limitinterval, 1)'>see more...&nbsp;</a></div>
+    <a href='#' class='seemore' onclick = 'triggerSearch($whichJs, $limitinterval, 1)'>{$seeMore}&nbsp;</a></div>
 EOD;
         break;
         case "count":
         if($advstart > $advend) $advstart = $advend;
-        if($fullcount ==0) $out.=" (No results)</div>";
-    	else $out .= <<<EOD
-     ($advstart-$advend of $fullcount results)</div>
-EOD;
+        if ($fullcount == 0) $out .= ' ' . th('browse.browse.no_results') . '</div>';
+        else $out .= ' ' . th('browse.browse.range', array('start' => $advstart, 'end' => $advend, 'total' => $fullcount)) . '</div>';
         break;
         case "prev":
         $lastpage= $page-1;
         if($advstart == $limitinterval+1) $out.="</div>";
     	else $out .= <<<EOD
-     <a href='#' class='seemore' id = '$titleid' onclick = 'triggerSearch($whichJs, $limitinterval, 1, $lastpage)'>&larr; previous</a></div>
+     <a href='#' class='seemore' onclick = 'triggerSearch($whichJs, $limitinterval, 1, $lastpage)'>{$previous}</a></div>
 EOD;
         break;
         case "next":
@@ -644,7 +642,7 @@ EOD;
         $advend = $advstart+$limitinterval; // cause we're in the third column, all this stuff gets screwed up... this is a dumb way to solve this problem
         if($advend >= $fullcount) $out.="</div>";
     	else $out .= <<<EOD
-     <a href='#' class='seemore' id = '$titleid' onclick = 'triggerSearch($whichJs, $limitinterval, 1, $nextpage)'>next &rarr;</a> </div>
+     <a href='#' class='seemore' onclick = 'triggerSearch($whichJs, $limitinterval, 1, $nextpage)'>{$next}</a> </div>
 EOD;
         break;
     	
@@ -747,9 +745,9 @@ where $discovery $whereSql and s.id = a.`begin`";
     $limAttr = (int) $limitinterval;
 
     if ($fullcount === 0) {
-        $rangeHtml = '<span class="columntitle-range">(No results)</span>';
+        $rangeHtml = '<span class="columntitle-range">' . th('browse.browse.no_results') . '</span>';
     } else {
-        $rangeHtml = '<span class="columntitle-range">(' . (int) $advstart . "–" . (int) $advend . ' of ' . $fullcount . ")</span>";
+        $rangeHtml = '<span class="columntitle-range">' . th('browse.browse.range_short', array('start' => (int) $advstart, 'end' => (int) $advend, 'total' => $fullcount)) . '</span>';
     }
 
     $limits2 = $L2;
@@ -758,7 +756,7 @@ where $discovery $whereSql and s.id = a.`begin`";
     if ($advstart2 != $limitinterval + 1)
     {
         $prevPage = max(1, (int) $page - 1);
-        $prevLink = '<a href="#" class="seemore browse-nav-prev" data-which="' . $whichAttr . '" data-limit="' . $limAttr . '" data-page="' . $prevPage . '">&larr; previous</a>';
+        $prevLink = '<a href="#" class="seemore browse-nav-prev" data-which="' . $whichAttr . '" data-limit="' . $limAttr . '" data-page="' . $prevPage . '">' . th('browse.browse.previous') . '</a>';
     }
 
     $limits3 = $L3;
@@ -768,10 +766,10 @@ where $discovery $whereSql and s.id = a.`begin`";
     if ($advend3 < $fullcount)
     {
         $nextPage = (int) $page + 1;
-        $nextLink = '<a href="#" class="seemore browse-nav-next" data-which="' . $whichAttr . '" data-limit="' . $limAttr . '" data-page="' . $nextPage . '">next &rarr;</a>';
+        $nextLink = '<a href="#" class="seemore browse-nav-next" data-which="' . $whichAttr . '" data-limit="' . $limAttr . '" data-page="' . $nextPage . '">' . th('browse.browse.next') . '</a>';
     }
 
-    return "<div class=\"columntitle columntitle--unified\" role=\"toolbar\" aria-label=\"Result navigation\"><span class=\"columntitle-cluster\"><span class=\"columntitle-label\">"
+    return "<div class=\"columntitle columntitle--unified\" role=\"toolbar\" aria-label=\"" . ta('browse.browse.nav_label') . "\"><span class=\"columntitle-cluster\"><span class=\"columntitle-label\">"
         . $titleEsc . "</span>" . $rangeHtml . "</span><span class=\"columntitle-navcluster\">" . $prevLink . $nextLink . "</span></div>";
 }
 

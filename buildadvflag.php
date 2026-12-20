@@ -68,9 +68,9 @@ function buildAdvFlag($id, $user, $mini = 0, $applyBrowseAdvTone = false, string
     $pubTs = ($pubRaw !== null && $pubRaw !== '' && $pubRaw !== '0000-00-00 00:00:00') ? strtotime((string) $pubRaw) : false;
     $creTs = strtotime((string) ($r['created'] ?? ''));
     if ($avail === 'public' && $pubTs > 0) {
-        $dateline = 'Published ' . date('M d, Y', $pubTs);
+        $dateline = t('browse.card.published', array('date' => date('M d, Y', $pubTs)));
     } elseif ($creTs > 0) {
-        $dateline = 'Created ' . date('M d, Y', $creTs);
+        $dateline = t('browse.card.created', array('date' => date('M d, Y', $creTs)));
     } else {
         $dateline = '';
     }
@@ -86,13 +86,13 @@ function buildAdvFlag($id, $user, $mini = 0, $applyBrowseAdvTone = false, string
         $descHtml = $descText !== '' ? htmlspecialchars($descText, ENT_QUOTES, 'UTF-8') : '';
         if($avail !=='public')
         {
-            if ($avail == "private") $title .= " (private)";
-            if ($avail == "none") $title .= " (<b>unpublished</b>)";
-            if ($avail == "restricted") $title .= " (restricted)";
-            if ($avail == "public") $title .= " (public)";
+            if ($avail == "private") $title .= ' ' . th('browse.card.private');
+            if ($avail == "none") $title .= ' ' . th('browse.card.unpublished');
+            if ($avail == "restricted") $title .= ' ' . th('browse.card.restricted');
+            if ($avail == "public") $title .= ' ' . th('browse.card.public');
         }
         if (!empty($r['review_hold'])) {
-            $title .= " (held for review)";
+            $title .= ' ' . th('browse.card.held');
         }
             
         if($r['tags'])
@@ -130,7 +130,7 @@ function buildAdvFlag($id, $user, $mini = 0, $applyBrowseAdvTone = false, string
     else $pagestyle = "";
     if($mini)
     {
-        if($rating === 0) $rating = "No Ratings";
+        if($rating === 0) $rating = th('browse.card.no_ratings');
         if ($avail == "none" && $savedrating == "NA") $rating = ""; // if there's a rating, always show it; if not, only show the "not rated" for published exps
         $advStyleAttr = "";
         $advStyleClass = "";
@@ -166,7 +166,7 @@ function buildAdvFlag($id, $user, $mini = 0, $applyBrowseAdvTone = false, string
         $out .= "<div class='miniflag-title'>$title</div>";
         if($mine)
         {
-            $out .= "<div class='miniflag-actions'><div class='deleteadvbutton' data-advid='$id' id='delete-$id'>X</div>\n            <div class='editadvbutton' data-advid='$id' id='edit-$id'>Edit</div></div>\n";
+            $out .= "<div class='miniflag-actions'><div class='deleteadvbutton' data-advid='$id' id='delete-$id'>X</div>\n            <div class='editadvbutton' data-advid='$id' id='edit-$id'>" . th('browse.card.edit') . "</div></div>\n";
         }
         $out .= "</div>\n";
         $out .= "<hr class='miniflag-rule' />\n";
@@ -178,7 +178,7 @@ function buildAdvFlag($id, $user, $mini = 0, $applyBrowseAdvTone = false, string
             $out .= "<div class='miniflag-description'>$descHtml</div>\n";
         }
         if ($tags !== '') {
-            $out .= "<div class='miniflag-tagsrow'><span class='miniflag-tags-label'>Tagged</span>: $tags</div>\n";
+            $out .= "<div class='miniflag-tagsrow'><span class='miniflag-tags-label'>" . th('browse.card.tagged') . "</span>: $tags</div>\n";
         }
         $out .= "</div>\n</div>\n";
         return $out;
@@ -192,7 +192,7 @@ function buildAdvFlag($id, $user, $mini = 0, $applyBrowseAdvTone = false, string
         $hrefAttr = htmlspecialchars($openHref, ENT_QUOTES, 'UTF-8');
         $out = "
     <div class='slidefolder author-exp-card' style=\"background-color: $bg; $bgpic\">
-    <a class='author-exp-hit' href=\"$hrefAttr\" target=\"_blank\" rel=\"noopener noreferrer\" aria-label=\"Open this experiment\"></a>";
+    <a class='author-exp-hit' href=\"$hrefAttr\" target=\"_blank\" rel=\"noopener noreferrer\" aria-label=\"" . ta('browse.card.open') . "\"></a>";
         $titleHtml = "<span class='link'>$title</span>";
         $byHtml = "<span class='link'>" . htmlspecialchars((string) $r['advuser'], ENT_QUOTES, 'UTF-8') . "</span>";
         $cardClose = "</div>";
@@ -214,7 +214,7 @@ function buildAdvFlag($id, $user, $mini = 0, $applyBrowseAdvTone = false, string
     </div>
     <div class='slideinfo-meta'>
     <div class='slideinfo-byline-row'>
-    <small class='slideinfo-byline'>by $byHtml</small>";
+    <small class='slideinfo-byline'>" . th('browse.by', array(), array('author' => $byHtml)) . "</small>";
     if ($dateline !== '') {
         $out .= "<small class='slideinfo-date'>" . htmlspecialchars($dateline, ENT_QUOTES, 'UTF-8') . "</small>";
     }
@@ -232,8 +232,8 @@ function buildAdvFlag($id, $user, $mini = 0, $applyBrowseAdvTone = false, string
     </div>
     <div class='oneslide oneslide-teaser' style = '$pagestyle'>
     <div class='slidetitle' style='$textstyle'>
-    <div class='expnotes-header'><span class='expnotes'>Experiment notes</span></div>
-    <div class='expnotes-body'>" . (trim(strip_tags((string) $desc)) !== '' ? $desc : "<em class='expnotes-none'>None provided</em>") . "</div>
+    <div class='expnotes-header'><span class='expnotes'>" . th('browse.card.notes') . "</span></div>
+    <div class='expnotes-body'>" . (trim(strip_tags((string) $desc)) !== '' ? $desc : "<em class='expnotes-none'>" . th('browse.card.notes_none') . "</em>") . "</div>
     </div>
     </div>
 

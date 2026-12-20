@@ -186,13 +186,13 @@ function choosology_lite_constrain_html_images(string $html): string
 function choosology_lite_ascii_structure(mysqli $db, int $advid): string
 {
 	if ($advid < 1) {
-		return '(no experiment)';
+		return t('editor.lite_structure.ascii_no_experiment');
 	}
 	$esc = (int) $advid;
 	$advR = mysqli_query($db, "SELECT `begin`, title FROM advs WHERE id=$esc LIMIT 1");
 	$adv = $advR ? mysqli_fetch_assoc($advR) : null;
 	if (!$adv) {
-		return '(experiment not found)';
+		return t('editor.lite_structure.ascii_not_found');
 	}
 	$begin = (int) ($adv['begin'] ?? 0);
 	$sr = mysqli_query(
@@ -203,14 +203,14 @@ function choosology_lite_ascii_structure(mysqli $db, int $advid): string
 		 ORDER BY id ASC"
 	);
 	if (!$sr) {
-		return '(unable to load screens)';
+		return t('editor.lite_structure.ascii_load_failed');
 	}
 	$screens = array();
 	while ($row = mysqli_fetch_assoc($sr)) {
 		$screens[(int) $row['id']] = $row;
 	}
 	if (!$screens) {
-		return '(no screens)';
+		return t('editor.lite_structure.ascii_no_screens');
 	}
 
 	/* Shorten by characters, not bytes, so a cut never splits an accented letter. */

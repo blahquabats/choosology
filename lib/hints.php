@@ -9,6 +9,8 @@
  * Hints are for newcomers: signed-in members don't see them (the term shows plain).
  */
 
+require_once __DIR__ . '/i18n.php';
+
 /** Whether hints are shown on this request: only to visitors who aren't signed in. */
 function choosology_hints_enabled(): bool
 {
@@ -37,14 +39,19 @@ function choosology_hint_html(string $text, string $termHtml = '', string $align
 /** Hint text for the common lab terms, so Classic and Lite say the same thing. */
 function choosology_hint_text(string $key): string
 {
-	$texts = array(
-		'experiments' => 'Experiments are the stories here: each screen ends in choices, and your choices decide which screen and ending come next.',
-		'choosologists' => 'Everyone in the lab: the readers, and the writers who build the experiments.',
-		'lab_access' => 'A free account. It lets you write experiments, rate and comment, and keep track of the endings you have found.',
-		'datascrip' => 'DataScrip is the lab\'s play money. You earn it by signing in, reading and finding endings, and can spend it on décor for your office.',
-		'end_node' => 'This is an ending. Most experiments have several; the count shows how many you have found.',
-	);
-	return $texts[$key] ?? '';
+	switch ($key) {
+		case 'experiments':
+			return t('common.hint.experiments');
+		case 'choosologists':
+			return t('common.hint.choosologists');
+		case 'lab_access':
+			return t('common.hint.lab_access');
+		case 'datascrip':
+			return t('common.hint.datascrip');
+		case 'end_node':
+			return t('common.hint.end_node');
+	}
+	return '';
 }
 
 function choosology_hint(string $key, string $termHtml = '', string $align = 'left'): string

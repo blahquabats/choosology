@@ -26,7 +26,7 @@ function choosology_lite_bootstrap(): void
 	global $db;
 	if (!($db instanceof mysqli)) {
 		http_response_code(503);
-		die('Database unavailable.');
+		die(t('common.lite.db_unavailable'));
 	}
 	choosology_ui_mode_ensure_schema($db);
 	choosology_date_format_ensure_schema($db);
@@ -38,9 +38,10 @@ function choosology_lite_bootstrap(): void
  */
 function choosology_lite_header(array $opts = array()): void
 {
-	$title = (string) ($opts['title'] ?? 'Choosology 3.1');
+	$product = t('common.lite.product');
+	$title = (string) ($opts['title'] ?? $product);
 	$active = (string) ($opts['active'] ?? '');
-	$pageTitle = $title === 'Choosology 3.1' ? $title : ($title . ' — Choosology 3.1');
+	$pageTitle = $title === $product ? $title : t('common.lite.page_title', array('title' => $title));
 	$css = htmlspecialchars(choosology_site_url('lite/style.css?v=awards1'), ENT_QUOTES, 'UTF-8');
 	$home = htmlspecialchars(choosology_lite_url('index.php'), ENT_QUOTES, 'UTF-8');
 	$browse = htmlspecialchars(choosology_lite_url('browse.php'), ENT_QUOTES, 'UTF-8');
@@ -96,26 +97,26 @@ function choosology_lite_header(array $opts = array()): void
 	echo '<body>' . "\n";
 	echo '<div class="lite-wrap">' . "\n";
 	echo '<div class="lite-win">' . "\n";
-	echo '<div class="lite-titlebar"><span>Choosology 3.1 — Lab Terminal</span><span class="lite-titlebar-sys" aria-hidden="true">_ □ ×</span></div>' . "\n";
+	echo '<div class="lite-titlebar"><span>' . th('common.lite.titlebar') . '</span><span class="lite-titlebar-sys" aria-hidden="true">_ □ ×</span></div>' . "\n";
 	echo '<div class="lite-inner">' . "\n";
 	echo '<div class="lite-brand-row">' . "\n";
-	echo '<div><p class="lite-brand">CHOOSOLOGY 3.1</p>';
+	echo '<div><p class="lite-brand">' . th('common.lite.brand') . '</p>';
 	$termsUrl = htmlspecialchars(choosology_lite_url('terms.php'), ENT_QUOTES, 'UTF-8');
 	$privacyUrl = htmlspecialchars(choosology_lite_url('privacy.php'), ENT_QUOTES, 'UTF-8');
-	echo '<p class="lite-tag">Proprietary narrative application © 1986';
-	echo ' <span class="lite-legal"><a href="' . $termsUrl . '">Terms</a> · <a href="' . $privacyUrl . '">Privacy</a></span>';
+	echo '<p class="lite-tag">' . th('common.lite.tagline');
+	echo ' <span class="lite-legal"><a href="' . $termsUrl . '">' . th('common.footer.terms') . '</a> · <a href="' . $privacyUrl . '">' . th('common.footer.privacy') . '</a></span>';
 	echo '</p></div>' . "\n";
-	echo '<div class="lite-mode"><p class="lite-mode-note">You are on <strong>Choosology 3.1</strong> — the lean terminal UI.</p>'
-		. '<a class="lite-btn lite-mode-btn" href="' . $switchClassic . '" title="Full Classic Choosology interface">Switch to Classic View</a></div>' . "\n";
+	echo '<div class="lite-mode"><p class="lite-mode-note">' . th('common.lite.mode_note') . '</p>'
+		. '<a class="lite-btn lite-mode-btn" href="' . $switchClassic . '" title="' . ta('common.lite.switch_classic_title') . '">' . th('common.lite.switch_classic') . '</a></div>' . "\n";
 	echo '</div>' . "\n";
-	echo '<nav class="lite-menubar" aria-label="Choosology 3.1">' . "\n";
-	echo $nav('home', $home, 'Home') . "\n";
-	echo $nav('news', $news, 'News') . "\n";
-	echo $nav('browse', $browse, 'Browse') . "\n";
+	echo '<nav class="lite-menubar" aria-label="' . ta('common.lite.menu_label') . '">' . "\n";
+	echo $nav('home', $home, t('common.nav.home')) . "\n";
+	echo $nav('news', $news, t('common.nav.news')) . "\n";
+	echo $nav('browse', $browse, t('common.nav.browse')) . "\n";
 	if ($user !== '') {
-		echo $nav('ledger', $ledger, 'Ledger') . "\n";
+		echo $nav('ledger', $ledger, t('common.nav.ledger')) . "\n";
 		if (!empty($_SESSION['usertype']) && (int) $_SESSION['usertype'] >= 1) {
-			echo $nav('restricted', $restricted, 'Admin') . "\n";
+			echo $nav('restricted', $restricted, t('common.nav.admin')) . "\n";
 		}
 		echo $nav('login', $login, t('auth.nav.sign_out')) . "\n";
 	} else {
@@ -210,12 +211,12 @@ function choosology_lite_date_format_form(string $nextPath = 'ledger.php'): void
 	$mdy = ($current === CHOOSOLOGY_DATE_FMT_MDY) ? ' checked' : '';
 	$dmy = ($current === CHOOSOLOGY_DATE_FMT_DMY) ? ' checked' : '';
 	echo '<fieldset class="lite-panel lite-prefs">' . "\n";
-	echo '<legend>Date format</legend>' . "\n";
+	echo '<legend>' . th('common.prefs.date_format') . '</legend>' . "\n";
 	echo '<form method="post" action="' . $action . '" class="lite-date-form">' . "\n";
 	echo '<input type="hidden" name="next" value="' . $next . '">' . "\n";
 	echo '<label class="lite-radio"><input type="radio" name="date_format" value="mdy"' . $mdy . '> mm/dd/yyyy</label> ';
 	echo '<label class="lite-radio"><input type="radio" name="date_format" value="dmy"' . $dmy . '> dd/mm/yyyy</label> ';
-	echo '<button type="submit" class="lite-btn">Save</button>' . "\n";
+	echo '<button type="submit" class="lite-btn">' . th('common.prefs.save') . '</button>' . "\n";
 	echo '</form>' . "\n";
 	echo '</fieldset>' . "\n";
 }
@@ -250,13 +251,13 @@ function choosology_lite_guide_form(string $nextPath = 'index.php'): void
 	$next = htmlspecialchars($nextPath, ENT_QUOTES, 'UTF-8');
 	$checked = $on ? ' checked' : '';
 	echo '<fieldset class="lite-panel lite-prefs">' . "\n";
-	echo '<legend>Lab guide</legend>' . "\n";
-	echo '<p class="lite-muted">The graph editor tour opens in Classic. This switch applies there and here.</p>' . "\n";
+	echo '<legend>' . th('common.prefs.guide') . '</legend>' . "\n";
+	echo '<p class="lite-muted">' . th('common.prefs.guide_note') . '</p>' . "\n";
 	echo '<form method="post" action="' . $action . '" class="lite-date-form">' . "\n";
 	echo '<input type="hidden" name="next" value="' . $next . '">' . "\n";
 	echo '<input type="hidden" name="guide_enabled" value="0">' . "\n";
-	echo '<label class="lite-radio"><input type="checkbox" name="guide_enabled" value="1"' . $checked . '> Offer help the first time I open a tool</label> ';
-	echo '<button type="submit" class="lite-btn">Save</button>' . "\n";
+	echo '<label class="lite-radio"><input type="checkbox" name="guide_enabled" value="1"' . $checked . '> ' . th('common.prefs.guide_offer') . '</label> ';
+	echo '<button type="submit" class="lite-btn">' . th('common.prefs.save') . '</button>' . "\n";
 	echo '</form>' . "\n";
 	echo '</fieldset>' . "\n";
 }

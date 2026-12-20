@@ -82,14 +82,14 @@
     <script src="scripts/vendor/jquery-dateformat-1.0.3/jquery-dateFormat.min.js"></script>
     <script src="scripts/vendor/minicolors-2.1.12/jquery.minicolors.min.js"></script>
     <?php /* Messages for scripts (lang/<locale>/<namespace>.json); add namespaces as areas are converted. */ ?>
-    <?php echo choosology_i18n_script_html(array('common', 'auth', 'account', 'reader', 'editor', 'office')); ?>
+    <?php echo choosology_i18n_script_html(array('common', 'auth', 'account', 'reader', 'editor', 'office', 'browse')); ?>
     <script src="scripts/i18n.js?v=1"></script>
     <script src="scripts/lib/choosology-utils.js?v=clic4"></script>
     <script src="scripts/choosology.js?v=i18n2"></script>
     <script src="scripts/vendor/konva-10.3.0/konva.min.js"></script>
     <script src="scripts/vendor/sammy-0.7.5/sammy.min.js"></script>
     
-    <script src='scripts/index.js?v=i18n1'></script>
+    <script src='scripts/index.js?v=i18n2'></script>
     <script src='scripts/messages.js?v=clic4'></script>
     <script src='scripts/clipboard.js?v=i18n1'></script>
     <script src='scripts/office.js?v=i18n1'></script>
@@ -98,7 +98,7 @@
     <script src='scripts/restricted.js?v=jq3'></script>
     <script src='scripts/office-admin.js?v=3'></script>
     <script src='scripts/routes.js?v=signin1'></script>
-    <script src='scripts/lite-suggest.js?v=3'></script>
+    <script src='scripts/lite-suggest.js?v=i18n1'></script>
     <script src='scripts/share-story.js?v=i18n1'></script>
 
 
@@ -117,42 +117,42 @@
 
 <div class='navbutton red navdisabled' id='home_nav' data-guide-target="home" onclick="location.href='#/home'">
     <?php echo icon("world", "64px"); ?><br />
-    Home
+    <?php echo th('common.nav.home'); ?>
 </div>
 <div class='navbutton green navdisabled' id="news_nav" data-guide-target="news" onclick="location.href='#/news'">
     <?php echo icon("news", "64px"); ?><br />
-    News
+    <?php echo th('common.nav.news'); ?>
 </div>
 <div class='navbutton purple navdisabled' id="browse_nav" data-guide-target="browse" onclick="location.href='#/search'">
     <?php echo icon("beaker", "64px"); ?><br />
-    Browse
+    <?php echo th('common.nav.browse'); ?>
 </div>
 <?php if (!empty($_SESSION['user'])) { ?>
 <div class='navbutton orange navdisabled' id="mystuff_nav" data-guide-target="office" onclick="location.href='#/mystuff'" >
     <?php echo icon("person", "64px"); ?><br />
-    My&nbsp;Office
+    <?php echo str_replace(' ', '&nbsp;', th('common.nav.office_plain')); /* keeps the button label on one line */ ?>
 </div>
 <?php if (!empty($_SESSION['usertype']) && (int) $_SESSION['usertype'] >= 1) { ?>
 <div class='navbutton maroon navdisabled' id="admin_nav" onclick="location.href='#/admin'" >
     <?php echo icon("lock", "64px"); ?><br />
-    Admin
+    <?php echo th('common.nav.admin'); ?>
 </div>
 <?php } ?>
 <?php } ?>
 <?php
 $liteSwitchHref = htmlspecialchars(choosology_lite_url('switch.php?to=lite'), ENT_QUOTES, 'UTF-8');
-$liteSwitchTitle = 'Choosology 3.1 — Instrument Panel terminal UI. Lean multi-page layout with almost no JavaScript; better on slow links and small screens. Opens Lite and saves your preference.';
+$liteSwitchTitle = t('common.lite_btn.title');
 $liteBtnDismissed = choosology_lite_btn_dismissed();
 ?>
 <div class="classic-logo-cluster">
 	<div class="header" id="toplogo" style="cursor: pointer;" onclick="location.href='#/home'">
-		<img src="images/logo_horizontal_sm.png" alt="Choosology" />
+		<img src="images/logo_horizontal_sm.png" alt="<?php echo ta('common.nav.logo_alt'); ?>" />
 	</div>
 	<?php if (!$liteBtnDismissed) { ?>
 	<div class="header" id="litebox">
 		<span class="classic-lite-wrap">
-			<a class="classic-lite-btn" id="classic_lite_btn" href="<?php echo $liteSwitchHref; ?>" title="<?php echo htmlspecialchars($liteSwitchTitle, ENT_QUOTES, 'UTF-8'); ?>">Lite</a>
-			<button type="button" class="classic-lite-dismiss" id="classic_lite_dismiss" aria-label="Hide Lite button" title="Hide">&times;</button>
+			<a class="classic-lite-btn" id="classic_lite_btn" href="<?php echo $liteSwitchHref; ?>" title="<?php echo htmlspecialchars($liteSwitchTitle, ENT_QUOTES, 'UTF-8'); ?>"><?php echo th('common.lite_btn.label'); ?></a>
+			<button type="button" class="classic-lite-dismiss" id="classic_lite_dismiss" aria-label="<?php echo ta('common.lite_btn.hide'); ?>" title="<?php echo ta('common.lite_btn.hide_title'); ?>">&times;</button>
 		</span>
 	</div>
 	<?php } ?>
@@ -197,10 +197,10 @@ $liteBtnDismissed = choosology_lite_btn_dismissed();
 	        echo "<div class='msg-login-row msg-login-row--compact'>";
 	        echo "<span class='msg-login-as'>" . th('auth.strip.logged_in_as', array('name' => (string) $_SESSION['user'])) . "</span>";
 	        echo "<span class='msg-login-scrip'><strong class='msg-login-scrip-amt'>{$scripFmtHtml}</strong>" . choosology_hint('datascrip', '', 'right') . "</span>";
-	        echo "<button type='button' class='msg-login-notify msg-login-icon-btn ms-clipboard-btn' id='clipboard_office_btn' title='Open clipboard' aria-label='Open clipboard'>";
+	        echo "<button type='button' class='msg-login-notify msg-login-icon-btn ms-clipboard-btn' id='clipboard_office_btn' title='" . ta('common.header.clipboard') . "' aria-label='" . ta('common.header.clipboard') . "'>";
 	        echo "<img class='msg-login-icon' src='{$clipIcon}' alt='' width='16' height='14' decoding='async'>";
 	        echo "</button>";
-	        echo "<button type='button' class='msg-login-notify msg-login-icon-btn' id='msg_login_notify_btn' data-unread='{$unreadAttr}' title='CLIC — Choosology Labs Internal Communications' aria-label='CLIC messages'>";
+	        echo "<button type='button' class='msg-login-notify msg-login-icon-btn' id='msg_login_notify_btn' data-unread='{$unreadAttr}' title='" . ta('common.header.clic_title') . "' aria-label='" . ta('common.header.clic_label') . "'>";
 	        echo "<img class='msg-login-icon' src='{$mailIcon}' alt='' width='16' height='11' decoding='async'>";
 	        echo "<span class='msg-unread-badge' id='msg_unread_badge'" . ($unreadMsg > 0 ? '' : ' hidden') . " aria-hidden='" . ($unreadMsg > 0 ? 'false' : 'true') . "'>" . htmlspecialchars($unreadLabel, ENT_QUOTES, 'UTF-8') . "</span>";
 	        echo "</button>";
@@ -216,16 +216,16 @@ $liteBtnDismissed = choosology_lite_btn_dismissed();
 <div id="tabswindow" class="ms-room-hub-mode">
     <ul>
         
-        <li><a href="mystuff/experiments.php" id='mystuff-experiments' class='tabsa' data-loc='experiments'>Experiments</a></li>
-        <li><a href="mystuff/office.php" id='mystuff-office' class='tabsa' data-loc='office'>My Office</a></li>
-        <li class="clic-tab"><a href="mystuff/messages.php" id='mystuff-messages' class='tabsa' data-loc='messages'>CLIC<?php
+        <li><a href="mystuff/experiments.php" id='mystuff-experiments' class='tabsa' data-loc='experiments'><?php echo th('common.tab.experiments'); ?></a></li>
+        <li><a href="mystuff/office.php" id='mystuff-office' class='tabsa' data-loc='office'><?php echo th('common.nav.office_plain'); ?></a></li>
+        <li class="clic-tab"><a href="mystuff/messages.php" id='mystuff-messages' class='tabsa' data-loc='messages'><?php
             $tabUnread = (int) getNewMessages();
-            echo $tabUnread > 0 ? (' (' . $tabUnread . ')') : '';
+            echo $tabUnread > 0 ? th('common.tab.clic_count', array('count' => $tabUnread)) : th('common.tab.clic');
         ?></a></li>
-        <li><a href="mystuff/resources.php" id='mystuff-resources' class='tabsa' data-loc='resources'>Resources</a></li>
-        <li><a href="mystuff/ledger.php" id='mystuff-ledger' class='tabsa' data-loc='ledger'>Ledger</a></li>
-        <li><a href="mystuff/degrees.php" id='mystuff-degrees' class='tabsa' data-loc='degrees'>Degrees</a></li>
-        <li><a href="mystuff/account.php" id='mystuff-account' class='tabsa' data-loc='account'>My Information</a></li>
+        <li><a href="mystuff/resources.php" id='mystuff-resources' class='tabsa' data-loc='resources'><?php echo th('common.tab.resources'); ?></a></li>
+        <li><a href="mystuff/ledger.php" id='mystuff-ledger' class='tabsa' data-loc='ledger'><?php echo th('common.tab.ledger'); ?></a></li>
+        <li><a href="mystuff/degrees.php" id='mystuff-degrees' class='tabsa' data-loc='degrees'><?php echo th('common.tab.degrees'); ?></a></li>
+        <li><a href="mystuff/account.php" id='mystuff-account' class='tabsa' data-loc='account'><?php echo th('common.tab.account'); ?></a></li>
     </ul>
 </div>
 <?php } ?>
@@ -365,8 +365,8 @@ $liteBtnDismissed = choosology_lite_btn_dismissed();
 </div>
 
 <div class='footer' id='footer'>
-    Copyright &copy; 2015&ndash;<?php echo date('Y'); ?> The Grasssmith &amp; Grasssmithery Worldwide
-    <span class="footer-legal"><a href="#/terms">Terms</a> · <a href="#/privacy">Privacy</a></span>
+    <?php echo th('common.footer.copyright', array('year' => date('Y'))); ?>
+    <span class="footer-legal"><a href="#/terms"><?php echo th('common.footer.terms'); ?></a> · <a href="#/privacy"><?php echo th('common.footer.privacy'); ?></a></span>
 </div>
 
 </body>

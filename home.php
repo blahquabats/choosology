@@ -14,44 +14,47 @@ $res = choosology_newly_featured_adventures($db, 10);
 <div class="home-splash">
     <section class="home-hero" aria-labelledby="home-hero-title">
         <div class="home-hero-lockup">
-            <img class="home-hero-logo" src="images/logo_horizontal.png" alt="Choosology">
+            <img class="home-hero-logo" src="images/logo_horizontal.png" alt="<?php echo ta('browse.home.logo_alt'); ?>">
             <div class="home-hero-copy">
-                <p class="home-hero-eyebrow">Interactive storytelling laboratory</p>
-                <h1 id="home-hero-title" class="home-hero-title">Welcome to Choosology Labs</h1>
+                <p class="home-hero-eyebrow"><?php echo th('browse.home.eyebrow'); ?></p>
+                <h1 id="home-hero-title" class="home-hero-title"><?php echo th('browse.home.title'); ?></h1>
             </div>
         </div>
     </section>
 
-    <section class="home-main-grid" aria-label="Lab overview, featured experiments, and recent notes">
+    <section class="home-main-grid" aria-label="<?php echo ta('browse.home.sections_label'); ?>">
         <article class="home-copy-card home-copy-card--intro" aria-labelledby="home-copy-01-heading">
             <span class="home-copy-code" aria-hidden="true">01</span>
-            <h2 id="home-copy-01-heading" class="home-visually-hidden">About Choosology Labs</h2>
+            <h2 id="home-copy-01-heading" class="home-visually-hidden"><?php echo th('browse.home.about_heading'); ?></h2>
             <p>
-                Here at Choosology Labs, we're at the forefront of interactive storytelling technology.
-                Our <?php echo choosology_hint('choosologists', 'Choosologists'); ?> discover new elements of fiction, efficient exposition, and novel uses for the written word.
-                <?php if (empty($_SESSION['user'])) { ?>
-                <a href="#/signin">Sign in</a> above for your workstation, or browse <?php echo choosology_hint('experiments', 'experiments'); ?> and lab notes below.
-                <?php } else { ?>
-                Your workstation is in <a href="#/mystuff">My Office</a>, or browse experiments and lab notes below.
-                <?php } ?>
+                <?php echo th('browse.home.intro', array(), array('choosologists' => choosology_hint('choosologists', th('browse.home.choosologists')))); ?>
+                <?php if (empty($_SESSION['user'])) {
+                    echo th('browse.home.intro_visitor', array(), array(
+                        'link_start' => '<a href="#/signin">',
+                        'link_end' => '</a>',
+                        'experiments' => choosology_hint('experiments', th('browse.home.experiments_word')),
+                    ));
+                } else {
+                    echo th('browse.home.intro_member', array(), array('link_start' => '<a href="#/mystuff">', 'link_end' => '</a>'));
+                } ?>
             </p>
             <div class="home-copy-actions">
-                <a class="home-copy-action" href="#/browse">Browse experiments</a>
-                <a class="home-copy-action" href="#/news">Read lab notes</a>
-                <a class="home-copy-action" href="#/about">About</a>
+                <a class="home-copy-action" href="#/browse"><?php echo th('browse.home.browse'); ?></a>
+                <a class="home-copy-action" href="#/news"><?php echo th('browse.home.news'); ?></a>
+                <a class="home-copy-action" href="#/about"><?php echo th('browse.home.about'); ?></a>
                 <?php if (empty($_SESSION['user'])) { ?>
-                <a class="home-copy-action" href="#/try">Try it yourself</a>
+                <a class="home-copy-action" href="#/try"><?php echo th('browse.home.try'); ?></a>
                 <?php } ?>
             </div>
         </article>
 
         <article class="home-copy-card home-copy-card--featured">
             <span class="home-copy-code" aria-hidden="true">02</span>
-            <h2 class="home-copy-heading">Newly Featured</h2>
+            <h2 class="home-copy-heading"><?php echo th('browse.home.featured'); ?></h2>
             <div class="intabs home-featured-mount" id="featadvs">
                 <div class="featuredslides">
                     <?php if (is_array($res) && count($res) > 0) { ?>
-                    <button type="button" class="slidenav slidenav-left cycle-prev" aria-label="Previous featured experiment"></button>
+                    <button type="button" class="slidenav slidenav-left cycle-prev" aria-label="<?php echo ta('browse.home.featured_prev'); ?>"></button>
                     <div class="featuredslides-cycle">
                     <?php
                         foreach ($res as $r) {
@@ -59,9 +62,9 @@ $res = choosology_newly_featured_adventures($db, 10);
                         }
                     ?>
                     </div>
-                    <button type="button" class="slidenav slidenav-right cycle-next" aria-label="Next featured experiment"></button>
+                    <button type="button" class="slidenav slidenav-right cycle-next" aria-label="<?php echo ta('browse.home.featured_next'); ?>"></button>
                     <?php } elseif (is_array($res)) { ?>
-                    <p class="home-no-featured">No featured experiments yet.</p>
+                    <p class="home-no-featured"><?php echo th('browse.home.featured_none'); ?></p>
                     <?php } else {
                         echo $res;
                     } ?>
@@ -71,9 +74,9 @@ $res = choosology_newly_featured_adventures($db, 10);
 
         <article class="home-copy-card home-copy-card--feed">
             <span class="home-copy-code" aria-hidden="true">03</span>
-            <h2 class="home-copy-heading">Recent Updates</h2>
+            <h2 class="home-copy-heading"><?php echo th('browse.home.updates'); ?></h2>
             <?php if (count($recentFeed) === 0) { ?>
-                <p class="home-feed-empty">No recent lab notes or patch notes yet.</p>
+                <p class="home-feed-empty"><?php echo th('browse.home.updates_none'); ?></p>
             <?php } else { ?>
                 <div class="lab-feed-list lab-feed-list--home">
                     <?php
@@ -83,7 +86,7 @@ $res = choosology_newly_featured_adventures($db, 10);
                     ?>
                 </div>
                 <div class="home-copy-actions">
-                    <a class="home-copy-action" href="#/news">View all lab notes</a>
+                    <a class="home-copy-action" href="#/news"><?php echo th('browse.home.all_notes'); ?></a>
                 </div>
             <?php } ?>
         </article>
@@ -165,20 +168,6 @@ $res = choosology_newly_featured_adventures($db, 10);
         $(window).off("resize.featuredSlides").on("resize.featuredSlides", function () {
             clearTimeout(featuredResizeTimer);
             featuredResizeTimer = setTimeout(fitFeaturedSlides, 80);
-        });
-
-        $("#tinyshowhide").on("click", function() {
-            var feats = $("#featadvs");
-            if(feats.css("display") != "none")
-            {
-                feats.css("display", "none");
-                $("#tinyshowhide").html("&darr;show&darr;");
-            }
-            else
-            {
-                feats.css("display", "block");
-                $("#tinyshowhide").html("&uarr;hide&uarr;");
-            }
         });
     });
 </script>

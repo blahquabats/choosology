@@ -5,7 +5,12 @@ choosology_lite_bootstrap();
 global $db;
 
 $which = strtolower(trim((string) ($_GET['which'] ?? 'rp')));
-$allowed = array('rp' => 'Recently published', 'tr' => 'Top rated', 're' => 'Recently edited', 'fa' => 'From archives');
+$allowed = array(
+	'rp' => t('browse.lite_browse.rp'),
+	'tr' => t('browse.lite_browse.tr'),
+	're' => t('browse.lite_browse.re'),
+	'fa' => t('browse.lite_browse.fa'),
+);
 if (!isset($allowed[$which])) {
 	$which = 'rp';
 }
@@ -64,12 +69,12 @@ if (!is_array($rows)) {
 	$rows = array();
 }
 
-choosology_lite_header(array('title' => 'Browse', 'active' => 'browse'));
+choosology_lite_header(array('title' => t('browse.lite_browse.title'), 'active' => 'browse'));
 ?>
 <fieldset class="lite-panel">
-	<legend>Browse <?php echo choosology_hint('experiments', 'experiments'); ?></legend>
+	<legend><?php echo th('browse.browse.title', array(), array('experiments' => choosology_hint('experiments', th('browse.home.experiments_word')))); ?></legend>
 	<form class="lite-form" method="get" action="<?php echo htmlspecialchars(choosology_lite_url('browse.php'), ENT_QUOTES, 'UTF-8'); ?>">
-		<label for="lite_which">Show</label>
+		<label for="lite_which"><?php echo th('browse.lite_browse.show'); ?></label>
 		<select id="lite_which" name="which">
 			<?php foreach ($allowed as $key => $label) { ?>
 				<option value="<?php echo htmlspecialchars($key, ENT_QUOTES, 'UTF-8'); ?>"<?php echo $which === $key ? ' selected' : ''; ?>>
@@ -77,40 +82,39 @@ choosology_lite_header(array('title' => 'Browse', 'active' => 'browse'));
 				</option>
 			<?php } ?>
 		</select>
-		<label for="lite_q">Title contains</label>
+		<label for="lite_q"><?php echo th('browse.browse.title_contains'); ?></label>
 		<input type="search" id="lite_q" name="q" value="<?php echo htmlspecialchars($titleQ, ENT_QUOTES, 'UTF-8'); ?>" maxlength="100">
 		<p style="margin-top:0.65rem;">
-			<button type="submit" class="lite-btn">Search</button>
+			<button type="submit" class="lite-btn"><?php echo th('browse.browse.search'); ?></button>
 		</p>
 	</form>
 </fieldset>
 
 <fieldset class="lite-panel">
-	<legend>Results</legend>
-	<p class="lite-meta"><?php echo (int) $total; ?> public experiment(s) · page <?php echo (int) $page; ?> of <?php echo (int) $totalPages; ?></p>
+	<legend><?php echo th('browse.lite_browse.results'); ?></legend>
+	<p class="lite-meta"><?php echo th('browse.lite_browse.summary', array('total' => (int) $total, 'page' => (int) $page, 'pages' => (int) $totalPages)); ?></p>
 	<?php if (!$rows) { ?>
-		<p class="lite-muted">No experiments matched.</p>
+		<p class="lite-muted"><?php echo th('browse.lite_browse.none'); ?></p>
 	<?php } else { ?>
 		<ul class="lite-list">
 			<?php foreach ($rows as $row) {
 				$id = (int) ($row['aid'] ?? 0);
 				$title = trim(decode((string) ($row['title'] ?? ''), 1));
 				if ($title === '') {
-					$title = 'Experiment #' . $id;
+					$title = t('browse.card.untitled', array('id' => $id));
 				}
-				$by = htmlspecialchars((string) ($row['user'] ?? ''), ENT_QUOTES, 'UTF-8');
 				$ratingRaw = (string) ($row['rating'] ?? '');
 				$countLabel = choosology_rating_count_label((int) ($row['rating_count'] ?? 0));
 				$rating = ($ratingRaw === '' || $ratingRaw === 'NA' || $countLabel === '')
-					? 'not rated'
-					: 'rating ' . htmlspecialchars($ratingRaw, ENT_QUOTES, 'UTF-8') . ' (' . htmlspecialchars($countLabel, ENT_QUOTES, 'UTF-8') . ')';
+					? th('browse.lite_browse.not_rated')
+					: th('browse.lite_browse.rating', array('rating' => $ratingRaw, 'count_label' => $countLabel));
 				$plays = (int) ($row['play_starts'] ?? 0);
 				$readTime = choosology_story_metrics_html($row, 'lite');
 				$href = htmlspecialchars(choosology_lite_url('view.php?id=' . $id), ENT_QUOTES, 'UTF-8');
 				?>
 				<li>
 					<a href="<?php echo $href; ?>"><?php echo htmlspecialchars($title, ENT_QUOTES, 'UTF-8'); ?></a>
-					<div class="lite-muted">by <?php echo $by; ?><?php echo $readTime !== '' ? ' · ' . $readTime : ''; ?> · <?php echo $rating; ?> · plays <?php echo $plays; ?></div>
+					<div class="lite-muted"><?php echo th('browse.lite_browse.meta', array('author' => (string) ($row['user'] ?? ''), 'plays' => $plays), array('metrics' => $readTime !== '' ? ' · ' . $readTime : '', 'rating' => $rating)); ?></div>
 				</li>
 			<?php } ?>
 		</ul>
@@ -124,13 +128,13 @@ choosology_lite_header(array('title' => 'Browse', 'active' => 'browse'));
 				return choosology_lite_url('browse.php?' . http_build_query($baseParams));
 			};
 			?>
-			<nav class="lite-pager" aria-label="Results pages">
+			<nav class="lite-pager" aria-label="<?php echo ta('browse.lite_browse.pages_label'); ?>">
 				<?php if ($page > 1) { ?>
-					<a class="lite-btn" href="<?php echo htmlspecialchars($mk($page - 1), ENT_QUOTES, 'UTF-8'); ?>">← Previous</a>
+					<a class="lite-btn" href="<?php echo htmlspecialchars($mk($page - 1), ENT_QUOTES, 'UTF-8'); ?>"><?php echo th('browse.lite_browse.previous'); ?></a>
 				<?php } ?>
-				<span class="lite-muted">Page <?php echo (int) $page; ?> / <?php echo (int) $totalPages; ?></span>
+				<span class="lite-muted"><?php echo th('browse.lite_browse.page', array('page' => (int) $page, 'pages' => (int) $totalPages)); ?></span>
 				<?php if ($page < $totalPages) { ?>
-					<a class="lite-btn" href="<?php echo htmlspecialchars($mk($page + 1), ENT_QUOTES, 'UTF-8'); ?>">Next →</a>
+					<a class="lite-btn" href="<?php echo htmlspecialchars($mk($page + 1), ENT_QUOTES, 'UTF-8'); ?>"><?php echo th('browse.lite_browse.next'); ?></a>
 				<?php } ?>
 			</nav>
 		<?php } ?>

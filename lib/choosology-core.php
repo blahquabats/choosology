@@ -219,13 +219,13 @@ function choosology_sanitize_screen_html_images(string $html): string
 function makeStars($rating, $tiny = 0)
 {
 	if ($rating == 0) {
-		$ratetext = 'No rating yet';
+		$ratetext = ta('common.stars.none');
 	} else {
-		$ratetext = "$rating stars";
+		$ratetext = ta('common.stars.n', array('rating' => $rating));
 	}
 	$output = " <div class='tinystarsholder' title='$ratetext'>";
 	if ($rating == 0) {
-		return $output . '<span class="tinystarsholder-norating">not rated</span></div>';
+		return $output . '<span class="tinystarsholder-norating">' . th('common.stars.not_rated') . '</span></div>';
 	}
 	for ($x = 1.0; $x <= 5.0; $x = $x + 1.0) {
 		if ($rating >= $x) {

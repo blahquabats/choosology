@@ -5,6 +5,9 @@ function read(rel) {
   return fs.readFileSync(path.join(__dirname, "../..", rel), "utf8");
 }
 
+/* Menu wording lives in lang/en/common.json; the pages refer to it by key. */
+const COMMON = JSON.parse(read("lang/en/common.json"));
+
 describe("Admin hub wiring", () => {
   test("Classic shell exposes a top-level Admin nav sibling, not a My Office tab", () => {
     const index = read("index.php");
@@ -13,7 +16,8 @@ describe("Admin hub wiring", () => {
     const routes = read("scripts/routes.js");
     const shell = read("scripts/index.js");
     expect(index).toContain('id="admin_nav"');
-    expect(index).toContain("Admin");
+    expect(index).toContain("th('common.nav.admin')");
+    expect(COMMON["common.nav.admin"].message).toBe("Admin");
     expect(index).toContain('id="adminwindow"');
     expect(index).toContain("scripts/restricted.js");
     expect(index).toContain("$_SESSION['usertype']");
@@ -127,7 +131,7 @@ describe("Admin hub wiring", () => {
     const shell = read("lite/_bootstrap.php");
     const page = read("lite/restricted.php");
     expect(shell).toContain("restricted.php");
-    expect(shell).toContain("'Admin'");
+    expect(shell).toContain("t('common.nav.admin')");
     expect(page).toContain("choosology_restricted_is_admin");
     expect(page).toContain("Open mascot and interaction editor in Classic");
     expect(page).toContain("choosology_classic_url('admin')");

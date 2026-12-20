@@ -214,6 +214,41 @@ function choosology_story_metrics_labels(int $wordsTotal, int $wordsPlay, int $e
 	return array('length' => $length, 'shape' => $shape, 'minutes' => $minutes);
 }
 
+/**
+ * Display text for a length band. The band names in choosology_story_length_bands()
+ * are ids (kept in English for the report script); readers see the catalog text.
+ */
+function choosology_story_length_label(string $id): string
+{
+	switch ($id) {
+		case '< 3 min':
+			return t('browse.metrics.under_3');
+		case '3–10 min':
+			return t('browse.metrics.3_to_10');
+		case '10+ min':
+			return t('browse.metrics.10_plus');
+	}
+	return $id;
+}
+
+/** Display text for a shape id (Linear, Branching, Wide, Sprawling, Looping). */
+function choosology_story_shape_label(string $id): string
+{
+	switch ($id) {
+		case 'Linear':
+			return t('browse.metrics.linear');
+		case 'Branching':
+			return t('browse.metrics.branching');
+		case 'Wide':
+			return t('browse.metrics.wide');
+		case 'Sprawling':
+			return t('browse.metrics.sprawling');
+		case 'Looping':
+			return t('browse.metrics.looping');
+	}
+	return $id;
+}
+
 /** "< 3 min · Branching" for an advs row, or '' if it was never measured. */
 function choosology_story_metrics_text(array $adv): string
 {
@@ -225,7 +260,10 @@ function choosology_story_metrics_text(array $adv): string
 	if ($l['length'] === '') {
 		return '';
 	}
-	return $l['length'] . ' · ' . $l['shape'];
+	return t('browse.metrics.label', array(
+		'length' => choosology_story_length_label($l['length']),
+		'shape' => choosology_story_shape_label($l['shape']),
+	));
 }
 
 function choosology_story_metrics_ensure_schema(mysqli $db): void
@@ -353,11 +391,9 @@ function choosology_story_metrics_html(array $adv, string $surface): string
 	if ($l['length'] === '') {
 		return '';
 	}
-	$esc = function (string $s): string {
-		return htmlspecialchars($s, ENT_QUOTES, 'UTF-8');
-	};
-	return $esc($l['length']) . ' · <span class="story-shape">'
-		. choosology_story_shape_icon_svg($l['shape'], $surface) . $esc($l['shape']) . '</span>';
+	$shapeHtml = '<span class="story-shape">' . choosology_story_shape_icon_svg($l['shape'], $surface)
+		. htmlspecialchars(choosology_story_shape_label($l['shape']), ENT_QUOTES, 'UTF-8') . '</span>';
+	return th('browse.metrics.label', array('length' => choosology_story_length_label($l['length'])), array('shape' => $shapeHtml));
 }
 
 /**
@@ -374,16 +410,16 @@ function choosology_story_metrics_hint_text(array $adv): string
 		return '';
 	}
 	$lengths = array(
-		'< 3 min' => 'One playthrough takes under 3 minutes.',
-		'3–10 min' => 'One playthrough takes 3 to 10 minutes.',
-		'10+ min' => 'One playthrough takes 10 minutes or more.',
+		'< 3 min' => t('browse.metrics.hint_under_3'),
+		'3–10 min' => t('browse.metrics.hint_3_to_10'),
+		'10+ min' => t('browse.metrics.hint_10_plus'),
 	);
 	$shapes = array(
-		'Linear' => 'Linear: one path from start to finish.',
-		'Branching' => 'Branching: a few paths; a couple of readings show most of it.',
-		'Wide' => 'Wide: many paths; it takes several readings to see everything.',
-		'Sprawling' => 'Sprawling: a great many paths and endings to explore.',
-		'Looping' => 'Looping: no ending; the paths circle back on themselves.',
+		'Linear' => t('browse.metrics.hint_linear'),
+		'Branching' => t('browse.metrics.hint_branching'),
+		'Wide' => t('browse.metrics.hint_wide'),
+		'Sprawling' => t('browse.metrics.hint_sprawling'),
+		'Looping' => t('browse.metrics.hint_looping'),
 	);
 	return trim(($lengths[$l['length']] ?? '') . ' ' . ($shapes[$l['shape']] ?? ''));
 }
