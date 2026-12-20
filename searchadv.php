@@ -75,7 +75,7 @@ if (isset($_POST['which']))
             break;
         case "fa":
             $title = t('browse.browse.col_archives');
-            $where = "a.rating != 'NA' and a.rating != ''";
+            $where = choosology_archives_sql('a');
             $orderby = "rand()";
             break;
         case "re":
@@ -121,7 +121,7 @@ if (isset($_POST['which']))
     {
         $out = buildColumn("rp", t('browse.browse.col_recently_published'), "", "COALESCE(a.published, a.created) desc", $limit, "more")."!@!@!";
         $out .= buildColumn("tr", t('browse.browse.col_top_rated'), $topRated, "CAST(a.rating AS DECIMAL(4,2)) desc, a.id desc", $limit, "more")."!@!@!";
-        $out .= buildColumn("fa", t('browse.browse.col_archives'), "a.rating = 'NA'", "rand()", $limit, "more");
+        $out .= buildColumn("fa", t('browse.browse.col_archives'), choosology_archives_sql('a'), "rand()", $limit, "more");
         echo $out;
         exit;
     }

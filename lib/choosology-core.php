@@ -316,6 +316,16 @@ function choosology_top_rated_min_sql(string $alias = 'a'): string
 	return '(SELECT COUNT(*) FROM ratings rc WHERE rc.adv = ' . $alias . ".id AND rc.who <> '' AND rc.who <> " . $alias . '.user) >= ' . CHOOSOLOGY_TOP_RATED_MIN_RATINGS;
 }
 
+/**
+ * SQL condition for "From the Archives": stories no reader has rated yet (the author's own
+ * rating doesn't count). Counts the ratings rows rather than trusting the stored advs.rating,
+ * which older rows may have set from a self-rating or left as ''.
+ */
+function choosology_archives_sql(string $alias = 'a'): string
+{
+	return choosology_rating_count_sql($alias) . ' = 0';
+}
+
 /** SQL expression: number of readers' ratings for the story (table alias $alias), signed-in and anonymous; the author's own don't count. */
 function choosology_rating_count_sql(string $alias = 'a'): string
 {

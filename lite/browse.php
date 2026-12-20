@@ -35,7 +35,7 @@ switch ($which) {
 		$order = 'a.edited DESC, a.id DESC';
 		break;
 	case 'fa':
-		$where .= " AND (a.rating = 'NA' OR a.rating = '' OR a.rating IS NULL)";
+		$where .= ' AND ' . choosology_archives_sql('a');
 		$order = 'COALESCE(a.published, a.created) DESC';
 		break;
 	case 'rp':
