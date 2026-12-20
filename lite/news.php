@@ -22,7 +22,7 @@ $rows = array();
 $displayRow = null;
 
 if (!$tableOk[0]) {
-	$listError = (string) ($tableOk[1] ?? 'News unavailable.');
+	$listError = (string) ($tableOk[1] ?? th('browse.lite_news.unavailable'));
 } else {
 	$listSql = choosology_news_list_query($schema);
 	$listRes = mysqli_query($db, $listSql);
@@ -31,7 +31,7 @@ if (!$tableOk[0]) {
 			$rows[] = $row;
 		}
 	} else {
-		$listError = 'Could not load news items.';
+		$listError = th('browse.lite_news.load_failed');
 	}
 	if ($newsId > 0) {
 		$detailCols = choosology_news_detail_select($schema);
@@ -54,14 +54,14 @@ if (!$tableOk[0]) {
 	}
 }
 
-choosology_lite_header(array('title' => 'News', 'active' => 'news'));
+choosology_lite_header(array('title' => t('browse.lite_news.title'), 'active' => 'news'));
 ?>
 <fieldset class="lite-panel">
-	<legend>Lab notes</legend>
+	<legend><?php echo th('browse.lite_news.legend'); ?></legend>
 	<?php if ($listError !== '') { ?>
 		<p class="lite-muted"><?php echo $listError; ?></p>
 	<?php } elseif (!$displayRow) { ?>
-		<p class="lite-muted">No news items yet.</p>
+		<p class="lite-muted"><?php echo th('browse.lite_news.none'); ?></p>
 	<?php } else {
 		$h = htmlspecialchars((string) ($displayRow['headline'] ?? ''), ENT_QUOTES, 'UTF-8');
 		$bodySafe = choosology_news_body_safe(choosology_news_row_body_raw($displayRow));
@@ -75,7 +75,7 @@ choosology_lite_header(array('title' => 'News', 'active' => 'news'));
 		<article class="lite-news-article">
 			<h2 class="lite-news-title"><?php echo $h; ?></h2>
 			<?php if ($by !== '') { ?>
-				<p class="lite-meta">By <?php echo htmlspecialchars($by, ENT_QUOTES, 'UTF-8'); ?></p>
+				<p class="lite-meta"><?php echo th('browse.news.byline', array('name' => $by)); ?></p>
 			<?php } ?>
 			<?php if ($stampLabel !== '') { ?>
 				<p class="lite-meta"><time datetime="<?php echo htmlspecialchars(choosology_feed_date_iso($stampRaw), ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars($stampLabel, ENT_QUOTES, 'UTF-8'); ?></time></p>
@@ -89,17 +89,17 @@ choosology_lite_header(array('title' => 'News', 'active' => 'news'));
 </fieldset>
 
 <fieldset class="lite-panel">
-	<legend>All items</legend>
+	<legend><?php echo th('browse.lite_news.all'); ?></legend>
 	<?php if (count($rows) === 0) { ?>
-		<p class="lite-muted">No items in the archive.</p>
+		<p class="lite-muted"><?php echo th('browse.lite_news.archive_none'); ?></p>
 	<?php } else { ?>
-		<nav class="lite-news-nav" aria-label="News items">
+		<nav class="lite-news-nav" aria-label="<?php echo ta('browse.lite_news.nav_label'); ?>">
 			<ul class="lite-list">
 				<?php foreach ($rows as $row) {
 					$rid = (int) ($row['id'] ?? 0);
 					$title = trim((string) ($row['headline'] ?? ''));
 					if ($title === '') {
-						$title = 'Item #' . $rid;
+						$title = t('browse.lite_news.item', array('id' => $rid));
 					}
 					$stampRaw = choosology_news_stamp_raw($row);
 					$stampLabel = $stampRaw !== '' ? choosology_format_user_date($stampRaw, 'date') : '';

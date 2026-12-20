@@ -219,13 +219,13 @@ function choosology_sanitize_screen_html_images(string $html): string
 function makeStars($rating, $tiny = 0)
 {
 	if ($rating == 0) {
-		$ratetext = 'No rating yet';
+		$ratetext = ta('common.stars.none');
 	} else {
-		$ratetext = "$rating stars";
+		$ratetext = ta('common.stars.n', array('rating' => $rating));
 	}
 	$output = " <div class='tinystarsholder' title='$ratetext'>";
 	if ($rating == 0) {
-		return $output . '<span class="tinystarsholder-norating">not rated</span></div>';
+		return $output . '<span class="tinystarsholder-norating">' . th('common.stars.not_rated') . '</span></div>';
 	}
 	for ($x = 1.0; $x <= 5.0; $x = $x + 1.0) {
 		if ($rating >= $x) {
@@ -314,6 +314,16 @@ function choosology_not_author_sql(string $table, string $userColumn): string
 function choosology_top_rated_min_sql(string $alias = 'a'): string
 {
 	return '(SELECT COUNT(*) FROM ratings rc WHERE rc.adv = ' . $alias . ".id AND rc.who <> '' AND rc.who <> " . $alias . '.user) >= ' . CHOOSOLOGY_TOP_RATED_MIN_RATINGS;
+}
+
+/**
+ * SQL condition for "From the Archives": stories no reader has rated yet (the author's own
+ * rating doesn't count). Counts the ratings rows rather than trusting the stored advs.rating,
+ * which older rows may have set from a self-rating or left as ''.
+ */
+function choosology_archives_sql(string $alias = 'a'): string
+{
+	return choosology_rating_count_sql($alias) . ' = 0';
 }
 
 /** SQL expression: number of readers' ratings for the story (table alias $alias), signed-in and anonymous; the author's own don't count. */

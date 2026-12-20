@@ -1,24 +1,24 @@
 # Choosology user-facing text inventory
 
-- Strings found: **1216** (953 distinct), about **5,346** words
-- Built from fragments (concatenated or interpolated): **182**
-- In Lite pages: 140; Classic/shared: 1049; email: 27
+- Strings found: **1003** (785 distinct), about **4,508** words
+- Built from fragments (concatenated or interpolated): **138**
+- In Lite pages: 80; Classic/shared: 896; email: 27
 
 | Area | Strings | Distinct | Words | Fragments | Files |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | admin | 402 | 312 | 1,456 | 32 | 10 |
-| browse-home-news | 194 | 156 | 694 | 30 | 17 |
 | messages-comments | 135 | 108 | 341 | 30 | 6 |
 | office-dashboard | 88 | 87 | 274 | 8 | 2 |
 | guide-mascot | 86 | 74 | 443 | 5 | 3 |
-| common-misc | 69 | 63 | 316 | 35 | 14 |
 | resources-images | 59 | 47 | 265 | 2 | 8 |
 | editor | 45 | 30 | 178 | 8 | 13 |
 | about-faq | 41 | 34 | 529 | 0 | 3 |
 | email | 40 | 36 | 157 | 10 | 4 |
 | legal | 34 | 30 | 638 | 12 | 5 |
-| reader | 17 | 17 | 39 | 7 | 6 |
+| browse-home-news | 31 | 24 | 96 | 9 | 11 |
+| common-misc | 30 | 28 | 99 | 15 | 11 |
 | auth-account | 6 | 5 | 16 | 3 | 5 |
+| reader | 6 | 6 | 16 | 4 | 6 |
 
 ## Files with the most strings
 
@@ -39,37 +39,35 @@
 | mystuff/resources.php | 28 |
 | lib/adventure-review-helpers.php | 27 |
 | lib/about-content.php | 26 |
-| home.php | 25 |
 | lib/bulletin-helpers.php | 22 |
 | lib/news-admin-helpers.php | 19 |
-| browse.php | 18 |
-| lite/browse.php | 18 |
-| lite/_bootstrap.php | 18 |
-| index.php | 16 |
-| news.php | 16 |
-| searchadv.php | 15 |
 | lib/datascrip-helpers.php | 15 |
+| lib/restricted-helpers.php | 14 |
+| lite/bulletin.php | 13 |
+| ajax/uploadresource.php | 13 |
+| vised/vised.js | 12 |
+| ajax/messages.php | 12 |
+| vised/setup.js | 10 |
+| lite/about.php | 8 |
 
 ## Most repeated strings (candidates for shared `common.*` keys)
 
 | Text | Times |
 | --- | ---: |
-| Choosology | 9 |
 | New | 8 |
+| Choosology | 7 |
 | Award DataScrip | 7 |
 | Not signed in. | 7 |
 | Unknown action. | 5 |
-| Next | 5 |
-| My Office | 5 |
 | Network error. | 5 |
 | That choice is not available. | 5 |
-| About | 4 |
 | Admin access required. | 4 |
 | Cancel | 4 |
 | Degree | 4 |
 | Requirement | 4 |
 | Recipient | 4 |
 | Later | 4 |
+| Next | 4 |
 | Lab fax | 4 |
 | application/json; charset=UTF-8 | 4 |
 | (no subject) | 4 |
@@ -84,20 +82,19 @@
 | Publish | 3 |
 | Lookup failed. | 3 |
 | Grant Degree | 3 |
+| New item | 3 |
+| Got it | 3 |
 
 ## By kind
 
-- php-string: 547
-- html-text: 298
-- js-string: 227
-- php-html:html-text: 98
-- html-attr:aria-label: 19
-- js-html:html-text: 10
-- php-html:html-attr:aria-label: 5
+- php-string: 486
+- html-text: 219
+- js-string: 214
+- php-html:html-text: 58
+- html-attr:aria-label: 13
+- js-html:html-text: 6
 - html-attr:label: 2
-- html-attr:placeholder: 2
-- html-attr:alt: 2
-- php-html:html-attr:title: 2
 - html-attr:title: 2
+- html-attr:placeholder: 1
 - js-html:html-attr:title: 1
 - js-html:html-attr:aria-label: 1

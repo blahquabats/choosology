@@ -1,34 +1,286 @@
 {
-	"_meta": {
-		"namespace": "common",
-		"description": "Words and short messages shared by many areas: buttons, generic errors."
-	},
-	"common.cancel": {
-		"message": "Cancel",
-		"context": "Button that closes a form without doing anything"
-	},
-	"common.close": {
-		"message": "Close",
-		"context": "Accessible name of a dialog's × button (screen readers only)"
-	},
-	"common.sending": {
-		"message": "Sending…",
-		"context": "Status while a form is being sent"
-	},
-	"common.network_error": {
-		"message": "Network error",
-		"context": "Shown when a request fails and the server gave no reason"
-	},
-	"common.not_signed_in": {
-		"message": "Not signed in.",
-		"context": "Error from the server when a signed-in action is tried without being signed in"
-	},
-	"common.invalid_request": {
-		"message": "Invalid request.",
-		"context": "Error from the server for a malformed request (rarely seen by people)"
-	},
-	"common.invalid_json": {
-		"message": "Invalid JSON.",
-		"context": "Error from the server for a malformed request (rarely seen by people)"
-	}
+  "_meta": {
+    "namespace": "common",
+    "description": "Words and short messages shared by many areas: buttons, generic errors."
+  },
+  "common.cancel": {
+    "message": "Cancel",
+    "context": "Button that closes a form without doing anything"
+  },
+  "common.close": {
+    "message": "Close",
+    "context": "Accessible name of a dialog's × button (screen readers only)"
+  },
+  "common.sending": {
+    "message": "Sending…",
+    "context": "Status while a form is being sent"
+  },
+  "common.network_error": {
+    "message": "Network error",
+    "context": "Shown when a request fails and the server gave no reason"
+  },
+  "common.not_signed_in": {
+    "message": "Not signed in.",
+    "context": "Error from the server when a signed-in action is tried without being signed in"
+  },
+  "common.invalid_request": {
+    "message": "Invalid request.",
+    "context": "Error from the server for a malformed request (rarely seen by people)"
+  },
+  "common.invalid_json": {
+    "message": "Invalid JSON.",
+    "context": "Error from the server for a malformed request (rarely seen by people)"
+  },
+  "common.nav.home": {
+    "message": "Home",
+    "context": "Main menu button"
+  },
+  "common.nav.news": {
+    "message": "News",
+    "context": "Main menu button"
+  },
+  "common.nav.browse": {
+    "message": "Browse",
+    "context": "Main menu button"
+  },
+  "common.nav.office_plain": {
+    "message": "My Office",
+    "context": "The member's office: main menu button, tab and page name"
+  },
+  "common.nav.admin": {
+    "message": "Admin",
+    "context": "Main menu button for admins"
+  },
+  "common.nav.ledger": {
+    "message": "Ledger",
+    "context": "Lite main menu: DataScrip history"
+  },
+  "common.nav.back_to": {
+    "message": "Back to {page}",
+    "context": "Classic: link back to the previous page. page = e.g. 'Home'"
+  },
+  "common.nav.logo_alt": {
+    "message": "Choosology",
+    "context": "Alt text of the header logo"
+  },
+  "common.tab.experiments": {
+    "message": "Experiments",
+    "context": "Classic My Office tab"
+  },
+  "common.tab.clic": {
+    "message": "CLIC",
+    "context": "Classic My Office tab: messages"
+  },
+  "common.tab.clic_count": {
+    "message": "CLIC ({count})",
+    "context": "Classic My Office tab with unread messages"
+  },
+  "common.tab.resources": {
+    "message": "Resources",
+    "context": "Classic My Office tab"
+  },
+  "common.tab.ledger": {
+    "message": "Ledger",
+    "context": "Classic My Office tab"
+  },
+  "common.tab.degrees": {
+    "message": "Degrees",
+    "context": "Classic My Office tab"
+  },
+  "common.tab.account": {
+    "message": "My Information",
+    "context": "Classic My Office tab"
+  },
+  "common.tab.load_failed": {
+    "message": "Couldn't load this tab. We'll try to fix this as soon as possible.",
+    "context": "Classic: a tab failed to load"
+  },
+  "common.route.about": {
+    "message": "About",
+    "context": "Page name (used in 'Back to …')"
+  },
+  "common.route.terms": {
+    "message": "Terms",
+    "context": "Page name"
+  },
+  "common.route.privacy": {
+    "message": "Privacy",
+    "context": "Page name"
+  },
+  "common.route.author": {
+    "message": "Author",
+    "context": "Page name: a member's public profile"
+  },
+  "common.route.try": {
+    "message": "Try it yourself",
+    "context": "Page name"
+  },
+  "common.route.try_preview": {
+    "message": "Preview draft",
+    "context": "Page name: playing a Try-it-yourself draft"
+  },
+  "common.route.experiments": {
+    "message": "Experiments",
+    "context": "Page name"
+  },
+  "common.route.view": {
+    "message": "View Experiment",
+    "context": "Page name: playing an experiment"
+  },
+  "common.route.edit": {
+    "message": "Edit Experiment",
+    "context": "Page name: the graph editor"
+  },
+  "common.header.clipboard": {
+    "message": "Open clipboard",
+    "context": "Classic header button (tooltip and screen readers)"
+  },
+  "common.header.clic_title": {
+    "message": "CLIC — Choosology Labs Internal Communications",
+    "context": "Classic header messages button tooltip"
+  },
+  "common.header.clic_label": {
+    "message": "CLIC messages",
+    "context": "Classic header messages button (screen readers only)"
+  },
+  "common.lite_btn.title": {
+    "message": "Choosology 3.1 — Instrument Panel terminal UI. Lean multi-page layout with almost no JavaScript; better on slow links and small screens. Opens Lite and saves your preference.",
+    "context": "Tooltip on Classic's Lite button. Choosology 3.1 is the product name of Lite"
+  },
+  "common.lite_btn.label": {
+    "message": "Lite",
+    "context": "Classic header button that opens the Lite layout"
+  },
+  "common.lite_btn.hide": {
+    "message": "Hide Lite button",
+    "context": "Accessible name of the × next to the Lite button"
+  },
+  "common.lite_btn.hide_title": {
+    "message": "Hide",
+    "context": "Tooltip of the × next to the Lite button"
+  },
+  "common.lite_btn.hidden_alert": {
+    "message": "Lite mode can still be accessed in Settings under My Information.",
+    "context": "After hiding the Lite button"
+  },
+  "common.lite_suggest.label": {
+    "message": "Lite mode suggestion",
+    "context": "Accessible name of the banner suggesting Lite (screen readers only)"
+  },
+  "common.lite_suggest.text": {
+    "message": "<strong>Try Choosology 3.1</strong> — proprietary narrative application © 1986. Better on small screens and slow links.",
+    "context": "Banner suggesting Lite on phones or slow links. Choosology 3.1 = product name; the 1986 joke is part of its retro branding"
+  },
+  "common.lite_suggest.switch": {
+    "message": "Switch to Lite",
+    "context": "Banner link"
+  },
+  "common.lite_suggest.dismiss": {
+    "message": "Dismiss",
+    "context": "Banner link"
+  },
+  "common.footer.copyright": {
+    "message": "Copyright © 2015–{year} The Grasssmith & Grasssmithery Worldwide",
+    "context": "Classic footer"
+  },
+  "common.footer.terms": {
+    "message": "Terms",
+    "context": "Footer link"
+  },
+  "common.footer.privacy": {
+    "message": "Privacy",
+    "context": "Footer link"
+  },
+  "common.lite.product": {
+    "message": "Choosology 3.1",
+    "context": "Product name of Lite (usually kept as is)"
+  },
+  "common.lite.page_title": {
+    "message": "{title} — Choosology 3.1",
+    "context": "Lite browser tab title"
+  },
+  "common.lite.titlebar": {
+    "message": "Choosology 3.1 — Lab Terminal",
+    "context": "Lite window title bar (retro styling)"
+  },
+  "common.lite.brand": {
+    "message": "CHOOSOLOGY 3.1",
+    "context": "Lite logo text"
+  },
+  "common.lite.tagline": {
+    "message": "Proprietary narrative application © 1986",
+    "context": "Lite tagline (retro joke)"
+  },
+  "common.lite.mode_note": {
+    "message": "You are on <strong>Choosology 3.1</strong> — the lean terminal UI.",
+    "context": "Lite: top-right note"
+  },
+  "common.lite.switch_classic": {
+    "message": "Switch to Classic View",
+    "context": "Lite: button to the full Classic layout"
+  },
+  "common.lite.switch_classic_title": {
+    "message": "Full Classic Choosology interface",
+    "context": "Tooltip on Switch to Classic View"
+  },
+  "common.lite.menu_label": {
+    "message": "Choosology 3.1",
+    "context": "Accessible name of the Lite menu (screen readers only)"
+  },
+  "common.lite.db_unavailable": {
+    "message": "Database unavailable.",
+    "context": "Lite: the database can't be reached"
+  },
+  "common.prefs.date_format": {
+    "message": "Date format",
+    "context": "Lite preferences panel"
+  },
+  "common.prefs.save": {
+    "message": "Save",
+    "context": "Lite preferences button"
+  },
+  "common.prefs.guide": {
+    "message": "Lab guide",
+    "context": "Lite preferences panel"
+  },
+  "common.prefs.guide_note": {
+    "message": "The graph editor tour opens in Classic. This switch applies there and here.",
+    "context": "Lite preferences note"
+  },
+  "common.prefs.guide_offer": {
+    "message": "Offer help the first time I open a tool",
+    "context": "Lite preferences checkbox"
+  },
+  "common.stars.none": {
+    "message": "No rating yet",
+    "context": "Tooltip on empty rating stars"
+  },
+  "common.stars.n": {
+    "message": "{rating} stars",
+    "context": "Tooltip on rating stars. rating = e.g. 3.5"
+  },
+  "common.stars.not_rated": {
+    "message": "not rated",
+    "context": "Shown instead of stars when nobody has rated"
+  },
+  "common.hint.experiments": {
+    "message": "Experiments are the stories here: each screen ends in choices, and your choices decide which screen and ending come next.",
+    "context": "Help bubble for visitors next to the word 'experiments'"
+  },
+  "common.hint.choosologists": {
+    "message": "Everyone in the lab: the readers, and the writers who build the experiments.",
+    "context": "Help bubble for visitors next to 'Choosologists'"
+  },
+  "common.hint.lab_access": {
+    "message": "A free account. It lets you write experiments, rate and comment, and keep track of the endings you have found.",
+    "context": "Help bubble next to 'Apply for lab access'"
+  },
+  "common.hint.datascrip": {
+    "message": "DataScrip is the lab's play money. You earn it by signing in, reading and finding endings, and can spend it on décor for your office.",
+    "context": "Help bubble next to the DataScrip balance"
+  },
+  "common.hint.end_node": {
+    "message": "This is an ending. Most experiments have several; the count shows how many you have found.",
+    "context": "Help bubble next to END NODE"
+  }
 }

@@ -4,6 +4,8 @@
  * Schema probes need mysqli when called.
  */
 
+require_once __DIR__ . '/i18n.php';
+
 /**
  * @return array{0:bool,1?:string} [ ok, error message ]
  */
@@ -59,7 +61,7 @@ function choosology_news_body_allowed_tags(): string
 function choosology_news_body_safe(string $bodyRaw): string
 {
 	if ($bodyRaw === '') {
-		return '<p><em>No body text for this item yet.</em></p>';
+		return '<p><em>' . th('browse.news.no_body') . '</em></p>';
 	}
 	/* Drop common executable/embed blocks before strip_tags (which keeps inner text). */
 	$clean = preg_replace('#<(script|style|iframe|object|embed)\b[^>]*>.*?</\1>#is', '', $bodyRaw);

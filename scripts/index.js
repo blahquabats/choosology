@@ -11,7 +11,7 @@ var configmenu = {
   home: {
       show: "#homewindow",
       id: 'home',
-      name: 'Home',
+      name: window.i18n.t('common.nav.home'),
       load: "home.php",
       bgtop: 0,
       bgleft: 0,
@@ -25,7 +25,7 @@ var configmenu = {
   about: {
       show: "#aboutwindow",
       id: 'about',
-      name: 'About',
+      name: window.i18n.t('common.route.about'),
       load: "about.php",
       bgtop: 0,
       bgleft: 0,
@@ -39,7 +39,7 @@ var configmenu = {
   terms: {
       show: "#termswindow",
       id: 'terms',
-      name: 'Terms',
+      name: window.i18n.t('common.route.terms'),
       load: "terms.php",
       bgtop: 0,
       bgleft: 0,
@@ -53,7 +53,7 @@ var configmenu = {
   privacy: {
       show: "#privacywindow",
       id: 'privacy',
-      name: 'Privacy',
+      name: window.i18n.t('common.route.privacy'),
       load: "privacy.php",
       bgtop: 0,
       bgleft: 0,
@@ -67,7 +67,7 @@ var configmenu = {
   author: {
       show: "#authorwindow",
       id: 'author',
-      name: 'Author',
+      name: window.i18n.t('common.route.author'),
       load: "author.php",
       bgtop: 0,
       bgleft: 0,
@@ -82,7 +82,7 @@ var configmenu = {
       show: "#editadvwindow",
       /* Back uses this id as the hash. The Sammy route is #/try, not #/tryedit. */
       id: 'try',
-      name: 'Try it yourself',
+      name: window.i18n.t('common.route.try'),
       load: "vised.php",
       bgtop: 0,
       bgleft: -125,
@@ -94,7 +94,7 @@ var configmenu = {
   tryplay: {
       show: "#viewwindow",
       id: 'tryplay',
-      name: 'Preview draft',
+      name: window.i18n.t('common.route.try_preview'),
       load: "view.php",
       bgtop: 0,
       bgleft: -125,
@@ -109,7 +109,7 @@ var configmenu = {
   news: {
       show: "#newswindow",
       id: 'news',
-      name: 'News',
+      name: window.i18n.t('common.nav.news'),
       load: "news.php",
       bgtop: 0,
       bgleft: 0,
@@ -122,7 +122,7 @@ var configmenu = {
   browse : {
       show: "#browsewindow",
       id: 'browse',
-      name: 'Experiments',
+      name: window.i18n.t('common.route.experiments'),
       load: "browse.php",
       bgtop: 0,
       bgleft: 0,
@@ -134,7 +134,7 @@ var configmenu = {
   mystuff : {
       show: "#tabswindow",
       id: 'mystuff',
-      name: 'My Office',
+      name: window.i18n.t('common.nav.office_plain'),
       load: false,
       bgtop: 0,
       bgleft: 0,
@@ -146,7 +146,7 @@ var configmenu = {
   admin : {
       show: "#adminwindow",
       id: 'admin',
-      name: 'Admin',
+      name: window.i18n.t('common.nav.admin'),
       load: "mystuff/restricted.php",
       bgtop: 0,
       bgleft: 0,
@@ -159,7 +159,7 @@ var configmenu = {
   viewadv : {
       show: "#viewwindow",
       id: 'viewadv',
-      name: 'View Experiment',
+      name: window.i18n.t('common.route.view'),
       load: "view.php",
       bgtop: 0,
       bgleft: -125,
@@ -174,7 +174,7 @@ var configmenu = {
   editadv : {
       show: "#editadvwindow",
       id: 'editadv',
-      name: 'Edit Experiment',
+      name: window.i18n.t('common.route.edit'),
       load: "vised.php",
       bgtop: 0,
       bgleft: -125,
@@ -215,7 +215,7 @@ $(function() {
                 beforeLoad: function( event, ui ) {
                     ui.jqXHR.fail(function() {
                         ui.panel.html(
-                                "Couldn't load this tab. We'll try to fix this as soon as possible." );
+                                window.i18n.t("common.tab.load_failed") );
                     });
                 },
                 load: function( event, ui ) {
@@ -594,7 +594,7 @@ $(function() {
                 $mount.load("news.php?fragment=updates&updates_page=" + page, function(responseText, status) {
                     $mount.css("opacity", 1);
                     if (status === "error") {
-                        $mount.html("<p class='news-empty'>Could not load updates.</p>");
+                        $mount.html("<p class='news-empty'>" + window.i18n.th("browse.news.load_updates_failed") + "</p>");
                     }
                 });
             }
@@ -702,7 +702,7 @@ function showMenuOption(which, param)
             $mount.load(loadUrl, function (responseText, status) {
                 if (gen !== menuNavGen) return;
                 if (status === "error") {
-                    $mount.html("<p class='news-empty'>Could not load this item.</p>").show();
+                    $mount.html("<p class='news-empty'>" + window.i18n.th("browse.news.load_item_failed") + "</p>").show();
                     return;
                 }
                 $mount.show("blind", { direction: "down" }, 260);
@@ -799,7 +799,7 @@ function showMenuOption(which, param)
         {
             if (!hideconf || hideconf.name == conf.name)
             {
-                var backname = "Home";
+                var backname = window.i18n.t("common.nav.home");
                 var backid= "home";
             }
             else
@@ -807,7 +807,7 @@ function showMenuOption(which, param)
                 var backname = hideconf.name;
                 var backid= hideconf.id;   
             }
-            $("#contextlink").html("Back to "+backname);
+            $("#contextlink").html(window.i18n.th("common.nav.back_to", { page: backname }));
             $("#contextlink").off();
             $("#contextlink").on("click", function() {
                 location.href='#/'+backid;

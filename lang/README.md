@@ -5,12 +5,13 @@ One folder per language, one JSON file per area of the site:
 ```
 lang/
   en/
-    common.json   short words and errors shared by many areas (Cancel, Close, Network error…)
+    common.json   shared words and errors (Cancel, Close…), site chrome (menus, tabs, footer, Lite title bar), hints
     auth.json     signing in and out, applying for an account, password reset, and their emails
     account.json  the member's own account page (Classic My Information, Lite My Account)
     reader.json   play view, end screens, ratings, preview stamp, not-available notice, sharing
     editor.json   writing experiments: My Experiments, graph and screen editors, settings, Try it yourself
     office.json   My Office, Shop and Trophy Room items, clipboard, Degrees, Results, DataScrip ledger
+    browse.json   Home, Browse, experiment cards, News, author profiles, story length/shape labels
   es/             (a translation: same file names, same keys, only "message" needs changing)
 ```
 

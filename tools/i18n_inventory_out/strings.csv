@@ -449,211 +449,41 @@ auth-account,lite,lite/signup.php,104,html-text,,2,Lab fax
 auth-account,classic/shared,mystuff/account.php,422,html-text,,5,""", { class: ""acct-pic-tile-img"" }).append($("""
 auth-account,classic/shared,resetpass.php,56,html-text,interpolated,2,— Choosology
 browse-home-news,classic/shared,ajax/storymetrics.php,20,php-string,,2,Admins only.
-browse-home-news,classic/shared,author.php,12,php-html:html-text,,1,Profile
-browse-home-news,classic/shared,author.php,12,php-html:html-text,,6,No public profile for that name.
-browse-home-news,classic/shared,author.php,27,html-text,,2,Field notes
-browse-home-news,classic/shared,author.php,32,html-text,,7,This researcher has not written a bio.
-browse-home-news,classic/shared,author.php,39,html-text,,2,Published experiments
-browse-home-news,classic/shared,browse.php,9,html-text,,2,Lab directory
-browse-home-news,classic/shared,browse.php,9,html-text,,2,public catalog
-browse-home-news,classic/shared,browse.php,18,html-text,,1,Participate
-browse-home-news,classic/shared,browse.php,20,html-text,,32,"We are always looking for new subjects on whom to experiment. After you have completed your experience, please rate the experiment and perhaps even leave a comment for the Choosologist in charge."
-browse-home-news,classic/shared,browse.php,22,html-text,,12,You may browse the offerings below or search for a particular experiment.
-browse-home-news,classic/shared,browse.php,27,html-text,,2,Catalog view
-browse-home-news,classic/shared,browse.php,30,html-text,,2,General Survey
-browse-home-news,classic/shared,browse.php,31,html-text,,3,Top Rated All-Time
-browse-home-news,classic/shared,browse.php,32,html-text,,2,Recently Published
-browse-home-news,classic/shared,browse.php,33,html-text,,2,Recently Edited
-browse-home-news,classic/shared,browse.php,34,html-text,,6,From The Archives (random unrated experiments)
-browse-home-news,classic/shared,browse.php,35,html-text,,2,Advanced Search…
-browse-home-news,classic/shared,browse.php,39,html-text,,2,Title contains
-browse-home-news,classic/shared,browse.php,42,html-text,,1,Search
-browse-home-news,classic/shared,browse.php,50,html-text,,3,Quick title lookup
-browse-home-news,classic/shared,browse.php,51,html-text,,5,Type at least three letters
-browse-home-news,classic/shared,browse.php,54,html-attr:placeholder,,2,Experiment title…
-browse-home-news,classic/shared,browse.php,72,html-text,,2,Fetching experiments…
-browse-home-news,classic/shared,buildadvflag.php,71,php-string,concat,1,Published
-browse-home-news,classic/shared,buildadvflag.php,73,php-string,concat,1,Created
-browse-home-news,classic/shared,buildadvflag.php,95,php-string,,3,(held for review)
 browse-home-news,classic/shared,buildadvflag.php,129,php-string,concat,2,; border:
-browse-home-news,classic/shared,buildadvflag.php,133,php-string,,2,No Ratings
-browse-home-news,classic/shared,buildadvflag.php,169,php-html:html-text,,1,Edit
-browse-home-news,classic/shared,buildadvflag.php,195,php-html:html-attr:aria-label,,3,Open this experiment
-browse-home-news,classic/shared,buildadvflag.php,235,php-html:html-text,concat,2,Experiment notes
-browse-home-news,classic/shared,buildadvflag.php,236,php-html:html-text,,2,None provided
-browse-home-news,classic/shared,home.php,17,html-attr:alt,,1,Choosology
-browse-home-news,classic/shared,home.php,19,html-text,,3,Interactive storytelling laboratory
-browse-home-news,classic/shared,home.php,20,html-text,,4,Welcome to Choosology Labs
-browse-home-news,classic/shared,home.php,25,html-attr:aria-label,,7,"Lab overview, featured experiments, and recent notes"
-browse-home-news,classic/shared,home.php,28,html-text,,3,About Choosology Labs
-browse-home-news,classic/shared,home.php,29,html-text,interpolated,13,"Here at Choosology Labs, we're at the forefront of interactive storytelling technology. Our"
-browse-home-news,classic/shared,home.php,31,php-string,,1,Choosologists
-browse-home-news,classic/shared,home.php,31,html-text,interpolated,14,"discover new elements of fiction, efficient exposition, and novel uses for the written word."
-browse-home-news,classic/shared,home.php,33,html-text,,2,Sign in
-browse-home-news,classic/shared,home.php,33,html-text,interpolated,6,"above for your workstation, or browse"
-browse-home-news,classic/shared,home.php,33,html-text,interpolated,4,and lab notes below.
-browse-home-news,classic/shared,home.php,34,html-text,interpolated,4,Your workstation is in
-browse-home-news,classic/shared,home.php,35,html-text,,2,My Office
-browse-home-news,classic/shared,home.php,35,html-text,interpolated,8,", or browse experiments and lab notes below."
-browse-home-news,classic/shared,home.php,39,html-text,,2,Browse experiments
-browse-home-news,classic/shared,home.php,40,html-text,,3,Read lab notes
-browse-home-news,classic/shared,home.php,41,html-text,,1,About
-browse-home-news,classic/shared,home.php,43,html-text,,3,Try it yourself
-browse-home-news,classic/shared,home.php,50,html-text,,2,Newly Featured
-browse-home-news,classic/shared,home.php,54,html-attr:aria-label,,3,Previous featured experiment
-browse-home-news,classic/shared,home.php,62,html-attr:aria-label,,3,Next featured experiment
-browse-home-news,classic/shared,home.php,64,html-text,,4,No featured experiments yet.
-browse-home-news,classic/shared,home.php,74,html-text,,2,Recent Updates
-browse-home-news,classic/shared,home.php,76,html-text,,8,No recent lab notes or patch notes yet.
-browse-home-news,classic/shared,home.php,86,html-text,,4,View all lab notes
 browse-home-news,classic/shared,index.php,50,html-text,,1,Choosology
-browse-home-news,classic/shared,index.php,132,html-text,,2,My Office
-browse-home-news,classic/shared,index.php,144,php-string,,27,Choosology 3.1 — Instrument Panel terminal UI. Lean multi-page layout with almost no JavaScript; better on slow links and small screens. Opens Lite and saves your preference.
-browse-home-news,classic/shared,index.php,149,html-attr:alt,,1,Choosology
-browse-home-news,classic/shared,index.php,155,html-attr:aria-label,,3,Hide Lite button
-browse-home-news,classic/shared,index.php,200,php-html:html-attr:title,,2,Open clipboard
-browse-home-news,classic/shared,index.php,203,php-html:html-attr:title,,6,CLIC — Choosology Labs Internal Communications
-browse-home-news,classic/shared,index.php,203,php-html:html-attr:aria-label,,2,CLIC messages
-browse-home-news,classic/shared,index.php,219,html-text,,1,Experiments
-browse-home-news,classic/shared,index.php,220,html-text,,2,My Office
-browse-home-news,classic/shared,index.php,225,html-text,,1,Resources
-browse-home-news,classic/shared,index.php,228,html-text,,2,My Information
 browse-home-news,classic/shared,index.php,319,html-text,,2,Lab fax
 browse-home-news,classic/shared,index.php,355,html-text,,2,Lab fax
-browse-home-news,classic/shared,index.php,367,html-text,interpolated,3,Copyright © 2015–
-browse-home-news,classic/shared,index.php,368,html-text,interpolated,5,The Grasssmith & Grasssmithery Worldwide
 browse-home-news,classic/shared,labfeed.php,23,php-html:html-text,interpolated,1,The
 browse-home-news,classic/shared,labfeed.php,23,php-html:html-text,,5,table was not found. Run
-browse-home-news,classic/shared,labfeed.php,158,php-string,,2,Updates unavailable.
-browse-home-news,classic/shared,labfeed.php,171,php-html:html-text,,8,No patch notes yet. Add rows to the
-browse-home-news,classic/shared,labfeed.php,171,php-html:html-text,,3,table or run
-browse-home-news,classic/shared,labfeed.php,185,php-html:html-attr:aria-label,,2,Updates pages
-browse-home-news,classic/shared,labfeed.php,189,php-html:html-text,,1,Prev
-browse-home-news,classic/shared,labfeed.php,191,php-html:html-text,interpolated,1,Page
-browse-home-news,classic/shared,labfeed.php,195,php-html:html-text,,1,Next
-browse-home-news,classic/shared,lib/news-helpers.php,14,php-html:html-text,interpolated,1,The
-browse-home-news,classic/shared,lib/news-helpers.php,14,php-html:html-text,,5,table was not found. Run
-browse-home-news,classic/shared,lib/news-helpers.php,14,php-html:html-text,interpolated,3,on your database.
-browse-home-news,classic/shared,lib/news-helpers.php,62,php-html:html-text,,7,No body text for this item yet.
-browse-home-news,classic/shared,lib/news-helpers.php,99,php-string,,2,"id, headline"
-browse-home-news,classic/shared,lib/news-helpers.php,101,php-string,,2,", whenposted"
-browse-home-news,classic/shared,lib/news-helpers.php,104,php-string,,2,", body"
-browse-home-news,classic/shared,lib/news-helpers.php,106,php-string,,2,", `text`"
-browse-home-news,classic/shared,lib/news-helpers.php,108,php-string,,2,id DESC
+browse-home-news,classic/shared,lib/news-helpers.php,16,php-html:html-text,interpolated,1,The
+browse-home-news,classic/shared,lib/news-helpers.php,16,php-html:html-text,,5,table was not found. Run
+browse-home-news,classic/shared,lib/news-helpers.php,16,php-html:html-text,interpolated,3,on your database.
+browse-home-news,classic/shared,lib/news-helpers.php,101,php-string,,2,"id, headline"
+browse-home-news,classic/shared,lib/news-helpers.php,103,php-string,,2,", whenposted"
+browse-home-news,classic/shared,lib/news-helpers.php,106,php-string,,2,", body"
+browse-home-news,classic/shared,lib/news-helpers.php,108,php-string,,2,", `text`"
+browse-home-news,classic/shared,lib/news-helpers.php,110,php-string,,2,id DESC
 browse-home-news,classic/shared,lib/story-metrics-report.php,23,php-string,,1,Looping
 browse-home-news,classic/shared,lib/story-metrics.php,203,php-string,,1,Looping
-browse-home-news,classic/shared,lib/story-metrics.php,377,php-string,,6,One playthrough takes under 3 minutes.
-browse-home-news,classic/shared,lib/story-metrics.php,378,php-string,,7,One playthrough takes 3 to 10 minutes.
-browse-home-news,classic/shared,lib/story-metrics.php,379,php-string,,7,One playthrough takes 10 minutes or more.
-browse-home-news,classic/shared,lib/story-metrics.php,382,php-string,,7,Linear: one path from start to finish.
-browse-home-news,classic/shared,lib/story-metrics.php,383,php-string,,12,Branching: a few paths; a couple of readings show most of it.
-browse-home-news,classic/shared,lib/story-metrics.php,384,php-string,,10,Wide: many paths; it takes several readings to see everything.
-browse-home-news,classic/shared,lib/story-metrics.php,385,php-string,,9,Sprawling: a great many paths and endings to explore.
-browse-home-news,classic/shared,lib/story-metrics.php,386,php-string,,9,Looping: no ending; the paths circle back on themselves.
-browse-home-news,lite,lite/author.php,16,php-string,,1,Profile
-browse-home-news,lite,lite/author.php,17,php-html:html-text,,1,Profile
-browse-home-news,lite,lite/author.php,17,php-html:html-text,,6,No public profile for that name.
-browse-home-news,lite,lite/author.php,34,html-text,,2,Field notes
-browse-home-news,lite,lite/author.php,39,html-text,,7,This researcher has not written a bio.
-browse-home-news,lite,lite/author.php,45,html-text,,2,Published experiments
-browse-home-news,lite,lite/browse.php,8,php-string,,2,Recently published
-browse-home-news,lite,lite/browse.php,8,php-string,,2,Top rated
-browse-home-news,lite,lite/browse.php,8,php-string,,2,Recently edited
-browse-home-news,lite,lite/browse.php,8,php-string,,2,From archives
-browse-home-news,lite,lite/browse.php,27,php-string,,6,"CAST(a.rating AS DECIMAL(4,2)) DESC, a.id DESC"
-browse-home-news,lite,lite/browse.php,30,php-string,,4,"a.edited DESC, a.id DESC"
-browse-home-news,lite,lite/browse.php,80,html-text,,2,Title contains
-browse-home-news,lite,lite/browse.php,83,html-text,,1,Search
-browse-home-news,lite,lite/browse.php,89,html-text,,1,Results
-browse-home-news,lite,lite/browse.php,90,html-text,interpolated,4,public experiment(s) · page
-browse-home-news,lite,lite/browse.php,92,html-text,,3,No experiments matched.
-browse-home-news,lite,lite/browse.php,99,php-string,concat,2,Experiment #
-browse-home-news,lite,lite/browse.php,105,php-string,,2,not rated
-browse-home-news,lite,lite/browse.php,113,html-text,interpolated,2,· plays
-browse-home-news,lite,lite/browse.php,127,html-attr:aria-label,,2,Results pages
-browse-home-news,lite,lite/browse.php,129,html-text,,2,← Previous
-browse-home-news,lite,lite/browse.php,131,html-text,interpolated,1,Page
-browse-home-news,lite,lite/browse.php,133,html-text,,2,Next →
-browse-home-news,lite,lite/index.php,18,html-text,interpolated,4,"Here at Choosology Labs,"
-browse-home-news,lite,lite/index.php,18,php-string,,1,Choosologists
-browse-home-news,lite,lite/index.php,18,html-text,interpolated,7,discover new elements of fiction through branching
-browse-home-news,lite,lite/index.php,20,html-text,,2,Browse experiments
-browse-home-news,lite,lite/index.php,21,html-text,,2,Lab notes
-browse-home-news,lite,lite/index.php,22,html-text,,1,About
-browse-home-news,lite,lite/index.php,24,html-text,,3,Try it yourself
-browse-home-news,lite,lite/index.php,25,html-text,,2,Sign in
-browse-home-news,lite,lite/index.php,31,html-text,,3,Recent lab notes
-browse-home-news,lite,lite/index.php,33,html-text,,4,No recent notes yet.
-browse-home-news,lite,lite/index.php,53,html-text,,4,All lab notes →
-browse-home-news,lite,lite/index.php,58,html-text,,2,Newly featured
-browse-home-news,lite,lite/index.php,60,html-text,,5,No featured public experiments yet.
-browse-home-news,lite,lite/index.php,67,php-string,concat,2,Experiment #
-browse-home-news,lite,lite/news.php,25,php-string,,2,News unavailable.
-browse-home-news,lite,lite/news.php,34,php-string,,5,Could not load news items.
+browse-home-news,lite,lite/browse.php,32,php-string,,6,"CAST(a.rating AS DECIMAL(4,2)) DESC, a.id DESC"
+browse-home-news,lite,lite/browse.php,35,php-string,,4,"a.edited DESC, a.id DESC"
 browse-home-news,lite,lite/news.php,38,php-string,concat,5,FROM news WHERE id =
 browse-home-news,lite,lite/news.php,49,php-string,concat,5,FROM news WHERE id =
-browse-home-news,lite,lite/news.php,60,html-text,,2,Lab notes
-browse-home-news,lite,lite/news.php,64,html-text,,4,No news items yet.
 browse-home-news,lite,lite/news.php,85,html-text,,4,Edit in News desk
-browse-home-news,lite,lite/news.php,92,html-text,,2,All items
-browse-home-news,lite,lite/news.php,94,html-text,,5,No items in the archive.
-browse-home-news,lite,lite/news.php,96,html-attr:aria-label,,2,News items
-browse-home-news,lite,lite/news.php,102,php-string,concat,2,Item #
 browse-home-news,classic/shared,news.php,36,php-html:html-text,,1,Setup
-browse-home-news,classic/shared,news.php,73,php-string,concat,4,""">Edit in News Desk"
-browse-home-news,classic/shared,news.php,87,php-html:html-text,,2,Not found
-browse-home-news,classic/shared,news.php,88,php-html:html-text,,9,That news item does not exist or was removed.
-browse-home-news,classic/shared,news.php,89,php-html:html-text,,5,← Back to all notes
-browse-home-news,classic/shared,news.php,92,php-html:html-text,,7,No items yet. Add rows to the
-browse-home-news,classic/shared,news.php,92,php-html:html-text,,3,table or re-run
-browse-home-news,classic/shared,news.php,162,html-text,,2,Lab communications
-browse-home-news,classic/shared,news.php,163,html-text,,3,News & notes
-browse-home-news,classic/shared,news.php,170,html-text,,1,Setup
-browse-home-news,classic/shared,news.php,194,html-text,,2,Recent items
-browse-home-news,classic/shared,news.php,198,php-html:html-text,,7,No items yet. Add rows to the
-browse-home-news,classic/shared,news.php,198,php-html:html-text,,3,table or re-run
-browse-home-news,classic/shared,news.php,235,html-text,,2,Recent updates
-browse-home-news,classic/shared,news.php,244,html-text,,10,News posts and minor updates are written from My Office.
-browse-home-news,classic/shared,news.php,245,html-text,,3,Open News Desk
-browse-home-news,classic/shared,scripts/index.js,28,js-string,,1,About
-browse-home-news,classic/shared,scripts/index.js,70,js-string,,1,Author
-browse-home-news,classic/shared,scripts/index.js,85,js-string,,3,Try it yourself
-browse-home-news,classic/shared,scripts/index.js,97,js-string,,2,Preview draft
-browse-home-news,classic/shared,scripts/index.js,125,js-string,,1,Experiments
-browse-home-news,classic/shared,scripts/index.js,137,js-string,,2,My Office
-browse-home-news,classic/shared,scripts/index.js,162,js-string,,2,View Experiment
-browse-home-news,classic/shared,scripts/index.js,177,js-string,,2,Edit Experiment
-browse-home-news,classic/shared,scripts/index.js,218,js-string,,13,Couldn't load this tab. We'll try to fix this as soon as possible.
-browse-home-news,classic/shared,scripts/index.js,597,js-html:html-text,,4,Could not load updates.
-browse-home-news,classic/shared,scripts/index.js,705,js-html:html-text,,5,Could not load this item.
-browse-home-news,classic/shared,scripts/index.js,810,js-string,concat,2,Back to
+browse-home-news,classic/shared,news.php,72,php-string,concat,4,""">Edit in News Desk"
+browse-home-news,classic/shared,news.php,169,html-text,,1,Setup
+browse-home-news,classic/shared,news.php,243,html-text,,10,News posts and minor updates are written from My Office.
+browse-home-news,classic/shared,news.php,244,html-text,,3,Open News Desk
 browse-home-news,classic/shared,searchadv.php,27,php-string,concat,3,a.title LIKE '%
 browse-home-news,classic/shared,searchadv.php,41,php-string,concat,2,limit 11
-browse-home-news,classic/shared,searchadv.php,51,php-html:html-text,,2,See more...
-browse-home-news,classic/shared,searchadv.php,62,php-html:html-text,,3,No adventures found!
-browse-home-news,classic/shared,searchadv.php,72,php-string,,2,Top Rated
 browse-home-news,classic/shared,searchadv.php,74,php-string,,6,"CAST(a.rating AS DECIMAL(4,2)) desc, a.id desc"
-browse-home-news,classic/shared,searchadv.php,77,php-string,,3,From The Archives
-browse-home-news,classic/shared,searchadv.php,82,php-string,,2,Recently Edited
-browse-home-news,classic/shared,searchadv.php,87,php-string,,2,Advanced Search
-browse-home-news,classic/shared,searchadv.php,102,php-string,,3,Search by title
-browse-home-news,classic/shared,searchadv.php,111,php-string,,2,Recently Published
-browse-home-news,classic/shared,searchadv.php,122,php-string,,2,Recently Published
-browse-home-news,classic/shared,searchadv.php,123,php-string,,2,Top Rated
 browse-home-news,classic/shared,searchadv.php,123,php-string,,6,"CAST(a.rating AS DECIMAL(4,2)) desc, a.id desc"
-browse-home-news,classic/shared,searchadv.php,124,php-string,,3,From The Archives
 common-misc,classic/shared,auxfuncs.php,21,php-html:html-text,,3,No DB found!
 common-misc,classic/shared,auxfuncs.php,32,php-html:html-text,,3,No DB found!
 common-misc,classic/shared,auxfuncs.php,512,php-string,concat,2,limit 1
-common-misc,classic/shared,auxfuncs.php,630,php-string,,2,(No results)
-common-misc,classic/shared,auxfuncs.php,639,php-html:html-text,,2,← previous
-common-misc,classic/shared,auxfuncs.php,647,php-html:html-text,,2,next →
-common-misc,classic/shared,auxfuncs.php,750,php-html:html-text,,2,(No results)
-common-misc,classic/shared,auxfuncs.php,761,php-string,concat,2,""">← previous"
-common-misc,classic/shared,auxfuncs.php,771,php-string,concat,2,""">next →"
-common-misc,classic/shared,auxfuncs.php,774,php-html:html-attr:aria-label,concat,2,Result navigation
-common-misc,classic/shared,auxfuncs.php,834,php-html:html-text,interpolated,2,Choosology Lab
-common-misc,classic/shared,auxfuncs.php,836,php-string,concat,3,Content-Type: text/plain; charset=UTF-8
+common-misc,classic/shared,auxfuncs.php,832,php-html:html-text,interpolated,2,Choosology Lab
+common-misc,classic/shared,auxfuncs.php,834,php-string,concat,3,Content-Type: text/plain; charset=UTF-8
 common-misc,classic/shared,font-options.php,138,php-string,,3,"Wingdings, ""Zapf Dingbats"""
 common-misc,classic/shared,lib/charset-helpers.php,73,php-string,,2,on update
 common-misc,classic/shared,lib/charset-helpers.php,146,php-string,concat,5,` CONVERT TO CHARACTER SET
@@ -661,41 +491,14 @@ common-misc,classic/shared,lib/charset-helpers.php,149,php-string,,2,", ROW_FORM
 common-misc,classic/shared,lib/charset-helpers.php,162,php-string,,10,double-encoded text but no single-column primary key; convert by hand
 common-misc,classic/shared,lib/charset-helpers.php,177,php-string,concat,2,` SET
 common-misc,classic/shared,lib/charset-helpers.php,177,php-string,concat,2,WHERE `
-common-misc,classic/shared,lib/choosology-core.php,222,php-string,,3,No rating yet
-common-misc,classic/shared,lib/choosology-core.php,228,php-html:html-text,concat,2,not rated
 common-misc,classic/shared,lib/date-format-helpers.php,165,php-string,concat,2,g:ia \o
-common-misc,classic/shared,lib/hints.php,41,php-string,,20,"Experiments are the stories here: each screen ends in choices, and your choices decide which screen and ending come next."
-common-misc,classic/shared,lib/hints.php,42,php-string,,13,"Everyone in the lab: the readers, and the writers who build the experiments."
-common-misc,classic/shared,lib/hints.php,43,php-string,,20,"A free account. It lets you write experiments, rate and comment, and keep track of the endings you have found."
-common-misc,classic/shared,lib/hints.php,44,php-string,,25,"DataScrip is the lab's play money. You earn it by signing in, reading and finding endings, and can spend it on décor for your office."
-common-misc,classic/shared,lib/hints.php,45,php-string,,16,This is an ending. Most experiments have several; the count shows how many you have found.
 common-misc,classic/shared,lib/html-sanitizer.php,317,php-string,,3,noopener noreferrer nofollow
-common-misc,classic/shared,lib/lite-helpers.php,189,php-string,,2,(no experiment)
-common-misc,classic/shared,lib/lite-helpers.php,195,php-string,,3,(experiment not found)
-common-misc,classic/shared,lib/lite-helpers.php,206,php-string,,4,(unable to load screens)
-common-misc,classic/shared,lib/lite-helpers.php,213,php-string,,2,(no screens)
 common-misc,classic/shared,lib/site-config.php,100,php-string,concat,4,copy; originally addressed to
 common-misc,classic/shared,lib/site-config.php,112,php-string,concat,3,: email to
 common-misc,classic/shared,lib/site-config.php,112,php-string,concat,7,not sent (set mail_redirect_to to receive it):
 common-misc,classic/shared,lib/site-config.php,153,php-string,,7,Staging site. Access requires the staging key.
-common-misc,lite,lite/_bootstrap.php,29,php-string,,2,Database unavailable.
-common-misc,lite,lite/_bootstrap.php,41,php-string,,2,Choosology 3.1
-common-misc,lite,lite/_bootstrap.php,43,php-string,concat,3,— Choosology 3.1
-common-misc,lite,lite/_bootstrap.php,99,php-html:html-text,concat,5,Choosology 3.1 — Lab Terminal
-common-misc,lite,lite/_bootstrap.php,102,php-html:html-text,,2,CHOOSOLOGY 3.1
-common-misc,lite,lite/_bootstrap.php,105,php-html:html-text,interpolated,5,Proprietary narrative application © 1986
-common-misc,lite,lite/_bootstrap.php,108,php-html:html-text,concat,3,You are on
-common-misc,lite,lite/_bootstrap.php,108,php-html:html-text,concat,2,Choosology 3.1
-common-misc,lite,lite/_bootstrap.php,108,php-html:html-text,concat,5,— the lean terminal UI.
-common-misc,lite,lite/_bootstrap.php,111,php-html:html-attr:aria-label,concat,2,Choosology 3.1
-common-misc,lite,lite/_bootstrap.php,213,php-html:html-text,concat,2,Date format
-common-misc,lite,lite/_bootstrap.php,216,php-string,concat,2,> mm/dd/yyyy
-common-misc,lite,lite/_bootstrap.php,217,php-string,concat,2,> dd/mm/yyyy
-common-misc,lite,lite/_bootstrap.php,218,php-html:html-text,concat,1,Save
-common-misc,lite,lite/_bootstrap.php,253,php-html:html-text,concat,2,Lab guide
-common-misc,lite,lite/_bootstrap.php,254,php-html:html-text,concat,13,The graph editor tour opens in Classic. This switch applies there and here.
-common-misc,lite,lite/_bootstrap.php,258,php-string,concat,10,> Offer help the first time I open a tool
-common-misc,lite,lite/_bootstrap.php,259,php-html:html-text,concat,1,Save
+common-misc,lite,lite/_bootstrap.php,217,php-string,concat,2,> mm/dd/yyyy
+common-misc,lite,lite/_bootstrap.php,218,php-string,concat,2,> dd/mm/yyyy
 common-misc,classic/shared,scripts/choosology.js,61,js-string,concat,2,h:mma on
 common-misc,classic/shared,scripts/choosology.js,214,js-string,,4,Enter your comment here...
 common-misc,classic/shared,scripts/choosology.js,215,js-string,,2,CAtextarea empty
@@ -705,12 +508,7 @@ common-misc,classic/shared,scripts/choosology.js,314,js-string,,2,Comment posted
 common-misc,classic/shared,scripts/choosology.js,351,js-string,concat,2,")"">Older ->"
 common-misc,classic/shared,scripts/i18n.js,184,js-string,concat,4,choosology i18n: missing message
 common-misc,classic/shared,scripts/lite-route.js,38,js-string,,2,(pointer: coarse)
-common-misc,classic/shared,scripts/lite-suggest.js,36,js-string,,11,Lite mode can still be accessed in Settings under My Information.
 common-misc,classic/shared,scripts/lite-suggest.js,75,js-string,,2,(pointer: coarse)
-common-misc,classic/shared,scripts/lite-suggest.js,123,js-string,,3,Lite mode suggestion
-common-misc,classic/shared,scripts/lite-suggest.js,125,js-html:html-text,concat,3,Try Choosology 3.1
-common-misc,classic/shared,scripts/lite-suggest.js,125,js-html:html-text,interpolated,13,— proprietary narrative application © 1986. Better on small screens and slow links.
-common-misc,classic/shared,scripts/lite-suggest.js,127,js-string,concat,3,""">Switch to Lite"
 editor,classic/shared,ajax/deleteadventure.php,70,php-string,,4,No experiment row deleted.
 editor,classic/shared,ajax/newadventure.php,56,php-string,,4,No adventure id returned.
 editor,classic/shared,ajax/newadventure.php,94,php-string,,4,No screen id returned.
@@ -1141,17 +939,6 @@ office-dashboard,classic/shared,lib/office-helpers.php,141,php-string,,6,Found y
 office-dashboard,classic/shared,lib/office-helpers.php,728,php-string,concat,2,Office shop:
 reader,classic/shared,lib/ending-helpers.php,294,php-string,concat,3,", 0, this)"">"
 reader,classic/shared,lib/play-surface.php,114,php-string,concat,3,) / SUM(
-reader,classic/shared,lib/play-surface.php,182,php-string,concat,2,published experiment
-reader,classic/shared,lib/play-surface.php,186,php-string,concat,3,· average rating
-reader,classic/shared,lib/play-surface.php,189,php-string,,4,· no ratings yet
-reader,classic/shared,lib/play-surface.php,227,php-string,,2,Lab staff
-reader,classic/shared,lib/play-surface.php,227,php-string,,1,Researcher
-reader,classic/shared,lib/play-surface.php,231,php-string,,3,no ratings yet
-reader,classic/shared,lib/play-surface.php,233,php-string,,1,Experiments
-reader,classic/shared,lib/play-surface.php,235,php-string,,1,Rating
-reader,classic/shared,lib/play-surface.php,250,php-html:html-text,concat,2,Choosology Labs
-reader,classic/shared,lib/play-surface.php,258,php-html:html-text,,2,No photo
-reader,classic/shared,lib/play-surface.php,258,php-html:html-text,,2,on file
 reader,classic/shared,lib/rating-helpers.php,105,php-string,concat,4,' WHERE id =
 reader,classic/shared,lib/share-helpers.php,90,php-string,,1,Choosology
 reader,classic/shared,scripts/share-story.js,59,js-string,,2,(pointer: coarse)

@@ -58,8 +58,7 @@ function choosology_news_echo_main_article_html(
 		if ($newsId > 0 && !empty($schema['has_by']) && isset($displayRow['by'])) {
 			$by = trim((string) $displayRow['by']);
 			if ($by !== '') {
-				$byEsc = htmlspecialchars($by, ENT_QUOTES, 'UTF-8');
-				$bylineHtml = '<p class="news-byline">By ' . $byEsc . '</p>';
+				$bylineHtml = '<p class="news-byline">' . th('browse.news.byline', array('name' => $by)) . '</p>';
 			}
 		}
 		echo '<article class="news-article" aria-labelledby="news-article-title">';
@@ -75,7 +74,7 @@ function choosology_news_echo_main_article_html(
 		}
 		if ($id > 0) {
 			echo '<div class="news-comments" id="news-comments-' . $id . '">';
-			$comments = new commentArea('news' . $id, true, false, 0, '', 'Discussion');
+			$comments = new commentArea('news' . $id, true, false, 0, '', t('browse.news.discussion'));
 			echo $comments->display(true);
 			echo '</div>';
 		}
@@ -84,12 +83,12 @@ function choosology_news_echo_main_article_html(
 	}
 	if ($newsId > 0) {
 		echo '<section class="browse-section browse-section--intro" aria-labelledby="news-missing-heading">';
-		echo '<h3 class="browse-section-heading" id="news-missing-heading"><span class="browse-section-num" aria-hidden="true">?</span> Not found</h3>';
-		echo '<div class="browse-intro"><p>That news item does not exist or was removed.</p>';
-		echo '<p><a class="link" href="#/news">&larr; Back to all notes</a></p></div></section>';
+		echo '<h3 class="browse-section-heading" id="news-missing-heading"><span class="browse-section-num" aria-hidden="true">?</span> ' . th('browse.news.not_found') . '</h3>';
+		echo '<div class="browse-intro"><p>' . th('browse.news.not_found_text') . '</p>';
+		echo '<p><a class="link" href="#/news">' . th('browse.news.back') . '</a></p></div></section>';
 		return;
 	}
-	echo '<p class="news-empty news-empty--main">No items yet. Add rows to the <code>news</code> table or re-run <code>sql/news_setup.sql</code>.</p>';
+	echo '<p class="news-empty news-empty--main">' . th('browse.news.none', array(), array('table' => '<code>news</code>', 'file' => '<code>sql/news_setup.sql</code>')) . '</p>';
 }
 
 $schemaEmpty = array(
@@ -159,8 +158,8 @@ if (!empty($_GET['fragment']) && $_GET['fragment'] === 'article') {
 <div id="wholepage" class="browse-program browse-program--news">
 	<div class="browse-program-head">
 		<div class="browse-program-head-inner">
-			<p class="browse-program-eyebrow">Lab communications <span class="browse-program-eyebrow-tag">announcements</span></p>
-			<h2 class="browse-program-title">News &amp; notes</h2>
+			<p class="browse-program-eyebrow"><?php echo th('browse.news.eyebrow'); ?> <span class="browse-program-eyebrow-tag"><?php echo th('browse.news.eyebrow_tag'); ?></span></p>
+			<h2 class="browse-program-title"><?php echo th('browse.news.title'); ?></h2>
 		</div>
 	</div>
 
@@ -191,11 +190,11 @@ if (!empty($_GET['fragment']) && $_GET['fragment'] === 'article') {
 
 			<aside class="browse-program-aside news-archive-aside" aria-labelledby="news-list-heading">
 				<section class="browse-section browse-section--intro" aria-labelledby="news-list-heading">
-					<h3 class="browse-section-heading" id="news-list-heading"><span class="browse-section-num" aria-hidden="true">01</span> Recent items</h3>
+					<h3 class="browse-section-heading" id="news-list-heading"><span class="browse-section-num" aria-hidden="true">01</span> <?php echo th('browse.news.recent_items'); ?></h3>
 					<div class="news-archive-results">
 						<?php
 						if (count($rows) === 0) {
-							echo '<p class="news-empty">No items yet. Add rows to the <code>news</code> table or re-run <code>sql/news_setup.sql</code>.</p>';
+							echo '<p class="news-empty">' . th('browse.news.none', array(), array('table' => '<code>news</code>', 'file' => '<code>sql/news_setup.sql</code>')) . '</p>';
 						} else {
 							foreach ($rows as $row) {
 								$rid = (int) ($row['id'] ?? 0);
@@ -232,7 +231,7 @@ if (!empty($_GET['fragment']) && $_GET['fragment'] === 'article') {
 					</div>
 				</section>
 				<section class="browse-section browse-section--intro news-updates-section" aria-labelledby="news-updates-heading">
-					<h3 class="browse-section-heading" id="news-updates-heading"><span class="browse-section-num" aria-hidden="true">02</span> Recent updates</h3>
+					<h3 class="browse-section-heading" id="news-updates-heading"><span class="browse-section-num" aria-hidden="true">02</span> <?php echo th('browse.news.recent_updates'); ?></h3>
 					<div id="news-updates-mount" class="news-updates-mount">
 						<?php choosology_echo_updates_feed($db, $updatesPage); ?>
 					</div>

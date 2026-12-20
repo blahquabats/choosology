@@ -13,8 +13,8 @@ $profile = choosology_author_public_profile($db, $name);
 
 if ($profile === null) {
 	http_response_code(404);
-	choosology_lite_header(array('title' => 'Profile', 'active' => 'browse'));
-	echo '<fieldset class="lite-panel"><legend>Profile</legend><p>No public profile for that name.</p></fieldset>';
+	choosology_lite_header(array('title' => t('browse.author.profile'), 'active' => 'browse'));
+	echo '<fieldset class="lite-panel"><legend>' . th('browse.author.profile') . '</legend><p>' . th('browse.author.unknown') . '</p></fieldset>';
 	choosology_lite_footer();
 	exit;
 }
@@ -31,18 +31,18 @@ choosology_lite_header(array('title' => $profile['name'], 'active' => 'browse'))
 	<legend><?php echo $safeName; ?></legend>
 	<?php echo choosology_author_badge_html($profile, $picUrl, 'lite'); ?>
 	<div class="author-file">
-		<h3 class="author-section-title">Field notes</h3>
+		<h3 class="author-section-title"><?php echo th('browse.author.notes'); ?></h3>
 		<div class="author-bio">
 			<?php if ($profile['about_html'] !== '') {
 				echo $profile['about_html'];
 			} else { ?>
-				<p class="lite-muted">This researcher has not written a bio.</p>
+				<p class="lite-muted"><?php echo th('browse.author.no_bio'); ?></p>
 			<?php } ?>
 		</div>
 	</div>
 	<?php $cards = choosology_author_experiment_cards_html($profile, 'lite'); ?>
 	<?php if ($cards !== '') { ?>
-	<h3 class="author-section-title">Published experiments</h3>
+	<h3 class="author-section-title"><?php echo th('browse.author.published'); ?></h3>
 	<?php echo $cards; ?>
 	<?php } ?>
 </fieldset>

@@ -98,7 +98,9 @@ describe("DataScrip UI wiring", () => {
     expect(src).toContain('id="litebox"');
     expect(src).toContain("classic-lite-btn");
     expect(src).toContain("classic-lite-dismiss");
-    expect(src).toContain("Instrument Panel terminal UI");
+    expect(src).toContain("t('common.lite_btn.title')");
+    const common = JSON.parse(fs.readFileSync(path.join(__dirname, "../../lang/en/common.json"), "utf8"));
+    expect(common["common.lite_btn.title"].message).toContain("Instrument Panel terminal UI");
     expect(src).not.toContain("classic-lite-link");
     const logoIdx = src.indexOf('id="toplogo"');
     const liteIdx = src.indexOf('id="litebox"');
@@ -124,10 +126,12 @@ describe("DataScrip UI wiring", () => {
       path.join(__dirname, "../../scripts/index.js"),
       "utf8"
     );
-    expect(indexSrc).toContain("My&nbsp;Office");
+    const common = JSON.parse(fs.readFileSync(path.join(__dirname, "../../lang/en/common.json"), "utf8"));
+    expect(common["common.nav.office_plain"].message).toBe("My Office");
+    expect(indexSrc).toContain("str_replace(' ', '&nbsp;', th('common.nav.office_plain'))");
     expect(indexSrc).not.toContain("My&nbsp;Stuff");
-    expect(jsSrc).toContain("name: 'My Office'");
-    expect(jsSrc).not.toContain("name: 'My Stuff'");
+    expect(jsSrc).toContain("name: window.i18n.t('common.nav.office_plain')");
+    expect(jsSrc).not.toContain("My Stuff");
   });
 
   test("comment Submit uses shared choosology-btn (not legacy fakebutton)", () => {

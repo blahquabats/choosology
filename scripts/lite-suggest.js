@@ -33,7 +33,7 @@
 				box.parentNode.removeChild(box);
 			}
 			if (typeof showAlert === 'function') {
-				showAlert('Lite mode can still be accessed in Settings under My Information.');
+				showAlert(window.i18n.t('common.lite_btn.hidden_alert'));
 			}
 		});
 	}
@@ -120,12 +120,12 @@
 		el.id = 'lite_suggest_banner';
 		el.className = 'lite-suggest';
 		el.setAttribute('role', 'region');
-		el.setAttribute('aria-label', 'Lite mode suggestion');
+		el.setAttribute('aria-label', window.i18n.t('common.lite_suggest.label'));
 		el.innerHTML =
-			'<strong>Try Choosology 3.1</strong> — proprietary narrative application © 1986. Better on small screens and slow links.' +
+			window.i18n.th('common.lite_suggest.text') +
 			'<div class="lite-suggest-actions">' +
-			'<a href="' + switchUrl + '">Switch to Lite</a>' +
-			'<a href="#" id="lite_suggest_dismiss">Dismiss</a>' +
+			'<a href="' + switchUrl + '">' + window.i18n.th('common.lite_suggest.switch') + '</a>' +
+			'<a href="#" id="lite_suggest_dismiss">' + window.i18n.th('common.lite_suggest.dismiss') + '</a>' +
 			'</div>';
 		var anchor = document.querySelector('.contentcontainer') || document.body;
 		if (smallViewport()) {

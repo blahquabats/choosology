@@ -6,8 +6,8 @@ require_once("auxfuncs.php");
 <div id="wholepage" class="browse-program">
 	<div class="browse-program-head">
 		<div class="browse-program-head-inner">
-			<p class="browse-program-eyebrow">Lab directory <span class="browse-program-eyebrow-tag">public catalog</span></p>
-			<h2 class="browse-program-title">Browse <?php echo choosology_hint('experiments', 'experiments'); ?></h2>
+			<p class="browse-program-eyebrow"><?php echo th('browse.browse.eyebrow'); ?> <span class="browse-program-eyebrow-tag"><?php echo th('browse.browse.eyebrow_tag'); ?></span></p>
+			<h2 class="browse-program-title"><?php echo th('browse.browse.title', array(), array('experiments' => choosology_hint('experiments', th('browse.home.experiments_word')))); ?></h2>
 		</div>
 	</div>
 
@@ -15,31 +15,30 @@ require_once("auxfuncs.php");
 		<div class="browse-program-layout">
 			<main class="browse-program-main">
 				<section class="browse-section browse-section--intro" aria-labelledby="browse-intro-heading">
-					<h3 class="browse-section-heading" id="browse-intro-heading"><span class="browse-section-num" aria-hidden="true">01</span> Participate</h3>
+					<h3 class="browse-section-heading" id="browse-intro-heading"><span class="browse-section-num" aria-hidden="true">01</span> <?php echo th('browse.browse.participate'); ?></h3>
 					<div class="browse-intro">
-						<p>We are always looking for new subjects on whom to experiment. After you have completed your experience, please rate
-						the experiment and perhaps even leave a comment for the Choosologist in charge.</p>
-						<p>You may browse the offerings below or search for a particular experiment.</p>
+						<p><?php echo th('browse.browse.intro'); ?></p>
+						<p><?php echo th('browse.browse.intro_2'); ?></p>
 					</div>
 				</section>
 
 				<section class="browse-section browse-section--catalog" aria-labelledby="browse-catalog-heading">
-					<h3 class="browse-section-heading" id="browse-catalog-heading"><span class="browse-section-num" aria-hidden="true">02</span> Catalog view</h3>
-					<label class="browse-label" for="viewselect">Preset</label>
+					<h3 class="browse-section-heading" id="browse-catalog-heading"><span class="browse-section-num" aria-hidden="true">02</span> <?php echo th('browse.browse.catalog'); ?></h3>
+					<label class="browse-label" for="viewselect"><?php echo th('browse.browse.preset'); ?></label>
 					<select id="viewselect" class="browse-select" name="viewselect">
-						<option value="gs">General Survey</option>
-						<option value="tr">Top Rated All-Time</option>
-						<option value="rp">Recently Published</option>
-						<option value="re">Recently Edited</option>
-						<option value="fa">From The Archives (random unrated experiments)</option>
-						<option value="as">Advanced Search…</option>
+						<option value="gs"><?php echo th('browse.browse.preset_gs'); ?></option>
+						<option value="tr"><?php echo th('browse.browse.preset_tr'); ?></option>
+						<option value="rp"><?php echo th('browse.browse.preset_rp'); ?></option>
+						<option value="re"><?php echo th('browse.browse.preset_re'); ?></option>
+						<option value="fa"><?php echo th('browse.browse.preset_fa'); ?></option>
+						<option value="as"><?php echo th('browse.browse.preset_as'); ?></option>
 					</select>
 
 					<div id="advsearch" class="browse-advanced">
-						<label class="browse-label" for="titlesearch">Title contains</label>
+						<label class="browse-label" for="titlesearch"><?php echo th('browse.browse.title_contains'); ?></label>
 						<div class="browse-advanced-row">
 							<input type="text" name="titlesearch" id="titlesearch" class="browse-input" maxlength="255" />
-							<button type="button" id="advsearchbutton" class="browse-btn fakebutton fgreen">Search</button>
+							<button type="button" id="advsearchbutton" class="browse-btn fakebutton fgreen"><?php echo th('browse.browse.search'); ?></button>
 						</div>
 					</div>
 				</section>
@@ -47,11 +46,11 @@ require_once("auxfuncs.php");
 
 			<aside class="browse-program-aside" aria-labelledby="browse-quick-heading">
 				<section class="browse-section browse-section--quick">
-					<h3 class="browse-section-heading" id="browse-quick-heading"><span class="browse-section-num" aria-hidden="true">03</span> Quick title lookup</h3>
-					<label class="browse-label" for="experimentsearch">Type at least three letters</label>
+					<h3 class="browse-section-heading" id="browse-quick-heading"><span class="browse-section-num" aria-hidden="true">03</span> <?php echo th('browse.browse.quick'); ?></h3>
+					<label class="browse-label" for="experimentsearch"><?php echo th('browse.browse.quick_hint'); ?></label>
 					<div class="browse-quick-row">
 						<span class="browse-search-icon" aria-hidden="true"><?php echo icon("search"); ?></span>
-						<input type="search" id="experimentsearch" class="browse-input browse-input--quick" placeholder="Experiment title…" autocomplete="off" />
+						<input type="search" id="experimentsearch" class="browse-input browse-input--quick" placeholder="<?php echo ta('browse.browse.quick_placeholder'); ?>" autocomplete="off" />
 					</div>
 					<div id="results" class="browse-live-results"></div>
 				</section>
@@ -69,7 +68,7 @@ require_once("auxfuncs.php");
 			</div>
 		</div>
 
-		<div id="searchloading" class="browse-loading" aria-live="polite">Fetching experiments…</div>
+		<div id="searchloading" class="browse-loading" aria-live="polite"><?php echo th('browse.browse.loading'); ?></div>
 	</div>
 </div>
 <script>
