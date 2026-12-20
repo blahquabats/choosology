@@ -16,7 +16,6 @@ const CHOOSOLOGY_SIGNIN_MAX_PER_ACCOUNT = 8;
 /** Failed attempts allowed from one network address in the window. */
 const CHOOSOLOGY_SIGNIN_MAX_PER_IP = 30;
 
-const CHOOSOLOGY_SIGNIN_THROTTLED_MESSAGE = 'Too many sign-in attempts. Wait a few minutes and try again.';
 
 /** Pure: whether these failure counts stop further attempts. */
 function choosology_signin_throttle_decision(int $accountFailures, int $ipFailures): bool
@@ -131,17 +130,17 @@ function choosology_signin_attempt(mysqli $db, string $identity, string $passwor
 {
 	$identity = trim(strip_tags($identity));
 	if ($identity === '' || $password === '') {
-		return array('status' => 'empty', 'message' => 'Enter a username and password.');
+		return array('status' => 'empty', 'message' => t('auth.signin.error_empty'));
 	}
 	$ip = choosology_signin_client_ip();
 	$counts = choosology_signin_failure_counts($db, $identity, $ip);
 	if (choosology_signin_throttle_decision($counts['account'], $counts['ip'])) {
-		return array('status' => 'throttled', 'message' => CHOOSOLOGY_SIGNIN_THROTTLED_MESSAGE);
+		return array('status' => 'throttled', 'message' => t('auth.signin.error_throttled'));
 	}
 	$row = choosology_signin_find_account($db, $identity, $password);
 	if ($row === null) {
 		choosology_signin_record_failure($db, $identity, $ip);
-		return array('status' => 'wrong', 'message' => 'Wrong username or password.');
+		return array('status' => 'wrong', 'message' => t('auth.signin.error_wrong'));
 	}
 	choosology_signin_clear_failures($db, $identity);
 	return array('status' => 'ok', 'user' => $row, 'message' => '');

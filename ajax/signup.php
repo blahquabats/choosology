@@ -26,13 +26,13 @@ function choosology_signup_json(array $payload): void
 }
 
 if (!empty($_SESSION['user'])) {
-	choosology_signup_json(array('ok' => 0, 'error' => 'Already signed in.'));
+	choosology_signup_json(array('ok' => 0, 'error' => t('auth.error.already_signed_in')));
 }
 
 $raw = file_get_contents('php://input');
 $data = json_decode($raw, true);
 if (!is_array($data)) {
-	choosology_signup_json(array('ok' => 0, 'error' => 'Invalid application payload.'));
+	choosology_signup_json(array('ok' => 0, 'error' => t('auth.signup.error_payload')));
 }
 
 /* Age is checked before any account lookup or insert, and is not stored. */
@@ -45,29 +45,29 @@ if ($ageBlock !== null) {
 /* ---- Anti-spam: honeypot ---- */
 $honeypot = trim((string) ($data['lab_fax'] ?? $data['website'] ?? ''));
 if ($honeypot !== '') {
-	choosology_signup_json(array('ok' => 0, 'error' => 'Application rejected.'));
+	choosology_signup_json(array('ok' => 0, 'error' => t('auth.signup.rejected')));
 }
 
 /* ---- Anti-spam: time trap + math challenge ---- */
 $challenge = $_SESSION['signup_challenge'] ?? null;
 if (!is_array($challenge) || empty($challenge['opened']) || !isset($challenge['answer'])) {
-	choosology_signup_json(array('ok' => 0, 'error' => 'Application form expired. Close and reopen the intake window.'));
+	choosology_signup_json(array('ok' => 0, 'error' => t('auth.signup.error_expired_classic')));
 }
 $elapsed = time() - (int) $challenge['opened'];
 if ($elapsed < 2) {
-	choosology_signup_json(array('ok' => 0, 'error' => 'Application filed too quickly. Pause a moment and try again.'));
+	choosology_signup_json(array('ok' => 0, 'error' => t('auth.signup.error_too_fast')));
 }
 if ($elapsed > 7200) {
 	unset($_SESSION['signup_challenge']);
-	choosology_signup_json(array('ok' => 0, 'error' => 'Application form expired. Close and reopen the intake window.'));
+	choosology_signup_json(array('ok' => 0, 'error' => t('auth.signup.error_expired_classic')));
 }
 $nonce = (string) ($data['nonce'] ?? '');
 if ($nonce === '' || !hash_equals((string) ($challenge['nonce'] ?? ''), $nonce)) {
-	choosology_signup_json(array('ok' => 0, 'error' => 'Application form expired. Close and reopen the intake window.'));
+	choosology_signup_json(array('ok' => 0, 'error' => t('auth.signup.error_expired_classic')));
 }
 $humanAnswer = trim((string) ($data['human_check'] ?? ''));
 if ($humanAnswer === '' || (int) $humanAnswer !== (int) $challenge['answer']) {
-	choosology_signup_json(array('ok' => 0, 'error' => 'Human verification failed. Recheck the arithmetic and try again.'));
+	choosology_signup_json(array('ok' => 0, 'error' => t('auth.signup.error_human')));
 }
 
 unset($_SESSION['signup_challenge']);

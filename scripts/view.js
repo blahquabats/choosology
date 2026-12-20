@@ -430,7 +430,7 @@ function initTheaterMode()
     function syncChrome(on, showExit)
     {
         $toggle.attr("aria-pressed", on ? "true" : "false");
-        $toggle.text(on ? "Exit theater" : "Theater mode");
+        $toggle.text(i18n.t(on ? "reader.theater.exit" : "reader.theater.enter"));
         if ($exit.length) {
             if (showExit) {
                 $exit.removeAttr("hidden");
@@ -544,6 +544,6 @@ function exitTheaterMode()
         );
     }
     $(document).off("keydown.theater");
-    $("#theater_toggle").attr("aria-pressed", "false").text("Theater mode");
+    $("#theater_toggle").attr("aria-pressed", "false").text(i18n.t("reader.theater.enter"));
     $("#theater_exit").attr("hidden", "hidden");
 }

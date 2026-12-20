@@ -27,7 +27,7 @@
         placeholder.className = "lite-loading";
         placeholder.setAttribute("role", "status");
         placeholder.setAttribute("aria-live", "polite");
-        placeholder.appendChild(document.createTextNode("Loading"));
+        placeholder.appendChild(document.createTextNode(window.i18n.t("reader.view.loading")));
         var dots = document.createElement("span");
         dots.className = "lite-loading-dots";
         dots.setAttribute("aria-hidden", "true");

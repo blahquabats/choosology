@@ -43,7 +43,7 @@ $tryMode = isset($_GET['try']) && (string) $_GET['try'] === '1';
 if ($tryMode) {
 	require_once __DIR__ . '/lib/try-draft.php';
 	if (choosology_try_visitor_is_logged_in()) {
-		echo "<p class='home-copy-card'>Try it yourself is only for visitors who are not signed in.</p>";
+		echo "<p class='home-copy-card'>" . th('reader.view.try_signed_in') . "</p>";
 		echo "<script>location.hash='#/home';</script>";
 		exit;
 	}
@@ -235,23 +235,23 @@ $bg;'>
 <div class='viewcol1 view-sidebar' style='$box;$border;' >
 ".(empty($tryMode) ? $choosologyPreviewHtml : '')."
 <div class='view-sidebar-meta'>
-<p class='view-sidebar-exp-id'>Exp #: ".htmlspecialchars((string) $id, ENT_QUOTES, 'UTF-8')."</p>
+<p class='view-sidebar-exp-id'>".th('reader.view.exp_id_classic', array('id' => (string) $id))."</p>
 ".($image !== '' ? "<div class='view-sidebar-icon'>".$image."</div>" : "")."
 <h2 class='view-sidebar-title'".($titlestyling !== '' ? " style='".$titlestyling."'" : "").">".
 choosology_title_html($adv['title'] ?? '').
 "</h2>
-<p class='view-sidebar-byline'>by ".choosology_author_byline_html((string) ($adv['user'] ?? ''), 'classic')."</p>
+<p class='view-sidebar-byline'>".th('reader.view.byline', array(), array('author' => choosology_author_byline_html((string) ($adv['user'] ?? ''), 'classic')))."</p>
 ".($choosologyReadTime !== '' ? "<p class='view-sidebar-readtime'>" . $choosologyReadTime . "</p>" : "")."
 </div>
-<div class='view-sidebar-nav' role='navigation' aria-label='Experiment navigation'>
+<div class='view-sidebar-nav' role='navigation' aria-label='".ta('reader.nav.label')."'>
 <div class='choice view-sidebar-action".(choosology_play_show_start_over($sid, $adv['begin'] ?? '') ? '' : ' is-opening-screen')."' id='firstscreen' data-begin='".htmlspecialchars((string) ($adv['begin'] ?? ''), ENT_QUOTES, 'UTF-8')."' onclick=\"goToScreen('".$adv['begin']."', $sid,1,this)\">
-    &larr; Start over
+    ".th('reader.nav.start_over')."
 </div>
 <div class='choice view-sidebar-action' id='lastscreen'>
-    &larr; Return to previous screen
+    ".th('reader.nav.previous')."
 </div>
-<button type='button' class='choice view-sidebar-action' id='theater_toggle' aria-pressed='false' title='Expand the adventure to fill the screen'>
-    Theater mode
+<button type='button' class='choice view-sidebar-action' id='theater_toggle' aria-pressed='false' title='".ta('reader.theater.enter_title')."'>
+    ".th('reader.theater.enter')."
 </button>
 ".$choosologyShareHtml."
 </div>
@@ -266,7 +266,7 @@ $text.
     <div class='choicecontainer'>
         <div class='choices adv-play-choices $choicesState' data-blind='$choicesBlindAttr' style='$box;$border;'>
             <button type='button' class='choicecover' aria-expanded='$coverExpanded' aria-controls='choicemeat'>
-                <span class='choicecover-label'>Click to reveal choices</span>
+                <span class='choicecover-label'>".th('reader.choices.reveal')."</span>
                 <span class='choicecover-cue' aria-hidden='true'>&#9662;</span>
             </button>
         <div id='choicemeat' class='choicemeat' aria-hidden='" . ($blindOn ? 'true' : 'false') . "'>
@@ -282,9 +282,9 @@ $text.
 
 </div>
 
-<button type='button' class='theater-exit' id='theater_exit' hidden title='Return to normal view'>Exit theater</button>
+<button type='button' class='theater-exit' id='theater_exit' hidden title='".ta('reader.theater.exit_title')."'>".th('reader.theater.exit')."</button>
 
-    <script src='scripts/view.js?v=jq3'></script>
+    <script src='scripts/view.js?v=i18n1'></script>
 ";
 //<div style='$choicestyling;$box;$border' class='commentsholder'>See comments...</div>
 echo $out;

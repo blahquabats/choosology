@@ -280,9 +280,7 @@ function choosology_lite_ending_panel_html(mysqli $db, int $advid, int $screenid
 		$found = 1;
 		$total = 0;
 	}
-	$foundLabel = $found === 1
-		? 'You have catalogued <strong>1</strong> end screen in this experiment.'
-		: 'You have catalogued <strong>' . $found . '</strong> end screens in this experiment.';
+	$foundLabel = th('reader.ending.found', array('count' => $found));
 	$outcomeNote = function_exists('choosology_ending_outcome_note')
 		? choosology_ending_outcome_note($found, $total)
 		: '';
@@ -294,8 +292,8 @@ function choosology_lite_ending_panel_html(mysqli $db, int $advid, int $screenid
 	if (!function_exists('choosology_hint')) {
 		require_once __DIR__ . '/hints.php';
 	}
-	$html .= '<legend class="lite-ending-legend"><span class="lite-ending-pill">END NODE</span>' . choosology_hint('end_node') . '</legend>';
-	$html .= '<p>This path through the experiment terminates here.</p>';
+	$html .= '<legend class="lite-ending-legend"><span class="lite-ending-pill">' . th('reader.ending.pill') . '</span>' . choosology_hint('end_node') . '</legend>';
+	$html .= '<p>' . th('reader.ending.lede') . '</p>';
 	$html .= '<p>' . $foundLabel . '</p>';
 	$html .= $moreHtml;
 	if (!function_exists('choosology_ending_comments_html')) {
@@ -311,9 +309,10 @@ function choosology_lite_ending_panel_html(mysqli $db, int $advid, int $screenid
 	}
 	$html .= choosology_lite_rating_form_html($db, $advid, $screenid, isset($_GET['from']) ? (int) $_GET['from'] : 0);
 	$html .= choosology_story_end_suggestions_html($db, $advid, choosology_story_author($db, $advid), 'lite');
-	$html .= '<p class="lite-muted">Comments are available in <a href="' .
-		htmlspecialchars(choosology_classic_url('view/' . $advid), ENT_QUOTES, 'UTF-8') .
-		'">Classic view</a>.</p>';
+	$html .= '<p class="lite-muted">' . th('reader.ending.comments_in_classic', array(), array(
+		'link_start' => '<a href="' . htmlspecialchars(choosology_classic_url('view/' . $advid), ENT_QUOTES, 'UTF-8') . '">',
+		'link_end' => '</a>',
+	)) . '</p>';
 	$html .= '</fieldset>';
 	return $html;
 }

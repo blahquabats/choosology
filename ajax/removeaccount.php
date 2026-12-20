@@ -14,7 +14,7 @@ if (defined('JSON_INVALID_UTF8_SUBSTITUTE')) {
 }
 
 if (empty($_SESSION['user'])) {
-	echo json_encode(array('ok' => 0, 'error' => 'Not signed in.'), $jsonFlags);
+	echo json_encode(array('ok' => 0, 'error' => t('common.not_signed_in')), $jsonFlags);
 	exit;
 }
 
@@ -26,7 +26,7 @@ if (!is_array($data)) {
 $password = (string) ($data['password'] ?? '');
 $confirmed = !empty($data['confirm']);
 if (!$confirmed) {
-	echo json_encode(array('ok' => 0, 'error' => 'Confirm that this cannot be undone.'), $jsonFlags);
+	echo json_encode(array('ok' => 0, 'error' => t('account.remove.error_confirm')), $jsonFlags);
 	exit;
 }
 

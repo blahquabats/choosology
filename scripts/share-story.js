@@ -41,7 +41,7 @@
 			box.type = 'text';
 			box.readOnly = true;
 			box.className = 'share-link-box';
-			box.setAttribute('aria-label', 'Link to this story');
+			box.setAttribute('aria-label', window.i18n.t('reader.share.link_box_label'));
 			box.style.cssText = 'display:block;width:100%;box-sizing:border-box;margin-top:4px;font-size:0.8rem;';
 			el.parentNode.insertBefore(box, el.nextSibling);
 		}
@@ -51,7 +51,7 @@
 	}
 
 	function failed(el, url) {
-		flash(el, 'Copy this link');
+		flash(el, window.i18n.t('reader.share.copy_this'));
 		showLink(el, url);
 	}
 
@@ -73,12 +73,12 @@
 		}
 		if (navigator.clipboard && navigator.clipboard.writeText) {
 			navigator.clipboard.writeText(url).then(function () {
-				flash(el, 'Link copied');
+				flash(el, window.i18n.t('reader.share.copied'));
 			}, function () {
-				if (copyFallback(url)) { flash(el, 'Link copied'); } else { failed(el, url); }
+				if (copyFallback(url)) { flash(el, window.i18n.t('reader.share.copied')); } else { failed(el, url); }
 			});
 			return;
 		}
-		if (copyFallback(url)) { flash(el, 'Link copied'); } else { failed(el, url); }
+		if (copyFallback(url)) { flash(el, window.i18n.t('reader.share.copied')); } else { failed(el, url); }
 	});
 })();

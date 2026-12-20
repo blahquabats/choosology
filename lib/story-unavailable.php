@@ -33,21 +33,26 @@ function choosology_story_unavailable_html(string $surface, array $suggestions, 
 	$browseUrl = $lite && function_exists('choosology_lite_url') ? choosology_lite_url('browse.php') : '#/browse';
 
 	$html = $lite
-		? '<fieldset class="lite-panel story-unavailable" role="status"><legend>Not available</legend>'
-		: '<div class="story-unavailable" role="status"><p class="story-unavailable-pill">NOT AVAILABLE</p>';
-	$html .= $lite ? '<p><strong>That experiment isn\'t available.</strong></p>' : '<h2 class="story-unavailable-title">That experiment isn\'t available.</h2>';
-	$html .= '<p>The link may be mistyped or out of date, or the experiment may have been taken down or made private.</p>';
+		? '<fieldset class="lite-panel story-unavailable" role="status"><legend>' . th('reader.unavailable.title') . '</legend>'
+		: '<div class="story-unavailable" role="status"><p class="story-unavailable-pill">' . th('reader.unavailable.pill') . '</p>';
+	$html .= $lite
+		? '<p><strong>' . th('reader.unavailable.heading') . '</strong></p>'
+		: '<h2 class="story-unavailable-title">' . th('reader.unavailable.heading') . '</h2>';
+	$html .= '<p>' . th('reader.unavailable.reasons') . '</p>';
 	if (!$signedIn) {
 		if ($lite && function_exists('choosology_lite_url')) {
-			$html .= '<p>If it\'s yours, <a href="' . $esc(choosology_lite_url('login.php')) . '">sign in</a> to open it.</p>';
+			$html .= '<p>' . th('reader.unavailable.yours_lite', array(), array(
+				'link_start' => '<a href="' . $esc(choosology_lite_url('login.php')) . '">',
+				'link_end' => '</a>',
+			)) . '</p>';
 		} else {
-			$html .= '<p>If it\'s yours, sign in (top right) to open it.</p>';
+			$html .= '<p>' . th('reader.unavailable.yours_classic') . '</p>';
 		}
 	}
 	if ($suggestions) {
-		$html .= '<p>Try one of these instead:</p>' . choosology_story_picks_html($suggestions, $surface);
+		$html .= '<p>' . th('reader.unavailable.try_instead') . '</p>' . choosology_story_picks_html($suggestions, $surface);
 	}
-	$html .= '<p><a href="' . $esc($browseUrl) . '">Browse all experiments</a></p>';
+	$html .= '<p><a href="' . $esc($browseUrl) . '">' . th('reader.unavailable.browse_all') . '</a></p>';
 	$html .= $lite ? '</fieldset>' : '</div>';
 	return $html;
 }

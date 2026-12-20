@@ -102,7 +102,7 @@ function showAvgStars(id)
     c=1;
     if(avg===0)
     {
-        $(".rateresponse"+id).html("Not enough ratings");
+        $(".rateresponse"+id).html(i18n.th("reader.rating.not_enough"));
         return false;
     }
     while (c<=parseInt(avg)) //show avg amount
@@ -118,7 +118,7 @@ function showAvgStars(id)
         $(".avgstar"+(c+1)+"#stavg"+(c+1)+"-"+id).css({'width' : avg+"%"});
     }
     var countLabel = $(".rateresponse"+id).attr("data-count-label") || "";
-    $(".rateresponse"+id).html("Average rating: <b>"+oavg+"</b> stars" + (countLabel ? " · " + $("<span>").text(countLabel).html() : ""));
+    $(".rateresponse"+id).html(i18n.th("reader.rating.average_stars", { average: oavg }) + (countLabel ? " · " + $("<span>").text(countLabel).html() : ""));
 }
 
 function sendRating(stid,id,sid)
@@ -159,17 +159,17 @@ function sendRating(stid,id,sid)
 		
 		if(success.text()=="1") 
         {
-            rr.html("Thanks for rating!");
-            ry.html("Your rating: <b>"+myrating.text()+"</b> stars");
+            rr.html(i18n.th("reader.rating.thanks"));
+            ry.html(i18n.th("reader.rating.yours_stars", { rating: myrating.text() }));
         }
 			else 
         {
-            rr.html("Rating failed...");
+            rr.html(i18n.th("reader.rating.failed"));
             ry.html("");
         } 
     });   
 	}
-	else showAlert("There was an error trying to send the rating. What are you doing?", "error");
+	else showAlert(i18n.t("reader.rating.send_error"), "error");
 
 	}
 

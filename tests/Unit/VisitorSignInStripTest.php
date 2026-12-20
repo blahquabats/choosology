@@ -17,7 +17,8 @@ final class VisitorSignInStripTest extends TestCase
 	public function testVisitorsGetASlimStripWithTheFormFoldedAway(): void
 	{
 		$index = $this->src('index.php');
-		$this->assertStringContainsString("<span class='msg-login-as'>Visitor</span>", $index);
+		$this->assertStringContainsString("<span class='msg-login-as'>\" . th('auth.strip.visitor') . \"</span>", $index);
+		$this->assertSame('Visitor', t('auth.strip.visitor'));
 		$this->assertStringContainsString("id='visitor_signin' aria-expanded='false' aria-controls='loginbox-inner'", $index);
 		$this->assertStringContainsString("<div id='loginbox-inner' class='loginbox-inner loginbox-drop' hidden>", $index);
 		/* Apply sits in the strip, Forgot inside the panel; the login fields keep their ids. */

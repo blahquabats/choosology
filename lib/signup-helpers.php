@@ -5,12 +5,12 @@
 
 function choosology_signup_under13_refusal(): string
 {
-	return 'Choosology does not create accounts for anyone under 13. A 13-year-old may sign up. Nothing you entered was kept.';
+	return t('auth.signup.error_under13');
 }
 
 function choosology_signup_under13_policy(): string
 {
-	return 'Choosology does not create accounts for anyone under 13. A 13-year-old may sign up. Choosology does not keep the information entered to ask.';
+	return t('auth.signup.error_under13_ask');
 }
 
 /**
@@ -43,7 +43,7 @@ function choosology_signup_age_block_message($raw): ?string
 		return choosology_signup_under13_refusal();
 	}
 	if ($status === 'invalid') {
-		return 'Enter your age in whole years.';
+		return t('auth.signup.error_age');
 	}
 	return null;
 }
@@ -91,19 +91,19 @@ function choosology_signup_create_account(
 	$name = trim($name);
 	$email = trim($email);
 	if ($name === '' || preg_match('/[^a-z0-9 ._-]/i', $name)) {
-		return array('ok' => 0, 'error' => 'Lab handle must use letters, numbers, spaces, dots, underscores, or hyphens.');
+		return array('ok' => 0, 'error' => t('auth.signup.error_handle_chars'));
 	}
 	if (strlen($name) > 45) {
-		return array('ok' => 0, 'error' => 'Lab handle is too long (45 characters max).');
+		return array('ok' => 0, 'error' => t('auth.signup.error_handle_long'));
 	}
 	if (!function_exists('checkEmail') || !checkEmail($email)) {
-		return array('ok' => 0, 'error' => 'Enter a valid contact address.');
+		return array('ok' => 0, 'error' => t('auth.signup.error_email'));
 	}
 	if ($pass1 !== $pass2) {
-		return array('ok' => 0, 'error' => 'Passwords do not match.');
+		return array('ok' => 0, 'error' => t('auth.error.pass_mismatch'));
 	}
 	require_once __DIR__ . '/signin-helpers.php';
-	$passError = choosology_password_length_error($pass1, 5);
+	$passError = choosology_password_length_error($pass1);
 	if ($passError !== '') {
 		return array('ok' => 0, 'error' => $passError);
 	}
@@ -115,9 +115,9 @@ function choosology_signup_create_account(
 	$dup = mysqli_query($db, "SELECT name, email FROM users WHERE name = '$escName' OR email = '$escEmail' LIMIT 1");
 	if ($dup && ($match = mysqli_fetch_assoc($dup))) {
 		if (strcasecmp((string) $match['email'], $email) === 0) {
-			return array('ok' => 0, 'error' => 'That contact address is already on file.');
+			return array('ok' => 0, 'error' => t('auth.signup.error_email_taken'));
 		}
-		return array('ok' => 0, 'error' => 'That lab handle is already taken.');
+		return array('ok' => 0, 'error' => t('auth.signup.error_handle_taken'));
 	}
 
 	choosology_password_ensure_schema($db);
@@ -139,7 +139,7 @@ function choosology_signup_create_account(
 			 VALUES (?, ?, ?, ?, NOW(), \'\', ?, ?, NOW(), 0, 0, 0, 0)'
 		);
 		if (!$stmt) {
-			return array('ok' => 0, 'error' => 'Could not file application (database).');
+			return array('ok' => 0, 'error' => t('auth.signup.error_db'));
 		}
 		mysqli_stmt_bind_param($stmt, 'ssssii', $name, $hash, $email, $authent, $newsletter, $welcomePending);
 	} else {
@@ -149,13 +149,13 @@ function choosology_signup_create_account(
 			 VALUES (?, ?, ?, ?, NOW(), \'\', NOW(), 0, 0, 0, 0)'
 		);
 		if (!$stmt) {
-			return array('ok' => 0, 'error' => 'Could not file application (database).');
+			return array('ok' => 0, 'error' => t('auth.signup.error_db'));
 		}
 		mysqli_stmt_bind_param($stmt, 'ssss', $name, $hash, $email, $authent);
 	}
 	if (!mysqli_stmt_execute($stmt)) {
 		mysqli_stmt_close($stmt);
-		return array('ok' => 0, 'error' => 'Could not file application. Try a different handle or address.');
+		return array('ok' => 0, 'error' => t('auth.signup.error_generic'));
 	}
 	$userId = (int) mysqli_insert_id($db);
 	mysqli_stmt_close($stmt);

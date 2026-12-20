@@ -18,7 +18,7 @@ if (defined('JSON_INVALID_UTF8_SUBSTITUTE')) {
 }
 
 if (!empty($_SESSION['user'])) {
-	echo json_encode(array('ok' => 0, 'error' => 'Already signed in.'), $jsonFlags);
+	echo json_encode(array('ok' => 0, 'error' => t('auth.error.already_signed_in')), $jsonFlags);
 	exit;
 }
 
@@ -32,7 +32,7 @@ $_SESSION['signup_challenge'] = array(
 
 echo json_encode(array(
 	'ok' => 1,
-	'prompt' => "What is {$a} + {$b}?",
+	'prompt' => t('auth.signup.challenge', array('a' => $a, 'b' => $b)),
 	'nonce' => $_SESSION['signup_challenge']['nonce'],
 	'has_draft' => choosology_try_session_draft_with_work() !== null ? 1 : 0,
 ), $jsonFlags);

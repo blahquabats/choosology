@@ -246,13 +246,13 @@ $(function() {
                 fx: 'fadeout'
             });
             function choosologyShowLoginReloadSpinner(label) {
-                var pending = label || "Signing in…";
+                var pending = label || i18n.t("auth.signin.signing_in");
                 var box = $("#topbox");
                 box.stop(true, true);
                 box.removeClass("is-signin-open").html(
                     "<div class='msg-login-row msg-login-row--compact' role='status' aria-live='polite'>"
                     + "<span class='loginbox-spinner loginbox-spinner--small' aria-hidden='true'></span>"
-                    + "<span class='msg-login-as'>" + pending + "</span>"
+                    + "<span class='msg-login-as'>" + i18n.escapeHtml(pending) + "</span>"
                     + "</div>"
                 );
                 location.reload();
@@ -348,8 +348,8 @@ $(function() {
                 $("#signup-keep-draft").prop("checked", true);
                 $("#signup-keep-draft-row").prop("hidden", true);
                 $("#signup-nonce").val("");
-                $("#signup-human-label").text("Human verification");
-                $("#signup-status").removeClass("signup-status--error").text("Preparing intake form…");
+                $("#signup-human-label").text(i18n.t("auth.signup.human"));
+                $("#signup-status").removeClass("signup-status--error").text(i18n.t("auth.signup.preparing"));
                 $m.removeClass("signup-modal--hidden").attr("aria-hidden", "false");
                 $("body").addClass("signup-modal-open");
                 $.ajax({
@@ -359,16 +359,16 @@ $(function() {
                     cache: false
                 }).done(function(res) {
                     if (!res || !res.ok) {
-                        $("#signup-status").addClass("signup-status--error").text((res && res.error) ? res.error : "Could not open intake form.");
+                        $("#signup-status").addClass("signup-status--error").text((res && res.error) ? res.error : i18n.t("auth.signup.open_failed"));
                         return;
                     }
                     $("#signup-nonce").val(res.nonce || "");
-                    $("#signup-human-label").text(res.prompt || "Human verification");
+                    $("#signup-human-label").text(res.prompt || i18n.t("auth.signup.human"));
                     $("#signup-keep-draft-row").prop("hidden", !res.has_draft);
                     $("#signup-status").removeClass("signup-status--error").text("");
                     $("#signup-name").trigger("focus");
                 }).fail(function() {
-                    $("#signup-status").addClass("signup-status--error").text("Could not open intake form.");
+                    $("#signup-status").addClass("signup-status--error").text(i18n.t("auth.signup.open_failed"));
                 });
             }
 
@@ -406,7 +406,7 @@ $(function() {
                     lab_fax: $("#forgot-fax").val()
                 };
                 $submit.prop("disabled", true);
-                $status.removeClass("signup-status--error").text("Sending…");
+                $status.removeClass("signup-status--error").text(i18n.t("common.sending"));
                 $.ajax({
                     type: "POST",
                     url: "ajax/passwordreset.php",
@@ -415,16 +415,16 @@ $(function() {
                     dataType: "json"
                 }).done(function(res) {
                     if (!res || !res.ok) {
-                        $status.addClass("signup-status--error").text((res && res.error) ? res.error : "Could not start a reset.");
+                        $status.addClass("signup-status--error").text((res && res.error) ? res.error : i18n.t("auth.reset.start_failed"));
                         return;
                     }
-                    var msg = (res.message || "If that account exists, we sent reset instructions.");
+                    var msg = (res.message || i18n.t("auth.reset.generic_ok"));
                     if (res.debug_url) {
-                        msg += " Dev link: " + res.debug_url;
+                        msg += " " + i18n.t("auth.reset.dev_link", { url: res.debug_url });
                     }
                     $status.removeClass("signup-status--error").text(msg);
                 }).fail(function(xhr, status, err) {
-                    var msg = (xhr.responseJSON && xhr.responseJSON.error) ? xhr.responseJSON.error : (err || status || "Network error");
+                    var msg = (xhr.responseJSON && xhr.responseJSON.error) ? xhr.responseJSON.error : (err || status || i18n.t("common.network_error"));
                     $status.addClass("signup-status--error").text(msg);
                 }).always(function() {
                     $submit.prop("disabled", false);
@@ -450,7 +450,7 @@ $(function() {
                     payload.keep_draft = $("#signup-keep-draft").is(":checked") ? 1 : 0;
                 }
                 $submit.prop("disabled", true);
-                $status.removeClass("signup-status--error").text("Filing application…");
+                $status.removeClass("signup-status--error").text(i18n.t("auth.signup.filing"));
                 $.ajax({
                     type: "POST",
                     url: "ajax/signup.php",
@@ -462,7 +462,7 @@ $(function() {
                         if (res && res.code === "under13") {
                             $("#signup-age, #signup-name, #signup-email, #signup-pass1, #signup-pass2").val("");
                         }
-                        $status.addClass("signup-status--error").text((res && res.error) ? res.error : "Application rejected.");
+                        $status.addClass("signup-status--error").text((res && res.error) ? res.error : i18n.t("auth.signup.rejected"));
                         $.ajax({
                             type: "GET",
                             url: "ajax/signupchallenge.php",
@@ -471,7 +471,7 @@ $(function() {
                         }).done(function(ch) {
                             if (ch && ch.ok) {
                                 $("#signup-nonce").val(ch.nonce || "");
-                                $("#signup-human-label").text(ch.prompt || "Human verification");
+                                $("#signup-human-label").text(ch.prompt || i18n.t("auth.signup.human"));
                                 $("#signup-human").val("");
                             }
                         });
@@ -487,7 +487,7 @@ $(function() {
                     }
                     choosologyShowLoginReloadSpinner();
                 }).fail(function(xhr, status, err) {
-                    var msg = (xhr.responseJSON && xhr.responseJSON.error) ? xhr.responseJSON.error : (err || status || "Network error");
+                    var msg = (xhr.responseJSON && xhr.responseJSON.error) ? xhr.responseJSON.error : (err || status || i18n.t("common.network_error"));
                     $status.addClass("signup-status--error").text(msg);
                 }).always(function() {
                     $submit.prop("disabled", false);
@@ -531,9 +531,9 @@ $(function() {
                                 $shake = topbox;
                             }
                             $shake.find(".wrongpass").remove();
-                            $shake.append("<p class='wrongpass' role='alert'>" + (response == 3
-                                ? "Too many sign-in attempts. Wait a few minutes and try again."
-                                : "Wrong username or password.") + "</p>");
+                            $shake.append("<p class='wrongpass' role='alert'>" + i18n.th(response == 3
+                                ? "auth.signin.error_throttled"
+                                : "auth.signin.error_wrong") + "</p>");
                             /* Vertical bump only: horizontal jQuery UI shake on the
                                right-edge login chrome walks the box off-screen. */
                             $shake.stop(true, true).effect("shake", {
@@ -550,8 +550,8 @@ $(function() {
                             $("#loginpass").val("").trigger("focus");
                         }
                     }).fail(function(xhr, status, err) {
-                        var msg = (xhr.responseText && xhr.responseText.length < 500) ? xhr.responseText : (err || status || "Network error");
-                        $("#topbox").append("<p class='login-ajax-error' role='alert'>Login failed (" + xhr.status + "): " + $("<div>").text(msg).html() + "</p>");
+                        var msg = (xhr.responseText && xhr.responseText.length < 500) ? xhr.responseText : (err || status || i18n.t("common.network_error"));
+                        $("#topbox").append("<p class='login-ajax-error' role='alert'>" + i18n.th("auth.signin.error_request", { status: xhr.status, message: msg }) + "</p>");
                         $('#loginsubmit').prop('disabled', false);
                     });
             });
@@ -577,7 +577,7 @@ $(function() {
                                     window.location.hash = "#/home";
                                 }
                             }
-                            choosologyShowLoginReloadSpinner("Signing out…");
+                            choosologyShowLoginReloadSpinner(i18n.t("auth.signin.signing_out"));
                         }
                 });
             });

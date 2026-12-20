@@ -13,6 +13,9 @@ require_once __DIR__ . '/choosology-core.php';
 /** bcrypt reads only the first 72 bytes; longer passwords are refused at entry. */
 const CHOOSOLOGY_PASSWORD_MAX_BYTES = 72;
 
+/** Shortest password accepted anywhere (sign-up, password change, reset link). */
+const CHOOSOLOGY_PASSWORD_MIN_BYTES = 6;
+
 function choosology_password_hash(string $password): string
 {
 	return password_hash($password, PASSWORD_DEFAULT);
@@ -73,13 +76,13 @@ function choosology_password_needs_upgrade(string $stored): bool
 }
 
 /** '' when acceptable, else a sentence for the form. */
-function choosology_password_length_error(string $password, int $min): string
+function choosology_password_length_error(string $password, int $min = CHOOSOLOGY_PASSWORD_MIN_BYTES): string
 {
 	if (strlen($password) < $min) {
-		return 'Password must be at least ' . $min . ' characters.';
+		return t('auth.password.too_short', array('min' => $min));
 	}
 	if (strlen($password) > CHOOSOLOGY_PASSWORD_MAX_BYTES) {
-		return 'Password is too long (' . CHOOSOLOGY_PASSWORD_MAX_BYTES . ' characters max).';
+		return t('auth.password.too_long', array('max' => CHOOSOLOGY_PASSWORD_MAX_BYTES));
 	}
 	return '';
 }

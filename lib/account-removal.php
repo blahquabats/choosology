@@ -17,16 +17,16 @@ function choosology_account_remove(mysqli $db, string $username, string $passwor
 {
 	$username = trim($username);
 	if ($username === '' || $username === '[deleted user]') {
-		return array('ok' => 0, 'error' => 'Not signed in.');
+		return array('ok' => 0, 'error' => t('common.not_signed_in'));
 	}
 	$esc = mysqli_real_escape_string($db, $username);
 	$rowRes = mysqli_query($db, "SELECT name, pass FROM users WHERE name='$esc' LIMIT 1");
 	$row = $rowRes ? mysqli_fetch_assoc($rowRes) : null;
 	if (!is_array($row)) {
-		return array('ok' => 0, 'error' => 'Account not found.');
+		return array('ok' => 0, 'error' => t('account.error.not_found'));
 	}
 	if (!choosology_account_password_matches((string) ($row['pass'] ?? ''), $password)) {
-		return array('ok' => 0, 'error' => 'That password does not match. Nothing was removed.');
+		return array('ok' => 0, 'error' => t('account.remove.error_password'));
 	}
 
 	if (!function_exists('choosology_adventure_review_ensure_schema')) {
@@ -59,7 +59,7 @@ function choosology_account_remove(mysqli $db, string $username, string $passwor
 		mysqli_commit($db);
 	} catch (Throwable $e) {
 		mysqli_rollback($db);
-		return array('ok' => 0, 'error' => 'Could not remove the account. Nothing was changed.');
+		return array('ok' => 0, 'error' => t('account.remove.error_failed'));
 	}
 
 	if (function_exists('eatCookies')) {

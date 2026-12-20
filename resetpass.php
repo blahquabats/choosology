@@ -31,12 +31,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 		$done = true;
 		$name = (string) ($result['name'] ?? '');
 	} else {
-		$error = (string) ($result['error'] ?? 'Could not reset the password.');
+		$error = (string) ($result['error'] ?? t('auth.reset.error_generic'));
 	}
 } else {
 	$check = choosology_password_reset_validate_token($db, $token);
 	if (empty($check['ok'])) {
-		$error = (string) ($check['error'] ?? 'This reset link is invalid or has expired.');
+		$error = (string) ($check['error'] ?? t('auth.reset.error_link_expired'));
 	} else {
 		$name = (string) ($check['name'] ?? '');
 	}
@@ -46,15 +46,14 @@ $classicHome = htmlspecialchars(choosology_site_url('index.php?stay=1'), ENT_QUO
 $liteLogin = htmlspecialchars(choosology_lite_url('login.php'), ENT_QUOTES, 'UTF-8');
 $self = htmlspecialchars(choosology_site_url('resetpass.php'), ENT_QUOTES, 'UTF-8');
 $tokenAttr = htmlspecialchars($token, ENT_QUOTES, 'UTF-8');
-$nameAttr = htmlspecialchars($name, ENT_QUOTES, 'UTF-8');
 $errorAttr = htmlspecialchars($error, ENT_QUOTES, 'UTF-8');
 ?>
 <!DOCTYPE html>
-<html lang="en">
+<html lang="<?php echo htmlspecialchars(choosology_locale(), ENT_QUOTES, 'UTF-8'); ?>">
 <head>
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
-	<title>Password reset — Choosology</title>
+	<title><?php echo th('auth.reset.page_heading'); ?> — Choosology</title>
 	<link rel="stylesheet" href="<?php echo htmlspecialchars(choosology_site_url('style/choosology.css?v=reset1'), ENT_QUOTES, 'UTF-8'); ?>">
 	<style>
 		body.resetpass-page { margin: 0; min-height: 100vh; background: #d8e0d4; font-family: Trebuchet MS, Verdana, sans-serif; }
@@ -74,27 +73,27 @@ $errorAttr = htmlspecialchars($error, ENT_QUOTES, 'UTF-8');
 <body class="resetpass-page">
 	<div class="resetpass-wrap">
 		<div class="resetpass-card">
-			<p class="restricted-eyebrow" style="margin:0;letter-spacing:0.08em;color:#7c2d34;font-size:0.75rem;font-weight:700;">CREDENTIALS</p>
-			<h1>Password reset</h1>
+			<p class="restricted-eyebrow" style="margin:0;letter-spacing:0.08em;color:#7c2d34;font-size:0.75rem;font-weight:700;"><?php echo th('auth.reset.page_eyebrow'); ?></p>
+			<h1><?php echo th('auth.reset.page_heading'); ?></h1>
 			<?php if ($done) { ?>
-				<p class="resetpass-ok">Password updated<?php echo $nameAttr !== '' ? ' for ' . $nameAttr : ''; ?>.</p>
-				<p>You can sign in with the new password.</p>
-				<p class="resetpass-links"><a href="<?php echo $classicHome; ?>">Classic sign in</a> · <a href="<?php echo $liteLogin; ?>">Lite sign in</a></p>
+				<p class="resetpass-ok"><?php echo $name !== '' ? th('auth.reset.done_named', array('name' => $name)) : th('auth.reset.done'); ?></p>
+				<p><?php echo th('auth.reset.done_next'); ?></p>
+				<p class="resetpass-links"><a href="<?php echo $classicHome; ?>"><?php echo th('auth.reset.classic_sign_in'); ?></a> · <a href="<?php echo $liteLogin; ?>"><?php echo th('auth.reset.lite_sign_in'); ?></a></p>
 			<?php } elseif ($error !== '' && $_SERVER['REQUEST_METHOD'] !== 'POST' && $name === '') { ?>
 				<p class="resetpass-error"><?php echo $errorAttr; ?></p>
-				<p class="resetpass-links"><a href="<?php echo $classicHome; ?>">Back to Classic</a> · <a href="<?php echo $liteLogin; ?>">Lite sign in</a></p>
+				<p class="resetpass-links"><a href="<?php echo $classicHome; ?>"><?php echo th('auth.reset.back_to_classic'); ?></a> · <a href="<?php echo $liteLogin; ?>"><?php echo th('auth.reset.lite_sign_in'); ?></a></p>
 			<?php } else { ?>
-				<p>Choose a new password<?php echo $nameAttr !== '' ? ' for <strong>' . $nameAttr . '</strong>' : ''; ?>.</p>
+				<p><?php echo $name !== '' ? th('auth.reset.choose_named', array('name' => $name)) : th('auth.reset.choose'); ?></p>
 				<?php if ($error !== '') { ?><p class="resetpass-error"><?php echo $errorAttr; ?></p><?php } ?>
 				<form method="post" action="<?php echo $self; ?>" autocomplete="off">
 					<input type="hidden" name="token" value="<?php echo $tokenAttr; ?>">
-					<label for="pass1">New password</label>
-					<input type="password" id="pass1" name="pass1" required minlength="6" maxlength="72" autocomplete="new-password">
-					<label for="pass2">Confirm password</label>
-					<input type="password" id="pass2" name="pass2" required minlength="6" maxlength="72" autocomplete="new-password">
+					<label for="pass1"><?php echo th('auth.reset.new_password'); ?></label>
+					<input type="password" id="pass1" name="pass1" required minlength="<?php echo CHOOSOLOGY_PASSWORD_MIN_BYTES; ?>" maxlength="<?php echo CHOOSOLOGY_PASSWORD_MAX_BYTES; ?>" autocomplete="new-password">
+					<label for="pass2"><?php echo th('auth.reset.confirm'); ?></label>
+					<input type="password" id="pass2" name="pass2" required minlength="<?php echo CHOOSOLOGY_PASSWORD_MIN_BYTES; ?>" maxlength="<?php echo CHOOSOLOGY_PASSWORD_MAX_BYTES; ?>" autocomplete="new-password">
 					<div class="resetpass-actions">
-						<button type="submit">Save new password</button>
-						<a href="<?php echo $classicHome; ?>">Cancel</a>
+						<button type="submit"><?php echo th('auth.reset.save'); ?></button>
+						<a href="<?php echo $classicHome; ?>"><?php echo th('common.cancel'); ?></a>
 					</div>
 				</form>
 			<?php } ?>

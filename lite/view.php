@@ -31,7 +31,7 @@ $sessionUser = (string) ($_SESSION['user'] ?? '');
 /* Malformed, unknown, removed or not-yours links all get the same notice (and a 404). */
 $liteUnavailable = function (int $id) use ($db, $sessionUser): void {
 	http_response_code(404);
-	choosology_lite_header(array('title' => 'Not available', 'active' => 'browse'));
+	choosology_lite_header(array('title' => t('reader.unavailable.title'), 'active' => 'browse'));
 	echo choosology_story_unavailable_html('lite', choosology_story_unavailable_suggestions($db, $id), $sessionUser !== '');
 	choosology_lite_footer();
 	exit;
@@ -90,7 +90,7 @@ if ($isBeginLoad && !$isAuthorPreview) {
 
 $title = trim(decode((string) ($adv['title'] ?? ''), 1));
 if ($title === '') {
-	$title = 'Experiment #' . $id;
+	$title = t('reader.view.untitled', array('id' => $id));
 }
 $owner = (string) ($adv['user'] ?? '');
 $read = choosology_adv_reading_presentation($adv, $screen);
@@ -180,9 +180,9 @@ choosology_lite_guide_panel('view', $guideNext);
 			<h1 class="lite-read-title"<?php echo $read['title'] !== '' ? ' style="' . htmlspecialchars($read['title'], ENT_QUOTES, 'UTF-8') . '"' : ''; ?>><?php echo $read['title_html']; ?></h1>
 			<p class="lite-read-meta">
 				<?php if (!empty($tryMode)) { ?>
-				Draft · not saved · by <?php echo choosology_author_byline_html($owner, 'lite'); ?>
+				<?php echo th('reader.view.meta_try_lite', array(), array('author' => choosology_author_byline_html($owner, 'lite'))); ?>
 				<?php } else { ?>
-				Exp #<?php echo (int) $id; ?> · by <?php echo choosology_author_byline_html($owner, 'lite'); ?>
+				<?php echo th('reader.view.meta_lite', array('id' => (int) $id), array('author' => choosology_author_byline_html($owner, 'lite'))); ?>
 				<?php
 				if (!function_exists('choosology_story_metrics_text')) {
 					require_once dirname(__DIR__) . '/lib/story-metrics.php';
@@ -193,7 +193,7 @@ choosology_lite_guide_panel('view', $guideNext);
 				}
 				if ($liteReadTime !== '') { ?>· <?php echo $liteReadTime; ?><?php } ?>
 				<?php if ($shareHtml !== '') { ?>· <?php echo $shareHtml; ?><?php } ?>
-				· <a href="<?php echo htmlspecialchars($structureUrl, ENT_QUOTES, 'UTF-8'); ?>">Structure (ASCII)</a>
+				· <a href="<?php echo htmlspecialchars($structureUrl, ENT_QUOTES, 'UTF-8'); ?>"><?php echo th('reader.view.structure_link'); ?></a>
 				<?php } ?>
 			</p>
 		</header>
@@ -215,7 +215,7 @@ choosology_lite_guide_panel('view', $guideNext);
 		?>
 		<details class="lite-choices-reveal lite-read-choices<?php echo $isTerminal ? ' lite-choices-reveal--ending' : ''; ?><?php echo $blindOn ? '' : ' lite-choices-reveal--open'; ?>"<?php echo $blindOn ? '' : ' open'; ?>>
 			<summary class="lite-choices-summary lite-read-summary">
-				<span class="lite-choices-summary-label">Click to reveal choices</span>
+				<span class="lite-choices-summary-label"><?php echo th('reader.choices.reveal'); ?></span>
 				<span class="lite-choices-summary-cue" aria-hidden="true">&#9662;</span>
 			</summary>
 			<div class="lite-choices-body">
@@ -226,7 +226,7 @@ choosology_lite_guide_panel('view', $guideNext);
 						echo choosology_lite_ending_panel_html($db, $id, $sid);
 					}
 				} else { ?>
-					<div class="lite-read-choice-list" role="navigation" aria-label="Choices">
+					<div class="lite-read-choice-list" role="navigation" aria-label="<?php echo ta('reader.choices.label'); ?>">
 						<?php foreach ($choices as $idx => $c) {
 							if (!empty($tryMode)) {
 								$href = choosology_lite_url('view.php?try=1&screen=' . (int) $c['target'] . '&from=' . rawurlencode((string) $sid));
@@ -245,18 +245,20 @@ choosology_lite_guide_panel('view', $guideNext);
 
 		<p class="lite-btn-row lite-read-nav">
 			<?php if (choosology_play_show_start_over($sid, $begin)) { ?>
-			<a class="lite-btn lite-start-over" href="<?php echo htmlspecialchars($startUrl, ENT_QUOTES, 'UTF-8'); ?>">← Start over</a>
+			<a class="lite-btn lite-start-over" href="<?php echo htmlspecialchars($startUrl, ENT_QUOTES, 'UTF-8'); ?>"><?php echo th('reader.nav.start_over'); ?></a>
 			<?php } ?>
 			<?php if ($returnUrl !== '') { ?>
-				<a class="lite-btn" href="<?php echo htmlspecialchars($returnUrl, ENT_QUOTES, 'UTF-8'); ?>">← Return to previous screen</a>
+				<a class="lite-btn" href="<?php echo htmlspecialchars($returnUrl, ENT_QUOTES, 'UTF-8'); ?>"><?php echo th('reader.nav.previous'); ?></a>
 			<?php } ?>
-			<a class="lite-btn" href="<?php echo htmlspecialchars(choosology_lite_url('browse.php'), ENT_QUOTES, 'UTF-8'); ?>">Back to Browse</a>
+			<a class="lite-btn" href="<?php echo htmlspecialchars(choosology_lite_url('browse.php'), ENT_QUOTES, 'UTF-8'); ?>"><?php echo th('reader.nav.back_to_browse'); ?></a>
 		</p>
 	</article>
 </div>
-<script src="<?php echo htmlspecialchars(choosology_site_url('lite/play.js?v=choiceload1'), ENT_QUOTES, 'UTF-8'); ?>"></script>
+<?php echo choosology_i18n_script_html(array('reader')); ?>
+<script src="<?php echo htmlspecialchars(choosology_site_url('scripts/i18n.js?v=1'), ENT_QUOTES, 'UTF-8'); ?>"></script>
+<script src="<?php echo htmlspecialchars(choosology_site_url('lite/play.js?v=i18n1'), ENT_QUOTES, 'UTF-8'); ?>"></script>
 <?php
 if ($shareHtml !== '') {
-	echo '<script src="' . htmlspecialchars(choosology_site_url('scripts/share-story.js?v=2'), ENT_QUOTES, 'UTF-8') . '"></script>';
+	echo '<script src="' . htmlspecialchars(choosology_site_url('scripts/share-story.js?v=i18n1'), ENT_QUOTES, 'UTF-8') . '"></script>';
 }
 choosology_lite_footer();

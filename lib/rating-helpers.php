@@ -164,7 +164,7 @@ function choosology_rating_mine(mysqli $db, string $user, int $advid): int
 function choosology_rating_save(mysqli $db, string $user, int $advid, int $screen, int $rating): array
 {
 	if ($rating < 1 || $rating > 5) {
-		return array('ok' => 0, 'error' => 'Choose a rating from 1 to 5.');
+		return array('ok' => 0, 'error' => t('reader.rating.error_range'));
 	}
 	if ($user === '') {
 		return choosology_rating_save_anonymous($db, $advid, $screen, $rating);
@@ -175,11 +175,11 @@ function choosology_rating_save(mysqli $db, string $user, int $advid, int $scree
 		require_once __DIR__ . '/adventure-review-helpers.php';
 	}
 	if (!is_array($adv) || !choosology_adventure_can_view($adv, $user)) {
-		return array('ok' => 0, 'error' => 'That experiment isn\'t available.');
+		return array('ok' => 0, 'error' => t('reader.rating.error_unavailable'));
 	}
 	$owner = (string) ($adv['user'] ?? '');
 	if ($owner !== '' && $owner === $user) {
-		return array('ok' => 0, 'error' => 'Ratings come from readers, so you can\'t rate your own experiment.');
+		return array('ok' => 0, 'error' => t('reader.rating.error_own'));
 	}
 	choosology_rating_ensure_schema($db);
 	if (choosology_rating_mine($db, $user, $advid) > 0) {
@@ -194,7 +194,7 @@ function choosology_rating_save(mysqli $db, string $user, int $advid, int $scree
 		}
 	}
 	if (!$stmt || !mysqli_stmt_execute($stmt)) {
-		return array('ok' => 0, 'error' => 'Could not save the rating.');
+		return array('ok' => 0, 'error' => t('reader.rating.error_save'));
 	}
 	mysqli_stmt_close($stmt);
 	$sum = choosology_rating_store_average($db, $advid);
@@ -210,10 +210,10 @@ function choosology_rating_save(mysqli $db, string $user, int $advid, int $scree
 function choosology_rating_save_anonymous(mysqli $db, int $advid, int $screen, int $rating): array
 {
 	if ($rating < 1 || $rating > 5) {
-		return array('ok' => 0, 'error' => 'Choose a rating from 1 to 5.');
+		return array('ok' => 0, 'error' => t('reader.rating.error_range'));
 	}
 	if (!choosology_rating_anon_eligible($advid)) {
-		return array('ok' => 0, 'error' => 'Reach an ending first, then rate.');
+		return array('ok' => 0, 'error' => t('reader.rating.error_ending_first'));
 	}
 	$res = mysqli_query($db, 'SELECT * FROM advs WHERE id = ' . (int) $advid . ' LIMIT 1');
 	$adv = $res ? mysqli_fetch_assoc($res) : null;
@@ -221,7 +221,7 @@ function choosology_rating_save_anonymous(mysqli $db, int $advid, int $screen, i
 		require_once __DIR__ . '/adventure-review-helpers.php';
 	}
 	if (!is_array($adv) || !choosology_adventure_can_view($adv, '')) {
-		return array('ok' => 0, 'error' => 'That experiment isn\'t available.');
+		return array('ok' => 0, 'error' => t('reader.rating.error_unavailable'));
 	}
 	choosology_rating_ensure_schema($db);
 	$key = choosology_rating_anon_key(true);
@@ -238,7 +238,7 @@ function choosology_rating_save_anonymous(mysqli $db, int $advid, int $screen, i
 		}
 	}
 	if (!$stmt || !mysqli_stmt_execute($stmt)) {
-		return array('ok' => 0, 'error' => 'Could not save the rating.');
+		return array('ok' => 0, 'error' => t('reader.rating.error_save'));
 	}
 	mysqli_stmt_close($stmt);
 	$sum = choosology_rating_store_average($db, $advid);
@@ -248,7 +248,7 @@ function choosology_rating_save_anonymous(mysqli $db, int $advid, int $screen, i
 /** The note shown to signed-out raters. */
 function choosology_rating_anon_note(): string
 {
-	return 'Signed-out ratings count for half. Sign in to rate with full weight.';
+	return t('reader.rating.anon_note');
 }
 
 /**
@@ -263,8 +263,8 @@ function choosology_lite_rating_form_html(mysqli $db, int $advid, int $screenid,
 	$user = (string) ($_SESSION['user'] ?? '');
 	$sum = choosology_rating_summary($db, $advid);
 	$summary = $sum['count'] > 0
-		? 'Average rating ' . $sum['average'] . ' (' . choosology_rating_count_label($sum['count']) . ')'
-		: 'Not rated yet';
+		? t('reader.rating.average_lite', array('average' => $sum['average'], 'count_label' => choosology_rating_count_label($sum['count'])))
+		: t('reader.rating.not_rated');
 	$html = '<div class="lite-rate">';
 	$flash = '';
 	if (!empty($_SESSION['lite_rate_flash']) && is_array($_SESSION['lite_rate_flash'])
@@ -273,11 +273,14 @@ function choosology_lite_rating_form_html(mysqli $db, int $advid, int $screenid,
 		unset($_SESSION['lite_rate_flash']);
 	}
 	if ($user === '' && !choosology_rating_anon_eligible($advid)) {
-		$html .= '<p>' . $esc($summary) . '. <a href="' . $esc(choosology_lite_url('login.php')) . '">Sign in</a> to rate this experiment.</p>';
+		$html .= '<p>' . th('reader.rating.sign_in_to_rate', array('summary' => $summary), array(
+			'link_start' => '<a href="' . $esc(choosology_lite_url('login.php')) . '">',
+			'link_end' => '</a>',
+		)) . '</p>';
 		return $html . '</div>';
 	}
 	if (choosology_rating_is_author($db, $user, $advid)) {
-		$html .= '<p class="lite-muted">' . $esc($summary) . ' · Ratings come from readers; your preview isn\'t counted.</p>';
+		$html .= '<p class="lite-muted">' . th('reader.rating.author_note', array('summary' => $summary)) . '</p>';
 		return $html . '</div>';
 	}
 	if (empty($_SESSION['lite_rate_token'])) {
@@ -288,10 +291,10 @@ function choosology_lite_rating_form_html(mysqli $db, int $advid, int $screenid,
 		: choosology_rating_mine_anon($db, choosology_rating_anon_key(false), $advid);
 	$id = 'lite-rate-' . $advid;
 	$html .= '<form method="post" action="' . $esc(choosology_lite_url('rate.php')) . '">';
-	$html .= '<label for="' . $id . '">' . ($mine > 0 ? 'Your rating' : 'Rate this experiment') . '</label> ';
+	$html .= '<label for="' . $id . '">' . th($mine > 0 ? 'reader.rating.your_rating' : 'reader.rating.rate_this') . '</label> ';
 	$html .= '<select id="' . $id . '" name="rating" required>';
 	if ($mine < 1) {
-		$html .= '<option value="">Choose…</option>';
+		$html .= '<option value="">' . th('reader.rating.choose') . '</option>';
 	}
 	for ($i = 1; $i <= 5; $i++) {
 		$html .= '<option value="' . $i . '"' . ($i === $mine ? ' selected' : '') . '>' . $i . '</option>';
@@ -301,11 +304,11 @@ function choosology_lite_rating_form_html(mysqli $db, int $advid, int $screenid,
 	$html .= '<input type="hidden" name="screen" value="' . $screenid . '">';
 	$html .= '<input type="hidden" name="from" value="' . $from . '">';
 	$html .= '<input type="hidden" name="token" value="' . $esc((string) $_SESSION['lite_rate_token']) . '">';
-	$html .= '<button type="submit" class="lite-btn">' . ($mine > 0 ? 'Change' : 'Rate') . '</button>';
+	$html .= '<button type="submit" class="lite-btn">' . th($mine > 0 ? 'reader.rating.change' : 'reader.rating.rate') . '</button>';
 	$html .= '</form>';
 	$html .= '<p class="lite-muted">' . $esc($summary) . ($flash !== '' ? ' · ' . $esc($flash) : '') . '</p>';
 	if ($user === '') {
-		$html .= '<p class="lite-muted">' . $esc(choosology_rating_anon_note()) . ' <a href="' . $esc(choosology_lite_url('login.php')) . '">Sign in</a></p>';
+		$html .= '<p class="lite-muted">' . $esc(choosology_rating_anon_note()) . ' <a href="' . $esc(choosology_lite_url('login.php')) . '">' . th('reader.rating.sign_in') . '</a></p>';
 	}
 	return $html . '</div>';
 }

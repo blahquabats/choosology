@@ -3,7 +3,7 @@ require_once("../connect.php");
 require_once("../auxfuncs.php");
 
 if (empty($_SESSION['user'])) {
-	echo "<div class='intabs'><p class='error'>Please sign in to view your information.</p></div>";
+	echo "<div class='intabs'><p class='error'>" . th('account.error.sign_in') . "</p></div>";
 	return;
 }
 
@@ -22,7 +22,7 @@ $user = (string) $_SESSION['user'];
 $escUser = mysqli_real_escape_string($db, $user);
 $rows = runquery_assoc("SELECT name, email, about, pic, view_restricted, date_format, guide_enabled, clipboard_auto, newsletter, bulletin_prefs, bulletin_freq, ui_mode FROM users WHERE name = '$escUser' LIMIT 1");
 if (!is_array($rows) || !isset($rows[0])) {
-	echo "<div class='intabs'><p class='error'>Could not load your account.</p></div>";
+	echo "<div class='intabs'><p class='error'>" . th('account.error.load_failed') . "</p></div>";
 	return;
 }
 
@@ -43,42 +43,42 @@ $uiMode = choosology_ui_normalize((string) ($account['ui_mode'] ?? 'classic'));
 <div class="intabs ms-account-page">
 	<form id="ms-account-form" class="ms-account-paper" onsubmit="return false;">
 		<div class="ms-account-head">
-			<p class="ms-account-eyebrow">Profile folder</p>
-			<h2 class="ms-account-title">My Information</h2>
+			<p class="ms-account-eyebrow"><?php echo th('account.page.eyebrow'); ?></p>
+			<h2 class="ms-account-title"><?php echo th('account.page.title_classic'); ?></h2>
 		</div>
 
 		<div class="ms-account-layout">
 			<div class="ms-account-row ms-account-row--top">
 			<section class="ms-account-note ms-account-note--id" aria-labelledby="ms-account-photo-heading">
-				<h3 id="ms-account-photo-heading">Lab ID</h3>
+				<h3 id="ms-account-photo-heading"><?php echo th('account.id.heading'); ?></h3>
 				<div class="ms-account-id">
 					<input type="hidden" id="acct_pic" value="<?php echo htmlspecialchars($pic, ENT_QUOTES, 'UTF-8'); ?>">
-					<button type="button" class="acct-preview-hit" id="acct_pic_open" title="Choose a profile image from your library">
+					<button type="button" class="acct-preview-hit" id="acct_pic_open" title="<?php echo ta('account.id.choose_title'); ?>">
 						<span class="acct-preview-frame<?php echo $picUrl === '' ? ' acct-preview-frame--empty' : ''; ?>" id="acct_pic_frame">
 							<?php if ($picUrl !== '') { ?>
 							<img id="acct_pic_preview" src="<?php echo htmlspecialchars($picUrl, ENT_QUOTES, 'UTF-8'); ?>" alt="">
 							<?php } else { ?>
-							<span id="acct_pic_preview" class="acct-preview-empty">No image</span>
+							<span id="acct_pic_preview" class="acct-preview-empty"><?php echo th('account.id.no_image'); ?></span>
 							<?php } ?>
 						</span>
 					</button>
 					<div class="ms-account-id-facts">
 						<p class="ms-account-id-name"><?php echo htmlspecialchars($user, ENT_QUOTES, 'UTF-8'); ?></p>
-						<a class="ms-account-id-public" href="#/author/<?php echo rawurlencode($user); ?>">See my public profile</a>
+						<a class="ms-account-id-public" href="#/author/<?php echo rawurlencode($user); ?>"><?php echo th('account.id.public_profile'); ?></a>
 						<div class="ms-account-inline-actions">
-							<button type="button" id="acct_pic_clear">Clear image</button>
+							<button type="button" id="acct_pic_clear"><?php echo th('account.id.clear_image'); ?></button>
 						</div>
-						<span class="ms-account-hint">Click the photo to choose one from your library.</span>
+						<span class="ms-account-hint"><?php echo th('account.id.photo_hint'); ?></span>
 					</div>
 				</div>
-				<label class="ms-account-label" for="acct_email">Email address</label>
+				<label class="ms-account-label" for="acct_email"><?php echo th('account.id.email'); ?></label>
 				<input type="email" id="acct_email" value="<?php echo $email; ?>" readonly>
 			</section>
 
 			<section class="ms-account-note ms-account-note--bio" aria-labelledby="ms-account-bio-heading">
-				<h3 id="ms-account-bio-heading">Bio blurb</h3>
+				<h3 id="ms-account-bio-heading"><?php echo th('account.bio.heading'); ?></h3>
 				<textarea id="acct_about" rows="8"><?php echo $about; ?></textarea>
-				<p class="ms-account-hint"><span id="acct_about_count">0</span>/400 characters, not counting formatting. Shown on your public profile.</p>
+				<p class="ms-account-hint"><?php echo th('account.bio.count', array(), array('count' => '<span id="acct_about_count">0</span>')); ?></p>
 			</section>
 
 			</div>
@@ -86,67 +86,67 @@ $uiMode = choosology_ui_normalize((string) ($account['ui_mode'] ?? 'classic'));
 			<div class="ms-account-row ms-account-row--mid">
 			<div class="ms-account-stack">
 			<section class="ms-account-note ms-account-note--display" aria-labelledby="ms-account-display-heading">
-				<h3 id="ms-account-display-heading">Reading &amp; display</h3>
+				<h3 id="ms-account-display-heading"><?php echo th('account.display.heading'); ?></h3>
 				<label class="ms-account-check">
 					<input type="checkbox" id="acct_view_restricted"<?php echo $viewRestricted ? ' checked' : ''; ?>>
-					<span>Show restricted adventures when browsing</span>
+					<span><?php echo th('account.display.show_restricted'); ?></span>
 				</label>
 				<div class="ms-account-pair">
 					<fieldset class="ms-account-datefmt">
-						<legend class="ms-account-label">Date format</legend>
+						<legend class="ms-account-label"><?php echo th('account.display.date_format'); ?></legend>
 						<label class="ms-account-check">
 							<input type="radio" name="acct_date_format" id="acct_date_format_mdy" value="mdy"<?php echo $dateFmt === 'mdy' ? ' checked' : ''; ?>>
-							<span>mm/dd/yyyy</span>
+							<span><?php echo th('account.display.date_mdy'); ?></span>
 						</label>
 						<label class="ms-account-check">
 							<input type="radio" name="acct_date_format" id="acct_date_format_dmy" value="dmy"<?php echo $dateFmt === 'dmy' ? ' checked' : ''; ?>>
-							<span>dd/mm/yyyy</span>
+							<span><?php echo th('account.display.date_dmy'); ?></span>
 						</label>
 					</fieldset>
 					<fieldset class="ms-account-datefmt">
-						<legend class="ms-account-label">Interface</legend>
+						<legend class="ms-account-label"><?php echo th('account.display.interface'); ?></legend>
 						<label class="ms-account-check">
 							<input type="radio" name="acct_ui_mode" id="acct_ui_mode_classic" value="classic"<?php echo $uiMode === 'classic' ? ' checked' : ''; ?>>
-							<span>Classic</span>
+							<span><?php echo th('account.display.ui_classic'); ?></span>
 						</label>
 						<label class="ms-account-check">
 							<input type="radio" name="acct_ui_mode" id="acct_ui_mode_lite" value="lite"<?php echo $uiMode === 'lite' ? ' checked' : ''; ?>>
-							<span>Lite (Instrument Panel)</span>
+							<span><?php echo th('account.display.ui_lite_named'); ?></span>
 						</label>
 					</fieldset>
 				</div>
-				<p class="ms-account-hint">Lite is a lean multi-page layout that works better on slow links and small screens. Choosing Lite saves your preference and opens it after you save.</p>
+				<p class="ms-account-hint"><?php echo th('account.display.ui_hint_classic'); ?></p>
 			</section>
 
 			<section class="ms-account-note ms-account-note--help" aria-labelledby="ms-account-help-heading">
-				<h3 id="ms-account-help-heading">Help &amp; reminders</h3>
+				<h3 id="ms-account-help-heading"><?php echo th('account.help.heading'); ?></h3>
 				<label class="ms-account-check">
 					<input type="checkbox" id="acct_guide_enabled"<?php echo $guideOn ? ' checked' : ''; ?>>
-					<span>Lab guide offers help the first time I open a tool</span>
+					<span><?php echo th('account.help.guide'); ?></span>
 				</label>
 				<label class="ms-account-check">
 					<input type="checkbox" id="acct_clipboard_auto"<?php echo $clipboardAutoOn ? ' checked' : ''; ?>>
-					<span>Open my clipboard by itself when I come back after a few days away</span>
+					<span><?php echo th('account.help.clipboard_classic'); ?></span>
 				</label>
 			</section>
 
 			</div>
 			<section class="ms-account-note ms-account-note--bulletin" aria-labelledby="ms-account-bulletin-heading">
-				<h3 id="ms-account-bulletin-heading">Lab bulletin (email)</h3>
+				<h3 id="ms-account-bulletin-heading"><?php echo th('account.bulletin.heading'); ?></h3>
 				<div class="ms-account-bulletin">
 					<label class="ms-account-check">
 						<input type="checkbox" id="acct_newsletter"<?php echo $bulletinOn ? ' checked' : ''; ?>>
-						<span>Send me the Lab bulletin: an occasional email written from my own activity</span>
+						<span><?php echo th('account.bulletin.opt_in'); ?></span>
 					</label>
 					<div class="ms-account-bulletin-options" id="acct_bulletin_options">
-						<p class="ms-account-bulletin-hint">What it carries (a section with nothing new is left out):</p>
+						<p class="ms-account-bulletin-hint"><?php echo th('account.bulletin.carries'); ?></p>
 <?php foreach (choosology_bulletin_sections() as $bKey => $bLabel) { ?>
 						<label class="ms-account-check">
 							<input type="checkbox" class="acct-bulletin-pref" value="<?php echo htmlspecialchars($bKey, ENT_QUOTES, 'UTF-8'); ?>"<?php echo in_array($bKey, $bulletinPrefs, true) ? ' checked' : ''; ?>>
 							<span><?php echo htmlspecialchars($bLabel, ENT_QUOTES, 'UTF-8'); ?></span>
 						</label>
 <?php } ?>
-						<p class="ms-account-bulletin-hint">How often:</p>
+						<p class="ms-account-bulletin-hint"><?php echo th('account.bulletin.how_often'); ?></p>
 <?php foreach (choosology_bulletin_frequencies() as $fKey => $fDef) { ?>
 						<label class="ms-account-check">
 							<input type="radio" name="acct_bulletin_freq" value="<?php echo htmlspecialchars($fKey, ENT_QUOTES, 'UTF-8'); ?>"<?php echo $bulletinFreq === $fKey ? ' checked' : ''; ?>>
@@ -160,41 +160,41 @@ $uiMode = choosology_ui_normalize((string) ($account['ui_mode'] ?? 'classic'));
 			</div>
 
 			<section class="ms-account-note ms-account-note--password" aria-labelledby="ms-account-password-heading">
-				<h3 id="ms-account-password-heading">Update password</h3>
+				<h3 id="ms-account-password-heading"><?php echo th('account.password.heading_classic'); ?></h3>
 				<div class="ms-account-password-row">
 					<div>
-						<label class="ms-account-label" for="acct_current_password">Current password</label>
+						<label class="ms-account-label" for="acct_current_password"><?php echo th('account.password.current'); ?></label>
 						<input type="password" id="acct_current_password" autocomplete="current-password">
 					</div>
 					<div>
-						<label class="ms-account-label" for="acct_new_password">New password</label>
+						<label class="ms-account-label" for="acct_new_password"><?php echo th('account.password.new'); ?></label>
 						<input type="password" id="acct_new_password" autocomplete="new-password">
 					</div>
 					<div>
-						<label class="ms-account-label" for="acct_confirm_password">Confirm new password</label>
+						<label class="ms-account-label" for="acct_confirm_password"><?php echo th('account.password.confirm'); ?></label>
 						<input type="password" id="acct_confirm_password" autocomplete="new-password">
 					</div>
 				</div>
-				<p class="ms-account-hint">Leave these blank to keep your current password.</p>
+				<p class="ms-account-hint"><?php echo th('account.password.keep_hint_classic'); ?></p>
 			</section>
 		</div>
 
 		<div class="ms-account-actions">
-			<button type="button" id="acct_save">Save information</button>
+			<button type="button" id="acct_save"><?php echo th('account.save.button_classic'); ?></button>
 			<span id="acct_status" aria-live="polite"></span>
 		</div>
 	</form>
 
 	<details class="ms-account-remove">
-		<summary id="ms-account-remove-heading">Remove profile and submitted content&hellip;</summary>
-		<p class="ms-account-remove-warn">This cannot be undone. Your account, login, uploaded images, ratings, and experiments will be removed from browse, search, and play. A placeholder stays so other people&rsquo;s activity still has a target. Your comments stay visible as &ldquo;[deleted]&rdquo; by &ldquo;[deleted user]&rdquo;.</p>
-		<label class="ms-account-label" for="acct_remove_password">Type your current password</label>
+		<summary id="ms-account-remove-heading"><?php echo th('account.remove.summary'); ?></summary>
+		<p class="ms-account-remove-warn"><?php echo th('account.remove.warn'); ?></p>
+		<label class="ms-account-label" for="acct_remove_password"><?php echo th('account.remove.password'); ?></label>
 		<input type="password" id="acct_remove_password" autocomplete="current-password">
 		<label class="ms-account-check">
 			<input type="checkbox" id="acct_remove_confirm">
-			<span>I understand this cannot be undone.</span>
+			<span><?php echo th('account.remove.understand'); ?></span>
 		</label>
-		<button type="button" id="acct_remove">Remove my profile and content</button>
+		<button type="button" id="acct_remove"><?php echo th('account.remove.submit'); ?></button>
 		<p id="acct_remove_status" class="ms-account-remove-status" aria-live="polite"></p>
 	</details>
 
@@ -202,14 +202,14 @@ $uiMode = choosology_ui_normalize((string) ($account['ui_mode'] ?? 'classic'));
 		<div class="acct-picmodal-backdrop" tabindex="-1"></div>
 		<div class="acct-picmodal-panel" role="dialog" aria-modal="true" aria-labelledby="acct_picmodal_title">
 			<div class="acct-picmodal-header">
-				<h3 id="acct_picmodal_title">Choose profile image</h3>
-				<button type="button" class="acct-picmodal-x" id="acct_picmodal_close" aria-label="Close">&times;</button>
+				<h3 id="acct_picmodal_title"><?php echo th('account.picker.title'); ?></h3>
+				<button type="button" class="acct-picmodal-x" id="acct_picmodal_close" aria-label="<?php echo ta('common.close'); ?>">&times;</button>
 			</div>
 			<div class="acct-picbrowser">
 				<div class="acct-picbrowser-toolbar">
-					<input type="search" id="acct_pic_q" placeholder="Search by title, filename, or tag" autocomplete="off">
-					<select id="acct_pic_tag" aria-label="Filter by tag">
-						<option value="">All tags &amp; categories</option>
+					<input type="search" id="acct_pic_q" placeholder="<?php echo ta('account.picker.search'); ?>" autocomplete="off">
+					<select id="acct_pic_tag" aria-label="<?php echo ta('account.picker.tag_filter'); ?>">
+						<option value=""><?php echo th('account.picker.all_tags'); ?></option>
 					</select>
 				</div>
 				<div id="acct_pic_status" class="acct-picbrowser-status" aria-live="polite"></div>
@@ -237,7 +237,7 @@ $uiMode = choosology_ui_normalize((string) ($account['ui_mode'] ?? 'classic'));
 	var aboutRules = <?php echo json_encode(choosology_html_editor_config('bio'), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG); ?>;
 	var accountCleanState = null;
 	var accountTouched = false;
-	var accountGuardMessage = "You have unsaved changes on My Information. Leave without saving?";
+	var accountGuardMessage = i18n.t("account.save.unsaved_guard");
 
 	function accountAboutHtml() {
 		if (window.tinymce && tinymce.get("acct_about")) {
@@ -411,7 +411,7 @@ $uiMode = choosology_ui_normalize((string) ($account['ui_mode'] ?? 'classic'));
 		var list = filterPics(picLibrary.items);
 		var selected = String($("#acct_pic").val() || "");
 		var $grid = $("#acct_pic_grid").empty();
-		$("#acct_pic_status").text(list.length + " of " + picLibrary.items.length + " shown");
+		$("#acct_pic_status").text(i18n.t("account.picker.shown", { shown: list.length, total: picLibrary.items.length }));
 		list.forEach(function (it) {
 			var $tile = $("<button/>", {
 				type: "button",
@@ -431,7 +431,7 @@ $uiMode = choosology_ui_normalize((string) ($account['ui_mode'] ?? 'classic'));
 		}
 		$.getJSON(acctUrl("ajax/listaccountpics.php")).done(function (res) {
 			if (!res || !res.ok) {
-				$("#acct_pic_status").text((res && res.error) ? res.error : "Could not load images.");
+				$("#acct_pic_status").text((res && res.error) ? res.error : i18n.t("account.picker.load_failed"));
 				return;
 			}
 			picLibrary = res;
@@ -465,7 +465,7 @@ $uiMode = choosology_ui_normalize((string) ($account['ui_mode'] ?? 'classic'));
 	$("#acct_pic_clear").on("click", function () {
 		accountTouched = true;
 		$("#acct_pic").val("");
-		$("#acct_pic_frame").addClass("acct-preview-frame--empty").html($("<span/>", { id: "acct_pic_preview", class: "acct-preview-empty", text: "No image" }));
+		$("#acct_pic_frame").addClass("acct-preview-frame--empty").html($("<span/>", { id: "acct_pic_preview", class: "acct-preview-empty", text: i18n.t("account.id.no_image") }));
 	});
 	$("#ms-account-form").on("input change keyup", "input, textarea", function () {
 		accountTouched = true;
@@ -476,14 +476,14 @@ $uiMode = choosology_ui_normalize((string) ($account['ui_mode'] ?? 'classic'));
 		var $status = $("#acct_remove_status");
 		$status.removeClass("ms-account-status--error").text("");
 		if (!$("#acct_remove_confirm").is(":checked")) {
-			$status.addClass("ms-account-status--error").text("Check the box. This cannot be undone.");
+			$status.addClass("ms-account-status--error").text(i18n.t("account.remove.check_box"));
 			return;
 		}
 		if (password === "") {
-			$status.addClass("ms-account-status--error").text("Type your current password.");
+			$status.addClass("ms-account-status--error").text(i18n.t("account.remove.type_password"));
 			return;
 		}
-		if (!window.confirm("Remove your profile and submitted content? This cannot be undone.")) {
+		if (!window.confirm(i18n.t("account.remove.confirm"))) {
 			return;
 		}
 		$("#acct_remove").prop("disabled", true);
@@ -498,10 +498,10 @@ $uiMode = choosology_ui_normalize((string) ($account['ui_mode'] ?? 'classic'));
 				window.location.href = acctUrl("index.php?logout=1");
 				return;
 			}
-			$status.addClass("ms-account-status--error").text((res && res.error) ? res.error : "Nothing was removed.");
+			$status.addClass("ms-account-status--error").text((res && res.error) ? res.error : i18n.t("account.remove.nothing_removed"));
 			$("#acct_remove").prop("disabled", false);
 		}).fail(function () {
-			$status.addClass("ms-account-status--error").text("Nothing was removed.");
+			$status.addClass("ms-account-status--error").text(i18n.t("account.remove.nothing_removed"));
 			$("#acct_remove").prop("disabled", false);
 		});
 	});
@@ -509,7 +509,7 @@ $uiMode = choosology_ui_normalize((string) ($account['ui_mode'] ?? 'classic'));
 	$("#acct_save").on("click", function () {
 		updateAboutCount();
 		if (plainAboutText().length > 400) {
-			$("#acct_status").addClass("ms-account-status--error").text("Bio is over 400 characters.");
+			$("#acct_status").addClass("ms-account-status--error").text(i18n.t("account.bio.over"));
 			return;
 		}
 		if (window.tinymce && tinymce.get("acct_about")) {
@@ -531,7 +531,7 @@ $uiMode = choosology_ui_normalize((string) ($account['ui_mode'] ?? 'classic'));
 			confirm_password: $("#acct_confirm_password").val()
 		};
 		$("#acct_save").prop("disabled", true);
-		$("#acct_status").removeClass("ms-account-status--error").text("Saving...");
+		$("#acct_status").removeClass("ms-account-status--error").text(i18n.t("account.save.saving"));
 		$.ajax({
 			type: "POST",
 			url: acctUrl("ajax/saveaccount.php"),
@@ -541,7 +541,7 @@ $uiMode = choosology_ui_normalize((string) ($account['ui_mode'] ?? 'classic'));
 		}).done(function (res) {
 			if (res && res.ok) {
 				$("#acct_current_password, #acct_new_password, #acct_confirm_password").val("");
-				$("#acct_status").text(res.passwordChanged ? "Saved. Password updated." : "Saved.");
+				$("#acct_status").text(i18n.t(res.passwordChanged ? "account.save.saved_password" : "account.save.saved"));
 				if (res.date_format) {
 					window.CHOOSOLOGY_DATE_FMT = res.date_format;
 				}
@@ -562,9 +562,9 @@ $uiMode = choosology_ui_normalize((string) ($account['ui_mode'] ?? 'classic'));
 				}
 				return;
 			}
-			$("#acct_status").addClass("ms-account-status--error").text((res && res.error) ? res.error : "Could not save.");
+			$("#acct_status").addClass("ms-account-status--error").text((res && res.error) ? res.error : i18n.t("account.save.failed"));
 		}).fail(function (xhr) {
-			var msg = (xhr.responseJSON && xhr.responseJSON.error) ? xhr.responseJSON.error : "Could not save.";
+			var msg = (xhr.responseJSON && xhr.responseJSON.error) ? xhr.responseJSON.error : i18n.t("account.save.failed");
 			$("#acct_status").addClass("ms-account-status--error").text(msg);
 		}).always(function () {
 			$("#acct_save").prop("disabled", false);

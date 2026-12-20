@@ -32,7 +32,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 	$rawBody = file_get_contents('php://input');
 	$form = choosology_raw_form_fields($rawBody === false ? '' : $rawBody);
 	if (!hash_equals($token, (string) ($form['token'] ?? ''))) {
-		$error = 'This form expired. Nothing was saved; please try again.';
+		$error = t('account.error.form_expired');
 	} else {
 		$data = array();
 		foreach (array('about', 'pic', 'view_restricted', 'date_format', 'guide_enabled', 'clipboard_auto', 'newsletter', 'bulletin_freq', 'ui_mode', 'current_password', 'new_password', 'confirm_password') as $k) {
@@ -64,7 +64,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 			header('Location: ' . choosology_lite_url('account.php?saved=' . (!empty($result['passwordChanged']) ? 'pw' : '1')));
 			exit;
 		}
-		$error = (string) ($result['error'] ?? 'Could not save.');
+		$error = (string) ($result['error'] ?? t('account.save.failed'));
 		$submitted = $data;
 	}
 }
@@ -76,8 +76,8 @@ choosology_bulletin_ensure_schema($db);
 $res = mysqli_query($db, "SELECT name, email, joined, about, pic, view_restricted, date_format, guide_enabled, clipboard_auto, newsletter, bulletin_prefs, bulletin_freq, ui_mode FROM users WHERE name = '$escUser' LIMIT 1");
 $account = $res ? mysqli_fetch_assoc($res) : null;
 if (!is_array($account)) {
-	choosology_lite_header(array('title' => 'My Account', 'active' => 'account'));
-	echo '<p class="lite-error">Could not load your account.</p>';
+	choosology_lite_header(array('title' => t('account.page.title_lite'), 'active' => 'account'));
+	echo '<p class="lite-error">' . th('account.error.load_failed') . '</p>';
 	choosology_lite_footer();
 	exit;
 }
@@ -107,116 +107,126 @@ if (function_exists('choosology_datascrip_balance')) {
 $pics = getUserPics($user);
 $picUrl = ($pic !== '' && $pic !== '0' && ctype_digit($pic)) ? getPicUrl((int) $pic, true) : '';
 
-choosology_lite_header(array('title' => 'My Account', 'active' => 'account'));
+choosology_lite_header(array('title' => t('account.page.title_lite'), 'active' => 'account'));
 $saved = (string) ($_GET['saved'] ?? '');
 if ($saved !== '' && $error === '') {
-	echo '<p class="lite-ok" role="status">' . ($saved === 'pw' ? 'Saved. Password updated.' : 'Saved.') . '</p>';
+	echo '<p class="lite-ok" role="status">' . th($saved === 'pw' ? 'account.save.saved_password' : 'account.save.saved') . '</p>';
 }
 if ($error !== '') {
 	echo '<p class="lite-error" role="alert">' . $h($error) . '</p>';
 }
 ?>
 <fieldset class="lite-panel">
-	<legend>My Account</legend>
-	<p>Signed in as <strong><?php echo $h($user); ?></strong>.</p>
+	<legend><?php echo th('account.page.title_lite'); ?></legend>
+	<p><?php echo th('auth.signout.signed_in_as', array('name' => $user)); ?></p>
 	<ul class="lite-account-facts">
-		<li>Email: <?php echo $account['email'] !== '' ? $h($account['email']) : '<span class="lite-muted">none on file</span>'; ?></li>
-		<?php if ($joinedLabel !== '') { ?><li>Lab member since <?php echo $h($joinedLabel); ?></li><?php } ?>
-		<li>Experiments: <?php echo (int) $counts['all']; ?> (<?php echo (int) $counts['public']; ?> public)</li>
-		<?php if ($scrip !== null) { ?><li>DataScrip: <?php echo choosology_datascrip_format_html((int) $scrip); ?> · <a href="<?php echo $h(choosology_lite_url('ledger.php')); ?>">Ledger</a></li><?php } ?>
+		<li><?php echo th('account.facts.email', array(), array('email' => $account['email'] !== '' ? $h($account['email']) : '<span class="lite-muted">' . th('account.facts.email_none') . '</span>')); ?></li>
+		<?php if ($joinedLabel !== '') { ?><li><?php echo th('account.facts.member_since', array('date' => $joinedLabel)); ?></li><?php } ?>
+		<li><?php echo th('account.facts.experiments', array('all' => (int) $counts['all'], 'public' => (int) $counts['public'])); ?></li>
+		<?php if ($scrip !== null) { ?><li><?php echo th('account.facts.datascrip', array(), array(
+			'amount' => choosology_datascrip_format_html((int) $scrip),
+			'link_start' => '<a href="' . $h(choosology_lite_url('ledger.php')) . '">',
+			'link_end' => '</a>',
+		)); ?></li><?php } ?>
 	</ul>
-	<p class="lite-muted">To change your email address, write to admin@choosology.com.</p>
+	<p class="lite-muted"><?php echo th('account.facts.change_email'); ?></p>
 </fieldset>
 
 <form class="lite-form" method="post" action="<?php echo $h(choosology_lite_url('account.php')); ?>">
 <input type="hidden" name="token" value="<?php echo $h($token); ?>">
 
 <fieldset class="lite-panel">
-	<legend>Profile</legend>
-	<label for="acct_pic">Profile image</label>
-	<?php if ($picUrl !== '') { ?><p><img src="<?php echo $h($picUrl); ?>" alt="Current profile image" class="lite-account-pic" onerror="this.hidden=true"></p><?php } ?>
+	<legend><?php echo th('account.profile.legend'); ?></legend>
+	<label for="acct_pic"><?php echo th('account.profile.image'); ?></label>
+	<?php if ($picUrl !== '') { ?><p><img src="<?php echo $h($picUrl); ?>" alt="<?php echo ta('account.profile.current_image_alt'); ?>" class="lite-account-pic" onerror="this.hidden=true"></p><?php } ?>
 	<select id="acct_pic" name="pic">
-		<option value="0"<?php echo ($pic === '' || $pic === '0') ? ' selected' : ''; ?>>No image</option>
+		<option value="0"<?php echo ($pic === '' || $pic === '0') ? ' selected' : ''; ?>><?php echo th('account.id.no_image'); ?></option>
 		<?php foreach ($pics as $p) {
 			$pid = (int) ($p['id'] ?? 0);
 			if ($pid < 1) { continue; }
 			$label = (string) ($p['imagename'] ?? '');
 			if ($label === '') { $label = (string) ($p['filename'] ?? ('#' . $pid)); }
-			if ((string) ($p['user'] ?? '') === '&everyone') { $label .= ' (shared)'; }
+			if ((string) ($p['user'] ?? '') === '&everyone') { $label = t('account.profile.shared_suffix', array('label' => $label)); }
 			echo '<option value="' . $pid . '"' . ((string) $pid === $pic ? ' selected' : '') . '>' . $h($label) . '</option>';
 		} ?>
 	</select>
-	<p class="lite-muted">Upload new images from My Office &rarr; Resources in <a href="<?php echo $h(choosology_classic_url('mystuff')); ?>">Classic</a>.</p>
+	<p class="lite-muted"><?php echo th('account.profile.upload_hint', array(), array('link_start' => '<a href="' . $h(choosology_classic_url('mystuff')) . '">', 'link_end' => '</a>')); ?></p>
 
-	<label for="acct_about">Bio blurb</label>
+	<label for="acct_about"><?php echo th('account.bio.heading'); ?></label>
 	<textarea id="acct_about" name="about" rows="6"><?php echo $h($about); ?></textarea>
-	<p class="lite-muted">Up to 400 characters, not counting formatting. Basic HTML works: &lt;b&gt;, &lt;i&gt;, &lt;a href="..."&gt;, &lt;p&gt;, &lt;br&gt;.</p>
+	<p class="lite-muted"><?php echo th('account.bio.hint_lite', array('tags' => '<b>, <i>, <a href="...">, <p>, <br>')); ?></p>
 </fieldset>
 
 <fieldset class="lite-panel">
-	<legend>Settings</legend>
+	<legend><?php echo th('account.settings.legend'); ?></legend>
 	<input type="hidden" name="view_restricted" value="0">
-	<label class="lite-check"><input type="checkbox" name="view_restricted" value="1"<?php echo $viewRestricted ? ' checked' : ''; ?>> Show restricted adventures when browsing</label>
+	<label class="lite-check"><input type="checkbox" name="view_restricted" value="1"<?php echo $viewRestricted ? ' checked' : ''; ?>> <?php echo th('account.display.show_restricted'); ?></label>
 
-	<p>Date format</p>
-	<label class="lite-radio"><input type="radio" name="date_format" value="mdy"<?php echo $dateFmt === 'mdy' ? ' checked' : ''; ?>> mm/dd/yyyy</label>
-	<label class="lite-radio"><input type="radio" name="date_format" value="dmy"<?php echo $dateFmt === 'dmy' ? ' checked' : ''; ?>> dd/mm/yyyy</label>
+	<p><?php echo th('account.display.date_format'); ?></p>
+	<label class="lite-radio"><input type="radio" name="date_format" value="mdy"<?php echo $dateFmt === 'mdy' ? ' checked' : ''; ?>> <?php echo th('account.display.date_mdy'); ?></label>
+	<label class="lite-radio"><input type="radio" name="date_format" value="dmy"<?php echo $dateFmt === 'dmy' ? ' checked' : ''; ?>> <?php echo th('account.display.date_dmy'); ?></label>
 
 	<input type="hidden" name="guide_enabled" value="0">
-	<label class="lite-check"><input type="checkbox" name="guide_enabled" value="1"<?php echo $guideOn ? ' checked' : ''; ?>> Lab guide offers help the first time I open a tool</label>
+	<label class="lite-check"><input type="checkbox" name="guide_enabled" value="1"<?php echo $guideOn ? ' checked' : ''; ?>> <?php echo th('account.help.guide'); ?></label>
 
 	<input type="hidden" name="clipboard_auto" value="0">
-	<label class="lite-check"><input type="checkbox" name="clipboard_auto" value="1"<?php echo $clipboardAutoOn ? ' checked' : ''; ?>> Open my clipboard (in Classic) by itself when I come back after a few days away</label>
+	<label class="lite-check"><input type="checkbox" name="clipboard_auto" value="1"<?php echo $clipboardAutoOn ? ' checked' : ''; ?>> <?php echo th('account.help.clipboard_lite'); ?></label>
 
-	<p>Lab bulletin (email)</p>
+	<p><?php echo th('account.bulletin.heading'); ?></p>
 	<input type="hidden" name="bulletin_form" value="1">
 	<input type="hidden" name="newsletter" value="0">
-	<label class="lite-check"><input type="checkbox" name="newsletter" value="1"<?php echo $bulletinOn ? ' checked' : ''; ?>> Send me the Lab bulletin: an occasional email written from my own activity</label>
+	<label class="lite-check"><input type="checkbox" name="newsletter" value="1"<?php echo $bulletinOn ? ' checked' : ''; ?>> <?php echo th('account.bulletin.opt_in'); ?></label>
 	<div class="lite-subopts">
-		<p class="lite-muted">What it carries (a section with nothing new is left out):</p>
+		<p class="lite-muted"><?php echo th('account.bulletin.carries'); ?></p>
 <?php foreach (choosology_bulletin_sections() as $bKey => $bLabel) { ?>
 		<input type="hidden" name="bulletin_<?php echo htmlspecialchars($bKey, ENT_QUOTES, 'UTF-8'); ?>" value="0">
 		<label class="lite-check"><input type="checkbox" name="bulletin_<?php echo htmlspecialchars($bKey, ENT_QUOTES, 'UTF-8'); ?>" value="1"<?php echo in_array($bKey, $bulletinPrefs, true) ? ' checked' : ''; ?>> <?php echo htmlspecialchars($bLabel, ENT_QUOTES, 'UTF-8'); ?></label>
 <?php } ?>
-		<p class="lite-muted">How often:</p>
+		<p class="lite-muted"><?php echo th('account.bulletin.how_often'); ?></p>
 <?php foreach (choosology_bulletin_frequencies() as $fKey => $fDef) { ?>
 		<label class="lite-radio"><input type="radio" name="bulletin_freq" value="<?php echo htmlspecialchars($fKey, ENT_QUOTES, 'UTF-8'); ?>"<?php echo $bulletinFreq === $fKey ? ' checked' : ''; ?>> <?php echo htmlspecialchars($fDef['label'], ENT_QUOTES, 'UTF-8'); ?></label>
 <?php } ?>
 	</div>
 
-	<p>Interface</p>
+	<p><?php echo th('account.display.interface'); ?></p>
 	<input type="hidden" name="ui_mode_initial" value="lite">
-	<label class="lite-radio"><input type="radio" name="ui_mode" value="lite"<?php echo $uiMode === 'lite' ? ' checked' : ''; ?>> Lite (this layout)</label>
-	<label class="lite-radio"><input type="radio" name="ui_mode" value="classic"<?php echo $uiMode === 'classic' ? ' checked' : ''; ?>> Classic</label>
-	<p class="lite-muted">Choosing Classic saves your preference and opens Classic after you save.</p>
+	<label class="lite-radio"><input type="radio" name="ui_mode" value="lite"<?php echo $uiMode === 'lite' ? ' checked' : ''; ?>> <?php echo th('account.display.ui_lite_this'); ?></label>
+	<label class="lite-radio"><input type="radio" name="ui_mode" value="classic"<?php echo $uiMode === 'classic' ? ' checked' : ''; ?>> <?php echo th('account.display.ui_classic'); ?></label>
+	<p class="lite-muted"><?php echo th('account.display.ui_hint_lite'); ?></p>
 </fieldset>
 
 <fieldset class="lite-panel">
-	<legend>Change password</legend>
-	<p class="lite-muted">Leave these empty to keep your current password.</p>
-	<label for="acct_current_password">Current password</label>
+	<legend><?php echo th('account.password.heading_lite'); ?></legend>
+	<p class="lite-muted"><?php echo th('account.password.keep_hint_lite'); ?></p>
+	<label for="acct_current_password"><?php echo th('account.password.current'); ?></label>
 	<input type="password" id="acct_current_password" name="current_password" autocomplete="current-password">
-	<label for="acct_new_password">New password</label>
+	<label for="acct_new_password"><?php echo th('account.password.new'); ?></label>
 	<input type="password" id="acct_new_password" name="new_password" autocomplete="new-password">
-	<label for="acct_confirm_password">Confirm new password</label>
+	<label for="acct_confirm_password"><?php echo th('account.password.confirm'); ?></label>
 	<input type="password" id="acct_confirm_password" name="confirm_password" autocomplete="new-password">
 </fieldset>
 
-<p><button type="submit" class="lite-btn">Save my account</button></p>
+<p><button type="submit" class="lite-btn"><?php echo th('account.save.button_lite'); ?></button></p>
 </form>
 <fieldset class="lite-panel lite-account-remove">
-	<legend>Remove profile and submitted content</legend>
-	<p class="lite-account-remove-warn">This cannot be undone. Your account, login, uploaded images, ratings, and experiments will be removed from browse, search, and play. A placeholder stays so other people&rsquo;s activity still has a target. Your comments stay visible as &ldquo;[deleted]&rdquo; by &ldquo;[deleted user]&rdquo;.</p>
+	<legend><?php echo th('account.remove.legend'); ?></legend>
+	<p class="lite-account-remove-warn"><?php echo th('account.remove.warn'); ?></p>
 	<form id="lite-remove-form" method="post" action="<?php echo htmlspecialchars(choosology_lite_url('account.php'), ENT_QUOTES, 'UTF-8'); ?>">
-		<label for="lite_remove_password">Type your current password</label>
+		<label for="lite_remove_password"><?php echo th('account.remove.password'); ?></label>
 		<input type="password" id="lite_remove_password" autocomplete="current-password">
-		<label class="lite-radio"><input type="checkbox" id="lite_remove_confirm"> I understand this cannot be undone.</label>
-		<p><button type="button" class="lite-btn" id="lite_remove">Remove my profile and content</button></p>
+		<label class="lite-radio"><input type="checkbox" id="lite_remove_confirm"> <?php echo th('account.remove.understand'); ?></label>
+		<p><button type="button" class="lite-btn" id="lite_remove"><?php echo th('account.remove.submit'); ?></button></p>
 		<p id="lite_remove_status" role="status"></p>
 	</form>
 </fieldset>
 <script>
 (function () {
+	var msg = <?php echo json_encode(array(
+		'checkBox' => t('account.remove.check_box'),
+		'typePassword' => t('account.remove.type_password'),
+		'confirm' => t('account.remove.confirm'),
+		'nothingRemoved' => t('account.remove.nothing_removed'),
+	), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP); ?>;
 	var btn = document.getElementById("lite_remove");
 	if (!btn) return;
 	btn.addEventListener("click", function () {
@@ -225,14 +235,14 @@ if ($error !== '') {
 		var checked = document.getElementById("lite_remove_confirm") && document.getElementById("lite_remove_confirm").checked;
 		status.textContent = "";
 		if (!checked) {
-			status.textContent = "Check the box. This cannot be undone.";
+			status.textContent = msg.checkBox;
 			return;
 		}
 		if (!password) {
-			status.textContent = "Type your current password.";
+			status.textContent = msg.typePassword;
 			return;
 		}
-		if (!window.confirm("Remove your profile and submitted content? This cannot be undone.")) {
+		if (!window.confirm(msg.confirm)) {
 			return;
 		}
 		btn.disabled = true;
@@ -246,10 +256,10 @@ if ($error !== '') {
 				window.location.href = <?php echo json_encode(choosology_lite_url('index.php')); ?>;
 				return;
 			}
-			status.textContent = (data && data.error) ? data.error : "Nothing was removed.";
+			status.textContent = (data && data.error) ? data.error : msg.nothingRemoved;
 			btn.disabled = false;
 		}).catch(function () {
-			status.textContent = "Nothing was removed.";
+			status.textContent = msg.nothingRemoved;
 			btn.disabled = false;
 		});
 	});

@@ -41,7 +41,7 @@ final class PasswordResetHelpersTest extends TestCase
 		$db = ChoosologyTestDb::mysqli();
 		$result = choosology_password_reset_request($db, 'definitely-not-a-user-' . bin2hex(random_bytes(4)));
 		$this->assertTrue($result['ok']);
-		$this->assertSame(CHOOSOLOGY_RESET_GENERIC_OK, $result['message'] ?? null);
+		$this->assertSame(choosology_password_reset_generic_ok(), $result['message'] ?? null);
 		$this->assertFalse($result['mailed'] ?? true);
 	}
 

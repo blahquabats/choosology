@@ -61,7 +61,7 @@ function choosology_account_validate_input(array $data, string $storedPassHash):
 	if (array_key_exists('about', $data)) {
 		$aboutRaw = (string) $data['about'];
 		if (choosology_account_plain_len($aboutRaw) > 400) {
-			return $fail('Bio must be 400 characters or fewer, not counting formatting.');
+			return $fail(t('account.bio.error_too_long'));
 		}
 		$out['about'] = choosology_account_sanitize_about($aboutRaw);
 	}
@@ -73,7 +73,7 @@ function choosology_account_validate_input(array $data, string $storedPassHash):
 		} elseif (ctype_digit($picRaw)) {
 			$out['pic'] = (string) (int) $picRaw;
 		} else {
-			return $fail('Invalid profile image.');
+			return $fail(t('account.error.pic_invalid'));
 		}
 	}
 
@@ -107,19 +107,19 @@ function choosology_account_validate_input(array $data, string $storedPassHash):
 	$confirm = (string) ($data['confirm_password'] ?? '');
 	if ($current !== '' || $new !== '' || $confirm !== '') {
 		if ($current === '' || $new === '' || $confirm === '') {
-			return $fail('Fill out all password fields to change your password.');
+			return $fail(t('account.password.error_fields'));
 		}
 		if ($new !== $confirm) {
-			return $fail('New password confirmation does not match.');
+			return $fail(t('account.password.error_confirm'));
 		}
-		if (strlen($new) < 5) {
-			return $fail('New password must be at least 5 characters.');
+		if (strlen($new) < CHOOSOLOGY_PASSWORD_MIN_BYTES) {
+			return $fail(t('account.password.error_short', array('min' => CHOOSOLOGY_PASSWORD_MIN_BYTES)));
 		}
 		if (strlen($new) > CHOOSOLOGY_PASSWORD_MAX_BYTES) {
-			return $fail('New password is too long (' . CHOOSOLOGY_PASSWORD_MAX_BYTES . ' characters max).');
+			return $fail(t('auth.password.too_long', array('max' => CHOOSOLOGY_PASSWORD_MAX_BYTES)));
 		}
 		if (!choosology_password_verify($current, $storedPassHash)) {
-			return $fail('Current password is incorrect.');
+			return $fail(t('account.password.error_current'));
 		}
 		$out['new_pass_hash'] = choosology_password_hash($new);
 	}
@@ -146,7 +146,7 @@ function choosology_account_save(mysqli $db, string $user, array $data): array
 	$res = mysqli_query($db, "SELECT name, pass FROM users WHERE name = '$escUser' LIMIT 1");
 	$account = $res ? mysqli_fetch_assoc($res) : null;
 	if (!is_array($account)) {
-		return array('ok' => 0, 'error' => 'Account not found.');
+		return array('ok' => 0, 'error' => t('account.error.not_found'));
 	}
 
 	$v = choosology_account_validate_input($data, (string) ($account['pass'] ?? ''));
@@ -159,11 +159,11 @@ function choosology_account_save(mysqli $db, string $user, array $data): array
 		$pr = mysqli_query($db, "SELECT id, user FROM pics WHERE id = '$picId' LIMIT 1");
 		$picRow = $pr ? mysqli_fetch_assoc($pr) : null;
 		if (!is_array($picRow)) {
-			return array('ok' => 0, 'error' => 'Profile image not found.');
+			return array('ok' => 0, 'error' => t('account.error.pic_not_found'));
 		}
 		$owner = (string) ($picRow['user'] ?? '');
 		if ($owner !== $user && $owner !== '&everyone') {
-			return array('ok' => 0, 'error' => 'You may not use that profile image.');
+			return array('ok' => 0, 'error' => t('account.error.pic_not_yours'));
 		}
 	}
 
@@ -206,7 +206,7 @@ function choosology_account_save(mysqli $db, string $user, array $data): array
 		$sets[] = "pass = '" . mysqli_real_escape_string($db, $v['new_pass_hash']) . "'";
 	}
 	if ($sets && !mysqli_query($db, 'UPDATE users SET ' . implode(', ', $sets) . " WHERE name = '$escUser' LIMIT 1")) {
-		return array('ok' => 0, 'error' => 'Could not save account settings.');
+		return array('ok' => 0, 'error' => t('account.save.error_db'));
 	}
 
 	if ($v['view_restricted'] !== null) {

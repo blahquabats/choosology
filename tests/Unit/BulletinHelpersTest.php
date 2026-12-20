@@ -85,13 +85,14 @@ final class BulletinHelpersTest extends TestCase
 	{
 		$index = (string) file_get_contents(CHOOSOLOGY_ROOT . '/index.php');
 		$email = strpos($index, 'id="signup-email"');
-		$this->assertStringContainsString('<label class="signup-label" for="signup-email">Email address</label>', $index);
+		$this->assertStringContainsString('<label class="signup-label" for="signup-email"><?php echo th(\'auth.signup.email\'); ?></label>', $index);
 		foreach (array('class="signup-email-inset"', 'id="signup-email-policy"', 'id="signup-welcome"', 'id="signup-newsletter"') as $part) {
 			$this->assertGreaterThan($email, strpos($index, $part), $part);
 			$this->assertLessThan(strpos($index, 'id="signup-pass1"'), strpos($index, $part), $part);
 		}
 		$lite = (string) file_get_contents(CHOOSOLOGY_ROOT . '/lite/signup.php');
-		$this->assertStringContainsString('<label for="email">Email address</label>', $lite);
+		$this->assertStringContainsString('<label for="email"><?php echo th(\'auth.signup.email\'); ?></label>', $lite);
+		$this->assertSame('Email address', t('auth.signup.email'));
 		$this->assertStringContainsString('name="newsletter" value="1"', $lite);
 	}
 }

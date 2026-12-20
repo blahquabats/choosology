@@ -1,0 +1,156 @@
+{
+	"_about": "Shared by tests/Unit/I18nTest.php and tests/js/i18n.test.js so lib/i18n.php and scripts/i18n.js format messages the same way.",
+	"plain": [
+		{
+			"locale": "en",
+			"msg": "Hello",
+			"params": {},
+			"out": "Hello"
+		},
+		{
+			"locale": "en",
+			"msg": "Hi {name}!",
+			"params": {
+				"name": "Ada"
+			},
+			"out": "Hi Ada!"
+		},
+		{
+			"locale": "en",
+			"msg": "Hi {name}!",
+			"params": {},
+			"out": "Hi {name}!"
+		},
+		{
+			"locale": "en",
+			"msg": "{n, plural, one {# screen} other {# screens}}",
+			"params": {
+				"n": 1
+			},
+			"out": "1 screen"
+		},
+		{
+			"locale": "en",
+			"msg": "{n, plural, one {# screen} other {# screens}}",
+			"params": {
+				"n": 0
+			},
+			"out": "0 screens"
+		},
+		{
+			"locale": "en",
+			"msg": "{n, plural, =0 {none} one {# screen} other {# screens}}",
+			"params": {
+				"n": 0
+			},
+			"out": "none"
+		},
+		{
+			"locale": "en",
+			"msg": "{n, plural, one {# by {who}} other {# by {who}}}",
+			"params": {
+				"n": 3,
+				"who": "Bo"
+			},
+			"out": "3 by Bo"
+		},
+		{
+			"locale": "fr",
+			"msg": "{n, plural, one {# écran} other {# écrans}}",
+			"params": {
+				"n": 0
+			},
+			"out": "0 écran"
+		},
+		{
+			"locale": "ru",
+			"msg": "{n, plural, one {# экран} few {# экрана} many {# экранов} other {# экрана}}",
+			"params": {
+				"n": 22
+			},
+			"out": "22 экрана"
+		},
+		{
+			"locale": "ru",
+			"msg": "{n, plural, one {# экран} few {# экрана} many {# экранов} other {# экрана}}",
+			"params": {
+				"n": 11
+			},
+			"out": "11 экранов"
+		},
+		{
+			"locale": "ja",
+			"msg": "{n, plural, other {#件}}",
+			"params": {
+				"n": 1
+			},
+			"out": "1件"
+		},
+		{
+			"locale": "en",
+			"msg": "{kind, select, public {Public} other {Hidden}}",
+			"params": {
+				"kind": "public"
+			},
+			"out": "Public"
+		},
+		{
+			"locale": "en",
+			"msg": "{kind, select, public {Public} other {Hidden}}",
+			"params": {
+				"kind": "zzz"
+			},
+			"out": "Hidden"
+		},
+		{
+			"locale": "en",
+			"msg": "It's #1 & <b>bold</b>",
+			"params": {},
+			"out": "It's #1 & <b>bold</b>"
+		}
+	],
+	"html": [
+		{
+			"locale": "en",
+			"msg": "It's <strong>{n}</strong> & more",
+			"params": {
+				"n": "<i>5</i>"
+			},
+			"html": {},
+			"out": "It's <strong>&lt;i&gt;5&lt;/i&gt;</strong> &amp; more"
+		},
+		{
+			"locale": "en",
+			"msg": "<script>x</script> \"q\"",
+			"params": {},
+			"html": {},
+			"out": "&lt;script&gt;x&lt;/script&gt; &quot;q&quot;"
+		},
+		{
+			"locale": "en",
+			"msg": "{a}sign in{b} please",
+			"params": {},
+			"html": {
+				"a": "<a href=\"/x\">",
+				"b": "</a>"
+			},
+			"out": "<a href=\"/x\">sign in</a> please"
+		},
+		{
+			"locale": "en",
+			"msg": "by {author}",
+			"params": {
+				"author": "O'Neil"
+			},
+			"html": {},
+			"out": "by O&#039;Neil"
+		},
+		{
+			"locale": "en",
+			"msg": "line<br/>two",
+			"params": {},
+			"html": {},
+			"out": "line<br>two"
+		}
+	]
+}

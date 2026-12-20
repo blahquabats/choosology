@@ -29,7 +29,7 @@
     }
 ?>
 <!DOCTYPE html>
-<html lang="en">
+<html lang="<?php echo htmlspecialchars(choosology_locale(), ENT_QUOTES, 'UTF-8'); ?>">
 <head>
 	<?php
     
@@ -81,12 +81,15 @@
     <script src="scripts/vendor/jquery.cycle-3.0.3/jquery.cycle.all.min.js"></script>
     <script src="scripts/vendor/jquery-dateformat-1.0.3/jquery-dateFormat.min.js"></script>
     <script src="scripts/vendor/minicolors-2.1.12/jquery.minicolors.min.js"></script>
+    <?php /* Messages for scripts (lang/<locale>/<namespace>.json); add namespaces as areas are converted. */ ?>
+    <?php echo choosology_i18n_script_html(array('common', 'auth', 'account', 'reader')); ?>
+    <script src="scripts/i18n.js?v=1"></script>
     <script src="scripts/lib/choosology-utils.js?v=clic4"></script>
-    <script src="scripts/choosology.js?v=jq3"></script>
+    <script src="scripts/choosology.js?v=i18n1"></script>
     <script src="scripts/vendor/konva-10.3.0/konva.min.js"></script>
     <script src="scripts/vendor/sammy-0.7.5/sammy.min.js"></script>
     
-    <script src='scripts/index.js?v=jq3'></script>
+    <script src='scripts/index.js?v=i18n1'></script>
     <script src='scripts/messages.js?v=clic4'></script>
     <script src='scripts/clipboard.js?v=jq3'></script>
     <script src='scripts/office.js?v=shop1'></script>
@@ -96,7 +99,7 @@
     <script src='scripts/office-admin.js?v=3'></script>
     <script src='scripts/routes.js?v=signin1'></script>
     <script src='scripts/lite-suggest.js?v=3'></script>
-    <script src='scripts/share-story.js?v=2'></script>
+    <script src='scripts/share-story.js?v=i18n1'></script>
 
 
 </head>
@@ -168,17 +171,17 @@ $liteBtnDismissed = choosology_lite_btn_dismissed();
 	        /* Visitors get a slim strip like the signed-in one; the sign-in form folds down
 	           beneath it, at the strip's width, only when asked for (scripts/index.js). */
 	        echo "<div class='msg-login-row msg-login-row--compact visitor-row'>";
-	        echo "<span class='msg-login-as'>Visitor</span><span class='visitor-sep' aria-hidden='true'>&middot;</span>";
-	        echo "<button type='button' class='login-signup-link visitor-signin' id='visitor_signin' aria-expanded='false' aria-controls='loginbox-inner'>Sign in</button>";
+	        echo "<span class='msg-login-as'>" . th('auth.strip.visitor') . "</span><span class='visitor-sep' aria-hidden='true'>&middot;</span>";
+	        echo "<button type='button' class='login-signup-link visitor-signin' id='visitor_signin' aria-expanded='false' aria-controls='loginbox-inner'>" . th('auth.strip.sign_in') . "</button>";
 	        echo "<span class='visitor-sep' aria-hidden='true'>&middot;</span>";
-	        echo "<span class='login-signup-apply'><button type='button' class='login-signup-link' id='opensignup'>Apply for lab access</button>" . choosology_hint('lab_access', '', 'right') . "</span>";
+	        echo "<span class='login-signup-apply'><button type='button' class='login-signup-link' id='opensignup'>" . th('auth.strip.apply') . "</button>" . choosology_hint('lab_access', '', 'right') . "</span>";
 	        echo "</div>\n";
 	        echo "<div id='loginbox-inner' class='loginbox-inner loginbox-drop' hidden>\n";
-	        echo "<label class='loginbox-field' for='loginuser'><span class='loginbox-label'>User name</span><input type='text' name='logname' id='loginuser' autocomplete='username' /></label>\n";
-	        echo "<label class='loginbox-field' for='loginpass'><span class='loginbox-label'>Password</span><input type='password' name='logpass' id='loginpass' autocomplete='current-password' /></label>\n";
-	        echo "<div class='loginbox-actions'><div class='rememberme'><input type='checkbox' name='rememberlogin' id='rememberlogin'> <label for='rememberlogin'>Remember me</label></div>";
-	        echo "<button type='button' id='loginsubmit'>Sign in</button></div>\n";
-	        echo "<div class='login-signup-row login-signup-row--end'><button type='button' class='login-signup-link' id='openforgot'>Forgot credentials?</button></div>\n";
+	        echo "<label class='loginbox-field' for='loginuser'><span class='loginbox-label'>" . th('auth.signin.user_name') . "</span><input type='text' name='logname' id='loginuser' autocomplete='username' /></label>\n";
+	        echo "<label class='loginbox-field' for='loginpass'><span class='loginbox-label'>" . th('auth.signin.password') . "</span><input type='password' name='logpass' id='loginpass' autocomplete='current-password' /></label>\n";
+	        echo "<div class='loginbox-actions'><div class='rememberme'><input type='checkbox' name='rememberlogin' id='rememberlogin'> <label for='rememberlogin'>" . th('auth.signin.remember') . "</label></div>";
+	        echo "<button type='button' id='loginsubmit'>" . th('auth.signin.submit') . "</button></div>\n";
+	        echo "<div class='login-signup-row login-signup-row--end'><button type='button' class='login-signup-link' id='openforgot'>" . th('auth.signin.forgot') . "</button></div>\n";
 	        echo "</div>\n";
 	    }
 	    else
@@ -192,7 +195,7 @@ $liteBtnDismissed = choosology_lite_btn_dismissed();
 	        $clipIcon = htmlspecialchars(choosology_site_url('images/icons/linecons-black/clip.png'), ENT_QUOTES, 'UTF-8');
 	        $mailIcon = htmlspecialchars(choosology_site_url('images/icons/linecons-black/mail.png'), ENT_QUOTES, 'UTF-8');
 	        echo "<div class='msg-login-row msg-login-row--compact'>";
-	        echo "<span class='msg-login-as'>Logged in as " . htmlspecialchars((string) $_SESSION['user'], ENT_QUOTES, 'UTF-8') . "</span>";
+	        echo "<span class='msg-login-as'>" . th('auth.strip.logged_in_as', array('name' => (string) $_SESSION['user'])) . "</span>";
 	        echo "<span class='msg-login-scrip'><strong class='msg-login-scrip-amt'>{$scripFmtHtml}</strong>" . choosology_hint('datascrip', '', 'right') . "</span>";
 	        echo "<button type='button' class='msg-login-notify msg-login-icon-btn ms-clipboard-btn' id='clipboard_office_btn' title='Open clipboard' aria-label='Open clipboard'>";
 	        echo "<img class='msg-login-icon' src='{$clipIcon}' alt='' width='16' height='14' decoding='async'>";
@@ -201,7 +204,7 @@ $liteBtnDismissed = choosology_lite_btn_dismissed();
 	        echo "<img class='msg-login-icon' src='{$mailIcon}' alt='' width='16' height='11' decoding='async'>";
 	        echo "<span class='msg-unread-badge' id='msg_unread_badge'" . ($unreadMsg > 0 ? '' : ' hidden') . " aria-hidden='" . ($unreadMsg > 0 ? 'false' : 'true') . "'>" . htmlspecialchars($unreadLabel, ENT_QUOTES, 'UTF-8') . "</span>";
 	        echo "</button>";
-	        echo "<span id='logoutsubmit'><a href='#'>log out</a></span>";
+	        echo "<span id='logoutsubmit'><a href='#'>" . th('auth.strip.log_out') . "</a></span>";
 	        echo "</div>";
 	    }
 	    ?>
@@ -273,42 +276,42 @@ $liteBtnDismissed = choosology_lite_btn_dismissed();
 	<div class="signup-modal-panel" role="dialog" aria-modal="true" aria-labelledby="signupmodal_title">
 		<div class="signup-modal-header">
 			<div class="signup-modal-heading">
-				<p class="signup-modal-eyebrow">Personnel intake <span class="signup-modal-eyebrow-tag">new researcher</span></p>
-				<h2 class="signup-modal-title" id="signupmodal_title">Lab application</h2>
+				<p class="signup-modal-eyebrow"><?php echo th('auth.signup.eyebrow'); ?> <span class="signup-modal-eyebrow-tag"><?php echo th('auth.signup.eyebrow_tag'); ?></span></p>
+				<h2 class="signup-modal-title" id="signupmodal_title"><?php echo th('auth.signup.title'); ?></h2>
 			</div>
-			<button type="button" class="signup-modal-x" id="signupmodal_close" aria-label="Close">&times;</button>
+			<button type="button" class="signup-modal-x" id="signupmodal_close" aria-label="<?php echo ta('common.close'); ?>">&times;</button>
 		</div>
 		<form id="signup-form" class="signup-form" action="ajax/signup.php" method="post" novalidate>
-			<p class="signup-lede">Submit an application for Choosology Lab access. Approved applicants receive access immediately.</p>
-			<p class="signup-privacy">Choosology does not create accounts for anyone under 13. A 13-year-old may sign up.</p>
+			<p class="signup-lede"><?php echo th('auth.signup.lede'); ?></p>
+			<p class="signup-privacy"><?php echo th('auth.signup.under13_note'); ?></p>
 
-			<label class="signup-label" for="signup-age">Age</label>
+			<label class="signup-label" for="signup-age"><?php echo th('auth.signup.age'); ?></label>
 			<input type="number" id="signup-age" name="age" class="signup-input" min="1" max="120" inputmode="numeric" autocomplete="off" required>
 
-			<label class="signup-label" for="signup-name">Lab handle</label>
+			<label class="signup-label" for="signup-name"><?php echo th('auth.signup.handle'); ?></label>
 			<input type="text" id="signup-name" name="name" class="signup-input" maxlength="45" autocomplete="username" required>
 
-			<label class="signup-label" for="signup-email">Email address</label>
+			<label class="signup-label" for="signup-email"><?php echo th('auth.signup.email'); ?></label>
 			<input type="email" id="signup-email" name="email" class="signup-input signup-input--email" maxlength="45" autocomplete="email" required aria-describedby="signup-email-policy">
 			<div class="signup-email-inset">
-				<p class="signup-email-policy" id="signup-email-policy"><strong>Email policy:</strong> we will never send mail you do not ask for.</p>
+				<p class="signup-email-policy" id="signup-email-policy"><?php echo th('auth.signup.email_policy'); ?></p>
 				<label class="signup-check">
 					<input type="checkbox" id="signup-welcome" name="welcome_email" checked>
-					<span>Send a single confirmation to this address.</span>
+					<span><?php echo th('auth.signup.welcome_email'); ?></span>
 				</label>
 				<label class="signup-check">
 					<input type="checkbox" id="signup-newsletter" name="newsletter">
-					<span>Send me the Lab bulletin (1–3 a month): activity on my experiments, reminders about unfinished ones, lab notes, and experiments I might like. Choose what goes in it later in My Information.</span>
+					<span><?php echo th('auth.signup.bulletin_classic'); ?></span>
 				</label>
 			</div>
 
-			<label class="signup-label" for="signup-pass1">Password</label>
+			<label class="signup-label" for="signup-pass1"><?php echo th('auth.signup.password'); ?></label>
 			<input type="password" id="signup-pass1" name="pass1" class="signup-input" maxlength="72" autocomplete="new-password" required>
 
-			<label class="signup-label" for="signup-pass2">Confirm password</label>
+			<label class="signup-label" for="signup-pass2"><?php echo th('auth.signup.confirm'); ?></label>
 			<input type="password" id="signup-pass2" name="pass2" class="signup-input" maxlength="72" autocomplete="new-password" required>
 
-			<label class="signup-label" for="signup-human" id="signup-human-label">Human verification</label>
+			<label class="signup-label" for="signup-human" id="signup-human-label"><?php echo th('auth.signup.human'); ?></label>
 			<input type="text" id="signup-human" name="human_check" class="signup-input" inputmode="numeric" autocomplete="off" required>
 
 			<!-- Honeypot: leave blank -->
@@ -321,12 +324,12 @@ $liteBtnDismissed = choosology_lite_btn_dismissed();
 
 			<label class="signup-check" id="signup-keep-draft-row" hidden>
 				<input type="checkbox" id="signup-keep-draft" name="keep_draft" checked>
-				<span>Keep my try-out draft as a private experiment.</span>
+				<span><?php echo th('auth.signup.keep_draft'); ?></span>
 			</label>
 
 			<div class="signup-actions">
-				<button type="submit" id="signup-submit">File application</button>
-				<button type="button" id="signup-cancel" class="signup-cancel">Cancel</button>
+				<button type="submit" id="signup-submit"><?php echo th('auth.signup.submit'); ?></button>
+				<button type="button" id="signup-cancel" class="signup-cancel"><?php echo th('common.cancel'); ?></button>
 				<span id="signup-status" class="signup-status" aria-live="polite"></span>
 			</div>
 		</form>
@@ -339,22 +342,22 @@ $liteBtnDismissed = choosology_lite_btn_dismissed();
 	<div class="signup-modal-panel" role="dialog" aria-modal="true" aria-labelledby="forgotmodal_title">
 		<div class="signup-modal-header">
 			<div class="signup-modal-heading">
-				<p class="signup-modal-eyebrow">Credentials <span class="signup-modal-eyebrow-tag">reset</span></p>
-				<h2 class="signup-modal-title" id="forgotmodal_title">Forgot credentials?</h2>
+				<p class="signup-modal-eyebrow"><?php echo th('auth.reset.eyebrow'); ?> <span class="signup-modal-eyebrow-tag"><?php echo th('auth.reset.eyebrow_tag'); ?></span></p>
+				<h2 class="signup-modal-title" id="forgotmodal_title"><?php echo th('auth.reset.title'); ?></h2>
 			</div>
-			<button type="button" class="signup-modal-x" id="forgotmodal_close" aria-label="Close">&times;</button>
+			<button type="button" class="signup-modal-x" id="forgotmodal_close" aria-label="<?php echo ta('common.close'); ?>">&times;</button>
 		</div>
 		<form id="forgot-form" class="signup-form" action="ajax/passwordreset.php" method="post" novalidate>
-			<p class="signup-lede">Enter your lab handle or contact address. If we find a matching account, we email a one-hour reset link.</p>
-			<label class="signup-label" for="forgot-identity">Lab handle or email</label>
+			<p class="signup-lede"><?php echo th('auth.reset.lede'); ?></p>
+			<label class="signup-label" for="forgot-identity"><?php echo th('auth.reset.identity'); ?></label>
 			<input type="text" id="forgot-identity" name="identity" class="signup-input" maxlength="100" autocomplete="username" required>
 			<div class="signup-honeypot" aria-hidden="true">
 				<label for="forgot-fax">Lab fax</label>
 				<input type="text" id="forgot-fax" name="lab_fax" tabindex="-1" autocomplete="off">
 			</div>
 			<div class="signup-actions">
-				<button type="submit" id="forgot-submit">Send reset link</button>
-				<button type="button" id="forgot-cancel" class="signup-cancel">Cancel</button>
+				<button type="submit" id="forgot-submit"><?php echo th('auth.reset.submit'); ?></button>
+				<button type="button" id="forgot-cancel" class="signup-cancel"><?php echo th('common.cancel'); ?></button>
 				<span id="forgot-status" class="signup-status" aria-live="polite"></span>
 			</div>
 		</form>

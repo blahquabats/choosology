@@ -26,7 +26,7 @@ function choosology_password_reset_json(array $payload): void
 }
 
 if (!empty($_SESSION['user'])) {
-	choosology_password_reset_json(array('ok' => 0, 'error' => 'Already signed in.'));
+	choosology_password_reset_json(array('ok' => 0, 'error' => t('auth.error.already_signed_in')));
 }
 
 $raw = file_get_contents('php://input');
@@ -35,14 +35,14 @@ if (!is_array($data)) {
 	$data = $_POST;
 }
 if (!is_array($data)) {
-	choosology_password_reset_json(array('ok' => 0, 'error' => 'Invalid request.'));
+	choosology_password_reset_json(array('ok' => 0, 'error' => t('common.invalid_request')));
 }
 
 /* Honeypot */
 if (trim((string) ($data['lab_fax'] ?? '')) !== '') {
 	choosology_password_reset_json(array(
 		'ok' => 1,
-		'message' => CHOOSOLOGY_RESET_GENERIC_OK,
+		'message' => choosology_password_reset_generic_ok(),
 		'mailed' => false,
 	));
 }
@@ -59,7 +59,7 @@ if (empty($result['ok']) && !empty($result['error'])) {
 }
 choosology_password_reset_json(array(
 	'ok' => 1,
-	'message' => $result['message'] ?? CHOOSOLOGY_RESET_GENERIC_OK,
+	'message' => $result['message'] ?? choosology_password_reset_generic_ok(),
 	'mailed' => !empty($result['mailed']),
 	'debug_url' => $result['debug_url'] ?? null,
 ));

@@ -37,6 +37,6 @@ describe("My Information layout", () => {
 
   test("removing the account stays folded away until opened", () => {
     expect(page).toContain('<details class="ms-account-remove">');
-    expect(page).toContain("<summary id=\"ms-account-remove-heading\">Remove profile and submitted content&hellip;</summary>");
+    expect(page).toContain("<summary id=\"ms-account-remove-heading\"><?php echo th('account.remove.summary'); ?></summary>");
   });
 });

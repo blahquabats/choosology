@@ -81,4 +81,23 @@ final class PasswordHelpersTest extends TestCase
 		$this->assertStringContainsString('choosology_signin_start_session(', (string) file_get_contents(CHOOSOLOGY_ROOT . '/lib/signup-helpers.php'));
 		$this->assertStringNotContainsString('md5($sel', (string) file_get_contents(CHOOSOLOGY_ROOT . '/lib/signup-helpers.php'));
 	}
+
+	public function testEveryPasswordFormUsesTheSameMinimum(): void
+	{
+		$this->assertSame(6, CHOOSOLOGY_PASSWORD_MIN_BYTES);
+		$this->assertSame('', choosology_password_length_error('abcdef'));
+		$this->assertStringContainsString('at least 6', choosology_password_length_error('abcde'));
+		$stored = choosology_password_hash('secret1');
+		$short = choosology_account_validate_input(array('current_password' => 'secret1', 'new_password' => 'abcde', 'confirm_password' => 'abcde'), $stored);
+		$this->assertFalse($short['ok']);
+		$this->assertStringContainsString('at least 6', (string) $short['error']);
+		$ok = choosology_account_validate_input(array('current_password' => 'secret1', 'new_password' => 'abcdef', 'confirm_password' => 'abcdef'), $stored);
+		$this->assertTrue($ok['ok']);
+		/* Sign-up and the reset link read the same constant rather than a number of their own. */
+		$signup = (string) file_get_contents(CHOOSOLOGY_ROOT . '/lib/signup-helpers.php');
+		$this->assertStringContainsString('choosology_password_length_error($pass1)', $signup);
+		$reset = (string) file_get_contents(CHOOSOLOGY_ROOT . '/lib/password-reset-helpers.php');
+		$this->assertStringContainsString('strlen($pass1) < CHOOSOLOGY_PASSWORD_MIN_BYTES', $reset);
+		$this->assertStringContainsString('minlength="<?php echo CHOOSOLOGY_PASSWORD_MIN_BYTES; ?>"', (string) file_get_contents(CHOOSOLOGY_ROOT . '/resetpass.php'));
+	}
 }

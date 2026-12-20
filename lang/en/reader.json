@@ -1,0 +1,379 @@
+{
+	"_meta": {
+		"namespace": "reader",
+		"description": "Reading an experiment: the play view (Classic and Lite), end screens, ratings, the author's preview stamp, the not-available notice, suggestions and sharing.",
+		"format": "See lib/i18n.php for message syntax. {name} = value; {n, plural, one {…} other {…}} with # = the number. Inline <strong>/<em>/<b>/<i>/<br> are allowed in messages shown as HTML."
+	},
+	"reader.view.exp_id_classic": {
+		"message": "Exp #: {id}",
+		"context": "Classic play view sidebar, above the title. id = experiment number"
+	},
+	"reader.view.meta_lite": {
+		"message": "Exp #{id} · by {author}",
+		"context": "Lite play view, under the title. author = linked author name"
+	},
+	"reader.view.meta_try_lite": {
+		"message": "Draft · not saved · by {author}",
+		"context": "Lite play view while a visitor plays their unsaved Try-it-yourself draft. author = linked name"
+	},
+	"reader.view.byline": {
+		"message": "by {author}",
+		"context": "Classic play view sidebar, under the title. author = linked author name"
+	},
+	"reader.view.untitled": {
+		"message": "Experiment #{id}",
+		"context": "Stand-in title when an experiment has no title (page title, share previews)"
+	},
+	"reader.view.structure_link": {
+		"message": "Structure (ASCII)",
+		"context": "Lite play view: link to a text diagram of the experiment's screens"
+	},
+	"reader.view.loading": {
+		"message": "Loading",
+		"context": "Lite: shown briefly while the next screen loads"
+	},
+	"reader.view.try_signed_in": {
+		"message": "Try it yourself is only for visitors who are not signed in.",
+		"context": "Classic: a signed-in member opened the Try-it-yourself player"
+	},
+	"reader.nav.label": {
+		"message": "Experiment navigation",
+		"context": "Classic: accessible name of the sidebar's navigation buttons (screen readers only)"
+	},
+	"reader.nav.start_over": {
+		"message": "← Start over",
+		"context": "Button: go back to the experiment's first screen"
+	},
+	"reader.nav.previous": {
+		"message": "← Return to previous screen",
+		"context": "Button: go back one screen"
+	},
+	"reader.nav.back_to_browse": {
+		"message": "Back to Browse",
+		"context": "Lite: leave the experiment for the Browse list"
+	},
+	"reader.theater.enter": {
+		"message": "Theater mode",
+		"context": "Classic button: hide the site around the story so it fills the screen"
+	},
+	"reader.theater.enter_title": {
+		"message": "Expand the adventure to fill the screen",
+		"context": "Tooltip on the Theater mode button"
+	},
+	"reader.theater.exit": {
+		"message": "Exit theater",
+		"context": "Button shown while in theater mode"
+	},
+	"reader.theater.exit_title": {
+		"message": "Return to normal view",
+		"context": "Tooltip on the Exit theater button"
+	},
+	"reader.choices.reveal": {
+		"message": "Click to reveal choices",
+		"context": "Cover over the choices so readers finish the screen before seeing them (the 'choice blind')"
+	},
+	"reader.choices.label": {
+		"message": "Choices",
+		"context": "Lite: accessible name of the list of choices (screen readers only)"
+	},
+	"reader.ending.label": {
+		"message": "End of experiment",
+		"context": "Classic end-screen panel: accessible name (screen readers only)"
+	},
+	"reader.ending.pill": {
+		"message": "END NODE",
+		"context": "Label at the top of the end-screen panel; styled as a lab stamp. Upper case is part of the look"
+	},
+	"reader.ending.lede": {
+		"message": "This path through the experiment terminates here.",
+		"context": "First line of the end-screen panel"
+	},
+	"reader.ending.found": {
+		"message": "{count, plural, one {You have catalogued <strong>#</strong> end screen in this experiment.} other {You have catalogued <strong>#</strong> end screens in this experiment.}}",
+		"context": "End-screen panel: how many different endings this reader has reached in this experiment"
+	},
+	"reader.ending.outcome_few": {
+		"message": "Measurements suggest the majority of outcomes remain unmapped.",
+		"context": "End-screen panel: the reader has found fewer than half of the endings"
+	},
+	"reader.ending.outcome_half": {
+		"message": "Roughly half of this experiment's outcomes have been mapped.",
+		"context": "End-screen panel: the reader has found half to three quarters of the endings"
+	},
+	"reader.ending.outcome_most": {
+		"message": "Nearly all outcomes have been mapped.",
+		"context": "End-screen panel: the reader has found three quarters or more of the endings"
+	},
+	"reader.ending.tabs_label": {
+		"message": "Other endings you have found",
+		"context": "Accessible name of the row of tabs linking to other endings this reader reached"
+	},
+	"reader.ending.untitled": {
+		"message": "Ending",
+		"context": "Tab label for a found ending whose screen has no name"
+	},
+	"reader.ending.rate_prompt": {
+		"message": "Rate this experiment",
+		"context": "Classic end-screen panel: heading above the stars"
+	},
+	"reader.ending.rate_prompt_author": {
+		"message": "Readers rate here; your preview isn't counted",
+		"context": "Classic end-screen panel heading, shown to the experiment's author instead"
+	},
+	"reader.ending.comments_in_classic": {
+		"message": "Comments are available in {link_start}Classic view{link_end}.",
+		"context": "Lite end screen: comments are only in Classic. link_start/link_end wrap the link text"
+	},
+	"reader.suggest.more_by": {
+		"message": "More by {author}",
+		"context": "End screen: heading over other experiments by the same author"
+	},
+	"reader.suggest.or_try": {
+		"message": "Or try another experiment",
+		"context": "End screen: heading over random suggestions, after the author's own"
+	},
+	"reader.suggest.try": {
+		"message": "Try another experiment",
+		"context": "End screen: heading over random suggestions when the author has no others"
+	},
+	"reader.suggest.by": {
+		"message": "by {author}",
+		"context": "After a suggested experiment's title"
+	},
+	"reader.suggest.untitled": {
+		"message": "Untitled experiment",
+		"context": "Suggested experiment that has no title"
+	},
+	"reader.rating.count_under_10": {
+		"message": "< 10 ratings",
+		"context": "Rounded rating count next to an average (exact counts are never shown)"
+	},
+	"reader.rating.count_10_50": {
+		"message": "10–50 ratings",
+		"context": "Rounded rating count"
+	},
+	"reader.rating.count_50_100": {
+		"message": "50–100 ratings",
+		"context": "Rounded rating count"
+	},
+	"reader.rating.count_100_plus": {
+		"message": "100+ ratings",
+		"context": "Rounded rating count"
+	},
+	"reader.rating.average_stars": {
+		"message": "Average rating: <b>{average}</b> stars",
+		"context": "Classic stars widget, above the stars. average = e.g. 3.5"
+	},
+	"reader.rating.not_enough": {
+		"message": "Not enough ratings",
+		"context": "Classic stars widget when nobody has rated yet"
+	},
+	"reader.rating.thanks": {
+		"message": "Thanks for rating!",
+		"context": "Classic stars widget, right after the reader rates"
+	},
+	"reader.rating.failed": {
+		"message": "Rating failed...",
+		"context": "Classic stars widget when saving a rating failed"
+	},
+	"reader.rating.send_error": {
+		"message": "There was an error trying to send the rating. What are you doing?",
+		"context": "Classic alert when the rating request itself fails (network or server). Playful tone"
+	},
+	"reader.rating.yours_stars": {
+		"message": "Your rating: <b>{rating}</b> stars",
+		"context": "Classic stars widget, under the stars"
+	},
+	"reader.rating.not_rated_yet": {
+		"message": "You haven't rated this experiment yet!",
+		"context": "Classic stars widget, under the stars, before the reader rates"
+	},
+	"reader.rating.click_to_rate": {
+		"message": "Click to rate!",
+		"context": "Tooltip on each star"
+	},
+	"reader.rating.average_lite": {
+		"message": "Average rating {average} ({count_label})",
+		"context": "Lite rating form summary. count_label = a rounded count such as '10–50 ratings'"
+	},
+	"reader.rating.not_rated": {
+		"message": "Not rated yet",
+		"context": "Lite rating form summary when nobody has rated"
+	},
+	"reader.rating.sign_in_to_rate": {
+		"message": "{summary}. {link_start}Sign in{link_end} to rate this experiment.",
+		"context": "Lite end screen for a signed-out reader who can't rate yet. summary = the average line above"
+	},
+	"reader.rating.author_note": {
+		"message": "{summary} · Ratings come from readers; your preview isn't counted.",
+		"context": "Lite end screen, shown to the experiment's author. summary = the average line"
+	},
+	"reader.rating.your_rating": {
+		"message": "Your rating",
+		"context": "Lite rating form label when the reader has already rated"
+	},
+	"reader.rating.rate_this": {
+		"message": "Rate this experiment",
+		"context": "Lite rating form label before the reader rates"
+	},
+	"reader.rating.choose": {
+		"message": "Choose…",
+		"context": "Lite rating dropdown: empty first option"
+	},
+	"reader.rating.change": {
+		"message": "Change",
+		"context": "Lite rating form button when changing an earlier rating"
+	},
+	"reader.rating.rate": {
+		"message": "Rate",
+		"context": "Lite rating form button"
+	},
+	"reader.rating.sign_in": {
+		"message": "Sign in",
+		"context": "Lite: link after the note for signed-out raters"
+	},
+	"reader.rating.anon_note": {
+		"message": "Signed-out ratings count for half. Sign in to rate with full weight.",
+		"context": "Note for readers who rate without signing in"
+	},
+	"reader.rating.saved": {
+		"message": "Rating saved",
+		"context": "Lite: confirmation after the rating form is sent"
+	},
+	"reader.rating.form_expired": {
+		"message": "That form expired; please rate again.",
+		"context": "Lite: the rating form's security token was stale"
+	},
+	"reader.rating.error_range": {
+		"message": "Choose a rating from 1 to 5.",
+		"context": "Rating error: no star value chosen"
+	},
+	"reader.rating.error_unavailable": {
+		"message": "That experiment isn't available.",
+		"context": "Rating error: the experiment can't be rated (removed or private)"
+	},
+	"reader.rating.error_own": {
+		"message": "Ratings come from readers, so you can't rate your own experiment.",
+		"context": "Rating error: the author tried to rate their own experiment"
+	},
+	"reader.rating.error_ending_first": {
+		"message": "Reach an ending first, then rate.",
+		"context": "Rating error: a signed-out reader tried to rate before reaching an ending"
+	},
+	"reader.rating.error_save": {
+		"message": "Could not save the rating.",
+		"context": "Rating error: database problem"
+	},
+	"reader.preview.tag": {
+		"message": "Preview",
+		"context": "Stamp shown when an author opens their own experiment"
+	},
+	"reader.preview.state_public": {
+		"message": "Public",
+		"context": "Preview stamp: current state of the author's experiment"
+	},
+	"reader.preview.state_restricted": {
+		"message": "Restricted",
+		"context": "Preview stamp state: published for readers who opt in to restricted content"
+	},
+	"reader.preview.state_private": {
+		"message": "Private",
+		"context": "Preview stamp state"
+	},
+	"reader.preview.state_unpublished": {
+		"message": "Unpublished",
+		"context": "Preview stamp state"
+	},
+	"reader.preview.note_held": {
+		"message": "held for lab review; not listed yet",
+		"context": "Preview stamp, after the state: an admin must approve it before it is listed"
+	},
+	"reader.preview.note_listed_public": {
+		"message": "listed in Browse",
+		"context": "Preview stamp, after 'Public'"
+	},
+	"reader.preview.note_listed_restricted": {
+		"message": "listed for opt-in readers",
+		"context": "Preview stamp, after 'Restricted'"
+	},
+	"reader.preview.note_private": {
+		"message": "not listed; only you can see it",
+		"context": "Preview stamp, after 'Private'"
+	},
+	"reader.preview.note_unpublished": {
+		"message": "only you can see it",
+		"context": "Preview stamp, after 'Unpublished'"
+	},
+	"reader.preview.not_counted": {
+		"message": "Your read-throughs aren't counted.",
+		"context": "Preview stamp: the author's own plays don't count toward stats"
+	},
+	"reader.preview.back_to_editor": {
+		"message": "← Back to editor",
+		"context": "Classic preview stamp: return to the graph editor"
+	},
+	"reader.preview.edit_in_classic": {
+		"message": "Edit in Classic",
+		"context": "Lite preview stamp: editing happens in Classic"
+	},
+	"reader.unavailable.title": {
+		"message": "Not available",
+		"context": "Page title / panel heading when a story link can't be opened"
+	},
+	"reader.unavailable.pill": {
+		"message": "NOT AVAILABLE",
+		"context": "Classic: stamp-style label over the notice. Upper case is part of the look"
+	},
+	"reader.unavailable.heading": {
+		"message": "That experiment isn't available.",
+		"context": "Main line of the notice. Deliberately doesn't say why, so private stories aren't confirmed to exist"
+	},
+	"reader.unavailable.reasons": {
+		"message": "The link may be mistyped or out of date, or the experiment may have been taken down or made private.",
+		"context": "Notice: possible reasons"
+	},
+	"reader.unavailable.yours_lite": {
+		"message": "If it's yours, {link_start}sign in{link_end} to open it.",
+		"context": "Lite notice, for signed-out visitors"
+	},
+	"reader.unavailable.yours_classic": {
+		"message": "If it's yours, sign in (top right) to open it.",
+		"context": "Classic notice, for signed-out visitors; the sign-in box is in the top right corner"
+	},
+	"reader.unavailable.try_instead": {
+		"message": "Try one of these instead:",
+		"context": "Notice: before a short list of other experiments"
+	},
+	"reader.unavailable.browse_all": {
+		"message": "Browse all experiments",
+		"context": "Notice: link to Browse"
+	},
+	"reader.share.button": {
+		"message": "Share",
+		"context": "Share button on a story"
+	},
+	"reader.share.button_title": {
+		"message": "Share a link to this story",
+		"context": "Tooltip on the Share button"
+	},
+	"reader.share.copied": {
+		"message": "Link copied",
+		"context": "Share button text for a moment after copying the link"
+	},
+	"reader.share.copy_this": {
+		"message": "Copy this link",
+		"context": "Share button text when copying failed; a box with the link appears for copying by hand"
+	},
+	"reader.share.link_box_label": {
+		"message": "Link to this story",
+		"context": "Accessible name of that box (screen readers only)"
+	},
+	"reader.share.default_description": {
+		"message": "An interactive story on Choosology.",
+		"context": "Link-preview description for a story with no description of its own (shown by chat apps and social sites)"
+	},
+	"reader.share.preview_title": {
+		"message": "{title} by {author}",
+		"context": "Link-preview title"
+	}
+}

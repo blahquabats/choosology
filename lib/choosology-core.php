@@ -2,6 +2,7 @@
 /**
  * Pure / mostly-pure Choosology helpers (safe to load without connect.php).
  */
+require_once __DIR__ . '/i18n.php';
 require_once __DIR__ . '/date-format-helpers.php';
 require_once __DIR__ . '/html-sanitizer.php';
 require_once __DIR__ . '/screen-schema.php';
@@ -288,15 +289,15 @@ function choosology_rating_count_label(int $count): string
 		return '';
 	}
 	if ($count < 10) {
-		return '< 10 ratings';
+		return t('reader.rating.count_under_10');
 	}
 	if ($count < 50) {
-		return '10–50 ratings';
+		return t('reader.rating.count_10_50');
 	}
 	if ($count < 100) {
-		return '50–100 ratings';
+		return t('reader.rating.count_50_100');
 	}
-	return '100+ ratings';
+	return t('reader.rating.count_100_plus');
 }
 
 /**

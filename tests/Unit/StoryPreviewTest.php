@@ -35,7 +35,7 @@ final class StoryPreviewTest extends TestCase
 		$this->assertStringContainsString('class="view-preview" role="status"', $html);
 		$this->assertStringContainsString('>Preview</span>', $html);
 		$this->assertStringContainsString('<strong>Unpublished</strong> · only you can see it', $html);
-		$this->assertStringContainsString('href="#/edit/42">&larr; Back to editor</a>', $html);
+		$this->assertStringContainsString('href="#/edit/42">← Back to editor</a>', $html);
 	}
 
 	public function testLiteStampEscapesTheEditUrl(): void

@@ -1,0 +1,41 @@
+# User-facing text
+
+One folder per language, one JSON file per area of the site:
+
+```
+lang/
+  en/
+    common.json   short words and errors shared by many areas (Cancel, Close, Network error…)
+    auth.json     signing in and out, applying for an account, password reset, and their emails
+    account.json  the member's own account page (Classic My Information, Lite My Account)
+    reader.json   play view, end screens, ratings, preview stamp, not-available notice, sharing
+  es/             (a translation: same file names, same keys, only "message" needs changing)
+```
+
+Each entry is keyed `<area>.<group>.<name>` and gives the wording plus a note on where it shows:
+
+```json
+"reader.nav.start_over": {
+	"message": "← Start over",
+	"context": "Button: go back to the experiment's first screen"
+}
+```
+
+Keys are listed in the order a visitor meets them, so reading a file top to bottom is a review of everything that area can say.
+
+## Message syntax
+
+- `{name}`: a value filled in by the site, e.g. `More by {author}`.
+- `{count, plural, one {# screen} other {# screens}}`: picks the right form for the number; `#` is the number. Languages with more forms add `few`, `many` and so on; `=0 {…}` covers an exact number.
+- `{kind, select, public {…} other {…}}`: picks a variant by a word.
+- `{link_start}…{link_end}`: where a link goes around words; keep both and translate the words between them.
+- `<strong>`, `<em>`, `<b>`, `<i>` and `<br>` are allowed in messages shown as HTML; nothing else.
+- Apostrophes and quotes are ordinary characters.
+
+## Adding a language
+
+1. Copy `en/` to a folder named for the language (`es`, `fr`, `pt-BR`…).
+2. Translate each `message`; leave keys, placeholders and `context` as they are (or delete `context` in the copy).
+3. Missing keys fall back to English, so a partial translation is safe to ship.
+
+The site picks a language from the `choosology_lang` cookie, then the browser's languages, then English. `tests/Unit/I18nTest.php` checks every catalog (valid JSON, matching placeholders, allowed tags) and that every key used in the code exists.

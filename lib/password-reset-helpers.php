@@ -4,12 +4,17 @@
  */
 
 require_once __DIR__ . '/choosology-core.php';
+require_once __DIR__ . '/password-helpers.php';
 if (!function_exists('choosology_site_url')) {
 	require_once dirname(__DIR__) . '/paths-config.php';
 }
 
 const CHOOSOLOGY_RESET_TTL_SECONDS = 3600;
-const CHOOSOLOGY_RESET_GENERIC_OK = 'If that account exists, we sent reset instructions to its contact address.';
+/** The same answer whether or not the account exists. */
+function choosology_password_reset_generic_ok(): string
+{
+	return t('auth.reset.generic_ok');
+}
 
 function choosology_password_reset_ensure_schema(mysqli $db): void
 {
@@ -84,13 +89,8 @@ function choosology_password_reset_send_email(string $name, string $email, strin
 	if ($name === '' || $email === '' || !checkEmail($email) || $resetUrl === '') {
 		return false;
 	}
-	$subject = 'Choosology Lab — password reset';
-	$body = "Hello {$name},\n\n"
-		. "We received a request to reset the password for your Choosology Lab account.\n\n"
-		. "Open this link within one hour to choose a new password:\n"
-		. "{$resetUrl}\n\n"
-		. "If you did not request this, you can ignore this message. Your current password stays unchanged.\n\n"
-		. "— The Choosology Lab\n";
+	$subject = t('auth.email.reset_subject');
+	$body = t('auth.email.reset_body', array('name' => $name, 'url' => $resetUrl));
 	$from = 'Choosology Lab <noreply@choosology.com>';
 	$headers = 'MIME-Version: 1.0' . "\r\n"
 		. 'Content-Type: text/plain; charset=UTF-8' . "\r\n"
@@ -111,20 +111,20 @@ function choosology_password_reset_request(mysqli $db, string $identity): array
 	choosology_password_reset_ensure_schema($db);
 	$identity = trim($identity);
 	if ($identity === '') {
-		return array('ok' => false, 'error' => 'Enter your lab handle or contact address.');
+		return array('ok' => false, 'error' => t('auth.reset.error_identity'));
 	}
 
 	/* Session throttle: at most one attempt every 20s. */
 	$now = time();
 	$last = (int) ($_SESSION['password_reset_last'] ?? 0);
 	if ($last > 0 && ($now - $last) < 20) {
-		return array('ok' => true, 'message' => CHOOSOLOGY_RESET_GENERIC_OK, 'mailed' => false);
+		return array('ok' => true, 'message' => choosology_password_reset_generic_ok(), 'mailed' => false);
 	}
 	$_SESSION['password_reset_last'] = $now;
 
 	$account = choosology_password_reset_find_account($db, $identity);
 	if ($account === null) {
-		return array('ok' => true, 'message' => CHOOSOLOGY_RESET_GENERIC_OK, 'mailed' => false);
+		return array('ok' => true, 'message' => choosology_password_reset_generic_ok(), 'mailed' => false);
 	}
 
 	$token = bin2hex(random_bytes(16));
@@ -141,7 +141,7 @@ function choosology_password_reset_request(mysqli $db, string $identity): array
 		 LIMIT 1"
 	);
 	if (!$ok) {
-		return array('ok' => false, 'error' => 'Could not start a password reset. Try again shortly.');
+		return array('ok' => false, 'error' => t('auth.reset.error_start'));
 	}
 
 	/* A full URL: the link is opened from an email, not from the site. */
@@ -152,7 +152,7 @@ function choosology_password_reset_request(mysqli $db, string $identity): array
 	$mailed = choosology_password_reset_send_email($account['name'], $account['email'], $resetUrl);
 	$payload = array(
 		'ok' => true,
-		'message' => CHOOSOLOGY_RESET_GENERIC_OK,
+		'message' => choosology_password_reset_generic_ok(),
 		'mailed' => $mailed,
 	);
 	/* Local/dev convenience when mail() is unavailable. */
@@ -170,7 +170,7 @@ function choosology_password_reset_validate_token(mysqli $db, string $token): ar
 	choosology_password_reset_ensure_schema($db);
 	$token = trim($token);
 	if ($token === '' || !preg_match('/^[a-f0-9]{32}$/', $token)) {
-		return array('ok' => false, 'error' => 'This reset link is invalid or incomplete.');
+		return array('ok' => false, 'error' => t('auth.reset.error_link_incomplete'));
 	}
 	$hash = choosology_password_reset_hash_token($token);
 	$esc = mysqli_real_escape_string($db, $hash);
@@ -184,7 +184,7 @@ function choosology_password_reset_validate_token(mysqli $db, string $token): ar
 	);
 	$row = $r ? mysqli_fetch_assoc($r) : null;
 	if (!$row) {
-		return array('ok' => false, 'error' => 'This reset link is invalid or has expired.');
+		return array('ok' => false, 'error' => t('auth.reset.error_link_expired'));
 	}
 	return array('ok' => true, 'name' => (string) $row['name']);
 }
@@ -203,13 +203,13 @@ function choosology_password_reset_confirm(
 		return $check;
 	}
 	if ($pass1 !== $pass2) {
-		return array('ok' => false, 'error' => 'Passwords do not match.');
+		return array('ok' => false, 'error' => t('auth.error.pass_mismatch'));
 	}
-	if (strlen($pass1) < 6) {
-		return array('ok' => false, 'error' => 'Choose a password of at least 6 characters.');
+	if (strlen($pass1) < CHOOSOLOGY_PASSWORD_MIN_BYTES) {
+		return array('ok' => false, 'error' => t('auth.reset.error_short', array('min' => CHOOSOLOGY_PASSWORD_MIN_BYTES)));
 	}
-	if (strlen($pass1) > 72) {
-		return array('ok' => false, 'error' => 'Password is too long (72 characters max).');
+	if (strlen($pass1) > CHOOSOLOGY_PASSWORD_MAX_BYTES) {
+		return array('ok' => false, 'error' => t('auth.password.too_long', array('max' => CHOOSOLOGY_PASSWORD_MAX_BYTES)));
 	}
 	$name = (string) $check['name'];
 	require_once __DIR__ . '/password-helpers.php';
@@ -227,7 +227,7 @@ function choosology_password_reset_confirm(
 		 LIMIT 1"
 	);
 	if (!$ok || mysqli_affected_rows($db) < 1) {
-		return array('ok' => false, 'error' => 'Could not update the password. Try a fresh reset link.');
+		return array('ok' => false, 'error' => t('auth.reset.error_update'));
 	}
 	return array('ok' => true, 'name' => $name);
 }

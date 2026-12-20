@@ -47,34 +47,37 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 $loggedIn = !empty($_SESSION['user']);
 choosology_lite_header(array(
-	'title' => $loggedIn ? 'Sign out' : 'Sign in',
+	'title' => t($loggedIn ? 'auth.signout.title' : 'auth.signin.title'),
 	'active' => 'login',
 ));
 ?>
 <fieldset class="lite-panel">
-	<legend><?php echo $loggedIn ? 'Sign out' : 'Sign in'; ?></legend>
+	<legend><?php echo th($loggedIn ? 'auth.signout.title' : 'auth.signin.title'); ?></legend>
 	<?php if ($loggedIn) { ?>
-		<p>Signed in as <strong><?php echo htmlspecialchars((string) $_SESSION['user'], ENT_QUOTES, 'UTF-8'); ?></strong>.</p>
+		<p><?php echo th('auth.signout.signed_in_as', array('name' => (string) $_SESSION['user'])); ?></p>
 		<form method="post" action="<?php echo htmlspecialchars(choosology_lite_url('login.php'), ENT_QUOTES, 'UTF-8'); ?>">
 			<input type="hidden" name="action" value="logout">
-			<button type="submit" class="lite-btn">Sign out</button>
+			<button type="submit" class="lite-btn"><?php echo th('auth.signout.submit'); ?></button>
 		</form>
-		<p class="lite-muted" style="margin-top:0.75rem;">New lab access applications remain on the Classic home screen.</p>
 	<?php } else { ?>
 		<?php if ($error !== '') { ?><p class="lite-error"><?php echo htmlspecialchars($error, ENT_QUOTES, 'UTF-8'); ?></p><?php } ?>
 		<form class="lite-form" method="post" action="<?php echo htmlspecialchars(choosology_lite_url('login.php'), ENT_QUOTES, 'UTF-8'); ?>">
 			<input type="hidden" name="action" value="login">
 			<input type="hidden" name="next" value="<?php echo htmlspecialchars(choosology_lite_url('index.php'), ENT_QUOTES, 'UTF-8'); ?>">
-			<label for="logname">User name or email</label>
+			<label for="logname"><?php echo th('auth.signin.user_or_email'); ?></label>
 			<input type="text" id="logname" name="logname" autocomplete="username" required maxlength="100"
 				value="<?php echo htmlspecialchars(choosology_post('logname'), ENT_QUOTES, 'UTF-8'); ?>">
-			<label for="logpass">Password</label>
+			<label for="logpass"><?php echo th('auth.signin.password'); ?></label>
 			<input type="password" id="logpass" name="logpass" autocomplete="current-password" required>
-			<label class="lite-check"><input type="checkbox" name="rememberlogin" value="1"> Remember me</label>
-			<p><button type="submit" class="lite-btn">Sign in</button></p>
+			<label class="lite-check"><input type="checkbox" name="rememberlogin" value="1"> <?php echo th('auth.signin.remember'); ?></label>
+			<p><button type="submit" class="lite-btn"><?php echo th('auth.signin.submit'); ?></button></p>
 		</form>
-		<p class="lite-muted">Need an account? <a href="<?php echo htmlspecialchars(choosology_lite_url('signup.php'), ENT_QUOTES, 'UTF-8'); ?>">Apply for lab access</a><?php echo choosology_hint('lab_access'); ?>.</p>
-		<p class="lite-muted"><a href="<?php echo htmlspecialchars(choosology_lite_url('forgot.php'), ENT_QUOTES, 'UTF-8'); ?>">Forgot credentials?</a></p>
+		<p class="lite-muted"><?php echo th('auth.signin.need_account', array(), array(
+			'link_start' => '<a href="' . htmlspecialchars(choosology_lite_url('signup.php'), ENT_QUOTES, 'UTF-8') . '">',
+			'link_end' => '</a>',
+			'hint' => choosology_hint('lab_access'),
+		)); ?></p>
+		<p class="lite-muted"><a href="<?php echo htmlspecialchars(choosology_lite_url('forgot.php'), ENT_QUOTES, 'UTF-8'); ?>"><?php echo th('auth.signin.forgot'); ?></a></p>
 	<?php } ?>
 </fieldset>
 <?php

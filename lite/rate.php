@@ -20,10 +20,10 @@ $back = $advid > 0
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && $advid > 0) {
 	$token = (string) ($_SESSION['lite_rate_token'] ?? '');
 	if ($token === '' || !hash_equals($token, (string) ($form['token'] ?? ''))) {
-		$text = 'That form expired; please rate again.';
+		$text = t('reader.rating.form_expired');
 	} else {
 		$res = choosology_rating_save($db, (string) ($_SESSION['user'] ?? ''), $advid, $screen, (int) ($form['rating'] ?? 0));
-		$text = !empty($res['ok']) ? 'Rating saved' : (string) ($res['error'] ?? 'Could not save the rating.');
+		$text = !empty($res['ok']) ? t('reader.rating.saved') : (string) ($res['error'] ?? t('reader.rating.error_save'));
 	}
 	$_SESSION['lite_rate_flash'] = array('adv' => $advid, 'text' => $text);
 }

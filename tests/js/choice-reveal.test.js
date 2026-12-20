@@ -3,6 +3,8 @@
  */
 const fs = require("fs");
 const path = require("path");
+/* Wording lives in lang/en/reader.json; the PHP refers to it by key. */
+const READER = JSON.parse(fs.readFileSync(path.join(__dirname, "../../lang/en/reader.json"), "utf8"));
 
 describe("Click-to-reveal choices and ending flair", () => {
   test("Classic view.php renders a collapsed click-to-reveal button instead of hover text", () => {
@@ -11,7 +13,8 @@ describe("Click-to-reveal choices and ending flair", () => {
       "utf8"
     );
     expect(src).not.toContain("Hover to reveal choices");
-    expect(src).toContain("Click to reveal choices");
+    expect(src).toContain("th('reader.choices.reveal')");
+    expect(READER["reader.choices.reveal"].message).toBe("Click to reveal choices");
     expect(src).toContain("is-collapsed");
     expect(src).toMatch(/<button[^>]+class=['"]choicecover['"]/);
     expect(src).toContain("aria-expanded='$coverExpanded'");
@@ -125,7 +128,7 @@ describe("Click-to-reveal choices and ending flair", () => {
     );
     expect(php).toContain("lite-choices-reveal");
     expect(php).toContain("lite-choices-reveal--ending");
-    expect(php).toContain("Click to reveal choices");
+    expect(php).toContain("th('reader.choices.reveal')");
     expect(css).toContain(".lite-choices-summary");
     expect(css).toContain(".lite-choices-reveal[open] > .lite-choices-summary");
     expect(css).toContain(".lite-choices-reveal--ending[open] .lite-ending");
@@ -143,21 +146,19 @@ describe("Click-to-reveal choices and ending flair", () => {
     );
     expect(classicPhp).toContain('<fieldset class="ending-panel-notice">');
     expect(classicPhp).toContain(
-      `<legend class="ending-panel-legend"><span class="ending-panel-pill">END NODE</span>' . choosology_hint('end_node') . '</legend>`
+      `<legend class="ending-panel-legend"><span class="ending-panel-pill">' . th('reader.ending.pill') . '</span>' . choosology_hint('end_node') . '</legend>`
     );
-    expect(classicPhp).toContain(
-      "This path through the experiment terminates here."
-    );
+    expect(classicPhp).toContain("th('reader.ending.lede')");
+    expect(READER["reader.ending.pill"].message).toBe("END NODE");
+    expect(READER["reader.ending.lede"].message).toBe("This path through the experiment terminates here.");
     expect(classicPhp).not.toContain("You have reached an end");
     expect(classicPhp).not.toContain("Terminal outcome");
 
     expect(litePhp).toContain('<fieldset class="lite-ending" role="status">');
     expect(litePhp).toContain(
-      `<legend class="lite-ending-legend"><span class="lite-ending-pill">END NODE</span>' . choosology_hint('end_node') . '</legend>`
+      `<legend class="lite-ending-legend"><span class="lite-ending-pill">' . th('reader.ending.pill') . '</span>' . choosology_hint('end_node') . '</legend>`
     );
-    expect(litePhp).toContain(
-      "This path through the experiment terminates here."
-    );
+    expect(litePhp).toContain("th('reader.ending.lede')");
     expect(litePhp).not.toContain("You have reached an end");
     expect(litePhp).not.toContain("Terminal outcome");
   });

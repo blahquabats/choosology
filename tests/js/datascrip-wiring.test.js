@@ -54,12 +54,12 @@ describe("DataScrip UI wiring", () => {
       "utf8"
     );
     expect(indexSrc).toContain("id='openforgot'");
-    expect(indexSrc).toContain("Forgot credentials?");
+    expect(indexSrc).toContain("th('auth.signin.forgot')");
     expect(indexSrc).toContain('id="forgotmodal"');
     expect(indexSrc).toContain("loginbox-inner");
     expect(indexSrc).toContain("loginbox-field");
     expect(indexSrc).not.toContain("loginbox-eyebrow"); // the slim visitor strip dropped the heading
-    expect(indexSrc).toContain("id='loginsubmit'>Sign in");
+    expect(indexSrc).toContain("id='loginsubmit'>\" . th('auth.signin.submit')");
     expect(jsSrc).toContain('"#openforgot"');
     expect(jsSrc).toContain("choosologyOpenForgotModal");
     expect(jsSrc).toContain('direction: "up"');
@@ -68,11 +68,11 @@ describe("DataScrip UI wiring", () => {
     expect(jsSrc).toContain("<p class='wrongpass'");
     expect(jsSrc).toContain("function choosologyShowLoginReloadSpinner(label)");
     expect(jsSrc).toContain("loginbox-spinner");
-    expect(jsSrc).toContain("Signing in…");
+    expect(jsSrc).toContain('i18n.t("auth.signin.signing_in")');
     expect(jsSrc).toContain("location.reload()");
     expect(jsSrc).not.toContain("Logged in as \"+response");
     expect(jsSrc).not.toContain("Logged in as \" + (res.name");
-    expect(jsSrc).toContain('choosologyShowLoginReloadSpinner("Signing out…")');
+    expect(jsSrc).toContain('choosologyShowLoginReloadSpinner(i18n.t("auth.signin.signing_out"))');
     expect(jsSrc).not.toContain("choosologyLoginBoxHtml()");
     const loginHits = jsSrc.split("choosologyShowLoginReloadSpinner()").length - 1;
     expect(loginHits).toBe(2);

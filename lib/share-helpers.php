@@ -56,7 +56,7 @@ function choosology_story_preview_description(array $adv, int $max = 200): strin
 {
 	$text = trim(preg_replace('/\s+/', ' ', decode((string) ($adv['description'] ?? ''), 1)));
 	if ($text === '') {
-		$text = 'An interactive story on Choosology.';
+		$text = t('reader.share.default_description');
 	}
 	if (function_exists('mb_strlen') && mb_strlen($text, 'UTF-8') > $max) {
 		$text = rtrim(mb_substr($text, 0, $max - 1, 'UTF-8')) . '…';
@@ -80,7 +80,7 @@ function choosology_story_preview_meta(array $adv, int $advId): array
 	}
 	$title = trim(decode((string) ($adv['title'] ?? ''), 1));
 	if ($title === '') {
-		$title = 'Experiment #' . $advId;
+		$title = t('reader.view.untitled', array('id' => $advId));
 	}
 	$author = trim((string) ($adv['user'] ?? ''));
 	$desc = choosology_story_preview_description($adv);
@@ -88,7 +88,7 @@ function choosology_story_preview_meta(array $adv, int $advId): array
 		'description' => $desc,
 		'og:type' => 'article',
 		'og:site_name' => 'Choosology',
-		'og:title' => $title . ($author !== '' ? ' by ' . $author : ''),
+		'og:title' => $author !== '' ? t('reader.share.preview_title', array('title' => $title, 'author' => $author)) : $title,
 		'og:description' => $desc,
 		'og:url' => choosology_story_share_url($advId),
 		'og:image' => choosology_absolute_url('images/logo_horizontal.png'),
@@ -113,5 +113,5 @@ function choosology_share_button_html(int $advId, string $title, string $class):
 	$url = choosology_story_share_url($advId);
 	return '<a href="' . htmlspecialchars($url, ENT_QUOTES, 'UTF-8') . '" class="' . htmlspecialchars($class, ENT_QUOTES, 'UTF-8')
 		. '" data-share-url="' . htmlspecialchars($url, ENT_QUOTES, 'UTF-8') . '" data-share-title="'
-		. htmlspecialchars($title, ENT_QUOTES, 'UTF-8') . '" title="Share a link to this story">Share</a>';
+		. htmlspecialchars($title, ENT_QUOTES, 'UTF-8') . '" title="' . ta('reader.share.button_title') . '">' . th('reader.share.button') . '</a>';
 }

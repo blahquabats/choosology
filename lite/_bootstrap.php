@@ -83,7 +83,7 @@ function choosology_lite_header(array $opts = array()): void
 	};
 
 	echo '<!DOCTYPE html>' . "\n";
-	echo '<html lang="en">' . "\n";
+	echo '<html lang="' . htmlspecialchars(choosology_locale(), ENT_QUOTES, 'UTF-8') . '">' . "\n";
 	echo '<head>' . "\n";
 	echo '<meta charset="utf-8">' . "\n";
 	echo '<meta name="viewport" content="width=device-width, initial-scale=1">' . "\n";
@@ -117,9 +117,9 @@ function choosology_lite_header(array $opts = array()): void
 		if (!empty($_SESSION['usertype']) && (int) $_SESSION['usertype'] >= 1) {
 			echo $nav('restricted', $restricted, 'Admin') . "\n";
 		}
-		echo $nav('login', $login, 'Sign out') . "\n";
+		echo $nav('login', $login, t('auth.nav.sign_out')) . "\n";
 	} else {
-		echo $nav('login', $login, 'Sign in') . "\n";
+		echo $nav('login', $login, t('auth.nav.sign_in')) . "\n";
 	}
 	echo '</nav>' . "\n";
 	if (is_array($guideOffer)) {
@@ -129,12 +129,15 @@ function choosology_lite_header(array $opts = array()): void
 		));
 	}
 	if ($user !== '') {
-		echo '<p class="lite-userbox">Signed in as <strong>' . htmlspecialchars($user, ENT_QUOTES, 'UTF-8') . '</strong>';
+		echo '<p class="lite-userbox">' . th('auth.nav.signed_in_as', array('name' => $user));
 		if ($scripFmt !== '') {
 			echo ' <span class="lite-scrip">' . $scripFmt . choosology_hint('datascrip') . '</span>';
 		}
-		echo '<br><a href="' . htmlspecialchars(choosology_lite_url('account.php'), ENT_QUOTES, 'UTF-8') . '">My Account</a>';
-		echo ' · My Office extras remain in <a href="' . htmlspecialchars(choosology_classic_url('mystuff'), ENT_QUOTES, 'UTF-8') . '">Classic</a>';
+		echo '<br><a href="' . htmlspecialchars(choosology_lite_url('account.php'), ENT_QUOTES, 'UTF-8') . '">' . th('auth.nav.my_account') . '</a>';
+		echo ' · ' . th('auth.nav.office_in_classic', array(), array(
+			'link_start' => '<a href="' . htmlspecialchars(choosology_classic_url('mystuff'), ENT_QUOTES, 'UTF-8') . '">',
+			'link_end' => '</a>',
+		));
 		echo '</p>' . "\n";
 		/* "Degree granted": new Degrees and office items granted automatically, shown once. */
 		global $db;

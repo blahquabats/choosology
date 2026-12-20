@@ -19,16 +19,16 @@ function choosology_story_preview_state(array $adv, string $viewer): ?array
 	$avail = (string) ($adv['avail'] ?? 'none');
 	$held = (int) ($adv['review_hold'] ?? 0) === 1;
 	if ($avail === 'public' || $avail === 'restricted') {
-		$state = $avail === 'public' ? 'Public' : 'Restricted';
+		$state = t($avail === 'public' ? 'reader.preview.state_public' : 'reader.preview.state_restricted');
 		if ($held) {
-			return array('state' => $state, 'note' => 'held for lab review; not listed yet');
+			return array('state' => $state, 'note' => t('reader.preview.note_held'));
 		}
-		return array('state' => $state, 'note' => $avail === 'public' ? 'listed in Browse' : 'listed for opt-in readers');
+		return array('state' => $state, 'note' => t($avail === 'public' ? 'reader.preview.note_listed_public' : 'reader.preview.note_listed_restricted'));
 	}
 	if ($avail === 'private') {
-		return array('state' => 'Private', 'note' => 'not listed; only you can see it');
+		return array('state' => t('reader.preview.state_private'), 'note' => t('reader.preview.note_private'));
 	}
-	return array('state' => 'Unpublished', 'note' => 'only you can see it');
+	return array('state' => t('reader.preview.state_unpublished'), 'note' => t('reader.preview.note_unpublished'));
 }
 
 /**
@@ -59,11 +59,11 @@ function choosology_story_preview_html(array $adv, string $viewer, string $editU
 		return htmlspecialchars($s, ENT_QUOTES, 'UTF-8');
 	};
 	$cls = $ui === 'lite' ? 'lite-preview' : 'view-preview';
-	$editLabel = $ui === 'lite' ? 'Edit in Classic' : '&larr; Back to editor';
+	$editLabel = th($ui === 'lite' ? 'reader.preview.edit_in_classic' : 'reader.preview.back_to_editor');
 	return '<div class="' . $cls . '" role="status">'
-		. '<span class="' . $cls . '-tag">Preview</span>'
+		. '<span class="' . $cls . '-tag">' . th('reader.preview.tag') . '</span>'
 		. '<span class="' . $cls . '-state"><strong>' . $h($p['state']) . '</strong> · ' . $h($p['note']) . '</span>'
-		. '<span class="' . $cls . '-note">Your read-throughs aren\'t counted.</span>'
+		. '<span class="' . $cls . '-note">' . th('reader.preview.not_counted') . '</span>'
 		. '<a class="' . $cls . '-edit' . ($ui === 'classic' ? ' choice view-sidebar-action' : '') . '" href="' . $h($editUrl) . '">' . $editLabel . '</a>'
 		. '</div>';
 }

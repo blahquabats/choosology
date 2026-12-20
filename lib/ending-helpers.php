@@ -173,12 +173,12 @@ function choosology_ending_outcome_note(int $found, int $total): string
 		$found = $total;
 	}
 	if ($found * 2 < $total) {
-		return 'Measurements suggest the majority of outcomes remain unmapped.';
+		return t('reader.ending.outcome_few');
 	}
 	if ($found * 4 >= $total * 3) {
-		return 'Nearly all outcomes have been mapped.';
+		return t('reader.ending.outcome_most');
 	}
-	return 'Roughly half of this experiment\'s outcomes have been mapped.';
+	return t('reader.ending.outcome_half');
 }
 
 /**
@@ -255,7 +255,7 @@ function choosology_discovered_ending_tabs(mysqli $db, int $advid, int $currentS
 				$name = trim(strip_tags($name));
 			}
 			if ($name === '') {
-				$name = 'Ending';
+				$name = t('reader.ending.untitled');
 			}
 			$titles[(int) ($row['id'] ?? 0)] = $name;
 		}
@@ -264,7 +264,7 @@ function choosology_discovered_ending_tabs(mysqli $db, int $advid, int $currentS
 	foreach ($ids as $sid) {
 		$out[] = array(
 			'id' => $sid,
-			'title' => $titles[$sid] ?? 'Ending',
+			'title' => $titles[$sid] ?? t('reader.ending.untitled'),
 		);
 	}
 	return $out;
@@ -280,7 +280,7 @@ function choosology_ending_tabs_html(mysqli $db, int $advid, int $screenid, stri
 	if (!$tabs) {
 		return '';
 	}
-	$html = '<div class="ending-tabs" role="navigation" aria-label="Other endings you have found">';
+	$html = '<div class="ending-tabs" role="navigation" aria-label="' . ta('reader.ending.tabs_label') . '">';
 	foreach ($tabs as $tab) {
 		$label = htmlspecialchars($tab['title'], ENT_QUOTES, 'UTF-8');
 		if ($surface === 'lite') {

@@ -28,13 +28,13 @@ function choosology_account_json(array $payload): void
 }
 
 if (empty($_SESSION['user'])) {
-	choosology_account_json(array('ok' => 0, 'error' => 'Not signed in.'));
+	choosology_account_json(array('ok' => 0, 'error' => t('common.not_signed_in')));
 }
 
 $raw = file_get_contents('php://input');
 $data = json_decode($raw, true);
 if (!is_array($data)) {
-	choosology_account_json(array('ok' => 0, 'error' => 'Invalid JSON.'));
+	choosology_account_json(array('ok' => 0, 'error' => t('common.invalid_json')));
 }
 
 $out = choosology_account_save($db, (string) $_SESSION['user'], $data);

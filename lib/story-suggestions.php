@@ -47,7 +47,7 @@ function choosology_story_suggestions(mysqli $db, array $excludeIds = array(), i
 		}
 		$out[] = array(
 			'id' => (int) $row['id'],
-			'title' => $title !== '' ? $title : 'Untitled experiment',
+			'title' => $title !== '' ? $title : t('reader.suggest.untitled'),
 			'user' => (string) ($row['user'] ?? ''),
 			'pic' => $pic,
 		);
@@ -113,7 +113,7 @@ function choosology_story_picks_html(array $picks, string $surface, bool $showAu
 		}
 		$html .= '<li>' . $icon
 			. '<span class="story-picks-text"><a href="' . $href . '">' . $esc((string) $s['title']) . '</a>'
-			. ($showAuthor && (string) $s['user'] !== '' ? ' <span class="story-picks-by">by ' . $esc((string) $s['user']) . '</span>' : '')
+			. ($showAuthor && (string) $s['user'] !== '' ? ' <span class="story-picks-by">' . th('reader.suggest.by', array('author' => (string) $s['user'])) . '</span>' : '')
 			. '</span></li>';
 	}
 	return $html . '</ul>';
@@ -137,11 +137,11 @@ function choosology_story_end_suggestions_html(mysqli $db, int $advid, string $a
 	};
 	$html = '<div class="ending-panel-more">';
 	if ($sets['author']) {
-		$html .= $label('More by ' . $author);
+		$html .= $label(t('reader.suggest.more_by', array('author' => $author)));
 		$html .= choosology_story_picks_html($sets['author'], $surface, false);
 	}
 	if ($sets['other']) {
-		$html .= $label($sets['author'] ? 'Or try another experiment' : 'Try another experiment');
+		$html .= $label(t($sets['author'] ? 'reader.suggest.or_try' : 'reader.suggest.try'));
 		$html .= choosology_story_picks_html($sets['other'], $surface, true);
 	}
 	return $html . '</div>';

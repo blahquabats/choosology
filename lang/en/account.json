@@ -1,0 +1,394 @@
+{
+	"_meta": {
+		"namespace": "account",
+		"description": "A member's own account page: Classic My Information (My Office tab) and Lite My Account. Profile, settings, email bulletin, password change, and account removal."
+	},
+	"account.page.eyebrow": {
+		"message": "Profile folder",
+		"context": "Classic My Information: small label above the title (paper-folder styling)"
+	},
+	"account.page.title_classic": {
+		"message": "My Information",
+		"context": "Classic account page title"
+	},
+	"account.page.title_lite": {
+		"message": "My Account",
+		"context": "Lite account page title"
+	},
+	"account.error.sign_in": {
+		"message": "Please sign in to view your information.",
+		"context": "Classic account page opened while signed out"
+	},
+	"account.error.load_failed": {
+		"message": "Could not load your account.",
+		"context": "Account page: the member's record could not be read"
+	},
+	"account.error.form_expired": {
+		"message": "This form expired. Nothing was saved; please try again.",
+		"context": "Lite account page: the form's security token was stale"
+	},
+	"account.facts.email": {
+		"message": "Email: {email}",
+		"context": "Lite account page, list of facts. email = address or 'none on file'"
+	},
+	"account.facts.email_none": {
+		"message": "none on file",
+		"context": "Lite account page: no email address recorded"
+	},
+	"account.facts.member_since": {
+		"message": "Lab member since {date}",
+		"context": "Lite account page. date = sign-up date in the member's date format"
+	},
+	"account.facts.experiments": {
+		"message": "Experiments: {all} ({public} public)",
+		"context": "Lite account page. all = how many experiments, public = how many are published"
+	},
+	"account.facts.datascrip": {
+		"message": "DataScrip: {amount} · {link_start}Ledger{link_end}",
+		"context": "Lite account page. DataScrip = the site's play money; amount is formatted markup"
+	},
+	"account.facts.change_email": {
+		"message": "To change your email address, write to admin@choosology.com.",
+		"context": "Lite account page"
+	},
+	"account.id.heading": {
+		"message": "Lab ID",
+		"context": "Classic: card with the profile photo and name"
+	},
+	"account.id.choose_title": {
+		"message": "Choose a profile image from your library",
+		"context": "Tooltip on the profile photo"
+	},
+	"account.id.no_image": {
+		"message": "No image",
+		"context": "Empty profile photo frame; also the 'none' choice in Lite's image list"
+	},
+	"account.id.public_profile": {
+		"message": "See my public profile",
+		"context": "Classic: link to the member's public author page"
+	},
+	"account.id.clear_image": {
+		"message": "Clear image",
+		"context": "Classic: button removing the profile photo"
+	},
+	"account.id.photo_hint": {
+		"message": "Click the photo to choose one from your library.",
+		"context": "Classic: hint under the profile card"
+	},
+	"account.id.email": {
+		"message": "Email address",
+		"context": "Classic: read-only field"
+	},
+	"account.profile.legend": {
+		"message": "Profile",
+		"context": "Lite: section heading"
+	},
+	"account.profile.image": {
+		"message": "Profile image",
+		"context": "Lite: field label"
+	},
+	"account.profile.current_image_alt": {
+		"message": "Current profile image",
+		"context": "Lite: image description for screen readers"
+	},
+	"account.profile.shared_suffix": {
+		"message": "{label} (shared)",
+		"context": "Lite image list: an image shared with everyone rather than uploaded by the member"
+	},
+	"account.profile.upload_hint": {
+		"message": "Upload new images from My Office → Resources in {link_start}Classic{link_end}.",
+		"context": "Lite: images can only be uploaded in Classic"
+	},
+	"account.bio.heading": {
+		"message": "Bio blurb",
+		"context": "Field for the short biography on the public profile"
+	},
+	"account.bio.count": {
+		"message": "{count}/400 characters, not counting formatting. Shown on your public profile.",
+		"context": "Classic, under the bio. count = live character count"
+	},
+	"account.bio.hint_lite": {
+		"message": "Up to 400 characters, not counting formatting. Basic HTML works: {tags}.",
+		"context": "Lite, under the bio. tags = a list of HTML tags, shown as written"
+	},
+	"account.bio.over": {
+		"message": "Bio is over 400 characters.",
+		"context": "Classic: error when saving a bio that's too long"
+	},
+	"account.bio.error_too_long": {
+		"message": "Bio must be 400 characters or fewer, not counting formatting.",
+		"context": "Server error when the bio is too long"
+	},
+	"account.settings.legend": {
+		"message": "Settings",
+		"context": "Lite: section heading"
+	},
+	"account.display.heading": {
+		"message": "Reading & display",
+		"context": "Classic: settings card heading"
+	},
+	"account.display.show_restricted": {
+		"message": "Show restricted adventures when browsing",
+		"context": "Checkbox: include experiments marked restricted (mature or sensitive) in Browse"
+	},
+	"account.display.date_format": {
+		"message": "Date format",
+		"context": "Choice of how dates are written"
+	},
+	"account.display.date_mdy": {
+		"message": "mm/dd/yyyy",
+		"context": "Date format option: month first. Translate the letters if your language abbreviates them differently"
+	},
+	"account.display.date_dmy": {
+		"message": "dd/mm/yyyy",
+		"context": "Date format option: day first"
+	},
+	"account.display.interface": {
+		"message": "Interface",
+		"context": "Choice between the Classic and Lite layouts"
+	},
+	"account.display.ui_classic": {
+		"message": "Classic",
+		"context": "Interface option: the full, graphical layout"
+	},
+	"account.display.ui_lite_named": {
+		"message": "Lite (Instrument Panel)",
+		"context": "Classic page: interface option for the lean layout"
+	},
+	"account.display.ui_lite_this": {
+		"message": "Lite (this layout)",
+		"context": "Lite page: interface option for the layout being used"
+	},
+	"account.display.ui_hint_classic": {
+		"message": "Lite is a lean multi-page layout that works better on slow links and small screens. Choosing Lite saves your preference and opens it after you save.",
+		"context": "Classic page, under the interface choice"
+	},
+	"account.display.ui_hint_lite": {
+		"message": "Choosing Classic saves your preference and opens Classic after you save.",
+		"context": "Lite page, under the interface choice"
+	},
+	"account.help.heading": {
+		"message": "Help & reminders",
+		"context": "Classic: settings card heading"
+	},
+	"account.help.guide": {
+		"message": "Lab guide offers help the first time I open a tool",
+		"context": "Checkbox: the mascot explains each tool the first time"
+	},
+	"account.help.clipboard_classic": {
+		"message": "Open my clipboard by itself when I come back after a few days away",
+		"context": "Classic checkbox. Clipboard = the floating summary panel"
+	},
+	"account.help.clipboard_lite": {
+		"message": "Open my clipboard (in Classic) by itself when I come back after a few days away",
+		"context": "Lite checkbox; the clipboard only exists in Classic"
+	},
+	"account.bulletin.heading": {
+		"message": "Lab bulletin (email)",
+		"context": "Settings for the optional email digest"
+	},
+	"account.bulletin.opt_in": {
+		"message": "Send me the Lab bulletin: an occasional email written from my own activity",
+		"context": "Checkbox turning the email digest on"
+	},
+	"account.bulletin.carries": {
+		"message": "What it carries (a section with nothing new is left out):",
+		"context": "Before the list of bulletin sections"
+	},
+	"account.bulletin.how_often": {
+		"message": "How often:",
+		"context": "Before the frequency choices"
+	},
+	"account.bulletin.section_activity": {
+		"message": "Activity on my experiments (new comments, ratings and endings found)",
+		"context": "Bulletin section checkbox"
+	},
+	"account.bulletin.section_drafts": {
+		"message": "Reminders about my unfinished experiments",
+		"context": "Bulletin section checkbox"
+	},
+	"account.bulletin.section_notes": {
+		"message": "Lab notes and application updates",
+		"context": "Bulletin section checkbox. Lab notes = site news"
+	},
+	"account.bulletin.section_picks": {
+		"message": "Experiments I might like",
+		"context": "Bulletin section checkbox"
+	},
+	"account.bulletin.freq_biweekly": {
+		"message": "Every two weeks",
+		"context": "Bulletin frequency option"
+	},
+	"account.bulletin.freq_monthly": {
+		"message": "Monthly",
+		"context": "Bulletin frequency option"
+	},
+	"account.password.heading_classic": {
+		"message": "Update password",
+		"context": "Classic: password card heading"
+	},
+	"account.password.heading_lite": {
+		"message": "Change password",
+		"context": "Lite: password section heading"
+	},
+	"account.password.current": {
+		"message": "Current password",
+		"context": "Password change field"
+	},
+	"account.password.new": {
+		"message": "New password",
+		"context": "Password change field"
+	},
+	"account.password.confirm": {
+		"message": "Confirm new password",
+		"context": "Password change field"
+	},
+	"account.password.keep_hint_classic": {
+		"message": "Leave these blank to keep your current password.",
+		"context": "Classic: hint under the password fields"
+	},
+	"account.password.keep_hint_lite": {
+		"message": "Leave these empty to keep your current password.",
+		"context": "Lite: hint above the password fields"
+	},
+	"account.password.error_fields": {
+		"message": "Fill out all password fields to change your password.",
+		"context": "Server error: only some password fields were filled"
+	},
+	"account.password.error_confirm": {
+		"message": "New password confirmation does not match.",
+		"context": "Server error"
+	},
+	"account.password.error_short": {
+		"message": "New password must be at least {min} characters.",
+		"context": "Server error. min = the shortest allowed length (6)"
+	},
+	"account.password.error_current": {
+		"message": "Current password is incorrect.",
+		"context": "Server error"
+	},
+	"account.save.button_classic": {
+		"message": "Save information",
+		"context": "Classic: save button"
+	},
+	"account.save.button_lite": {
+		"message": "Save my account",
+		"context": "Lite: save button"
+	},
+	"account.save.saving": {
+		"message": "Saving...",
+		"context": "Classic: status while saving"
+	},
+	"account.save.saved": {
+		"message": "Saved.",
+		"context": "Status after saving"
+	},
+	"account.save.saved_password": {
+		"message": "Saved. Password updated.",
+		"context": "Status after saving with a new password"
+	},
+	"account.save.failed": {
+		"message": "Could not save.",
+		"context": "Status when saving failed with no specific reason"
+	},
+	"account.save.error_db": {
+		"message": "Could not save account settings.",
+		"context": "Server error: database problem"
+	},
+	"account.save.unsaved_guard": {
+		"message": "You have unsaved changes on My Information. Leave without saving?",
+		"context": "Classic: confirmation when leaving the page with unsaved changes"
+	},
+	"account.error.not_found": {
+		"message": "Account not found.",
+		"context": "Server error: the member's record is missing"
+	},
+	"account.error.pic_invalid": {
+		"message": "Invalid profile image.",
+		"context": "Server error"
+	},
+	"account.error.pic_not_found": {
+		"message": "Profile image not found.",
+		"context": "Server error"
+	},
+	"account.error.pic_not_yours": {
+		"message": "You may not use that profile image.",
+		"context": "Server error: the image belongs to someone else"
+	},
+	"account.picker.title": {
+		"message": "Choose profile image",
+		"context": "Classic: image chooser dialog title"
+	},
+	"account.picker.search": {
+		"message": "Search by title, filename, or tag",
+		"context": "Image chooser: search box placeholder"
+	},
+	"account.picker.tag_filter": {
+		"message": "Filter by tag",
+		"context": "Image chooser: tag dropdown, for screen readers"
+	},
+	"account.picker.all_tags": {
+		"message": "All tags & categories",
+		"context": "Image chooser: first option of the tag dropdown"
+	},
+	"account.picker.shown": {
+		"message": "{shown} of {total} shown",
+		"context": "Image chooser: how many images match the search"
+	},
+	"account.picker.load_failed": {
+		"message": "Could not load images.",
+		"context": "Image chooser: the list failed to load"
+	},
+	"account.remove.summary": {
+		"message": "Remove profile and submitted content…",
+		"context": "Classic: folded section that opens the account-removal form"
+	},
+	"account.remove.legend": {
+		"message": "Remove profile and submitted content",
+		"context": "Lite: section heading"
+	},
+	"account.remove.warn": {
+		"message": "This cannot be undone. Your account, login, uploaded images, ratings, and experiments will be removed from browse, search, and play. A placeholder stays so other people’s activity still has a target. Your comments stay visible as “[deleted]” by “[deleted user]”.",
+		"context": "Account removal warning. [deleted] and [deleted user] are what other people will see; keep them in English unless the site shows translated placeholders"
+	},
+	"account.remove.password": {
+		"message": "Type your current password",
+		"context": "Account removal field"
+	},
+	"account.remove.understand": {
+		"message": "I understand this cannot be undone.",
+		"context": "Account removal checkbox"
+	},
+	"account.remove.submit": {
+		"message": "Remove my profile and content",
+		"context": "Account removal button"
+	},
+	"account.remove.check_box": {
+		"message": "Check the box. This cannot be undone.",
+		"context": "Account removal: the checkbox wasn't ticked"
+	},
+	"account.remove.type_password": {
+		"message": "Type your current password.",
+		"context": "Account removal: password left empty"
+	},
+	"account.remove.confirm": {
+		"message": "Remove your profile and submitted content? This cannot be undone.",
+		"context": "Browser confirmation before removing the account"
+	},
+	"account.remove.nothing_removed": {
+		"message": "Nothing was removed.",
+		"context": "Account removal failed with no specific reason"
+	},
+	"account.remove.error_password": {
+		"message": "That password does not match. Nothing was removed.",
+		"context": "Server error"
+	},
+	"account.remove.error_failed": {
+		"message": "Could not remove the account. Nothing was changed.",
+		"context": "Server error: database problem"
+	},
+	"account.remove.error_confirm": {
+		"message": "Confirm that this cannot be undone.",
+		"context": "Server error: the confirmation was missing"
+	}
+}

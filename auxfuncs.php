@@ -513,9 +513,9 @@ function assembleRating($which, $readonly=true, $smallrat = 0)
     }
     if ($count > 0) {
         $rat = $sumRow['average'];
-        $avg = "Average rating: <b>$rat</b> stars";
+        $avg = th('reader.rating.average_stars', array('average' => $rat));
     } else {
-        $avg = "Not enough ratings";
+        $avg = th('reader.rating.not_enough');
         $rat = 0;
     }
     if(!$rat) $rat=0;
@@ -530,20 +530,20 @@ function assembleRating($which, $readonly=true, $smallrat = 0)
     if ($mine > 0) {
         $myrating = $mine;
     }
-    if ($avg && $countLabel !== '' && strpos($avg, 'Average') === 0) {
+    if ($count > 0 && $countLabel !== '') {
         $avg .= ' · ' . htmlspecialchars($countLabel, ENT_QUOTES, 'UTF-8');
     }
     $ratdesc = '';
     if(!$myrating)
     {
         $myrating=0;
-        if(!$readonly) $ratdesc="You haven't rated this experiment yet!";
+        if(!$readonly) $ratdesc = th('reader.rating.not_rated_yet');
     }
     else {
-        $ratdesc="Your rating: <b>$myrating</b> stars";
+        $ratdesc = th('reader.rating.yours_stars', array('rating' => $myrating));
     }
     //return $noratingsoutput;
-    if(!$avg) $avg="Not enough ratings";
+    if(!$avg) $avg = th('reader.rating.not_enough');
     $id=$which;
     $output= "<div class='rateresponse$id' data-count-label='" . htmlspecialchars($countLabel, ENT_QUOTES, 'UTF-8') . "' style='margin-left:auto;margin-right:auto;width:auto;text-align:center;white-space:nowrap;font-size:8pt;'>$avg</div>";
     $output.= "<div class='starsholder' id='starsholder$id'>
@@ -557,7 +557,7 @@ function assembleRating($which, $readonly=true, $smallrat = 0)
         if(!$readonly) $output.=" onmouseover=\"highlightStars($x, $id)\"";
         $output.="></div>
       <img src=\"images/icons/ratings/star-n.png\" id=\"st{$x}-$id\" ";
-        if(!$readonly) $output.= " class=\"link ratingstar$x\" onmouseout=\"showAvgStars($id)\" onclick=\"sendRating($x,{$id},{$rateScreen});\" onmouseover=\"highlightStars($x, $id)\"  alt=\"Click to rate!\" title=\"Click to rate!\"";
+        if(!$readonly) $output.= " class=\"link ratingstar$x\" onmouseout=\"showAvgStars($id)\" onclick=\"sendRating($x,{$id},{$rateScreen});\" onmouseover=\"highlightStars($x, $id)\"  alt=\"" . ta('reader.rating.click_to_rate') . "\" title=\"" . ta('reader.rating.click_to_rate') . "\"";
         $output.= "></div>";
     }
     $output.= "</div>";
@@ -829,15 +829,8 @@ function choosology_send_welcome_email(string $name, string $email): bool
 	if ($name === '' || $email === '' || !checkEmail($email)) {
 		return false;
 	}
-	$subject = 'Choosology Lab — application received';
-	$body = "Hello {$name},\n\n"
-		. "Your application to the Choosology Lab has been filed. You are cleared for access.\n\n"
-		. "Next steps (more tutorial material will land here later):\n"
-		. "  1. Sign in with your lab handle.\n"
-		. "  2. Open My Office → Experiments to begin your first experiment.\n"
-		. "  3. Browse the catalog when you want inspiration.\n\n"
-		. "We only email what you asked for on your application.\n\n"
-		. "— The Choosology Lab\n";
+	$subject = t('auth.email.welcome_subject');
+	$body = t('auth.email.welcome_body', array('name' => $name));
 	$from = 'Choosology Lab <noreply@choosology.com>';
 	$headers = 'MIME-Version: 1.0' . "\r\n"
 		. 'Content-Type: text/plain; charset=UTF-8' . "\r\n"
@@ -864,9 +857,7 @@ function choosology_build_ending_panel_html(mysqli $db, int $advid, int $screeni
 	$more = !empty($progress['more']);
 	$total = (int) $progress['total'];
 
-	$foundLabel = $found === 1
-		? 'You have catalogued <strong>1</strong> end screen in this experiment.'
-		: 'You have catalogued <strong>' . $found . '</strong> end screens in this experiment.';
+	$foundLabel = th('reader.ending.found', array('count' => $found));
 
 	$outcomeNote = choosology_ending_outcome_note($found, $total);
 	$moreHtml = $outcomeNote === ''
@@ -875,14 +866,12 @@ function choosology_build_ending_panel_html(mysqli $db, int $advid, int $screeni
 
 	$viewer = (string) ($_SESSION['user'] ?? '');
 	$isAuthor = $viewer !== '' && choosology_ending_viewer_is_author($db, $advid, $viewer);
-	$ratePrompt = $isAuthor
-		? 'Readers rate here; your preview isn\'t counted'
-		: 'Rate this experiment';
+	$ratePrompt = t($isAuthor ? 'reader.ending.rate_prompt_author' : 'reader.ending.rate_prompt');
 
-	$html = '<div class="ending-panel" role="status" aria-label="End of experiment">';
+	$html = '<div class="ending-panel" role="status" aria-label="' . ta('reader.ending.label') . '">';
 	$html .= '<fieldset class="ending-panel-notice">';
-	$html .= '<legend class="ending-panel-legend"><span class="ending-panel-pill">END NODE</span>' . choosology_hint('end_node') . '</legend>';
-	$html .= '<p class="ending-panel-lede">This path through the experiment terminates here.</p>';
+	$html .= '<legend class="ending-panel-legend"><span class="ending-panel-pill">' . th('reader.ending.pill') . '</span>' . choosology_hint('end_node') . '</legend>';
+	$html .= '<p class="ending-panel-lede">' . th('reader.ending.lede') . '</p>';
 	$html .= '<p class="ending-panel-progress-count">' . $foundLabel . '</p>';
 	$html .= choosology_ending_tabs_html($db, $advid, $screenid, 'classic');
 	$html .= choosology_ending_comments_html($db, $advid, $screenid);

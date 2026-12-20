@@ -18,10 +18,10 @@ require_once __DIR__ . '/choosology-core.php';
 function choosology_bulletin_sections(): array
 {
 	return array(
-		'activity' => 'Activity on my experiments (new comments, ratings and endings found)',
-		'drafts' => 'Reminders about my unfinished experiments',
-		'notes' => 'Lab notes and application updates',
-		'picks' => 'Experiments I might like',
+		'activity' => t('account.bulletin.section_activity'),
+		'drafts' => t('account.bulletin.section_drafts'),
+		'notes' => t('account.bulletin.section_notes'),
+		'picks' => t('account.bulletin.section_picks'),
 	);
 }
 
@@ -29,8 +29,8 @@ function choosology_bulletin_sections(): array
 function choosology_bulletin_frequencies(): array
 {
 	return array(
-		'biweekly' => array('label' => 'Every two weeks', 'days' => 14),
-		'monthly' => array('label' => 'Monthly', 'days' => 30),
+		'biweekly' => array('label' => t('account.bulletin.freq_biweekly'), 'days' => 14),
+		'monthly' => array('label' => t('account.bulletin.freq_monthly'), 'days' => 30),
 	);
 }
 
