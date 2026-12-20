@@ -73,15 +73,15 @@
         var note = "";
         var listed = savedAvail === "public" || savedAvail === "restricted";
         if (avail === "public" && !listed) {
-            note = "Saving lists it in Browse for everyone, and adds it to the lab\u2019s routine review.";
+            note = root.i18n.t("editor.settings.publish_note_public");
         } else if (avail === "private" && listed) {
-            note = "Saving takes it out of Browse. Anyone with the link can still read it.";
+            note = root.i18n.t("editor.settings.publish_note_private");
         } else if (avail === "none" && savedAvail !== "none") {
-            note = "Saving takes it out of Browse and closes it to readers, link or not.";
+            note = root.i18n.t("editor.settings.publish_note_none");
         }
         $("#as_publish_note").text(note).prop("hidden", note === "");
         if (!$("#as_status").hasClass("is-error") && !$("#as_status").hasClass("is-saving")) {
-            setStatus(isDirty() ? "dirty" : "", isDirty() ? "Unsaved changes" : "");
+            setStatus(isDirty() ? "dirty" : "", isDirty() ? root.i18n.t("editor.settings.unsaved") : "");
         }
     }
 
@@ -94,7 +94,7 @@
             $("#as_" + p.field + "_error").text(p.message).prop("hidden", false);
         });
         if (problems.length) {
-            setStatus("error", problems.length === 1 ? "Not saved: " + problems[0].message : "Not saved: fix the highlighted fields.");
+            setStatus("error", problems.length === 1 ? root.i18n.t("editor.settings.not_saved_one", { problem: problems[0].message }) : root.i18n.t("editor.settings.not_saved_many"));
             var $first = $("#as_" + problems[0].field);
             if ($first.length) {
                 $first[0].scrollIntoView({ block: "center" });
@@ -174,7 +174,7 @@
     /* ---- Images ---- */
 
     function setMedia(which, item) {
-        var empty = which === "bgpic" ? "No background" : "No icon";
+        var empty = root.i18n.t(which === "bgpic" ? "editor.settings.bg_empty" : "editor.settings.icon_empty");
         var $slot = $("#as_" + which + "_slot");
         $("#as_" + which).val(item ? String(item.id) : (which === "bgpic" ? "0" : ""));
         $slot.empty().toggleClass("is-empty", !item);
@@ -196,7 +196,7 @@
         h = parseInt(h, 10) || 0;
         var square = w < 1 || h < 1 || (Math.max(w, h) - Math.min(w, h)) / Math.max(w, h) <= 0.05;
         $("#as_pic_aspect_warn").prop("hidden", square)
-            .text(square ? "" : "This image is " + w + "\u00d7" + h + ", not square, so it will be scaled to fit the icon.");
+            .text(square ? "" : root.i18n.t("editor.settings.icon_not_square", { w: w, h: h }));
     }
 
     function wireMedia() {
@@ -204,7 +204,7 @@
             var which = $(this).attr("data-media-pick");
             P.openImagePicker({
                 advid: $("#as_advid").val(),
-                title: which === "bgpic" ? "Choose a background image" : "Choose an experiment icon",
+                title: root.i18n.t(which === "bgpic" ? "editor.settings.bg_choose" : "editor.settings.icon_choose"),
                 selectedId: $("#as_" + which).val(),
                 onPick: function (item) {
                     setMedia(which, item);
@@ -248,7 +248,7 @@
             }
             var $pill = $("<span class='adv-tags-pill'/>").data("tagText", t);
             $pill.append($("<span class='adv-tags-pill-text'/>").text(t));
-            $pill.append($("<button type='button' class='adv-tags-pill-remove'>\u00d7</button>").attr("aria-label", "Remove tag " + t));
+            $pill.append($("<button type='button' class='adv-tags-pill-remove'>\u00d7</button>").attr("aria-label", root.i18n.t("editor.settings.tag_remove", { tag: t })));
             $pills.append($pill);
             return true;
         }
@@ -288,7 +288,7 @@
             return;
         }
         var $btn = $("#as_save").prop("disabled", true);
-        setStatus("saving", "Saving\u2026");
+        setStatus("saving", root.i18n.t("editor.settings.saving"));
         $.ajax({
             type: "POST",
             url: url("ajax/saveadvmeta.php"),
@@ -300,7 +300,7 @@
             if (res && res.ok) {
                 state.saved = JSON.stringify(data);
                 if (typeof root.showAlert === "function") {
-                    root.showAlert("Experiment settings saved.", "success");
+                    root.showAlert(root.i18n.t("editor.settings.saved"), "success");
                 }
                 if (typeof root.loadAdv === "function" && typeof root.advid !== "undefined") {
                     root.loadAdv(String(root.advid));
@@ -311,12 +311,12 @@
             failed(res);
         }).fail(function (xhr) {
             $btn.prop("disabled", false);
-            failed(xhr.responseJSON || { error: "Not saved (connection problem). Try again." });
+            failed(xhr.responseJSON || { error: root.i18n.t("editor.settings.not_saved_connection") });
         });
     }
 
     function failed(res) {
-        var msg = (res && res.error) ? String(res.error) : "Not saved.";
+        var msg = (res && res.error) ? String(res.error) : root.i18n.t("editor.settings.not_saved");
         if (res && res.field && $("#as_" + res.field).length) {
             showProblems([{ field: String(res.field), message: msg }]);
         } else {
@@ -338,7 +338,7 @@
             P.closeImagePicker();
             return false;
         }
-        if (isDirty() && !root.confirm("Close without saving? Your changes to the experiment settings will be lost.")) {
+        if (isDirty() && !root.confirm(root.i18n.t("editor.settings.close_unsaved"))) {
             return false;
         }
         close();
@@ -374,7 +374,7 @@
         var max = parseInt($desc.attr("data-max"), 10) || 275;
         function count() {
             var left = max - String($desc.val() || "").length;
-            $("#as_description_count").text(left <= 40 ? left + " left" : "").toggleClass("is-low", left <= 10);
+            $("#as_description_count").text(left <= 40 ? root.i18n.t("editor.settings.description_left", { n: left }) : "").toggleClass("is-low", left <= 10);
         }
         $desc.on("input", count);
         count();

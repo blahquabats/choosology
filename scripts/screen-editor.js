@@ -69,7 +69,7 @@
             file_picker_callback: function (cb) {
                 P.openImagePicker({
                     advid: cfg.advid,
-                    title: "Insert an image",
+                    title: root.i18n.t("editor.screen.insert_image"),
                     onPick: function (item) { cb(item.imageUrl || "", { alt: item.title || "" }); }
                 });
             }
@@ -125,7 +125,7 @@
         });
 
         var isMac = /Mac|iPhone|iPad/.test(navigator.platform || "");
-        $("#savescreen").attr("title", "Save now (" + (isMac ? "\u2318" : "Ctrl") + "+S). Changes also save by themselves a few seconds after you stop typing.");
+        $("#savescreen").attr("title", root.i18n.t("editor.screen.save_title", { shortcut: (isMac ? "\u2318" : "Ctrl") + "+S" }));
 
         var choiceTargets = {};
         $(".choicetext").each(function () {
@@ -217,7 +217,7 @@
 
         function updateSaveTime() {
             var when = typeof root.nicedatetime === "function" ? root.nicedatetime(new Date()) : new Date().toLocaleTimeString();
-            $("#savetime").text("Last saved " + when);
+            $("#savetime").text(root.i18n.t("editor.screen.last_saved", { when: when }));
         }
 
         function saved(state, done) {
@@ -238,12 +238,12 @@
             var pr = markProblems(state);
             if (pr.count) {
                 var first = pr.label || pr.choices[Object.keys(pr.choices)[0]];
-                setStatus("error", "Not saved: " + first.charAt(0).toLowerCase() + first.slice(1));
+                setStatus("error", root.i18n.t("editor.screen.not_saved_problem", { problem: first }));
                 done(false, false);
                 return;
             }
             $("#savescreen").prop("disabled", true);
-            setStatus("saving", "Saving\u2026");
+            setStatus("saving", root.i18n.t("editor.screen.saving"));
             var req = tryEditor
                 ? $.ajax({ type: "POST", url: url("ajax/trydraft.php"), contentType: "application/json; charset=UTF-8", dataType: "json", data: tryPayload(state) })
                 : $.ajax({ type: "POST", url: url("vised/saveadvscreen.php"), data: postData(state) });
@@ -252,14 +252,14 @@
                 var failed = tryEditor ? !(response && response.ok) : /^\s*Error/.test(String(response || ""));
                 if (failed) {
                     done(false, false);
-                    setStatus("error", tryEditor ? "Not saved: the draft could not be updated." : "Not saved: " + String(response).replace(/^\s*Error:\s*/, ""));
+                    setStatus("error", tryEditor ? root.i18n.t("editor.screen.not_saved_draft") : root.i18n.t("editor.screen.not_saved_server", { reason: String(response).replace(/^\s*Error:\s*/, "") }));
                     return;
                 }
                 saved(state, done);
             }).fail(function () {
                 $("#savescreen").prop("disabled", false);
                 done(false, true);
-                setStatus("error", "Not saved (connection problem). Trying again\u2026");
+                setStatus("error", root.i18n.t("editor.screen.not_saved_connection"));
             });
         }
 
@@ -300,12 +300,12 @@
                         && $("#savestatus").hasClass("is-error")) {
                         setStatus("", "");
                     }
-                    if (s === "saving") setStatus("saving", "Saving\u2026");
+                    if (s === "saving") setStatus("saving", root.i18n.t("editor.screen.saving"));
                     else if (s === "dirty") {
-                        if (!$("#savestatus").hasClass("is-error")) setStatus("dirty", "Unsaved changes");
+                        if (!$("#savestatus").hasClass("is-error")) setStatus("dirty", root.i18n.t("editor.screen.unsaved"));
                     } else if (s === "saved") {
                         var wasSaving = $("#savestatus").hasClass("is-saving");
-                        if (wasSaving || !$("#savestatus").hasClass("is-error")) setStatus(wasSaving ? "saved" : "", wasSaving ? "Saved" : "");
+                        if (wasSaving || !$("#savestatus").hasClass("is-error")) setStatus(wasSaving ? "saved" : "", wasSaving ? root.i18n.t("editor.screen.saved") : "");
                     }
                     /* "error": saveState already set the message. */
                 }
@@ -376,9 +376,9 @@
                 root.closeScreenEditor(screenId);
                 return;
             }
-            if (autosave.isDirty()) setStatus("saving", "Saving\u2026");
+            if (autosave.isDirty()) setStatus("saving", root.i18n.t("editor.screen.saving"));
             autosave.flushIfDirty(function (ok) {
-                if (!ok && !root.confirm("This screen has changes that could not be saved (see the message at the bottom). Close it anyway and lose them?")) {
+                if (!ok && !root.confirm(root.i18n.t("editor.screen.close_unsaved"))) {
                     return;
                 }
                 teardown();
@@ -439,7 +439,7 @@
             var label = String($("#addchoice_label").val() || "").trim();
             var name = String($("#addchoice_name").val() || "").trim();
             if (!label) {
-                addChoiceError("Write the choice first.");
+                addChoiceError(root.i18n.t("editor.screen.add_write_first"));
                 $("#addchoice_label").trigger("focus");
                 return;
             }
@@ -452,7 +452,7 @@
             var flush = autosave ? autosave.flushIfDirty.bind(autosave) : function (cb) { cb(true); };
             flush(function (ok) {
                 if (!ok) {
-                    done("Fix the problem marked above first; this screen has to save before a choice can be added.");
+                    done(root.i18n.t("editor.screen.add_fix_first"));
                     return;
                 }
                 var spot = newCardSpot();
@@ -462,20 +462,20 @@
                 $.ajax({ type: "POST", url: url(req.u), contentType: "application/json; charset=UTF-8", dataType: "json", data: JSON.stringify(req.body) })
                     .done(function (res) {
                         if (!res || !res.ok) {
-                            done((res && res.error) ? res.error : "Could not add the choice.");
+                            done((res && res.error) ? res.error : root.i18n.t("editor.screen.add_failed"));
                             return;
                         }
                         pending = {
                             screenId: screenId,
                             slot: res.slot,
-                            message: "Added choice " + res.slot + ", leading to a new screen \u201c" + (name || label) + "\u201d."
+                            message: root.i18n.t("editor.screen.added", { slot: res.slot, name: name || label })
                         };
                         if (typeof root.loadAdv === "function" && $("#visedcontainer").length) {
                             root.loadAdv(tryEditor ? "try" : String(cfg.advid));
                         }
                         reloadEditor();
                     })
-                    .fail(function () { done("Could not add the choice (connection problem). Try again."); });
+                    .fail(function () { done(root.i18n.t("editor.screen.add_failed_connection")); });
             });
         }
 

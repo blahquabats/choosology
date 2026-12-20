@@ -1,0 +1,1162 @@
+{
+	"_meta": {
+		"namespace": "editor",
+		"description": "Writing experiments: My Experiments, the graph editor and its toolbar, the screen editor, Experiment settings, the image chooser, starting structures, Try it yourself, and the Lite structure page. Some defaults (screen names, 'Choice 1') are saved into the author's experiment."
+	},
+	"editor.experiments.sign_in": {
+		"message": "Please sign in to view your experiments.",
+		"context": "Classic My Experiments opened while signed out"
+	},
+	"editor.experiments.title": {
+		"message": "My Experiments",
+		"context": "Classic My Office: list of the member's experiments"
+	},
+	"editor.experiments.recent": {
+		"message": "Return to your most recent work:",
+		"context": "My Experiments: above the most recently edited experiment"
+	},
+	"editor.experiments.previous": {
+		"message": "Or a previous experiment:",
+		"context": "My Experiments: above the older experiments"
+	},
+	"editor.experiments.new_code": {
+		"message": "NEW",
+		"context": "Big label on the new-experiment button; stamp styling, upper case is part of the look"
+	},
+	"editor.experiments.new_title": {
+		"message": "New experiment",
+		"context": "New-experiment button"
+	},
+	"editor.experiments.new_hint": {
+		"message": "Create a draft and open Experiment Settings",
+		"context": "New-experiment button, second line"
+	},
+	"editor.experiments.default_title": {
+		"message": "Untitled Experiment",
+		"context": "Title given to a brand-new experiment until the author renames it (saved with the experiment)"
+	},
+	"editor.experiments.comments_eyebrow": {
+		"message": "Incoming field notes",
+		"context": "My Experiments: small label above Recent comments (lab styling)"
+	},
+	"editor.experiments.comments_title": {
+		"message": "Recent comments",
+		"context": "My Experiments: heading of the latest comments on the member's experiments"
+	},
+	"editor.experiments.comments_empty": {
+		"message": "No comments on your experiments yet.",
+		"context": "My Experiments: no comments yet"
+	},
+	"editor.experiments.comment_someone": {
+		"message": "Someone",
+		"context": "Stand-in author name for a comment with no author"
+	},
+	"editor.experiments.comment_untitled": {
+		"message": "Untitled Experiment",
+		"context": "Stand-in title for an experiment with no title, in the comments list"
+	},
+	"editor.experiments.comment_on": {
+		"message": "On {title}",
+		"context": "Link under a comment to the experiment it's on"
+	},
+	"editor.experiments.comment_on_screen": {
+		"message": "On {title} · screen #{screen}",
+		"context": "Link under a comment: experiment and screen number"
+	},
+	"editor.experiments.name_required": {
+		"message": "Please enter a name for the experiment.",
+		"context": "Creating an experiment without a title"
+	},
+	"editor.experiments.created_settings": {
+		"message": "Draft created. Opening settings...",
+		"context": "After creating an experiment from My Experiments"
+	},
+	"editor.experiments.created_editor": {
+		"message": "Experiment created. Opening editor...",
+		"context": "After creating an experiment elsewhere"
+	},
+	"editor.experiments.create_failed": {
+		"message": "Could not create experiment.",
+		"context": "Creating an experiment failed"
+	},
+	"editor.experiments.delete_confirm": {
+		"message": "Delete “{title}”? This cannot be undone.",
+		"context": "Browser confirmation before deleting an experiment"
+	},
+	"editor.experiments.delete_confirm_untitled": {
+		"message": "Delete this experiment? This cannot be undone.",
+		"context": "Same, when the experiment has no title"
+	},
+	"editor.experiments.deleted": {
+		"message": "Experiment deleted.",
+		"context": "After deleting an experiment"
+	},
+	"editor.experiments.delete_failed": {
+		"message": "Could not delete experiment.",
+		"context": "Deleting an experiment failed"
+	},
+	"editor.toolbar.try_save": {
+		"message": "Save experiment",
+		"context": "Try-it-yourself editor: button that explains how to keep the draft (an account is needed)"
+	},
+	"editor.toolbar.try_preview": {
+		"message": "Preview",
+		"context": "Try-it-yourself editor: play the draft"
+	},
+	"editor.toolbar.undo": {
+		"message": "Undo",
+		"context": "Graph editor toolbar button"
+	},
+	"editor.toolbar.snap": {
+		"message": "Snap to grid",
+		"context": "Graph editor checkbox"
+	},
+	"editor.toolbar.snap_title": {
+		"message": "Dragged and new screens line up with the grid",
+		"context": "Tooltip on Snap to grid"
+	},
+	"editor.toolbar.try_note": {
+		"message": "Session draft only. Eight screens maximum. Nothing is written to an account.",
+		"context": "Try-it-yourself editor: note in the toolbar"
+	},
+	"editor.toolbar.settings": {
+		"message": "Experiment settings…",
+		"context": "Graph editor toolbar button opening the settings panel"
+	},
+	"editor.toolbar.structure_title": {
+		"message": "Adds blank screens and choices after the starting screen. Its text stays as it is. Only while the experiment has one screen.",
+		"context": "Tooltip on the Starting structure picker"
+	},
+	"editor.toolbar.structure_label": {
+		"message": "Starting structure",
+		"context": "Accessible name of the Starting structure picker (screen readers only)"
+	},
+	"editor.toolbar.structure_choose": {
+		"message": "Starting structure…",
+		"context": "First option of the Starting structure picker"
+	},
+	"editor.toolbar.structure_add": {
+		"message": "Add",
+		"context": "Button adding the chosen starting structure"
+	},
+	"editor.toolbar.structure_one_screen": {
+		"message": "Starting structures can only be added while the experiment has one screen.",
+		"context": "Tooltip on the Starting structure picker once the experiment has more screens"
+	},
+	"editor.toolbar.structure_hint": {
+		"message": "Adds blank screens and choices after the starting screen. Its text stays as it is.",
+		"context": "Tooltip on the Starting structure picker"
+	},
+	"editor.toolbar.undo_label": {
+		"message": "{label} ({shortcut})",
+		"context": "Tooltip on Undo: what it would undo and the keyboard shortcut (Ctrl+Z or ⌘+Z)"
+	},
+	"editor.toolbar.undo_nothing": {
+		"message": "Nothing to undo. Deleting a screen or removing a connection can be undone.",
+		"context": "Tooltip on Undo when there's nothing to undo"
+	},
+	"editor.toolbar.undo_delete": {
+		"message": "Undo delete “{title}”",
+		"context": "What Undo would do: bring back a deleted screen"
+	},
+	"editor.toolbar.undo_unlink": {
+		"message": "Undo unlink “{from}” → “{to}”",
+		"context": "What Undo would do: restore a removed connection between two screens"
+	},
+	"editor.structure.quick": {
+		"message": "Quick start (2 endings)",
+		"context": "Starting structure option: start screen with two endings"
+	},
+	"editor.structure.standard": {
+		"message": "Standard (5 endings)",
+		"context": "Starting structure option"
+	},
+	"editor.structure.larger": {
+		"message": "Larger (12 endings)",
+		"context": "Starting structure option"
+	},
+	"editor.structure.ending_name": {
+		"message": "Ending {n}",
+		"context": "Label given to each blank ending screen a starting structure adds (saved with the experiment)"
+	},
+	"editor.structure.branch_name": {
+		"message": "Branch {key}",
+		"context": "Label given to each blank middle screen a starting structure adds. key = A, B, A1…"
+	},
+	"editor.structure.choice_text": {
+		"message": "Choice {n}",
+		"context": "Text given to each blank choice a starting structure adds (saved with the experiment)"
+	},
+	"editor.structure.added": {
+		"message": "Added {added} blank screens with {endings} endings.",
+		"context": "After adding a starting structure"
+	},
+	"editor.structure.error_choose": {
+		"message": "Choose a starting structure.",
+		"context": "Adding a structure without picking one"
+	},
+	"editor.structure.error_one_screen": {
+		"message": "A starting structure can only be added while the experiment has one screen.",
+		"context": "Server error"
+	},
+	"editor.structure.error_full": {
+		"message": "The starting screen has no room for more choices.",
+		"context": "Server error: the start screen already has eight choices"
+	},
+	"editor.structure.error_failed": {
+		"message": "Could not add the structure.",
+		"context": "Adding a structure failed"
+	},
+	"editor.graph.status_ready": {
+		"message": "Ready",
+		"context": "Graph editor status pill when nothing is in progress"
+	},
+	"editor.graph.status_connecting": {
+		"message": "Connecting from “{title}” — click the next screen",
+		"context": "Graph editor status while drawing a connection"
+	},
+	"editor.graph.status_unlinking": {
+		"message": "Removing a link from “{title}” — click either end",
+		"context": "Graph editor status while removing a connection"
+	},
+	"editor.graph.this_screen": {
+		"message": "this screen",
+		"context": "Stand-in for a screen with no label, inside the status messages above"
+	},
+	"editor.graph.stats": {
+		"message": "{screens, plural, one {# screen} other {# screens}} · {words, plural, one {# word} other {# words}}",
+		"context": "Graph editor status bar: how many screens and words the experiment has"
+	},
+	"editor.graph.menu_connect": {
+		"message": "Connect",
+		"context": "Screen card menu: draw a connection to another screen"
+	},
+	"editor.graph.menu_new": {
+		"message": "New",
+		"context": "Screen card menu: add a new screen connected to this one"
+	},
+	"editor.graph.menu_edit": {
+		"message": "Edit",
+		"context": "Screen card menu: open the screen editor"
+	},
+	"editor.graph.menu_delete": {
+		"message": "Delete",
+		"context": "Screen card menu: delete the screen"
+	},
+	"editor.graph.menu_unlink": {
+		"message": "Unlink",
+		"context": "Screen card menu: remove a connection"
+	},
+	"editor.graph.cancel": {
+		"message": "Cancel",
+		"context": "Graph editor: button that stops connecting or unlinking"
+	},
+	"editor.graph.new_screen_default": {
+		"message": "New Screen",
+		"context": "Label of a new screen when the author doesn't name it (saved with the experiment)"
+	},
+	"editor.graph.new_screen_prompt": {
+		"message": "Name the new screen:",
+		"context": "Browser prompt when adding a screen"
+	},
+	"editor.graph.too_many_children": {
+		"message": "You cannot create more than eight children of one screen!",
+		"context": "Graph editor error: a screen holds at most eight choices"
+	},
+	"editor.graph.already_connected": {
+		"message": "These screens are already connected!",
+		"context": "Graph editor error"
+	},
+	"editor.graph.too_many_connections": {
+		"message": "This screen already has eight outgoing connections!",
+		"context": "Graph editor error"
+	},
+	"editor.graph.deleted": {
+		"message": "Deleted “{title}”. Undo ({shortcut}) brings it back.",
+		"context": "After deleting a screen. shortcut = Ctrl+Z or ⌘+Z"
+	},
+	"editor.graph.restored": {
+		"message": "Restored “{title}”.",
+		"context": "After undoing a screen deletion"
+	},
+	"editor.graph.restored_partial": {
+		"message": "Restored “{title}” ({skipped, plural, one {# connection} other {# connections}} could not be put back).",
+		"context": "After undoing a deletion when some connections couldn't come back"
+	},
+	"editor.graph.connection_restored": {
+		"message": "Connection restored.",
+		"context": "After undoing a removed connection"
+	},
+	"editor.graph.connection_not_restored": {
+		"message": "That connection could not be put back (a screen is gone or already has eight choices).",
+		"context": "Undo of a removed connection failed"
+	},
+	"editor.graph.nothing_to_undo": {
+		"message": "Nothing to undo.",
+		"context": "Undo pressed with nothing to undo"
+	},
+	"editor.graph.editor_load_failed": {
+		"message": "Could not load the text editor. Reload the page and try again.",
+		"context": "The rich-text editor failed to load"
+	},
+	"editor.graph.settings_load_failed": {
+		"message": "Could not load experiment settings.",
+		"context": "The settings panel failed to load"
+	},
+	"editor.graph.load_failed": {
+		"message": "Could not load experiment data.",
+		"context": "The graph failed to load"
+	},
+	"editor.graph.load_network": {
+		"message": "Network error loading experiment data.",
+		"context": "The graph failed to load because of the connection"
+	},
+	"editor.graph.load_path": {
+		"message": "Load URL not found (check app base path). Open /choosology/ with a trailing slash or use choosologyUrl for AJAX.",
+		"context": "Developer-facing: the site is installed in a folder and the address is wrong"
+	},
+	"editor.graph.load_html": {
+		"message": " Server returned HTML (often a PHP error or 404).",
+		"context": "Developer-facing addition to the load error. Starts with a space"
+	},
+	"editor.graph.save_failed": {
+		"message": "Could not save the graph.",
+		"context": "Saving screen positions or connections failed"
+	},
+	"editor.graph.draft_update_failed": {
+		"message": "Could not update the draft.",
+		"context": "Try-it-yourself: saving the draft failed"
+	},
+	"editor.screen.not_found": {
+		"message": "Screen could not be found!",
+		"context": "Screen editor opened for a missing screen, or one that isn't the member's"
+	},
+	"editor.screen.eyebrow": {
+		"message": "Screen",
+		"context": "Screen editor: small label above the screen's name (Try-it-yourself, no number)"
+	},
+	"editor.screen.eyebrow_numbered": {
+		"message": "Screen #{id}",
+		"context": "Screen editor: small label above the screen's name"
+	},
+	"editor.screen.eyebrow_in": {
+		"message": "{title} · {screen}",
+		"context": "Screen editor: experiment title, then 'Screen #12'"
+	},
+	"editor.screen.badge_start": {
+		"message": "Starting screen",
+		"context": "Badge on the starting screen"
+	},
+	"editor.screen.badge_end": {
+		"message": "Ending",
+		"context": "Badge on a screen with no choices"
+	},
+	"editor.screen.label": {
+		"message": "Screen label",
+		"context": "Accessible name of the screen-name field (screen readers only)"
+	},
+	"editor.screen.label_placeholder": {
+		"message": "Name this screen",
+		"context": "Placeholder in the screen-name field"
+	},
+	"editor.screen.close_label": {
+		"message": "Close the screen editor",
+		"context": "Accessible name of the × button"
+	},
+	"editor.screen.text": {
+		"message": "Screen text",
+		"context": "Section heading and accessible name of the text editor"
+	},
+	"editor.screen.choices": {
+		"message": "Choices",
+		"context": "Section heading"
+	},
+	"editor.screen.untitled_target": {
+		"message": "Untitled screen",
+		"context": "A choice leads to a screen with no label"
+	},
+	"editor.screen.target_deleted": {
+		"message": "a screen that was deleted",
+		"context": "A choice leads to a screen that no longer exists; appears after an arrow"
+	},
+	"editor.screen.target_none": {
+		"message": "nowhere yet",
+		"context": "A choice that doesn't lead anywhere yet; appears after an arrow"
+	},
+	"editor.screen.choice_label": {
+		"message": "Choice {n}, leads to {dest}",
+		"context": "Accessible name of a choice's text box (screen readers only)"
+	},
+	"editor.screen.no_choices": {
+		"message": "No choices: readers reach an ending here. To continue the story, add a choice below or draw a path on the graph.",
+		"context": "Screen editor: screen without choices"
+	},
+	"editor.screen.add_open": {
+		"message": "+ Choice to a new screen",
+		"context": "Button opening the add-choice form"
+	},
+	"editor.screen.add_choice": {
+		"message": "Choice",
+		"context": "Add-choice form field: what the reader clicks"
+	},
+	"editor.screen.add_choice_placeholder": {
+		"message": "e.g. Open the door",
+		"context": "Placeholder in the add-choice field"
+	},
+	"editor.screen.add_name": {
+		"message": "New screen’s label",
+		"context": "Add-choice form field"
+	},
+	"editor.screen.optional": {
+		"message": "optional",
+		"context": "Small tag after an optional field's label"
+	},
+	"editor.screen.add_name_placeholder": {
+		"message": "Same as the choice",
+		"context": "Placeholder: the new screen is named after the choice if left empty"
+	},
+	"editor.screen.add": {
+		"message": "Add",
+		"context": "Add-choice form button"
+	},
+	"editor.screen.full": {
+		"message": "This screen has all eight choices a screen can hold.",
+		"context": "Shown instead of the add-choice button"
+	},
+	"editor.screen.close": {
+		"message": "Close",
+		"context": "Screen editor footer button"
+	},
+	"editor.screen.save": {
+		"message": "Save",
+		"context": "Screen editor footer button"
+	},
+	"editor.screen.save_draft": {
+		"message": "Update draft",
+		"context": "Try-it-yourself screen editor: save button"
+	},
+	"editor.screen.insert_image": {
+		"message": "Insert an image",
+		"context": "Title of the image chooser opened from the text editor"
+	},
+	"editor.screen.saving": {
+		"message": "Saving…",
+		"context": "Save status"
+	},
+	"editor.screen.saved": {
+		"message": "Saved",
+		"context": "Save status"
+	},
+	"editor.screen.unsaved": {
+		"message": "Unsaved changes",
+		"context": "Save status"
+	},
+	"editor.screen.not_saved_problem": {
+		"message": "Not saved. {problem}",
+		"context": "Save status when a field needs fixing. problem = the field's message"
+	},
+	"editor.screen.not_saved_draft": {
+		"message": "Not saved: the draft could not be updated.",
+		"context": "Try-it-yourself save failed"
+	},
+	"editor.screen.not_saved_server": {
+		"message": "Not saved: {reason}",
+		"context": "Save failed; reason comes from the server"
+	},
+	"editor.screen.not_saved_connection": {
+		"message": "Not saved (connection problem). Trying again…",
+		"context": "Save failed because of the connection; it retries"
+	},
+	"editor.screen.last_saved": {
+		"message": "Last saved {when}",
+		"context": "Screen editor footer. when = date and time in the member's format"
+	},
+	"editor.screen.never_saved": {
+		"message": "Not saved yet",
+		"context": "Screen editor footer for a screen never saved"
+	},
+	"editor.screen.close_unsaved": {
+		"message": "This screen has changes that could not be saved (see the message at the bottom). Close it anyway and lose them?",
+		"context": "Browser confirmation when closing with failed saves"
+	},
+	"editor.screen.add_write_first": {
+		"message": "Write the choice first.",
+		"context": "Add-choice error"
+	},
+	"editor.screen.add_fix_first": {
+		"message": "Fix the problem marked above first; this screen has to save before a choice can be added.",
+		"context": "Add-choice error"
+	},
+	"editor.screen.add_failed": {
+		"message": "Could not add the choice.",
+		"context": "Add-choice error"
+	},
+	"editor.screen.add_failed_connection": {
+		"message": "Could not add the choice (connection problem). Try again.",
+		"context": "Add-choice error"
+	},
+	"editor.screen.added": {
+		"message": "Added choice {slot}, leading to a new screen “{name}”.",
+		"context": "After adding a choice to a new screen"
+	},
+	"editor.screen.error_label": {
+		"message": "Give the screen a label: it names the card on the graph.",
+		"context": "Screen editor field error"
+	},
+	"editor.screen.error_choice": {
+		"message": "Write what the reader clicks to take this path.",
+		"context": "Screen editor field error: empty choice text"
+	},
+	"editor.screen.error_choice_long": {
+		"message": "Keep the choice under 200 characters.",
+		"context": "Add-choice error"
+	},
+	"editor.screen.error_max_choices": {
+		"message": "A screen can have at most eight choices.",
+		"context": "Add-choice error"
+	},
+	"editor.screen.error_add_failed": {
+		"message": "Could not add the choice. Try again.",
+		"context": "Add-choice error: database problem"
+	},
+	"editor.screen.error_screen_missing": {
+		"message": "Screen not found.",
+		"context": "Server error"
+	},
+	"editor.screen.error_not_allowed": {
+		"message": "not allowed",
+		"context": "Saving a screen the member doesn't own. Shown after 'Not saved:'"
+	},
+	"editor.screen.error_missing": {
+		"message": "screen not found",
+		"context": "Saving a missing screen. Shown after 'Not saved:'"
+	},
+	"editor.screen.error_db": {
+		"message": "problem updating database",
+		"context": "Saving a screen failed. Shown after 'Not saved:'"
+	},
+	"editor.images.eyebrow": {
+		"message": "Your image library",
+		"context": "Image chooser: small label above the title"
+	},
+	"editor.images.choose": {
+		"message": "Choose an image",
+		"context": "Image chooser title"
+	},
+	"editor.images.search": {
+		"message": "Search by title or file name",
+		"context": "Image chooser search box"
+	},
+	"editor.images.search_label": {
+		"message": "Search images",
+		"context": "Accessible name of the search box (screen readers only)"
+	},
+	"editor.images.tag_filter": {
+		"message": "Filter by tag",
+		"context": "Accessible name of the tag dropdown (screen readers only)"
+	},
+	"editor.images.all_tags": {
+		"message": "All tags",
+		"context": "Tag dropdown: first option"
+	},
+	"editor.images.loading": {
+		"message": "Loading…",
+		"context": "Shown while something loads (image chooser, settings panel)"
+	},
+	"editor.images.upload_hint": {
+		"message": "Upload pictures in My Office → Resources.",
+		"context": "Image chooser footer"
+	},
+	"editor.images.none": {
+		"message": "No images in your library yet.",
+		"context": "Image chooser: empty library"
+	},
+	"editor.images.no_match": {
+		"message": "No images match.",
+		"context": "Image chooser: search found nothing"
+	},
+	"editor.images.untitled": {
+		"message": "Image #{id}",
+		"context": "Caption of an image with no title"
+	},
+	"editor.images.load_failed": {
+		"message": "Could not load your images.",
+		"context": "Image chooser error"
+	},
+	"editor.images.load_failed_connection": {
+		"message": "Could not load your images (connection problem).",
+		"context": "Image chooser error"
+	},
+	"editor.settings.error_invalid": {
+		"message": "Invalid adventure.",
+		"context": "Settings panel opened without a valid experiment"
+	},
+	"editor.settings.sign_in": {
+		"message": "Please sign in.",
+		"context": "Settings panel opened while signed out"
+	},
+	"editor.settings.not_found": {
+		"message": "Adventure not found or not yours.",
+		"context": "Settings panel / save: wrong experiment"
+	},
+	"editor.settings.eyebrow": {
+		"message": "Experiment #{id}",
+		"context": "Settings panel: small label above the title"
+	},
+	"editor.settings.title": {
+		"message": "Experiment settings",
+		"context": "Settings panel title"
+	},
+	"editor.settings.close_label": {
+		"message": "Close settings",
+		"context": "Accessible name of the × button"
+	},
+	"editor.settings.basics": {
+		"message": "Basics",
+		"context": "Settings section"
+	},
+	"editor.settings.title_label": {
+		"message": "Title",
+		"context": "Settings field"
+	},
+	"editor.settings.required": {
+		"message": "required",
+		"context": "Small tag after a required field's label"
+	},
+	"editor.settings.begin": {
+		"message": "Starting screen",
+		"context": "Settings field: where readers start"
+	},
+	"editor.settings.begin_none": {
+		"message": "Not chosen yet",
+		"context": "Starting screen dropdown: nothing chosen"
+	},
+	"editor.settings.screen_option": {
+		"message": "{name} (#{id})",
+		"context": "Starting screen dropdown option"
+	},
+	"editor.settings.begin_hint": {
+		"message": "Where every reader begins.",
+		"context": "Hint under Starting screen"
+	},
+	"editor.settings.description": {
+		"message": "Description",
+		"context": "Settings field"
+	},
+	"editor.settings.description_left": {
+		"message": "{n} left",
+		"context": "Characters left in the description (shown near the limit)"
+	},
+	"editor.settings.description_hint": {
+		"message": "Shown under the title when browsing.",
+		"context": "Hint under Description"
+	},
+	"editor.settings.tags": {
+		"message": "Tags",
+		"context": "Settings field"
+	},
+	"editor.settings.tags_placeholder": {
+		"message": "Type a tag and press Enter",
+		"context": "Tags field placeholder"
+	},
+	"editor.settings.tags_hint": {
+		"message": "Up to 10 tags, 50 characters each.",
+		"context": "Hint under Tags"
+	},
+	"editor.settings.tag_remove": {
+		"message": "Remove tag {tag}",
+		"context": "Accessible name of a tag's × button (screen readers only)"
+	},
+	"editor.settings.publishing": {
+		"message": "Publishing",
+		"context": "Settings section"
+	},
+	"editor.settings.who": {
+		"message": "Who can read it",
+		"context": "Publishing choice"
+	},
+	"editor.settings.avail_none": {
+		"message": "Unpublished",
+		"context": "Publishing option"
+	},
+	"editor.settings.avail_none_hint": {
+		"message": "Only you, while you work on it",
+		"context": "Publishing option hint"
+	},
+	"editor.settings.avail_private": {
+		"message": "Private",
+		"context": "Publishing option"
+	},
+	"editor.settings.avail_private_hint": {
+		"message": "Anyone you give the link to",
+		"context": "Publishing option hint"
+	},
+	"editor.settings.avail_public": {
+		"message": "Public",
+		"context": "Publishing option"
+	},
+	"editor.settings.avail_public_hint": {
+		"message": "Listed in Browse for everyone",
+		"context": "Publishing option hint"
+	},
+	"editor.settings.publish_note_public": {
+		"message": "Saving lists it in Browse for everyone, and adds it to the lab’s routine review.",
+		"context": "Note when switching to Public"
+	},
+	"editor.settings.publish_note_private": {
+		"message": "Saving takes it out of Browse. Anyone with the link can still read it.",
+		"context": "Note when switching from listed to Private"
+	},
+	"editor.settings.publish_note_none": {
+		"message": "Saving takes it out of Browse and closes it to readers, link or not.",
+		"context": "Note when switching to Unpublished"
+	},
+	"editor.settings.restricted_note": {
+		"message": "A moderator marked this experiment <strong>Restricted</strong>: only readers who opt in can find it. Keeping Public keeps that; Private or Unpublished takes it down.",
+		"context": "Note on an experiment a moderator restricted"
+	},
+	"editor.settings.review_held": {
+		"message": "Waiting for lab review: it stays out of Browse until a moderator looks at it.",
+		"context": "Note while a flagged experiment waits for review"
+	},
+	"editor.settings.review_queued": {
+		"message": "Listed, and queued for a routine lab review.",
+		"context": "Note while a listed experiment waits for routine review"
+	},
+	"editor.settings.reading": {
+		"message": "Reading",
+		"context": "Settings group label"
+	},
+	"editor.settings.blind": {
+		"message": "Hide choices until the reader clicks “Click to reveal choices”",
+		"context": "Checkbox for the choice blind; the quoted text should match reader.choices.reveal"
+	},
+	"editor.settings.blind_hint": {
+		"message": "Keeps readers from seeing their options before they finish a screen. End screens work the same way.",
+		"context": "Hint under the choice blind checkbox"
+	},
+	"editor.settings.flags": {
+		"message": "Content flags",
+		"context": "Settings group"
+	},
+	"editor.settings.flag_mature": {
+		"message": "Mature themes",
+		"context": "Content flag checkbox"
+	},
+	"editor.settings.flag_sensitive": {
+		"message": "Sensitive content",
+		"context": "Content flag checkbox"
+	},
+	"editor.settings.flags_hint": {
+		"message": "A flagged experiment appears in Browse once a moderator has looked at it.",
+		"context": "Hint under content flags"
+	},
+	"editor.settings.digest": {
+		"message": "Activity digest",
+		"context": "Settings field: periodic summary message"
+	},
+	"editor.settings.digest_off": {
+		"message": "Off",
+		"context": "Activity digest option"
+	},
+	"editor.settings.digest_daily": {
+		"message": "Daily",
+		"context": "Activity digest option"
+	},
+	"editor.settings.digest_weekly": {
+		"message": "Weekly",
+		"context": "Activity digest option"
+	},
+	"editor.settings.digest_hint": {
+		"message": "While it is public, a CLIC message summing up new comments, ending finds and ratings. Comment alerts still arrive as they happen.",
+		"context": "Hint under Activity digest. CLIC = the site's messages"
+	},
+	"editor.settings.look": {
+		"message": "Look & feel",
+		"context": "Settings section"
+	},
+	"editor.settings.preview": {
+		"message": "Preview",
+		"context": "Label over the live preview"
+	},
+	"editor.settings.preview_text": {
+		"message": "The corridor hums. Somewhere ahead, a door is ajar.",
+		"context": "Sample story text in the live preview"
+	},
+	"editor.settings.preview_choice": {
+		"message": "Open the door",
+		"context": "Sample choice in the live preview"
+	},
+	"editor.settings.icon": {
+		"message": "Experiment icon",
+		"context": "Settings image field"
+	},
+	"editor.settings.icon_empty": {
+		"message": "No icon",
+		"context": "Empty icon slot"
+	},
+	"editor.settings.icon_hint": {
+		"message": "Square images look best.",
+		"context": "Hint under Experiment icon"
+	},
+	"editor.settings.icon_choose": {
+		"message": "Choose an experiment icon",
+		"context": "Image chooser title for the icon"
+	},
+	"editor.settings.icon_not_square": {
+		"message": "This image is {w}×{h}, not square, so it will be scaled to fit the icon.",
+		"context": "Warning for a non-square icon"
+	},
+	"editor.settings.bg": {
+		"message": "Background image",
+		"context": "Settings image field"
+	},
+	"editor.settings.bg_empty": {
+		"message": "No background",
+		"context": "Empty background slot"
+	},
+	"editor.settings.bg_hint": {
+		"message": "Covers the page behind the story.",
+		"context": "Hint under Background image"
+	},
+	"editor.settings.bg_choose": {
+		"message": "Choose a background image",
+		"context": "Image chooser title for the background"
+	},
+	"editor.settings.choose": {
+		"message": "Choose…",
+		"context": "Button opening the image chooser"
+	},
+	"editor.settings.remove": {
+		"message": "Remove",
+		"context": "Button removing the chosen image"
+	},
+	"editor.settings.color_page": {
+		"message": "Page background",
+		"context": "Colour field"
+	},
+	"editor.settings.color_panel": {
+		"message": "Panel",
+		"context": "Colour field: the box the story text sits in"
+	},
+	"editor.settings.color_border": {
+		"message": "Panel border",
+		"context": "Colour field"
+	},
+	"editor.settings.border_width": {
+		"message": "Border width",
+		"context": "Settings field"
+	},
+	"editor.settings.border_none": {
+		"message": "None",
+		"context": "Border width option: no border"
+	},
+	"editor.settings.border_px": {
+		"message": "{n} px",
+		"context": "Border width option. px = pixels"
+	},
+	"editor.settings.color_text": {
+		"message": "Text",
+		"context": "Colour field"
+	},
+	"editor.settings.color_choice": {
+		"message": "Choice text",
+		"context": "Colour field"
+	},
+	"editor.settings.automatic": {
+		"message": "Automatic",
+		"context": "Checkbox next to a text colour"
+	},
+	"editor.settings.automatic_hint": {
+		"message": "Automatic keeps the experiment’s usual colours, switching to light or dark text when they would be hard to read on the panel.",
+		"context": "Hint under the colours"
+	},
+	"editor.settings.font": {
+		"message": "Font",
+		"context": "Settings field"
+	},
+	"editor.settings.font_hint": {
+		"message": "For screen text and choices. The screen editor can still change the font of a passage.",
+		"context": "Hint under Font"
+	},
+	"editor.settings.font_group_site": {
+		"message": "Choosology & site UI",
+		"context": "Font dropdown group: fonts used by the site's own design"
+	},
+	"editor.settings.font_group_standard": {
+		"message": "Standard web fonts",
+		"context": "Font dropdown group"
+	},
+	"editor.settings.font_group_symbol": {
+		"message": "Symbol & decorative",
+		"context": "Font dropdown group"
+	},
+	"editor.settings.save": {
+		"message": "Save",
+		"context": "Settings footer button"
+	},
+	"editor.settings.save_publish": {
+		"message": "Save and publish",
+		"context": "Settings footer button when publishing"
+	},
+	"editor.settings.save_unpublish": {
+		"message": "Save and unpublish",
+		"context": "Settings footer button when taking it down"
+	},
+	"editor.settings.saving": {
+		"message": "Saving…",
+		"context": "Settings save status"
+	},
+	"editor.settings.saved": {
+		"message": "Experiment settings saved.",
+		"context": "Message after saving"
+	},
+	"editor.settings.unsaved": {
+		"message": "Unsaved changes",
+		"context": "Settings save status"
+	},
+	"editor.settings.not_saved_one": {
+		"message": "Not saved. {problem}",
+		"context": "Save status with one problem"
+	},
+	"editor.settings.not_saved_many": {
+		"message": "Not saved: fix the highlighted fields.",
+		"context": "Save status with several problems"
+	},
+	"editor.settings.not_saved": {
+		"message": "Not saved.",
+		"context": "Save failed with no reason"
+	},
+	"editor.settings.not_saved_connection": {
+		"message": "Not saved (connection problem). Try again.",
+		"context": "Save failed because of the connection"
+	},
+	"editor.settings.close_unsaved": {
+		"message": "Close without saving? Your changes to the experiment settings will be lost.",
+		"context": "Browser confirmation when closing with changes"
+	},
+	"editor.settings.error_title": {
+		"message": "Give the experiment a title.",
+		"context": "Settings field error"
+	},
+	"editor.settings.error_begin": {
+		"message": "Choose a starting screen before sharing the experiment.",
+		"context": "Settings field error when publishing without a start"
+	},
+	"editor.settings.error_begin_invalid": {
+		"message": "Starting screen id is invalid.",
+		"context": "Server error"
+	},
+	"editor.settings.error_begin_gone": {
+		"message": "That starting screen is no longer part of this experiment.",
+		"context": "Server error"
+	},
+	"editor.settings.error_id": {
+		"message": "Invalid adventure id.",
+		"context": "Server error"
+	},
+	"editor.settings.error_icon_missing": {
+		"message": "Icon image id not found.",
+		"context": "Server error"
+	},
+	"editor.settings.error_icon_not_yours": {
+		"message": "You may not use that image as the experiment icon.",
+		"context": "Server error"
+	},
+	"editor.settings.error_bg_missing": {
+		"message": "Background image id not found.",
+		"context": "Server error"
+	},
+	"editor.settings.error_bg_not_yours": {
+		"message": "You may not use that image as the background.",
+		"context": "Server error"
+	},
+	"editor.settings.error_db": {
+		"message": "Database update failed.",
+		"context": "Server error"
+	},
+	"editor.settings.error_review": {
+		"message": "Review queue update failed.",
+		"context": "Server error"
+	},
+	"editor.error.experiment_id": {
+		"message": "Invalid experiment id.",
+		"context": "Server error"
+	},
+	"editor.error.experiment_missing": {
+		"message": "Missing experiment id.",
+		"context": "Server error"
+	},
+	"editor.error.experiment_not_found": {
+		"message": "Experiment not found.",
+		"context": "Server error"
+	},
+	"editor.error.experiment_not_yours": {
+		"message": "Experiment not found or not yours.",
+		"context": "Server error"
+	},
+	"editor.error.not_allowed": {
+		"message": "Not allowed.",
+		"context": "Server error"
+	},
+	"editor.error.invalid_experiment": {
+		"message": "Invalid experiment.",
+		"context": "Server error"
+	},
+	"editor.error.encode": {
+		"message": "Could not encode experiment data: {reason}",
+		"context": "Server error (rare)"
+	},
+	"editor.error.post_only": {
+		"message": "POST only.",
+		"context": "Server error for a wrong request type (rarely seen)"
+	},
+	"editor.error.unknown_request": {
+		"message": "Unknown request.",
+		"context": "Server error (rarely seen)"
+	},
+	"editor.try.title": {
+		"message": "Try it yourself",
+		"context": "Lite page title; also the name of the feature: build a draft without an account"
+	},
+	"editor.try.intro": {
+		"message": "Build a small adventure without an account. The draft stays in this browser session. It is not written to the lab.",
+		"context": "Lite Try-it-yourself page"
+	},
+	"editor.try.how": {
+		"message": "Open the visual editor, add a few screens, and connect them. Then preview the draft in the normal play view. Eight screens is the ceiling — the same limit as one screen’s outgoing choices.",
+		"context": "Lite Try-it-yourself page"
+	},
+	"editor.try.open_editor": {
+		"message": "Open the visual editor",
+		"context": "Lite button (opens Classic's graph editor)"
+	},
+	"editor.try.preview": {
+		"message": "Preview this draft",
+		"context": "Lite button"
+	},
+	"editor.try.keep": {
+		"message": "{link_start}Apply for lab access{link_end} when you want to keep this draft.",
+		"context": "Lite Try-it-yourself page"
+	},
+	"editor.try.signed_in": {
+		"message": "Try it yourself is only for visitors who are not signed in.",
+		"context": "A signed-in member opened Try it yourself"
+	},
+	"editor.try.account_message": {
+		"message": "This draft stays in this browser session and is not saved to the lab until you create an account (Apply for lab access) in this browser. Signing up keeps it as a private experiment.",
+		"context": "Try it yourself: how to keep the draft"
+	},
+	"editor.try.cap_message": {
+		"message": "This draft holds eight screens, the same ceiling as one screen’s outgoing choices. {account}",
+		"context": "Try it yourself: the eight-screen limit was reached. account = the message above"
+	},
+	"editor.try.default_title": {
+		"message": "Untitled draft",
+		"context": "Title of a new draft (saved if the visitor signs up)"
+	},
+	"editor.try.start_name": {
+		"message": "Start",
+		"context": "Label of the first screen of a new draft or experiment (saved with it)"
+	},
+	"editor.try.start_text": {
+		"message": "This is the first screen of your draft.",
+		"context": "Text of the draft's first screen"
+	},
+	"editor.try.ending_note": {
+		"message": "Other users may rate or comment on published experiments in end nodes like this. {link_start}Create an account{link_end} to save and publish your work so far!",
+		"context": "Try-it-yourself end screen"
+	},
+	"editor.try.ending_lede": {
+		"message": "This path ends here.",
+		"context": "Try-it-yourself end screen"
+	},
+	"editor.try.invalid": {
+		"message": "Invalid draft.",
+		"context": "Server error"
+	},
+	"editor.lite_structure.title": {
+		"message": "Structure",
+		"context": "Lite page title: text diagram of an experiment's screens"
+	},
+	"editor.lite_structure.title_named": {
+		"message": "Structure · {title}",
+		"context": "Lite page title"
+	},
+	"editor.lite_structure.error": {
+		"message": "Error",
+		"context": "Lite panel heading for an error"
+	},
+	"editor.lite_structure.no_id": {
+		"message": "No experiment specified.",
+		"context": "Lite structure page error"
+	},
+	"editor.lite_structure.private": {
+		"message": "Private",
+		"context": "Lite panel heading"
+	},
+	"editor.lite_structure.unavailable": {
+		"message": "Structure is not available for this experiment.",
+		"context": "Lite structure page: private or unpublished"
+	},
+	"editor.lite_structure.legend": {
+		"message": "Structure (read-only)",
+		"context": "Lite structure page heading"
+	},
+	"editor.lite_structure.meta": {
+		"message": "{title} · ASCII map of active screens",
+		"context": "Lite structure page, under the heading"
+	},
+	"editor.lite_structure.classic_only": {
+		"message": "Editing the graph requires Classic.",
+		"context": "Lite structure page"
+	},
+	"editor.lite_structure.back": {
+		"message": "← Back to play",
+		"context": "Lite structure page button"
+	},
+	"editor.lite_structure.open_editor": {
+		"message": "Open graph editor in Classic →",
+		"context": "Lite structure page button for the author"
+	},
+	"editor.lite_structure.open_classic": {
+		"message": "Open in Classic →",
+		"context": "Lite structure page button"
+	},
+	"editor.lite_structure.ascii_screen": {
+		"message": "Screen {id}",
+		"context": "Text diagram: a screen with no label"
+	},
+	"editor.lite_structure.ascii_end": {
+		"message": "[end]",
+		"context": "Text diagram: marks an ending screen"
+	},
+	"editor.lite_structure.ascii_no_choices": {
+		"message": "(no outgoing choices)",
+		"context": "Text diagram: a screen whose choices lead nowhere"
+	},
+	"editor.lite_structure.ascii_legend": {
+		"message": "* = begin",
+		"context": "Text diagram key: the star marks the starting screen"
+	},
+	"editor.try.screen_missing": {
+		"message": "Screen could not be found.",
+		"context": "Try it yourself: the draft has no such screen"
+	},
+	"editor.images.count": {
+		"message": "{total, plural, one {# image} other {# images}}",
+		"context": "Image chooser status: how many images the library holds"
+	},
+	"editor.images.count_filtered": {
+		"message": "{shown} of {total, plural, one {# image} other {# images}}",
+		"context": "Image chooser status while searching"
+	},
+	"editor.screen.save_title": {
+		"message": "Save now ({shortcut}). Changes also save by themselves a few seconds after you stop typing.",
+		"context": "Tooltip on the screen editor's Save button. shortcut = Ctrl+S or ⌘+S"
+	},
+	"editor.graph.screen_word": {
+		"message": "screen",
+		"context": "Stand-in for a deleted screen with no label, inside 'Undo delete “screen”'"
+	}
+}

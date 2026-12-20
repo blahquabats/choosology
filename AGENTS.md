@@ -84,12 +84,13 @@ No credentials live in the repository. `lib/site-config.php` merges a per-site c
 
 ### User-facing text (i18n)
 
-Text shown to users is moving into message catalogs, one area at a time: `lang/<locale>/<namespace>.json` (see `lang/README.md`). Converted so far: **reader** (play view, end screens, ratings, preview stamp, not-available notice, suggestions, sharing), **auth** (sign in/out, lab application, password reset, their emails), **account** (Classic My Information, Lite My Account, removal) and a small **common** set. Admin (`restricted`) tools stay English-only by decision. In converted areas, never hard-code wording:
+Text shown to users is moving into message catalogs, one area at a time: `lang/<locale>/<namespace>.json` (see `lang/README.md`). Converted so far: **reader** (play view, end screens, ratings, preview stamp, not-available notice, suggestions, sharing), **auth** (sign in/out, lab application, password reset, their emails), **account** (Classic My Information, Lite My Account, removal), **editor** (My Experiments, graph editor, screen editor, Experiment settings, image chooser, starting structures, Try it yourself, Lite structure page) and a small **common** set. Admin (`restricted`) tools stay English-only by decision. In converted areas, never hard-code wording:
 
 - PHP (`lib/i18n.php`, loaded by `lib/choosology-core.php`): `t('reader.x', ['name' => $v])` plain text; `th(...)` for element content (escapes; `<strong>/<em>/<b>/<i>/<br>` in the message survive; raw markup such as links goes in the third argument, e.g. `{link_start}`/`{link_end}`); `ta(...)` for attribute values.
-- JS (`scripts/i18n.js`): `i18n.t(key, params)` / `i18n.th(key, params, html)`. The page must send the namespace with `choosology_i18n_script_html(['reader'])` before the script (`index.php` sends common/auth/account/reader for Classic; Lite pages send their own or pass a small JSON object of `t()` strings inline).
+- JS (`scripts/i18n.js`): `i18n.t(key, params)` / `i18n.th(key, params, html)`. The page must send the namespace with `choosology_i18n_script_html(['reader'])` before the script (`index.php` sends common/auth/account/reader/editor for Classic; Lite pages send their own or pass a small JSON object of `t()` strings inline).
 - Write whole sentences with named placeholders and `{n, plural, one {…} other {…}}`; never glue fragments. Every English entry needs a `context` note. `tests/Unit/I18nTest.php` fails on unknown or unused keys, unbalanced braces and disallowed tags.
-- `php tools/i18n_inventory.py` lists remaining hard-coded strings by area.
+- Jest tests of scripts that use `window.i18n` load it with `require("./helpers/i18n")(["editor", ...])`.
+- `python3 tools/i18n_inventory.py` lists remaining hard-coded strings by area.
 
 ### Keeping Classic, Lite, and tests in sync
 

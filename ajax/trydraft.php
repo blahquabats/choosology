@@ -21,7 +21,7 @@ if (defined('JSON_INVALID_UTF8_SUBSTITUTE')) {
 $raw = file_get_contents('php://input');
 $data = json_decode($raw === false ? '' : $raw, true);
 if (!is_array($data)) {
-	echo json_encode(array('0', 'Invalid request.'), $jsonFlags);
+	echo json_encode(array('0', t('common.invalid_request')), $jsonFlags);
 	exit;
 }
 
@@ -29,13 +29,13 @@ $op = (string) ($data['op'] ?? '');
 
 if (choosology_try_visitor_is_logged_in()) {
 	if ($op === 'load') {
-		echo json_encode(array('0', 'Try it yourself is only for visitors who are not signed in.'), $jsonFlags);
+		echo json_encode(array('0', t('editor.try.signed_in')), $jsonFlags);
 	} else {
 		echo json_encode(array(
 			'ok' => 0,
 			'logged_in' => 1,
 			'account' => 0,
-			'error' => 'Try it yourself is only for visitors who are not signed in.',
+			'error' => t('editor.try.signed_in'),
 		), $jsonFlags);
 	}
 	exit;
@@ -50,7 +50,7 @@ if ($op === 'load') {
 if ($op === 'sync') {
 	$boxes = $data['boxes'] ?? array();
 	if (!is_array($boxes)) {
-		echo json_encode(array('ok' => 0, 'account' => 0, 'error' => 'Invalid draft.'), $jsonFlags);
+		echo json_encode(array('ok' => 0, 'account' => 0, 'error' => t('editor.try.invalid')), $jsonFlags);
 		exit;
 	}
 	unset($boxes['advid']);
@@ -115,4 +115,4 @@ if ($op === 'addchoice') {
 	exit;
 }
 
-echo json_encode(array('0', 'Unknown request.'), $jsonFlags);
+echo json_encode(array('0', t('editor.error.unknown_request')), $jsonFlags);

@@ -189,8 +189,8 @@ admin,classic/shared,scripts/office-admin.js,262,js-string,,3,Could not save.
 auth-account,classic/shared,ajax/restricted.php,36,php-string,,3,Admin access required.
 auth-account,classic/shared,ajax/restricted.php,45,php-string,,2,Invalid request.
 auth-account,classic/shared,ajax/restricted.php,224,php-string,,2,Unknown action.
-auth-account,classic/shared,lib/password-reset-helpers.php,93,php-html:html-text,interpolated,2,Choosology Lab
-auth-account,classic/shared,lib/password-reset-helpers.php,95,php-string,concat,3,Content-Type: text/plain; charset=UTF-8
+auth-account,classic/shared,lib/password-reset-helpers.php,94,php-html:html-text,interpolated,2,Choosology Lab
+auth-account,classic/shared,lib/password-reset-helpers.php,96,php-string,concat,3,Content-Type: text/plain; charset=UTF-8
 auth-account,classic/shared,lib/restricted-helpers.php,85,php-string,,3,Researcher username required.
 auth-account,classic/shared,lib/restricted-helpers.php,89,php-string,,2,Unknown researcher.
 auth-account,classic/shared,lib/restricted-helpers.php,112,php-string,,5,Admin and recipient are required.
@@ -651,10 +651,7 @@ common-misc,classic/shared,auxfuncs.php,771,php-string,concat,2,""">next →"
 common-misc,classic/shared,auxfuncs.php,774,php-html:html-attr:aria-label,concat,2,Result navigation
 common-misc,classic/shared,auxfuncs.php,834,php-html:html-text,interpolated,2,Choosology Lab
 common-misc,classic/shared,auxfuncs.php,836,php-string,concat,3,Content-Type: text/plain; charset=UTF-8
-common-misc,classic/shared,font-options.php,137,php-string,,3,"Wingdings, ""Zapf Dingbats"""
-common-misc,classic/shared,font-options.php,183,php-string,,4,Choosology & site UI
-common-misc,classic/shared,font-options.php,184,php-string,,3,Standard web fonts
-common-misc,classic/shared,font-options.php,185,php-string,,3,Symbol & decorative
+common-misc,classic/shared,font-options.php,138,php-string,,3,"Wingdings, ""Zapf Dingbats"""
 common-misc,classic/shared,lib/charset-helpers.php,73,php-string,,2,on update
 common-misc,classic/shared,lib/charset-helpers.php,146,php-string,concat,5,` CONVERT TO CHARACTER SET
 common-misc,classic/shared,lib/charset-helpers.php,149,php-string,,2,", ROW_FORMAT=DYNAMIC"
@@ -664,16 +661,11 @@ common-misc,classic/shared,lib/charset-helpers.php,177,php-string,concat,2,WHERE
 common-misc,classic/shared,lib/choosology-core.php,222,php-string,,3,No rating yet
 common-misc,classic/shared,lib/choosology-core.php,228,php-html:html-text,concat,2,not rated
 common-misc,classic/shared,lib/date-format-helpers.php,165,php-string,concat,2,g:ia \o
-common-misc,classic/shared,lib/date-format-helpers.php,228,php-string,,3,Not saved yet
-common-misc,classic/shared,lib/date-format-helpers.php,230,php-string,concat,2,Last Saved:
 common-misc,classic/shared,lib/html-sanitizer.php,317,php-string,,3,noopener noreferrer nofollow
 common-misc,classic/shared,lib/lite-helpers.php,189,php-string,,2,(no experiment)
 common-misc,classic/shared,lib/lite-helpers.php,195,php-string,,3,(experiment not found)
 common-misc,classic/shared,lib/lite-helpers.php,206,php-string,,4,(unable to load screens)
 common-misc,classic/shared,lib/lite-helpers.php,213,php-string,,2,(no screens)
-common-misc,classic/shared,lib/lite-helpers.php,222,php-string,concat,1,Screen
-common-misc,classic/shared,lib/lite-helpers.php,232,php-string,concat,2,Experiment #
-common-misc,classic/shared,lib/lite-helpers.php,262,php-string,,3,(no outgoing choices)
 common-misc,classic/shared,lib/site-config.php,100,php-string,concat,4,copy; originally addressed to
 common-misc,classic/shared,lib/site-config.php,112,php-string,concat,3,: email to
 common-misc,classic/shared,lib/site-config.php,112,php-string,concat,7,not sent (set mail_redirect_to to receive it):
@@ -703,16 +695,6 @@ common-misc,classic/shared,scripts/choosology.js,242,js-string,,8,Are you sure y
 common-misc,classic/shared,scripts/choosology.js,301,js-string,,2,Comment deleted!
 common-misc,classic/shared,scripts/choosology.js,314,js-string,,2,Comment posted!
 common-misc,classic/shared,scripts/choosology.js,351,js-string,concat,2,")"">Older ->"
-common-misc,classic/shared,scripts/choosology.js,414,js-string,,7,Please enter a name for the experiment.
-common-misc,classic/shared,scripts/choosology.js,420,js-string,,7,Please enter a name for the experiment.
-common-misc,classic/shared,scripts/choosology.js,440,js-string,,4,Draft created. Opening settings...
-common-misc,classic/shared,scripts/choosology.js,440,js-string,,4,Experiment created. Opening editor...
-common-misc,classic/shared,scripts/choosology.js,453,js-string,,4,Could not create experiment.
-common-misc,classic/shared,scripts/choosology.js,459,js-string,,4,Could not create experiment.
-common-misc,classic/shared,scripts/choosology.js,484,js-string,concat,5,"""? This cannot be undone."
-common-misc,classic/shared,scripts/choosology.js,498,js-string,,2,Experiment deleted.
-common-misc,classic/shared,scripts/choosology.js,512,js-string,,4,Could not delete experiment.
-common-misc,classic/shared,scripts/choosology.js,516,js-string,,4,Could not delete experiment.
 common-misc,classic/shared,scripts/i18n.js,184,js-string,concat,4,choosology i18n: missing message
 common-misc,classic/shared,scripts/lite-route.js,38,js-string,,2,(pointer: coarse)
 common-misc,classic/shared,scripts/lite-suggest.js,36,js-string,,11,Lite mode can still be accessed in Settings under My Information.
@@ -721,51 +703,11 @@ common-misc,classic/shared,scripts/lite-suggest.js,123,js-string,,3,Lite mode su
 common-misc,classic/shared,scripts/lite-suggest.js,125,js-html:html-text,concat,3,Try Choosology 3.1
 common-misc,classic/shared,scripts/lite-suggest.js,125,js-html:html-text,interpolated,13,— proprietary narrative application © 1986. Better on small screens and slow links.
 common-misc,classic/shared,scripts/lite-suggest.js,127,js-string,concat,3,""">Switch to Lite"
-editor,classic/shared,ajax/addchoicescreen.php,18,php-string,,3,Not signed in.
-editor,classic/shared,ajax/addchoicescreen.php,23,php-string,,2,POST only.
-editor,classic/shared,ajax/addchoicescreen.php,29,php-string,,2,Invalid request.
-editor,classic/shared,ajax/applystructure.php,17,php-string,,3,Not signed in.
-editor,classic/shared,ajax/applystructure.php,23,php-string,,2,Invalid request.
-editor,classic/shared,ajax/applystructure.php,28,php-string,,2,Invalid experiment.
-editor,classic/shared,ajax/deleteadventure.php,27,php-string,,3,Not signed in.
-editor,classic/shared,ajax/deleteadventure.php,33,php-string,,2,Invalid JSON.
-editor,classic/shared,ajax/deleteadventure.php,38,php-string,,3,Invalid experiment id.
-editor,classic/shared,ajax/deleteadventure.php,49,php-string,,6,Experiment not found or not yours.
 editor,classic/shared,ajax/deleteadventure.php,70,php-string,,4,No experiment row deleted.
-editor,classic/shared,ajax/deleteadventure.php,77,php-string,,4,Could not delete experiment.
-editor,classic/shared,ajax/loadadvstructure.php,27,php-string,,3,Missing experiment id.
-editor,classic/shared,ajax/loadadvstructure.php,32,php-string,,3,Invalid experiment id.
-editor,classic/shared,ajax/loadadvstructure.php,37,php-string,,3,Not signed in.
-editor,classic/shared,ajax/loadadvstructure.php,43,php-string,,3,Experiment not found.
-editor,classic/shared,ajax/loadadvstructure.php,53,php-string,,2,Not allowed.
-editor,classic/shared,ajax/loadadvstructure.php,59,php-string,concat,5,Could not encode experiment data:
-editor,classic/shared,ajax/newadventure.php,21,php-string,,3,Not signed in.
-editor,classic/shared,ajax/newadventure.php,29,php-string,,2,Invalid JSON.
-editor,classic/shared,ajax/newadventure.php,36,php-string,,7,Please enter a name for the experiment.
 editor,classic/shared,ajax/newadventure.php,56,php-string,,4,No adventure id returned.
 editor,classic/shared,ajax/newadventure.php,64,php-string,,1,Start
 editor,classic/shared,ajax/newadventure.php,94,php-string,,4,No screen id returned.
-editor,classic/shared,ajax/newadventure.php,109,php-string,,4,Could not create experiment.
-editor,classic/shared,ajax/saveadvmeta.php,20,php-string,,3,Not signed in.
-editor,classic/shared,ajax/saveadvmeta.php,28,php-string,,2,Invalid JSON.
-editor,classic/shared,ajax/saveadvmeta.php,34,php-string,,3,Invalid adventure id.
-editor,classic/shared,ajax/saveadvmeta.php,42,php-string,,6,Adventure not found or not yours.
-editor,classic/shared,ajax/saveadvmeta.php,51,php-string,,5,Give the experiment a title.
-editor,classic/shared,ajax/saveadvmeta.php,103,php-string,,5,Starting screen id is invalid.
-editor,classic/shared,ajax/saveadvmeta.php,112,php-string,,10,That starting screen is no longer part of this experiment.
-editor,classic/shared,ajax/saveadvmeta.php,119,php-string,,8,Choose a starting screen before sharing the experiment.
-editor,classic/shared,ajax/saveadvmeta.php,130,php-string,,5,Icon image id not found.
-editor,classic/shared,ajax/saveadvmeta.php,135,php-string,,10,You may not use that image as the experiment icon.
-editor,classic/shared,ajax/saveadvmeta.php,146,php-string,,5,Background image id not found.
-editor,classic/shared,ajax/saveadvmeta.php,151,php-string,,9,You may not use that image as the background.
-editor,classic/shared,ajax/saveadvmeta.php,261,php-string,,3,Database update failed.
-editor,classic/shared,ajax/saveadvmeta.php,276,php-string,,4,Review queue update failed.
 editor,classic/shared,ajax/screenajax.php,84,php-string,concat,3,px; left: -
-editor,classic/shared,ajax/trydraft.php,24,php-string,,2,Invalid request.
-editor,classic/shared,ajax/trydraft.php,32,php-string,,12,Try it yourself is only for visitors who are not signed in.
-editor,classic/shared,ajax/trydraft.php,38,php-string,,12,Try it yourself is only for visitors who are not signed in.
-editor,classic/shared,ajax/trydraft.php,53,php-string,,2,Invalid draft.
-editor,classic/shared,ajax/trydraft.php,118,php-string,,2,Unknown request.
 editor,classic/shared,lib/datascrip-helpers.php,157,php-string,,2,Invalid grant.
 editor,classic/shared,lib/datascrip-helpers.php,214,php-string,,2,Insufficient DataScrip.
 editor,classic/shared,lib/datascrip-helpers.php,250,php-string,,3,Ledger write failed.
@@ -801,313 +743,51 @@ editor,classic/shared,lib/hints.php,42,php-string,,13,"Everyone in the lab: the 
 editor,classic/shared,lib/hints.php,43,php-string,,20,"A free account. It lets you write experiments, rate and comment, and keep track of the endings you have found."
 editor,classic/shared,lib/hints.php,44,php-string,,25,"DataScrip is the lab's play money. You earn it by signing in, reading and finding endings, and can spend it on décor for your office."
 editor,classic/shared,lib/hints.php,45,php-string,,16,This is an ending. Most experiments have several; the count shows how many you have found.
-editor,classic/shared,lib/screen-choice-add.php,20,php-string,,9,Write what the reader clicks to take this path.
-editor,classic/shared,lib/screen-choice-add.php,23,php-string,,6,Keep the choice under 200 characters.
-editor,classic/shared,lib/screen-choice-add.php,76,php-string,,3,Screen not found.
-editor,classic/shared,lib/screen-choice-add.php,80,php-string,,8,A screen can have at most eight choices.
 editor,classic/shared,lib/screen-choice-add.php,104,php-string,,2,slot taken
-editor,classic/shared,lib/screen-choice-add.php,109,php-string,,7,Could not add the choice. Try again.
-editor,classic/shared,lib/screen-choice-add.php,130,php-string,,3,Screen not found.
-editor,classic/shared,lib/screen-choice-add.php,137,php-string,,8,A screen can have at most eight choices.
-editor,classic/shared,lib/structure-templates.php,16,php-string,,4,Quick start (2 endings)
-editor,classic/shared,lib/structure-templates.php,17,php-string,,3,Standard (5 endings)
-editor,classic/shared,lib/structure-templates.php,18,php-string,,3,Larger (12 endings)
-editor,classic/shared,lib/structure-templates.php,74,php-string,concat,1,Ending
-editor,classic/shared,lib/structure-templates.php,77,php-string,concat,1,Branch
-editor,classic/shared,lib/structure-templates.php,145,php-string,,4,Choose a starting structure.
-editor,classic/shared,lib/structure-templates.php,151,php-string,,6,Experiment not found or not yours.
-editor,classic/shared,lib/structure-templates.php,164,php-string,,13,A starting structure can only be added while the experiment has one screen.
-editor,classic/shared,lib/structure-templates.php,178,php-string,,9,The starting screen has no room for more choices.
-editor,classic/shared,lib/structure-templates.php,210,php-string,concat,1,Choice
 editor,classic/shared,lib/structure-templates.php,214,php-string,concat,3,WHERE id =
-editor,classic/shared,lib/structure-templates.php,226,php-string,,5,Could not add the structure.
-editor,classic/shared,lib/try-draft-save.php,95,php-string,,2,Untitled draft
 editor,classic/shared,lib/try-draft-save.php,109,php-string,,4,No adventure id returned.
 editor,classic/shared,lib/try-draft-save.php,117,php-string,,2,New Screen
 editor,classic/shared,lib/try-draft-save.php,140,php-string,,4,No screen id returned.
-editor,classic/shared,lib/try-draft.php,21,php-string,,34,This draft stays in this browser session and is not saved to the lab until you create an account (Apply for lab access) in this browser. Signing up keeps it as a private experiment.
-editor,classic/shared,lib/try-draft.php,26,php-string,concat,13,"This draft holds eight screens, the same ceiling as one screen's outgoing choices."
-editor,classic/shared,lib/try-draft.php,44,php-string,,2,Untitled draft
-editor,classic/shared,lib/try-draft.php,61,php-string,,1,Start
-editor,classic/shared,lib/try-draft.php,61,php-string,,8,This is the first screen of your draft.
-editor,classic/shared,lib/try-draft.php,73,php-string,,2,New Screen
-editor,classic/shared,lib/try-draft.php,183,php-string,,2,New Screen
-editor,classic/shared,lib/try-draft.php,254,php-string,,5,Screen could not be found.
-editor,classic/shared,lib/try-draft.php,287,php-string,,14,Other users may rate or comment on published experiments in end nodes like this.
-editor,classic/shared,lib/try-draft.php,289,php-string,concat,8,to save and publish your work so far!
-editor,classic/shared,lib/try-draft.php,292,php-html:html-text,concat,2,END NODE
-editor,classic/shared,lib/try-draft.php,293,php-html:html-text,concat,4,This path ends here.
-editor,classic/shared,lib/try-draft.php,297,php-html:html-attr:aria-label,concat,3,End of experiment
-editor,classic/shared,lib/try-draft.php,299,php-html:html-text,concat,2,END NODE
-editor,classic/shared,lib/try-draft.php,300,php-html:html-text,concat,4,This path ends here.
-editor,classic/shared,lib/try-draft.php,347,php-string,,1,Start
-editor,classic/shared,lib/try-draft.php,377,php-string,concat,4,border: 2px solid rgb(
-editor,classic/shared,lib/try-draft.php,378,php-string,concat,3,px; left: -
-editor,lite,lite/structure.php,10,php-string,,1,Structure
-editor,lite,lite/structure.php,11,php-html:html-text,,1,Error
-editor,lite,lite/structure.php,11,php-html:html-text,,3,No experiment specified.
-editor,lite,lite/structure.php,20,php-string,,1,Structure
-editor,lite,lite/structure.php,21,php-html:html-text,,1,Error
-editor,lite,lite/structure.php,21,php-html:html-text,,3,Experiment not found.
-editor,lite,lite/structure.php,32,php-string,,1,Structure
-editor,lite,lite/structure.php,33,php-html:html-text,,7,Structure is not available for this experiment.
-editor,lite,lite/structure.php,40,php-string,concat,2,Experiment #
-editor,lite,lite/structure.php,46,php-string,concat,2,Structure ·
-editor,lite,lite/structure.php,49,html-text,,2,Structure (read-only)
-editor,lite,lite/structure.php,50,html-text,interpolated,6,· ASCII map of active screens
-editor,lite,lite/structure.php,52,html-text,,5,Editing the graph requires Classic.
-editor,lite,lite/structure.php,54,html-text,,4,← Back to play
-editor,lite,lite/structure.php,56,html-text,,6,Open graph editor in Classic →
-editor,lite,lite/structure.php,58,html-text,,4,Open in Classic →
-editor,lite,lite/try.php,14,php-string,,3,Try it yourself
-editor,lite,lite/try.php,17,html-text,,3,Try it yourself
-editor,lite,lite/try.php,18,html-text,,21,Build a small adventure without an account. The draft stays in this browser session. It is not written to the lab.
-editor,lite,lite/try.php,19,html-text,,34,"Open the visual editor, add a few screens, and connect them. Then preview the draft in the normal play view. Eight screens is the ceiling — the same limit as one screen’s outgoing choices."
-editor,lite,lite/try.php,22,html-text,,4,Open the visual editor
-editor,lite,lite/try.php,23,html-text,,3,Preview this draft
-editor,lite,lite/try.php,25,html-text,,4,Apply for lab access
-editor,lite,lite/try.php,25,html-text,,7,when you want to keep this draft.
-editor,classic/shared,mystuff/experiments.php,7,php-html:html-text,,7,Please sign in to view your experiments.
-editor,classic/shared,mystuff/experiments.php,15,html-text,,2,My Experiments
-editor,classic/shared,mystuff/experiments.php,34,php-html:html-text,concat,6,Return to your most recent work:
-editor,classic/shared,mystuff/experiments.php,39,php-html:html-text,,4,Or a previous experiment:
-editor,classic/shared,mystuff/experiments.php,52,html-text,,2,New experiment
-editor,classic/shared,mystuff/experiments.php,61,html-text,,3,Incoming field notes
-editor,classic/shared,mystuff/experiments.php,62,html-text,,2,Recent comments
-editor,classic/shared,mystuff/experiments.php,82,php-html:html-text,,6,No comments on your experiments yet.
-editor,classic/shared,mystuff/experiments.php,89,php-string,,2,Untitled Experiment
-editor,classic/shared,mystuff/experiments.php,109,php-string,concat,3,· screen #
-editor,classic/shared,mystuff/experiments.php,130,js-string,,2,Untitled Experiment
-editor,classic/shared,scripts/adv-settings.js,76,js-string,,15,"Saving lists it in Browse for everyone, and adds it to the lab\u2019s routine review."
-editor,classic/shared,scripts/adv-settings.js,78,js-string,,14,Saving takes it out of Browse. Anyone with the link can still read it.
-editor,classic/shared,scripts/adv-settings.js,80,js-string,,14,"Saving takes it out of Browse and closes it to readers, link or not."
-editor,classic/shared,scripts/adv-settings.js,84,js-string,,2,Unsaved changes
-editor,classic/shared,scripts/adv-settings.js,97,js-string,concat,2,Not saved:
-editor,classic/shared,scripts/adv-settings.js,97,js-string,,6,Not saved: fix the highlighted fields.
-editor,classic/shared,scripts/adv-settings.js,177,js-string,,2,No background
-editor,classic/shared,scripts/adv-settings.js,177,js-string,,2,No icon
-editor,classic/shared,scripts/adv-settings.js,199,js-string,concat,3,This image is
-editor,classic/shared,scripts/adv-settings.js,199,js-string,concat,12,", not square, so it will be scaled to fit the icon."
-editor,classic/shared,scripts/adv-settings.js,207,js-string,,4,Choose a background image
-editor,classic/shared,scripts/adv-settings.js,207,js-string,,4,Choose an experiment icon
-editor,classic/shared,scripts/adv-settings.js,251,js-string,concat,2,Remove tag
-editor,classic/shared,scripts/adv-settings.js,303,js-string,,3,Experiment settings saved.
-editor,classic/shared,scripts/adv-settings.js,314,js-string,,6,Not saved (connection problem). Try again.
-editor,classic/shared,scripts/adv-settings.js,319,js-string,,2,Not saved.
-editor,classic/shared,scripts/adv-settings.js,341,js-string,,12,Close without saving? Your changes to the experiment settings will be lost.
+editor,classic/shared,lib/try-draft.php,348,php-string,,1,Start
+editor,classic/shared,lib/try-draft.php,378,php-string,concat,4,border: 2px solid rgb(
+editor,classic/shared,lib/try-draft.php,379,php-string,concat,3,px; left: -
 editor,classic/shared,scripts/adv-settings.js,358,js-string,,3,"input, select, textarea"
-editor,classic/shared,scripts/editor-panels.js,76,js-string,,3,Save and publish
-editor,classic/shared,scripts/editor-panels.js,79,js-string,,3,Save and unpublish
-editor,classic/shared,scripts/editor-panels.js,81,js-string,,1,Save
-editor,classic/shared,scripts/editor-panels.js,91,js-string,,5,Give the experiment a title.
-editor,classic/shared,scripts/editor-panels.js,94,js-string,,8,Choose a starting screen before sharing the experiment.
-editor,classic/shared,scripts/editor-panels.js,116,js-string,,12,Give the screen a label: it names the card on the graph.
-editor,classic/shared,scripts/editor-panels.js,122,js-string,,9,Write what the reader clicks to take this path.
-editor,classic/shared,scripts/editor-panels.js,199,js-html:html-text,concat,3,Your image library
-editor,classic/shared,scripts/editor-panels.js,201,js-html:html-attr:aria-label,concat,1,Close
-editor,classic/shared,scripts/editor-panels.js,203,js-html:html-attr:placeholder,concat,6,Search by title or file name
-editor,classic/shared,scripts/editor-panels.js,203,js-html:html-attr:aria-label,concat,2,Search images
-editor,classic/shared,scripts/editor-panels.js,204,js-html:html-attr:aria-label,concat,3,Filter by tag
-editor,classic/shared,scripts/editor-panels.js,204,js-html:html-text,concat,2,All tags
-editor,classic/shared,scripts/editor-panels.js,208,js-html:html-text,concat,7,Upload pictures in My Office \u2192 Resources.
-editor,classic/shared,scripts/editor-panels.js,211,js-string,,3,Choose an image
-editor,classic/shared,scripts/editor-panels.js,255,js-string,,6,No images in your library yet.
-editor,classic/shared,scripts/editor-panels.js,257,js-string,,3,No images match.
-editor,classic/shared,scripts/editor-panels.js,264,js-string,concat,2,Image #
-editor,classic/shared,scripts/editor-panels.js,291,js-string,,5,Could not load your images.
-editor,classic/shared,scripts/editor-panels.js,297,js-string,,7,Could not load your images (connection problem).
 editor,classic/shared,scripts/screen-editor.js,53,js-string,,10,12px 14px 16px 18px 20px 24px 28px 32px 36px 48px
 editor,classic/shared,scripts/screen-editor.js,64,js-string,,6,lists link image table code wordcount
 editor,classic/shared,scripts/screen-editor.js,65,js-string,,29,undo redo | blocks fontfamily fontsize | bold italic underline forecolor backcolor | alignleft aligncenter alignright | bullist numlist | outdent indent | link image table | removeformat code
 editor,classic/shared,scripts/screen-editor.js,83,js-string,,3,lists link wordcount
 editor,classic/shared,scripts/screen-editor.js,84,js-string,,9,fontfamily | bold italic underline forecolor backcolor | removeformat
-editor,classic/shared,scripts/screen-editor.js,128,js-string,concat,3,Save now (
 editor,classic/shared,scripts/screen-editor.js,128,js-string,,1,Ctrl
-editor,classic/shared,scripts/screen-editor.js,128,js-string,concat,13,+S). Changes also save by themselves a few seconds after you stop typing.
-editor,classic/shared,scripts/screen-editor.js,220,js-string,concat,2,Last saved
-editor,classic/shared,scripts/screen-editor.js,241,js-string,concat,2,Not saved:
 editor,classic/shared,scripts/screen-editor.js,248,js-string,,2,application/json; charset=UTF-8
-editor,classic/shared,scripts/screen-editor.js,255,js-string,,8,Not saved: the draft could not be updated.
-editor,classic/shared,scripts/screen-editor.js,255,js-string,concat,2,Not saved:
-editor,classic/shared,scripts/screen-editor.js,262,js-string,,6,Not saved (connection problem). Trying again\u2026
-editor,classic/shared,scripts/screen-editor.js,305,js-string,,2,Unsaved changes
-editor,classic/shared,scripts/screen-editor.js,381,js-string,,21,This screen has changes that could not be saved (see the message at the bottom). Close it anyway and lose them?
-editor,classic/shared,scripts/screen-editor.js,442,js-string,,4,Write the choice first.
-editor,classic/shared,scripts/screen-editor.js,455,js-string,,17,Fix the problem marked above first; this screen has to save before a choice can be added.
 editor,classic/shared,scripts/screen-editor.js,462,js-string,,2,application/json; charset=UTF-8
-editor,classic/shared,scripts/screen-editor.js,465,js-string,,5,Could not add the choice.
-editor,classic/shared,scripts/screen-editor.js,471,js-string,concat,2,Added choice
-editor,classic/shared,scripts/screen-editor.js,471,js-string,concat,7,", leading to a new screen \u201c"
-editor,classic/shared,scripts/screen-editor.js,478,js-string,,9,Could not add the choice (connection problem). Try again.
-editor,classic/shared,vised.php,10,php-html:html-text,,12,Try it yourself is only for visitors who are not signed in.
 editor,classic/shared,vised.php,18,php-string,,3,No id found.
-editor,classic/shared,vised.php,27,html-text,,2,Save experiment
-editor,classic/shared,vised.php,30,html-attr:title,,9,Dragged and new screens line up with the grid
-editor,classic/shared,vised.php,30,html-text,,3,Snap to grid
-editor,classic/shared,vised.php,31,html-text,,12,Session draft only. Eight screens maximum. Nothing is written to an account.
-editor,classic/shared,vised.php,33,html-text,,2,Experiment settings…
-editor,classic/shared,vised.php,35,html-attr:title,,22,Adds blank screens and choices after the starting screen. Its text stays as it is. Only while the experiment has one screen.
-editor,classic/shared,vised.php,36,html-attr:aria-label,,2,Starting structure
-editor,classic/shared,vised.php,37,html-text,,2,Starting structure…
-editor,classic/shared,vised.php,44,html-attr:title,,9,Dragged and new screens line up with the grid
-editor,classic/shared,vised.php,44,html-text,,3,Snap to grid
-editor,classic/shared,vised/advsettings.php,15,php-html:html-text,,2,Invalid adventure.
-editor,classic/shared,vised/advsettings.php,19,php-html:html-text,,3,Please sign in.
-editor,classic/shared,vised/advsettings.php,26,php-html:html-text,,6,Adventure not found or not yours.
-editor,classic/shared,vised/advsettings.php,93,html-text,interpolated,2,Experiment #
-editor,classic/shared,vised/advsettings.php,94,html-text,,2,Experiment settings
-editor,classic/shared,vised/advsettings.php,96,html-attr:aria-label,,2,Close settings
-editor,classic/shared,vised/advsettings.php,111,html-text,,2,Starting screen
-editor,classic/shared,vised/advsettings.php,113,html-text,,3,Not chosen yet
-editor,classic/shared,vised/advsettings.php,118,php-string,,2,Untitled screen
-editor,classic/shared,vised/advsettings.php,121,html-text,,4,Where every reader begins.
-editor,classic/shared,vised/advsettings.php,125,html-text,,1,Description
-editor,classic/shared,vised/advsettings.php,127,html-text,,6,Shown under the title when browsing.
-editor,classic/shared,vised/advsettings.php,133,html-attr:placeholder,,6,Type a tag and press Enter
-editor,classic/shared,vised/advsettings.php,136,html-text,,7,"Up to 10 tags, 50 characters each."
-editor,classic/shared,vised/advsettings.php,142,html-text,,1,Publishing
-editor,classic/shared,vised/advsettings.php,144,html-text,,4,Who can read it
-editor,classic/shared,vised/advsettings.php,148,html-text,,1,Unpublished
-editor,classic/shared,vised/advsettings.php,149,html-text,,7,"Only you, while you work on it"
-editor,classic/shared,vised/advsettings.php,154,html-text,,6,Anyone you give the link to
-editor,classic/shared,vised/advsettings.php,158,html-text,,1,Public
-editor,classic/shared,vised/advsettings.php,159,html-text,,5,Listed in Browse for everyone
-editor,classic/shared,vised/advsettings.php,166,html-text,,5,A moderator marked this experiment
-editor,classic/shared,vised/advsettings.php,166,html-text,,1,Restricted
-editor,classic/shared,vised/advsettings.php,166,html-text,,19,: only readers who opt in can find it. Keeping Public keeps that; Private or Unpublished takes it down.
-editor,classic/shared,vised/advsettings.php,170,php-string,,15,Waiting for lab review: it stays out of Browse until a moderator looks at it.
-editor,classic/shared,vised/advsettings.php,171,php-string,,8,"Listed, and queued for a routine lab review."
-editor,classic/shared,vised/advsettings.php,175,html-text,,1,Reading
-editor,classic/shared,vised/advsettings.php,176,html-text,,10,Hide choices until the reader clicks “Click to reveal choices”
-editor,classic/shared,vised/advsettings.php,177,html-text,,17,Keeps readers from seeing their options before they finish a screen. End screens work the same way.
-editor,classic/shared,vised/advsettings.php,181,html-text,,2,Content flags
-editor,classic/shared,vised/advsettings.php,183,html-text,,2,Mature themes
-editor,classic/shared,vised/advsettings.php,184,html-text,,2,Sensitive content
-editor,classic/shared,vised/advsettings.php,186,html-text,,13,A flagged experiment appears in Browse once a moderator has looked at it.
-editor,classic/shared,vised/advsettings.php,190,html-text,,2,Activity digest
-editor,classic/shared,vised/advsettings.php,192,html-text,,1,Off
-editor,classic/shared,vised/advsettings.php,194,html-text,,1,Weekly
-editor,classic/shared,vised/advsettings.php,196,html-text,,22,"While it is public, a CLIC message summing up new comments, ending finds and ratings. Comment alerts still arrive as they happen."
-editor,classic/shared,vised/advsettings.php,201,html-text,,3,Look & feel
-editor,classic/shared,vised/advsettings.php,207,html-text,,9,"The corridor hums. Somewhere ahead, a door is ajar."
-editor,classic/shared,vised/advsettings.php,210,html-text,,3,Open the door
-editor,classic/shared,vised/advsettings.php,217,php-string,,2,Experiment icon
-editor,classic/shared,vised/advsettings.php,217,php-string,,2,No icon
-editor,classic/shared,vised/advsettings.php,217,php-string,,4,Square images look best.
-editor,classic/shared,vised/advsettings.php,218,php-string,,2,Background image
-editor,classic/shared,vised/advsettings.php,218,php-string,,2,No background
-editor,classic/shared,vised/advsettings.php,218,php-string,,6,Covers the page behind the story.
-editor,classic/shared,vised/advsettings.php,234,html-text,,1,Choose…
-editor,classic/shared,vised/advsettings.php,235,html-text,,1,Remove
-editor,classic/shared,vised/advsettings.php,248,html-text,,2,Page background
-editor,classic/shared,vised/advsettings.php,252,html-text,,1,Panel
-editor,classic/shared,vised/advsettings.php,256,html-text,,2,Panel border
-editor,classic/shared,vised/advsettings.php,260,html-text,,2,Border width
-editor,classic/shared,vised/advsettings.php,269,php-string,,1,None
-editor,classic/shared,vised/advsettings.php,274,html-text,,1,Text
-editor,classic/shared,vised/advsettings.php,279,html-text,,2,Choice text
-editor,classic/shared,vised/advsettings.php,284,html-text,,22,"Automatic keeps the experiment’s usual colours, switching to light or dark text when they would be hard to read on the panel."
-editor,classic/shared,vised/advsettings.php,287,html-text,,1,Font
-editor,classic/shared,vised/advsettings.php,300,html-text,,16,For screen text and choices. The screen editor can still change the font of a passage.
-editor,classic/shared,vised/advsettings.php,308,html-text,,1,Cancel
-editor,classic/shared,vised/advsettings.php,309,html-text,,1,Save
-editor,classic/shared,vised/saveadvscreen.php,59,php-string,,4,Error: screen not found
-editor,classic/shared,vised/saveadvscreen.php,63,php-string,,3,Error: not allowed
-editor,classic/shared,vised/saveadvscreen.php,91,php-string,,4,Error: problem updating database
-editor,classic/shared,vised/screeneditor.php,23,php-html:html-text,,12,Try it yourself is only for visitors who are not signed in.
-editor,classic/shared,vised/screeneditor.php,29,php-html:html-text,,5,Screen could not be found!
-editor,classic/shared,vised/screeneditor.php,49,php-html:html-text,,5,Screen could not be found!
+editor,classic/shared,vised/saveadvscreen.php,59,php-string,concat,1,Error:
+editor,classic/shared,vised/saveadvscreen.php,63,php-string,concat,1,Error:
+editor,classic/shared,vised/saveadvscreen.php,91,php-string,concat,1,Error:
 editor,classic/shared,vised/screeneditor.php,64,php-string,concat,3,body { background-color:
-editor,classic/shared,vised/screeneditor.php,77,php-string,,2,Untitled screen
-editor,classic/shared,vised/screeneditor.php,80,php-string,,5,a screen that was deleted
-editor,classic/shared,vised/screeneditor.php,80,php-string,,2,nowhere yet
-editor,classic/shared,vised/screeneditor.php,109,html-text,interpolated,1,Screen
-editor,classic/shared,vised/screeneditor.php,110,html-text,,2,Starting screen
-editor,classic/shared,vised/screeneditor.php,111,html-text,,1,Ending
-editor,classic/shared,vised/screeneditor.php,114,html-text,,2,Screen label
-editor,classic/shared,vised/screeneditor.php,115,html-attr:placeholder,,3,Name this screen
-editor,classic/shared,vised/screeneditor.php,119,html-attr:aria-label,,4,Close the screen editor
-editor,classic/shared,vised/screeneditor.php,124,html-text,,2,Screen text
-editor,classic/shared,vised/screeneditor.php,125,html-attr:aria-label,,2,Screen text
-editor,classic/shared,vised/screeneditor.php,132,html-text,,1,Choices
-editor,classic/shared,vised/screeneditor.php,141,html-text,interpolated,3,", leads to"
-editor,classic/shared,vised/screeneditor.php,148,html-text,,22,"No choices: readers reach an ending here. To continue the story, add a choice below or draw a path on the graph."
-editor,classic/shared,vised/screeneditor.php,152,html-text,,6,+ Choice to a new screen
-editor,classic/shared,vised/screeneditor.php,155,html-text,,1,Choice
-editor,classic/shared,vised/screeneditor.php,156,html-attr:placeholder,,4,e.g. Open the door
-editor,classic/shared,vised/screeneditor.php,159,html-text,,3,New screen’s label
-editor,classic/shared,vised/screeneditor.php,160,html-attr:placeholder,,4,Same as the choice
-editor,classic/shared,vised/screeneditor.php,164,html-text,,1,Cancel
-editor,classic/shared,vised/screeneditor.php,169,html-text,,10,This screen has all eight choices a screen can hold.
-editor,classic/shared,vised/screeneditor.php,181,html-text,,1,Close
-editor,classic/shared,vised/screeneditor.php,182,php-string,,1,Save
 editor,classic/shared,vised/setup.js,344,js-string,,4,"rgba(36, 48, 68, 0.09)"
 editor,classic/shared,vised/setup.js,420,js-string,,4,"rgba(255, 248, 220, 0.96)"
-editor,classic/shared,vised/setup.js,450,js-string,,1,Connect
 editor,classic/shared,vised/setup.js,452,js-string,,4,"rgba(51, 170, 255, 0.2)"
-editor,classic/shared,vised/setup.js,458,js-string,,1,New
 editor,classic/shared,vised/setup.js,461,js-string,,4,"rgba(47, 158, 68, 0.2)"
-editor,classic/shared,vised/setup.js,467,js-string,,1,Edit
 editor,classic/shared,vised/setup.js,469,js-string,,4,"rgba(51, 170, 255, 0.2)"
 editor,classic/shared,vised/setup.js,478,js-string,,4,"rgba(201, 75, 75, 0.22)"
-editor,classic/shared,vised/setup.js,484,js-string,,1,Unlink
 editor,classic/shared,vised/setup.js,486,js-string,,4,"rgba(51, 170, 255, 0.2)"
-editor,classic/shared,vised/setup.js,512,js-string,,1,Ready
 editor,classic/shared,vised/setup.js,554,js-string,,4,"rgba(36, 48, 68, 0.001)"
 editor,classic/shared,vised/setup.js,568,js-string,,4,"rgba(36, 48, 68, 0.12)"
 editor,classic/shared,vised/setup.js,573,js-string,,4,"rgba(36, 48, 68, 0.001)"
-editor,classic/shared,vised/setup.js,593,js-string,,1,Cancel
-editor,classic/shared,vised/vised.js,30,js-string,,12,Could not load the text editor. Reload the page and try again.
-editor,classic/shared,vised/vised.js,45,js-string,,34,This draft stays in this browser session and is not saved to the lab until you create an account (Apply for lab access) in this browser. Signing up keeps it as a private experiment.
 editor,classic/shared,vised/vised.js,83,js-string,,2,application/json; charset=UTF-8
-editor,classic/shared,vised/vised.js,98,js-string,,5,Could not update the draft.
 editor,classic/shared,vised/vised.js,110,js-html:html-text,,1,Loading…
-editor,classic/shared,vised/vised.js,113,js-string,,5,Could not load experiment settings.
 editor,classic/shared,vised/vised.js,157,js-string,,2,application/json; charset=UTF-8
-editor,classic/shared,vised/vised.js,199,js-string,,5,Could not load experiment data.
-editor,classic/shared,vised/vised.js,201,js-string,,5,Network error loading experiment data.
-editor,classic/shared,vised/vised.js,203,js-string,,19,Load URL not found (check app base path). Open /choosology/ with a trailing slash or use choosologyUrl for AJAX.
-editor,classic/shared,vised/vised.js,208,js-string,,9,Server returned HTML (often a PHP error or 404).
 editor,classic/shared,vised/vised.js,292,js-string,,4,"rgba(32, 23, 15, 0.42)"
-editor,classic/shared,vised/vised.js,364,js-string,,2,New Screen
 editor,classic/shared,vised/vised.js,371,js-string,,4,"rgba(29, 37, 24, 0.14)"
 editor,classic/shared,vised/vised.js,388,js-string,,4,"rgba(75, 86, 63, 0.35)"
-editor,classic/shared,vised/vised.js,472,js-string,,10,You cannot create more than eight children of one screen!
-editor,classic/shared,vised/vised.js,481,js-string,concat,13,"This draft holds eight screens, the same ceiling as one screen's outgoing choices."
-editor,classic/shared,vised/vised.js,485,js-string,,4,Name the new screen:
 editor,classic/shared,vised/vised.js,628,js-string,,3,transform 400ms linear
 editor,classic/shared,vised/vised.js,629,js-string,,2,"scale(1, 1)"
 editor,classic/shared,vised/vised.js,666,js-string,,2,"scale(1, 1)"
 editor,classic/shared,vised/vised.js,672,js-string,,3,transform 400ms linear
-editor,classic/shared,vised/vised.js,694,js-string,concat,2,Deleted \u201c
-editor,classic/shared,vised/vised.js,694,js-string,concat,3,\u201d. Undo (
 editor,classic/shared,vised/vised.js,694,js-string,,1,Ctrl
-editor,classic/shared,vised/vised.js,694,js-string,concat,4,+Z) brings it back.
-editor,classic/shared,vised/vised.js,743,js-string,,2,this screen
-editor,classic/shared,vised/vised.js,745,js-string,,2,this screen
-editor,classic/shared,vised/vised.js,748,js-string,concat,3,Connecting from \u201c
-editor,classic/shared,vised/vised.js,748,js-string,concat,6,\u201d \u2014 click the next screen
-editor,classic/shared,vised/vised.js,751,js-string,concat,5,Removing a link from \u201c
-editor,classic/shared,vised/vised.js,751,js-string,concat,5,\u201d \u2014 click either end
-editor,classic/shared,vised/vised.js,753,js-string,,1,Ready
-editor,classic/shared,vised/vised.js,816,js-string,,12,Starting structures can only be added while the experiment has one screen.
-editor,classic/shared,vised/vised.js,817,js-string,,15,Adds blank screens and choices after the starting screen. Its text stays as it is.
-editor,classic/shared,vised/vised.js,836,js-string,concat,3,blank screens with
-editor,classic/shared,vised/vised.js,842,js-string,,5,Could not add the structure.
-editor,classic/shared,vised/vised.js,846,js-string,,5,Could not add the structure.
-editor,classic/shared,vised/vised.js,1082,js-string,,4,"not a mode, sorry!"
-editor,classic/shared,vised/vised.js,1134,js-string,,5,These screens are already connected!
-editor,classic/shared,vised/vised.js,1139,js-string,,7,This screen already has eight outgoing connections!
-editor,classic/shared,vised/vised.js,1717,js-string,,5,Could not save the graph.
-editor,classic/shared,vised/vised.js,1790,js-string,concat,3,Undo delete \u201c
-editor,classic/shared,vised/vised.js,1793,js-string,concat,3,Undo unlink \u201c
-editor,classic/shared,vised/vised.js,1806,js-string,,1,Ctrl
-editor,classic/shared,vised/vised.js,1807,js-string,,13,Nothing to undo. Deleting a screen or removing a connection can be undone.
-editor,classic/shared,vised/vised.js,1867,js-string,concat,2,Restored \u201c
-editor,classic/shared,vised/vised.js,1867,js-string,concat,6,connection(s) could not be put back)
-editor,classic/shared,vised/vised.js,1878,js-string,,16,That connection could not be put back (a screen is gone or already has eight choices).
-editor,classic/shared,vised/vised.js,1878,js-string,,2,Connection restored.
-editor,classic/shared,vised/vised.js,1957,js-string,,3,Nothing to undo.
+editor,classic/shared,vised/vised.js,1079,js-string,,4,"not a mode, sorry!"
+editor,classic/shared,vised/vised.js,1803,js-string,,1,Ctrl
 email,email,lib/bulletin-helpers.php,206,php-string,,2,new comment
 email,email,lib/bulletin-helpers.php,206,php-string,,2,new comments
 email,email,lib/bulletin-helpers.php,206,php-string,,2,new rating

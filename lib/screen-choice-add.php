@@ -17,10 +17,10 @@ function choosology_add_choice_clean(string $label, string $name): array
 	/* Non-breaking spaces count as blank (trim() alone keeps them). */
 	$labelText = trim(str_replace("\u{a0}", ' ', html_entity_decode(strip_tags($label), ENT_QUOTES, 'UTF-8')));
 	if ($labelText === '') {
-		return array('ok' => false, 'error' => 'Write what the reader clicks to take this path.', 'field' => 'label');
+		return array('ok' => false, 'error' => t('editor.screen.error_choice'), 'field' => 'label');
 	}
 	if (mb_strlen($labelText) > 200) {
-		return array('ok' => false, 'error' => 'Keep the choice under 200 characters.', 'field' => 'label');
+		return array('ok' => false, 'error' => t('editor.screen.error_choice_long'), 'field' => 'label');
 	}
 	$name = trim(str_replace("\u{a0}", ' ', html_entity_decode(strip_tags($name), ENT_QUOTES, 'UTF-8')));
 	if ($name === '') {
@@ -73,11 +73,11 @@ function choosology_add_choice_screen(mysqli $db, string $user, int $screenId, s
 	$screen = choosology_db_one($db, "SELECT * FROM advscreens WHERE id = ? AND IFNULL(deleted,0) NOT IN (1, '1') LIMIT 1", array($screenId));
 	$adv = $screen ? choosology_db_one($db, 'SELECT id, user FROM advs WHERE id = ? LIMIT 1', array((int) $screen['advused'])) : null;
 	if (!$screen || !$adv || (string) $adv['user'] !== $user) {
-		return array('ok' => false, 'error' => 'Screen not found.');
+		return array('ok' => false, 'error' => t('editor.screen.error_screen_missing'));
 	}
 	$slot = choosology_first_free_choice_slot($screen);
 	if ($slot === 0) {
-		return array('ok' => false, 'error' => 'A screen can have at most eight choices.');
+		return array('ok' => false, 'error' => t('editor.screen.error_max_choices'));
 	}
 	list($px, $py) = choosology_add_choice_position($screen, $slot, $x, $y);
 	choosology_screen_defaults_ensure_schema($db);
@@ -106,7 +106,7 @@ function choosology_add_choice_screen(mysqli $db, string $user, int $screenId, s
 		mysqli_commit($db);
 	} catch (Throwable $e) {
 		mysqli_rollback($db);
-		return array('ok' => false, 'error' => 'Could not add the choice. Try again.');
+		return array('ok' => false, 'error' => t('editor.screen.error_add_failed'));
 	}
 	if (function_exists('choosology_adv_touch_edited')) {
 		choosology_adv_touch_edited($db, (int) $adv['id'], $user);
@@ -127,14 +127,14 @@ function choosology_try_add_choice_screen(array $draft, string $screenId, string
 	}
 	$screen = $draft['screens'][$screenId] ?? null;
 	if (!is_array($screen) || !choosology_try_screen_is_active($screen)) {
-		return array('ok' => false, 'error' => 'Screen not found.');
+		return array('ok' => false, 'error' => t('editor.screen.error_screen_missing'));
 	}
 	if (choosology_try_active_count($draft) >= choosology_try_screen_cap()) {
 		return array('ok' => false, 'error' => choosology_try_cap_message(), 'account' => 1);
 	}
 	$slot = choosology_first_free_choice_slot($screen);
 	if ($slot === 0) {
-		return array('ok' => false, 'error' => 'A screen can have at most eight choices.');
+		return array('ok' => false, 'error' => t('editor.screen.error_max_choices'));
 	}
 	list($px, $py) = choosology_add_choice_position($screen, $slot, $x, $y);
 	$newId = (string) (int) ($draft['next_id'] ?? 2);

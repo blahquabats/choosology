@@ -92,7 +92,7 @@ function choosology_try_draft_save_as_experiment(mysqli $db, string $user, array
 
 	$title = trim((string) ($draft['adv']['title'] ?? ''));
 	if ($title === '') {
-		$title = 'Untitled draft';
+		$title = t('editor.try.default_title');
 	}
 	$now = date('Y-m-d H:i:s');
 	$escUser = mysqli_real_escape_string($db, $user);
@@ -114,7 +114,7 @@ function choosology_try_draft_save_as_experiment(mysqli $db, string $user, array
 		foreach ($screens as $oldId => $screen) {
 			$name = trim((string) ($screen['name'] ?? ''));
 			if ($name === '') {
-				$name = 'New Screen';
+				$name = t('editor.graph.new_screen_default');
 			}
 			$text = choosology_html_sanitize((string) ($screen['text'] ?? ''), 'block');
 			$words[$oldId] = choosology_try_draft_word_count($text);

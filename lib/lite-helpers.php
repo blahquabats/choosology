@@ -213,28 +213,33 @@ function choosology_lite_ascii_structure(mysqli $db, int $advid): string
 		return '(no screens)';
 	}
 
-	$labelOf = static function (array $s): string {
+	/* Shorten by characters, not bytes, so a cut never splits an accented letter. */
+	$cut = static function (string $s, int $max): string {
+		if (preg_match('/^.{' . ($max + 1) . '}/us', $s) !== 1) {
+			return $s;
+		}
+		preg_match('/^.{' . ($max - 1) . '}/us', $s, $m);
+		return ($m[0] ?? substr($s, 0, $max - 1)) . '…';
+	};
+	$labelOf = static function (array $s) use ($cut): string {
 		$name = trim((string) ($s['name'] ?? ''));
 		if ($name === '') {
 			$name = trim((string) ($s['title'] ?? ''));
 		}
 		if ($name === '') {
-			$name = 'Screen ' . (int) $s['id'];
+			$name = t('editor.lite_structure.ascii_screen', array('id' => (int) $s['id']));
 		}
-		if (strlen($name) > 28) {
-			$name = substr($name, 0, 27) . '…';
-		}
-		return $name;
+		return $cut($name, 28);
 	};
 
 	$delim = choosology_choice_delimiter();
 	$lines = array();
-	$lines[] = 'Experiment #' . $advid;
+	$lines[] = t('reader.view.untitled', array('id' => $advid));
 	$lines[] = '';
 
 	foreach ($screens as $id => $s) {
 		$mark = ($id === $begin) ? ' *' : '';
-		$ending = choosology_screen_is_ending($s, $begin) ? ' [end]' : '';
+		$ending = choosology_screen_is_ending($s, $begin) ? ' ' . t('editor.lite_structure.ascii_end') : '';
 		$lines[] = '[' . $labelOf($s) . ']' . $mark . $ending;
 		$any = false;
 		for ($i = 1; $i <= 8; $i++) {
@@ -252,18 +257,16 @@ function choosology_lite_ascii_structure(mysqli $db, int $advid): string
 			}
 			$any = true;
 			$clabel = trim(html_entity_decode(strip_tags($parts[0])));
-			if (strlen($clabel) > 24) {
-				$clabel = substr($clabel, 0, 23) . '…';
-			}
+			$clabel = $cut($clabel, 24);
 			$target = isset($screens[$tid]) ? $labelOf($screens[$tid]) : ('#' . $tid);
 			$lines[] = '  +-- ' . $clabel . ' --> [' . $target . ']';
 		}
 		if (!$any && !choosology_screen_is_ending($s, $begin)) {
-			$lines[] = '  (no outgoing choices)';
+			$lines[] = '  ' . t('editor.lite_structure.ascii_no_choices');
 		}
 		$lines[] = '';
 	}
-	$lines[] = '* = begin';
+	$lines[] = t('editor.lite_structure.ascii_legend');
 	return implode("\n", $lines);
 }
 

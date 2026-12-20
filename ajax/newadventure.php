@@ -18,7 +18,7 @@ if (defined('JSON_INVALID_UTF8_SUBSTITUTE')) {
 }
 
 if (empty($_SESSION['user'])) {
-	echo json_encode(array('ok' => 0, 'error' => 'Not signed in.'), $jsonFlags);
+	echo json_encode(array('ok' => 0, 'error' => t('common.not_signed_in')), $jsonFlags);
 	exit;
 }
 
@@ -26,14 +26,14 @@ $user = (string) $_SESSION['user'];
 $raw = file_get_contents('php://input');
 $data = json_decode($raw, true);
 if (!is_array($data)) {
-	echo json_encode(array('ok' => 0, 'error' => 'Invalid JSON.'), $jsonFlags);
+	echo json_encode(array('ok' => 0, 'error' => t('common.invalid_json')), $jsonFlags);
 	exit;
 }
 
 /* Titles are plain text; styling comes from the experiment's title settings. */
 $title = isset($data['title']) ? trim(strip_tags((string) $data['title'])) : '';
 if ($title === '') {
-	echo json_encode(array('ok' => 0, 'error' => 'Please enter a name for the experiment.'), $jsonFlags);
+	echo json_encode(array('ok' => 0, 'error' => t('editor.experiments.name_required')), $jsonFlags);
 	exit;
 }
 if (strlen($title) > 255) {
@@ -61,7 +61,7 @@ try {
 		? mb_substr($title, 0, 60, 'UTF-8')
 		: substr($title, 0, 60);
 	if ($screenName === '') {
-		$screenName = 'Start';
+		$screenName = t('editor.try.start_name');
 	}
 	$escScreenName = mysqli_real_escape_string($db, $screenName);
 
@@ -106,7 +106,7 @@ try {
 	echo json_encode(array('ok' => 1, 'id' => $newAdvId), $jsonFlags);
 } catch (Throwable $e) {
 	mysqli_rollback($db);
-	$err = 'Could not create experiment.';
+	$err = t('editor.experiments.create_failed');
 	if (getenv('CHOOSOLOGY_DEBUG') === '1') {
 		$err .= ' ' . $e->getMessage();
 	}

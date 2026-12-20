@@ -9,6 +9,7 @@ lang/
     auth.json     signing in and out, applying for an account, password reset, and their emails
     account.json  the member's own account page (Classic My Information, Lite My Account)
     reader.json   play view, end screens, ratings, preview stamp, not-available notice, sharing
+    editor.json   writing experiments: My Experiments, graph and screen editors, settings, Try it yourself
   es/             (a translation: same file names, same keys, only "message" needs changing)
 ```
 

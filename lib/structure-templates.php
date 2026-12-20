@@ -13,9 +13,9 @@
 function choosology_structure_options(): array
 {
 	return array(
-		'quick' => 'Quick start (2 endings)',
-		'standard' => 'Standard (5 endings)',
-		'larger' => 'Larger (12 endings)',
+		'quick' => t('editor.structure.quick'),
+		'standard' => t('editor.structure.standard'),
+		'larger' => t('editor.structure.larger'),
 	);
 }
 
@@ -71,10 +71,10 @@ function choosology_structure_plan(string $key, int $startX, int $startY): ?arra
 				if ($isLast) {
 					$endingNo++;
 					$id = 'end' . $endingNo;
-					$name = 'Ending ' . $endingNo;
+					$name = t('editor.structure.ending_name', array('n' => $endingNo));
 				} else {
 					$id = $key2;
-					$name = 'Branch ' . $key2;
+					$name = t('editor.structure.branch_name', array('key' => $key2));
 				}
 				$nodes[$id] = array(
 					'name' => $name,
@@ -142,13 +142,13 @@ function choosology_structure_ending_count(array $plan): int
 function choosology_structure_apply(mysqli $db, int $advid, string $user, string $key): array
 {
 	if (!isset(choosology_structure_options()[$key])) {
-		return array('ok' => 0, 'error' => 'Choose a starting structure.');
+		return array('ok' => 0, 'error' => t('editor.structure.error_choose'));
 	}
 	$escUser = mysqli_real_escape_string($db, $user);
 	$advRes = mysqli_query($db, "SELECT id, `begin` FROM advs WHERE id = $advid AND user = '$escUser' LIMIT 1");
 	$adv = $advRes ? mysqli_fetch_assoc($advRes) : null;
 	if (!$adv) {
-		return array('ok' => 0, 'error' => 'Experiment not found or not yours.');
+		return array('ok' => 0, 'error' => t('editor.error.experiment_not_yours'));
 	}
 
 	mysqli_begin_transaction($db);
@@ -161,7 +161,7 @@ function choosology_structure_apply(mysqli $db, int $advid, string $user, string
 		}
 		if (count($screens) !== 1) {
 			mysqli_rollback($db);
-			return array('ok' => 0, 'error' => 'A starting structure can only be added while the experiment has one screen.');
+			return array('ok' => 0, 'error' => t('editor.structure.error_one_screen'));
 		}
 		$start = $screens[0];
 		$startId = (int) $start['id'];
@@ -175,7 +175,7 @@ function choosology_structure_apply(mysqli $db, int $advid, string $user, string
 		$plan = choosology_structure_plan($key, (int) ($start['xpos'] ?? 100), (int) ($start['ypos'] ?? 100));
 		if ($plan === null || count($plan['start']['children']) > count($free)) {
 			mysqli_rollback($db);
-			return array('ok' => 0, 'error' => 'The starting screen has no room for more choices.');
+			return array('ok' => 0, 'error' => t('editor.structure.error_full'));
 		}
 
 		$now = date('Y-m-d H:i:s');
@@ -207,7 +207,7 @@ function choosology_structure_apply(mysqli $db, int $advid, string $user, string
 			$sets = array();
 			$slots = $node === 'start' ? $free : range(1, 8);
 			foreach ($info['children'] as $n => $child) {
-				$choice = 'Choice ' . ($n + 1) . '|Q-D-|' . $ids[$child];
+				$choice = t('editor.structure.choice_text', array('n' => $n + 1)) . '|Q-D-|' . $ids[$child];
 				$sets[] = '`choice' . $slots[$n] . "` = '" . mysqli_real_escape_string($db, $choice) . "'";
 			}
 			/* Only choice columns: the starting screen's name and text stay as they are. */
@@ -223,7 +223,7 @@ function choosology_structure_apply(mysqli $db, int $advid, string $user, string
 		mysqli_commit($db);
 	} catch (Throwable $e) {
 		mysqli_rollback($db);
-		$err = 'Could not add the structure.';
+		$err = t('editor.structure.error_failed');
 		if (getenv('CHOOSOLOGY_DEBUG') === '1') {
 			$err .= ' ' . $e->getMessage();
 		}

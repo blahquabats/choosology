@@ -7,6 +7,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/lib/html-sanitizer.php';
+require_once __DIR__ . '/lib/i18n.php';
 
 /**
  * Choosology site / lab UI faces (webfonts + shell stacks from choosology.css).
@@ -180,9 +181,9 @@ function choosology_font_catalog_grouped(): array
 		'symbol' => array(),
 	);
 	$labels = array(
-		'site' => 'Choosology & site UI',
-		'standard' => 'Standard web fonts',
-		'symbol' => 'Symbol & decorative',
+		'site' => t('editor.settings.font_group_site'),
+		'standard' => t('editor.settings.font_group_standard'),
+		'symbol' => t('editor.settings.font_group_symbol'),
 	);
 	$out = array();
 	foreach ($labels as $gid => $title) {

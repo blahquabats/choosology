@@ -4,7 +4,7 @@ require_once("../connect.php");
 require_once("../auxfuncs.php");
 
 if (empty($_SESSION['user'])) {
-	echo "<div class='intabs'><p class='error'>Please sign in to view your experiments.</p></div>";
+	echo "<div class='intabs'><p class='error'>" . th('editor.experiments.sign_in') . "</p></div>";
 	return;
 }
 $name = (string) $_SESSION['user'];
@@ -12,7 +12,7 @@ $escName = mysqli_real_escape_string($db, $name);
 
 ?>
 <div class='intabs ms-e-folder-page'>
-<h2 class="ms-e-page-title">My Experiments</h2>
+<h2 class="ms-e-page-title"><?php echo th('editor.experiments.title'); ?></h2>
 <div class='ms_e_experimentslist'>
 <?php
 
@@ -31,12 +31,12 @@ foreach ($r as $adv)
     {
         // most recent
         echo "<div class='ms_e_recentexp'>
-        <div class='ms_e_lastedited'>Return to your most recent work:</div>
+        <div class='ms_e_lastedited'>" . th('editor.experiments.recent') . "</div>
         ".buildMiniFlag($adv['id'], $name, 1, true)."</div>
         ";
         if(count($r) > 1)
         {
-            echo "<div class='ms-e-previous-label'>Or a previous experiment:</div>";
+            echo "<div class='ms-e-previous-label'>" . th('editor.experiments.previous') . "</div>";
         }
         
         $first = 0;
@@ -47,10 +47,10 @@ foreach ($r as $adv)
 </div>
 <div class='ms_e_newexperiment'>
     <button type="button" class="ms-e-new-experiment-button" id="ms_e_newexperiment_submit">
-        <span class="ms-e-new-experiment-code">NEW</span>
+        <span class="ms-e-new-experiment-code"><?php echo th('editor.experiments.new_code'); ?></span>
         <span class="ms-e-new-experiment-copy">
-            <span class="ms-e-new-experiment-title">New experiment</span>
-            <span class="ms-e-new-experiment-hint">Create a draft and open Experiment Settings</span>
+            <span class="ms-e-new-experiment-title"><?php echo th('editor.experiments.new_title'); ?></span>
+            <span class="ms-e-new-experiment-hint"><?php echo th('editor.experiments.new_hint'); ?></span>
         </span>
     </button>
 </div>
@@ -58,8 +58,8 @@ foreach ($r as $adv)
 <div class='ms_e_recentcomments'>
 	<section class="ms-e-comments-panel" aria-labelledby="ms-e-comments-heading">
 		<div class="ms-e-comments-head">
-			<p class="ms-e-comments-eyebrow">Incoming field notes</p>
-			<h3 id="ms-e-comments-heading">Recent comments</h3>
+			<p class="ms-e-comments-eyebrow"><?php echo th('editor.experiments.comments_eyebrow'); ?></p>
+			<h3 id="ms-e-comments-heading"><?php echo th('editor.experiments.comments_title'); ?></h3>
 		</div>
 		<div class="ms-e-comments-list">
 			<?php
@@ -79,14 +79,14 @@ foreach ($r as $adv)
 				LIMIT 8";
 			$recentComments = runquery_assoc($commentSql);
 			if (!is_array($recentComments) || count($recentComments) === 0) {
-				echo '<p class="ms-e-comments-empty">No comments on your experiments yet.</p>';
+				echo '<p class="ms-e-comments-empty">' . th('editor.experiments.comments_empty') . '</p>';
 			} else {
 				foreach ($recentComments as $comment) {
 					$commentId = (int) ($comment['id'] ?? 0);
 					$advid = (int) ($comment['advid'] ?? 0);
 					$screen = (int) ($comment['whichscreen'] ?? 0);
-					$author = htmlspecialchars((string) ($comment['author'] ?? 'Someone'), ENT_QUOTES, 'UTF-8');
-					$title = htmlspecialchars(strip_tags(html_entity_decode((string) ($comment['advtitle'] ?? 'Untitled Experiment'))), ENT_QUOTES, 'UTF-8');
+					$author = htmlspecialchars((string) ($comment['author'] ?? t('editor.experiments.comment_someone')), ENT_QUOTES, 'UTF-8');
+					$titlePlain = strip_tags(html_entity_decode((string) ($comment['advtitle'] ?? t('editor.experiments.comment_untitled'))));
 					$text = htmlspecialchars(stripslashes((string) ($comment['text'] ?? '')), ENT_QUOTES, 'UTF-8');
 					$dateRaw = (string) ($comment['date'] ?? '');
 					$dateLabel = $dateRaw;
@@ -104,11 +104,11 @@ foreach ($r as $adv)
 					}
 					echo '</div>';
 					echo '<p class="ms-e-comment-text">' . nl2br($text) . '</p>';
-					echo '<a class="ms-e-comment-target" href="#/view/' . $advid . '">On ' . $title;
-					if ($screen > 0) {
-						echo ' &middot; screen #' . $screen;
-					}
-					echo '</a>';
+					echo '<a class="ms-e-comment-target" href="#/view/' . $advid . '">'
+						. ($screen > 0
+							? th('editor.experiments.comment_on_screen', array('title' => $titlePlain, 'screen' => $screen))
+							: th('editor.experiments.comment_on', array('title' => $titlePlain)))
+						. '</a>';
 					echo '</article>';
 				}
 			}
@@ -127,7 +127,7 @@ foreach ($r as $adv)
     /* This page can be loaded twice (the hidden tab strip and the My Office room),
        so "#ms_e_newexperiment_submit" picks the hidden copy. Delegate by class instead. */
     $(document).off("click.msnewexp").on("click.msnewexp", ".ms-e-new-experiment-button", function(){
-        makeNewExperiment("Untitled Experiment", { openSettings: true, button: this });
+        makeNewExperiment(i18n.t("editor.experiments.default_title"), { openSettings: true, button: this });
     });
     
     $(".miniflag").on("click", function(e){ // setup click to view

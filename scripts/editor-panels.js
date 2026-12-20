@@ -66,6 +66,11 @@
         return "#" + mix(panel.r) + mix(panel.g) + mix(panel.b);
     }
 
+    /* Wording comes from lang/<locale>/editor.json via scripts/i18n.js. */
+    function msg(key, params) {
+        return root.i18n ? root.i18n.t(key, params) : key;
+    }
+
     function isListed(avail) {
         return avail === "public" || avail === "restricted";
     }
@@ -73,12 +78,12 @@
     /** The settings Save button says what saving will do to the listing. */
     function saveLabel(savedAvail, chosenAvail) {
         if (isListed(chosenAvail) && !isListed(savedAvail)) {
-            return "Save and publish";
+            return msg("editor.settings.save_publish");
         }
         if (!isListed(chosenAvail) && isListed(savedAvail)) {
-            return "Save and unpublish";
+            return msg("editor.settings.save_unpublish");
         }
-        return "Save";
+        return msg("editor.settings.save");
     }
 
     /**
@@ -88,10 +93,10 @@
     function settingsProblems(values) {
         var out = [];
         if (!String(values.title || "").trim()) {
-            out.push({ field: "title", message: "Give the experiment a title." });
+            out.push({ field: "title", message: msg("editor.settings.error_title") });
         }
         if (values.avail && values.avail !== "none" && !String(values.begin || "").trim()) {
-            out.push({ field: "begin", message: "Choose a starting screen before sharing the experiment." });
+            out.push({ field: "begin", message: msg("editor.settings.error_begin") });
         }
         return out;
     }
@@ -113,13 +118,13 @@
     function screenProblems(state) {
         var res = { label: null, choices: {}, count: 0 };
         if (!String(state.label || "").trim()) {
-            res.label = "Give the screen a label: it names the card on the graph.";
+            res.label = msg("editor.screen.error_label");
             res.count++;
         }
         var choices = state.choices || {};
         Object.keys(choices).forEach(function (cid) {
             if (!plainText(choices[cid])) {
-                res.choices[cid] = "Write what the reader clicks to take this path.";
+                res.choices[cid] = msg("editor.screen.error_choice");
                 res.count++;
             }
         });
@@ -191,24 +196,25 @@
         closeImagePicker();
         opts = opts || {};
         var advid = String(opts.advid || "");
+        var esc = function (key) { return root.i18n ? root.i18n.escapeHtml(msg(key)) : key; };
         var $el = $(
             "<div class='imgpick' role='dialog' aria-modal='true' aria-labelledby='imgpick_title'>" +
             "<div class='imgpick-backdrop'></div>" +
             "<div class='imgpick-panel labpanel'>" +
             "<div class='labpanel-head'><div class='labpanel-head-text'>" +
-            "<p class='labpanel-eyebrow'>Your image library</p>" +
+            "<p class='labpanel-eyebrow'>" + esc("editor.images.eyebrow") + "</p>" +
             "<h2 class='labpanel-title' id='imgpick_title'></h2></div>" +
-            "<button type='button' class='labpanel-close' aria-label='Close'>&times;</button></div>" +
+            "<button type='button' class='labpanel-close' aria-label='" + esc("common.close") + "'>&times;</button></div>" +
             "<div class='imgpick-toolbar'>" +
-            "<input type='search' class='labpanel-input imgpick-q' placeholder='Search by title or file name' autocomplete='off' aria-label='Search images'>" +
-            "<select class='labpanel-input imgpick-tag' aria-label='Filter by tag'><option value=''>All tags</option></select>" +
+            "<input type='search' class='labpanel-input imgpick-q' placeholder='" + esc("editor.images.search") + "' autocomplete='off' aria-label='" + esc("editor.images.search_label") + "'>" +
+            "<select class='labpanel-input imgpick-tag' aria-label='" + esc("editor.images.tag_filter") + "'><option value=''>" + esc("editor.images.all_tags") + "</option></select>" +
             "</div>" +
-            "<p class='imgpick-status labpanel-hint' aria-live='polite'>Loading\u2026</p>" +
+            "<p class='imgpick-status labpanel-hint' aria-live='polite'>" + esc("editor.images.loading") + "</p>" +
             "<div class='imgpick-grid'></div>" +
-            "<p class='imgpick-foot labpanel-hint'>Upload pictures in My Office \u2192 Resources.</p>" +
+            "<p class='imgpick-foot labpanel-hint'>" + esc("editor.images.upload_hint") + "</p>" +
             "</div></div>"
         );
-        $el.find("#imgpick_title").text(opts.title || "Choose an image");
+        $el.find("#imgpick_title").text(opts.title || msg("editor.images.choose"));
         $("body").append($el);
         /* Escape closes only the picker: caught before the panel or a TinyMCE dialog underneath sees it. */
         function onKey(e) {
@@ -252,16 +258,17 @@
                 var $grid = $el.find(".imgpick-grid").empty();
                 var status;
                 if (!items.length) {
-                    status = "No images in your library yet.";
+                    status = msg("editor.images.none");
                 } else if (!list.length) {
-                    status = "No images match.";
+                    status = msg("editor.images.no_match");
                 } else {
-                    var noun = items.length === 1 ? " image" : " images";
-                    status = list.length === items.length ? (items.length + noun) : (list.length + " of " + items.length + noun);
+                    status = list.length === items.length
+                        ? msg("editor.images.count", { total: items.length })
+                        : msg("editor.images.count_filtered", { shown: list.length, total: items.length });
                 }
                 $el.find(".imgpick-status").text((res.notice ? res.notice + " " : "") + status);
                 list.forEach(function (it) {
-                    var cap = String(it.title || ("Image #" + it.id));
+                    var cap = String(it.title || msg("editor.images.untitled", { id: it.id }));
                     var $t = $("<button type='button' class='imgpick-tile'/>").attr("title", cap);
                     if (opts.selectedId && String(opts.selectedId) === String(it.id)) {
                         $t.addClass("is-selected").attr("aria-pressed", "true");
@@ -288,13 +295,13 @@
         }
         $.getJSON(siteUrl("ajax/listuserpics.php"), { advid: advid }).done(function (res) {
             if (!res || !res.ok) {
-                $el.find(".imgpick-status").text((res && res.error) ? res.error : "Could not load your images.");
+                $el.find(".imgpick-status").text((res && res.error) ? res.error : msg("editor.images.load_failed"));
                 return;
             }
             libraryCache[advid] = res;
             render(res);
         }).fail(function () {
-            $el.find(".imgpick-status").text("Could not load your images (connection problem).");
+            $el.find(".imgpick-status").text(msg("editor.images.load_failed_connection"));
         });
     }
 

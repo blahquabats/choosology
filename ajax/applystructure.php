@@ -14,18 +14,18 @@ header('Cache-Control: no-store');
 header('X-Content-Type-Options: nosniff');
 
 if (empty($_SESSION['user'])) {
-	echo json_encode(array('ok' => 0, 'error' => 'Not signed in.'));
+	echo json_encode(array('ok' => 0, 'error' => t('common.not_signed_in')));
 	exit;
 }
 $raw = file_get_contents('php://input');
 $data = json_decode($raw === false ? '' : $raw, true);
 if (!is_array($data)) {
-	echo json_encode(array('ok' => 0, 'error' => 'Invalid request.'));
+	echo json_encode(array('ok' => 0, 'error' => t('common.invalid_request')));
 	exit;
 }
 $advid = (int) ($data['advid'] ?? 0);
 if ($advid < 1) {
-	echo json_encode(array('ok' => 0, 'error' => 'Invalid experiment.'));
+	echo json_encode(array('ok' => 0, 'error' => t('editor.error.invalid_experiment')));
 	exit;
 }
 echo json_encode(choosology_structure_apply($db, $advid, (string) $_SESSION['user'], (string) ($data['structure'] ?? '')));

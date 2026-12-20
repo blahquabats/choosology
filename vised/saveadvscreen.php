@@ -56,11 +56,11 @@ $screenlabel = mysqli_real_escape_string($db, $screenlabel);
 $screeninfo = runquery_assoc("select * from advscreens where id = '$sid'");
 if(!$screeninfo || $screeninfo[0]['id'] != $sid)
 {
-    die("Error: screen not found");
+    die("Error: " . t('editor.screen.error_missing'));
 }
 $screeninfo = $screeninfo[0];
 if ((string) ($screeninfo['user'] ?? '') !== (string) $user) {
-    die("Error: not allowed");
+    die("Error: " . t('editor.screen.error_not_allowed'));
 }
 
 $q = "update advscreens set text = \"$content\", name = \"$screenlabel\" ";
@@ -88,7 +88,7 @@ if(runquery($q))
     }
     echo $q;    
 }
-else echo "Error: problem updating database";
+else echo "Error: " . t('editor.screen.error_db');
 
 //echo $screeninfo['advused'];
 /*

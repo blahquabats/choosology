@@ -17,7 +17,7 @@ if (defined('JSON_INVALID_UTF8_SUBSTITUTE')) {
 }
 
 if (empty($_SESSION['user'])) {
-	echo json_encode(array('ok' => 0, 'error' => 'Not signed in.'), $jsonFlags);
+	echo json_encode(array('ok' => 0, 'error' => t('common.not_signed_in')), $jsonFlags);
 	exit;
 }
 
@@ -25,13 +25,13 @@ $user = (string) $_SESSION['user'];
 $raw = file_get_contents('php://input');
 $data = json_decode($raw, true);
 if (!is_array($data)) {
-	echo json_encode(array('ok' => 0, 'error' => 'Invalid JSON.'), $jsonFlags);
+	echo json_encode(array('ok' => 0, 'error' => t('common.invalid_json')), $jsonFlags);
 	exit;
 }
 
 $advid = isset($data['advid']) ? (int) $data['advid'] : 0;
 if ($advid < 1) {
-	echo json_encode(array('ok' => 0, 'error' => 'Invalid adventure id.'), $jsonFlags);
+	echo json_encode(array('ok' => 0, 'error' => t('editor.settings.error_id')), $jsonFlags);
 	exit;
 }
 
@@ -39,7 +39,7 @@ $escUser = mysqli_real_escape_string($db, $user);
 $escAdvid = mysqli_real_escape_string($db, (string) $advid);
 $own = runquery_assoc("SELECT id, avail, published FROM advs WHERE id = '$escAdvid' AND user = '$escUser' LIMIT 1");
 if (!is_array($own) || count($own) === 0) {
-	echo json_encode(array('ok' => 0, 'error' => 'Adventure not found or not yours.'), $jsonFlags);
+	echo json_encode(array('ok' => 0, 'error' => t('editor.settings.not_found')), $jsonFlags);
 	exit;
 }
 $oldAvail = (string) ($own[0]['avail'] ?? '');
@@ -48,7 +48,7 @@ $oldPublished = $own[0]['published'] ?? null;
 /* Title, notes and tags are plain text (lib/html-sanitizer.php); older rows are cleaned when shown. */
 $title = isset($data['title']) ? trim(strip_tags((string) $data['title'])) : '';
 if ($title === '') {
-	echo json_encode(array('ok' => 0, 'error' => 'Give the experiment a title.', 'field' => 'title'), $jsonFlags);
+	echo json_encode(array('ok' => 0, 'error' => t('editor.settings.error_title'), 'field' => 'title'), $jsonFlags);
 	exit;
 }
 if (strlen($title) > 255) {
@@ -100,7 +100,7 @@ $beginRaw = isset($data['begin']) ? trim((string) $data['begin']) : '';
 $beginSql = 'NULL';
 if ($beginRaw !== '') {
 	if (!ctype_digit($beginRaw)) {
-		echo json_encode(array('ok' => 0, 'error' => 'Starting screen id is invalid.', 'field' => 'begin'), $jsonFlags);
+		echo json_encode(array('ok' => 0, 'error' => t('editor.settings.error_begin_invalid'), 'field' => 'begin'), $jsonFlags);
 		exit;
 	}
 	$beginId = (int) $beginRaw;
@@ -109,14 +109,14 @@ if ($beginRaw !== '') {
 		"SELECT id FROM advscreens WHERE id = '$beginId' AND advused = '$escAdvid' AND IFNULL(deleted,0) NOT IN (1, '1') LIMIT 1"
 	);
 	if (!is_array($chk) || count($chk) === 0) {
-		echo json_encode(array('ok' => 0, 'error' => 'That starting screen is no longer part of this experiment.', 'field' => 'begin'), $jsonFlags);
+		echo json_encode(array('ok' => 0, 'error' => t('editor.settings.error_begin_gone'), 'field' => 'begin'), $jsonFlags);
 		exit;
 	}
 	$beginSql = "'" . $beginId . "'";
 }
 /* Readers of a shared experiment need somewhere to begin. */
 if ($beginRaw === '' && $avail !== 'none') {
-	echo json_encode(array('ok' => 0, 'error' => 'Choose a starting screen before sharing the experiment.', 'field' => 'begin'), $jsonFlags);
+	echo json_encode(array('ok' => 0, 'error' => t('editor.settings.error_begin'), 'field' => 'begin'), $jsonFlags);
 	exit;
 }
 
@@ -127,12 +127,12 @@ if ($picRaw !== '' && ctype_digit($picRaw)) {
 	if ($pid > 0) {
 		$prow = runquery_assoc("SELECT id, user FROM pics WHERE id = '$pid' LIMIT 1");
 		if (!is_array($prow) || count($prow) === 0) {
-			echo json_encode(array('ok' => 0, 'error' => 'Icon image id not found.'), $jsonFlags);
+			echo json_encode(array('ok' => 0, 'error' => t('editor.settings.error_icon_missing')), $jsonFlags);
 			exit;
 		}
 		$puser = (string) ($prow[0]['user'] ?? '');
 		if ($puser !== $user && $puser !== '&everyone') {
-			echo json_encode(array('ok' => 0, 'error' => 'You may not use that image as the experiment icon.'), $jsonFlags);
+			echo json_encode(array('ok' => 0, 'error' => t('editor.settings.error_icon_not_yours')), $jsonFlags);
 			exit;
 		}
 		$picSql = "'" . mysqli_real_escape_string($db, (string) $pid) . "'";
@@ -143,12 +143,12 @@ $bgpic = isset($data['bgpic']) ? (int) $data['bgpic'] : 0;
 if ($bgpic > 0) {
 	$prow = runquery_assoc("SELECT id, user FROM pics WHERE id = '$bgpic' LIMIT 1");
 	if (!is_array($prow) || count($prow) === 0) {
-		echo json_encode(array('ok' => 0, 'error' => 'Background image id not found.'), $jsonFlags);
+		echo json_encode(array('ok' => 0, 'error' => t('editor.settings.error_bg_missing')), $jsonFlags);
 		exit;
 	}
 	$puser = (string) ($prow[0]['user'] ?? '');
 	if ($puser !== $user && $puser !== '&everyone') {
-		echo json_encode(array('ok' => 0, 'error' => 'You may not use that image as the background.'), $jsonFlags);
+		echo json_encode(array('ok' => 0, 'error' => t('editor.settings.error_bg_not_yours')), $jsonFlags);
 		exit;
 	}
 }
@@ -258,7 +258,7 @@ $q = "UPDATE advs SET
 	WHERE id = '$escAdvid' AND user = '$escUser' LIMIT 1";
 
 if (!runquery($q)) {
-	echo json_encode(array('ok' => 0, 'error' => 'Database update failed.'), $jsonFlags);
+	echo json_encode(array('ok' => 0, 'error' => t('editor.settings.error_db')), $jsonFlags);
 	exit;
 }
 
@@ -273,7 +273,7 @@ $review = choosology_adventure_review_on_avail_change(
 if (empty($review['ok'])) {
 	echo json_encode(array(
 		'ok' => 0,
-		'error' => $review['error'] ?? 'Review queue update failed.',
+		'error' => $review['error'] ?? t('editor.settings.error_review'),
 	), $jsonFlags);
 	exit;
 }

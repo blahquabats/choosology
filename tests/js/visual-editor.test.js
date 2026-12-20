@@ -10,17 +10,18 @@ describe("Visual editor status pill and icon ring", () => {
 
   test("one status pill replaces the NOR CON DIS bar", () => {
     expect(setup).toContain('id: "status_pill"');
-    expect(setup).toContain('text: "Ready"');
-    expect(setup).toContain('text: "Cancel"');
+    expect(setup).toContain('text: i18n.t("editor.graph.status_ready")');
+    expect(setup).toContain('text: i18n.t("editor.graph.cancel")');
     expect(setup).not.toContain('setText("NOR")');
     expect(setup).not.toContain('setText("CON")');
     expect(setup).not.toContain('setText("DIS")');
     expect(setup).not.toContain('id: "topbar"');
     expect(vised).toContain("function statusPillCopy");
-    expect(vised).toContain("Connecting from \\u201c");
-    expect(vised).toContain("Removing a link from \\u201c");
-    expect(vised).toContain("click the next screen");
-    expect(vised).toContain("click either end");
+    expect(vised).toContain('i18n.t("editor.graph.status_connecting", { title: raw })');
+    expect(vised).toContain('i18n.t("editor.graph.status_unlinking", { title: raw })');
+    const editor = JSON.parse(fs.readFileSync(path.join(__dirname, "../../lang/en/editor.json"), "utf8"));
+    expect(editor["editor.graph.status_connecting"].message).toContain("click the next screen");
+    expect(editor["editor.graph.status_unlinking"].message).toContain("click either end");
     expect(vised).toContain("function refreshStatusPill");
     expect(vised).toContain("function applyModeOutline");
     expect(vised).toContain("keydown.visedmode");

@@ -27,7 +27,7 @@
             window.__choosologyTinyLoading = false;
             window.__choosologyTinyQueue = [];
             if (typeof showAlert === 'function') {
-                showAlert('Could not load the text editor. Reload the page and try again.', 'error');
+                showAlert(i18n.t("editor.graph.editor_load_failed"), 'error');
             }
         };
         document.head.appendChild(s);
@@ -42,7 +42,7 @@
 
     function choosologyTryAccountMessage()
     {
-        return "This draft stays in this browser session and is not saved to the lab until you create an account (Apply for lab access) in this browser. Signing up keeps it as a private experiment.";
+        return i18n.t("editor.try.account_message");
     }
 
     function adventureBoxPayload()
@@ -95,7 +95,7 @@
             if (typeof done === "function") done(response);
         }).fail(function () {
             $("#visedloader").hide();
-            if (typeof showAlert === "function") showAlert("Could not update the draft.", "error");
+            if (typeof showAlert === "function") showAlert(i18n.t("editor.graph.draft_update_failed"), "error");
         });
     }
 
@@ -107,10 +107,10 @@
         var w = $("#advsettingswindow");
         w.removeClass("advsettings-hidden").addClass("advsettings-open").attr("aria-hidden", "false");
         var url = choosologyUrl("vised/advsettings.php?advid=" + encodeURIComponent(String(typeof advid !== "undefined" ? advid : "")));
-        $("#advsettingscontents").html("<div class='ajaxloader'>Loading…</div>");
+        $("#advsettingscontents").html("<div class='ajaxloader'>" + i18n.th("editor.images.loading") + "</div>");
         $("#advsettingscontents").load(url, function (response, status) {
             if (status === "error") {
-                if (typeof showAlert === "function") showAlert("Could not load experiment settings.", "error");
+                if (typeof showAlert === "function") showAlert(i18n.t("editor.graph.settings_load_failed"), "error");
                 return;
             }
             if (window.ChoosologyAdvSettings) window.ChoosologyAdvSettings.init();
@@ -196,16 +196,16 @@
             }
         }).fail(function(xhr, status, err) {
             $("#visedloader").hide();
-            var msg = "Could not load experiment data.";
+            var msg = i18n.t("editor.graph.load_failed");
             if (xhr.status === 0) {
-                msg = "Network error loading experiment data.";
+                msg = i18n.t("editor.graph.load_network");
             } else if (xhr.status === 404) {
-                msg = "Load URL not found (check app base path). Open /choosology/ with a trailing slash or use choosologyUrl for AJAX.";
+                msg = i18n.t("editor.graph.load_path");
             } else if (status === "parsererror") {
                 var rt = (xhr.responseText || "").trim();
                 var c0 = rt.charAt(0);
                 if (c0 === "<") {
-                    msg += " Server returned HTML (often a PHP error or 404).";
+                    msg += i18n.t("editor.graph.load_html");
                 } else if (rt.length > 0 && c0 !== "[" && c0 !== "{") {
                     msg += " " + rt.slice(0, 200);
                 }
@@ -361,7 +361,7 @@
         x = parseInt(x);
         y = parseInt(y);
 
-        if(!title) title = "New Screen";
+        if(!title) title = i18n.t("editor.graph.new_screen_default");
         var cardShadow = new Konva.Rect({
             x: 5,
             y: 6,
@@ -469,7 +469,7 @@
         //alert(existing);
         if(existing==8) 
         {
-            showAlert("You cannot create more than eight children of one screen!", "error");
+            showAlert(i18n.t("editor.graph.too_many_children"), "error");
             return false;
         }
         if (window.choosologyTryDraft) {
@@ -478,11 +478,11 @@
                 if (boxgroups[draftKey] && !boxgroups[draftKey].deleted) draftScreens++;
             }
             if (draftScreens >= 8) {
-                showAlert("This draft holds eight screens, the same ceiling as one screen's outgoing choices. " + choosologyTryAccountMessage(), "error");
+                showAlert(i18n.t("editor.try.cap_message", { account: choosologyTryAccountMessage() }), "error");
                 return false;
             }
         }
-        var newtitle = prompt("Name the new screen:");
+        var newtitle = prompt(i18n.t("editor.graph.new_screen_prompt"));
         var newname = "new"+existing+"_"+box1;
         var box2 = newname;
         var linktext = newtitle;
@@ -691,7 +691,7 @@
         visedPushUndo(visedDeleteRecord(bn));
         if (typeof showAlert === "function") {
             var isMac = /Mac|iPhone|iPad/.test(navigator.platform || "");
-            showAlert("Deleted \u201c" + deletedTitle + "\u201d. Undo (" + (isMac ? "\u2318" : "Ctrl") + "+Z) brings it back.", "info");
+            showAlert(i18n.t("editor.graph.deleted", { title: deletedTitle, shortcut: (isMac ? "\u2318" : "Ctrl") + "+Z" }), "info");
         }
         boxgroups[bn].deleted = 1;
         boxgroups[bn].opacity(.5);
@@ -740,17 +740,17 @@
         
     }
     function statusPillCopy(which) {
-        var raw = (menubox && menubox.title) ? String(menubox.title) : "this screen";
+        var raw = (menubox && menubox.title) ? String(menubox.title) : i18n.t("editor.graph.this_screen");
         raw = raw.replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim();
-        if (!raw) raw = "this screen";
+        if (!raw) raw = i18n.t("editor.graph.this_screen");
         if (raw.length > 32) raw = raw.slice(0, 31) + "\u2026";
         if (which === "connect_to") {
-            return "Connecting from \u201c" + raw + "\u201d \u2014 click the next screen";
+            return i18n.t("editor.graph.status_connecting", { title: raw });
         }
         if (which === "disconnect_from") {
-            return "Removing a link from \u201c" + raw + "\u201d \u2014 click either end";
+            return i18n.t("editor.graph.status_unlinking", { title: raw });
         }
-        return "Ready";
+        return i18n.t("editor.graph.status_ready");
     }
 
     function applyModeOutline() {
@@ -812,9 +812,7 @@
         $("#vised_structure_add")
             .toggleClass("is-disabled", locked || !chosen)
             .attr("aria-disabled", (locked || !chosen) ? "true" : "false");
-        $wrap.attr("title", locked
-            ? "Starting structures can only be added while the experiment has one screen."
-            : "Adds blank screens and choices after the starting screen. Its text stays as it is.");
+        $wrap.attr("title", i18n.t(locked ? "editor.toolbar.structure_one_screen" : "editor.toolbar.structure_hint"));
     }
 
     function visedApplyStructure() {
@@ -833,17 +831,17 @@
             if (res && res.ok) {
                 $("#vised_structure_select").val("");
                 if (typeof showAlert === "function") {
-                    showAlert("Added " + res.added + " blank screens with " + res.endings + " endings.", "success");
+                    showAlert(i18n.t("editor.structure.added", { added: res.added, endings: res.endings }), "success");
                 }
                 loadAdv(advid);
                 return;
             }
             $("#visedloader").hide();
-            if (typeof showAlert === "function") showAlert((res && res.error) ? res.error : "Could not add the structure.", "error");
+            if (typeof showAlert === "function") showAlert((res && res.error) ? res.error : i18n.t("editor.structure.error_failed"), "error");
             visedRefreshStats();
         }).fail(function () {
             $("#visedloader").hide();
-            if (typeof showAlert === "function") showAlert("Could not add the structure.", "error");
+            if (typeof showAlert === "function") showAlert(i18n.t("editor.structure.error_failed"), "error");
             visedRefreshStats();
         });
     }
@@ -852,8 +850,7 @@
         if (typeof statusStatsText === "undefined" || !statusStatsText) return;
         var st = visedGraphStats();
         visedRefreshStructurePicker(st);
-        statusStatsText.text(st.screens + (st.screens === 1 ? " screen" : " screens")
-            + " \u00b7 " + st.words.toLocaleString() + (st.words === 1 ? " word" : " words"));
+        statusStatsText.text(i18n.t("editor.graph.stats", { screens: st.screens, words: st.words }));
         layoutStatusPill();
     }
     window.visedRefreshStats = visedRefreshStats;
@@ -1131,12 +1128,12 @@
         if (b1 == b2) return false;
         if(connto[b1][b2]) 
         {
-                showAlert('These screens are already connected!', "error");
+                showAlert(i18n.t("editor.graph.already_connected"), "error");
                 return false;
         }
         if(count(connto[b1]) >= 8) 
         {
-            showAlert("This screen already has eight outgoing connections!", "error");
+            showAlert(i18n.t("editor.graph.too_many_connections"), "error");
             return false;
         }
         
@@ -1714,7 +1711,7 @@ function drawPath(box1, box2)
                 url: choosologyUrl("vised/saveadv.php"),
                 data: adventureBoxPayload()
             }).fail(function () {
-                if (typeof showAlert === "function") showAlert("Could not save the graph.", "error");
+                if (typeof showAlert === "function") showAlert(i18n.t("editor.graph.save_failed"), "error");
             });
         }, delay || 0);
     }
@@ -1785,14 +1782,14 @@ function drawPath(box1, box2)
     function visedUndoLabel(rec)
     {
         if (rec.type === "delete") {
-            var t = String(rec.title || "screen").replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim() || "screen";
+            var t = String(rec.title || i18n.t("editor.graph.screen_word")).replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim() || i18n.t("editor.graph.screen_word");
             if (t.length > 32) t = t.slice(0, 31) + "\u2026";
-            return "Undo delete \u201c" + t + "\u201d";
+            return i18n.t("editor.toolbar.undo_delete", { title: t });
         }
         if (rec.links.length) {
-            return "Undo unlink \u201c" + visedBoxTitle(rec.links[0].from) + "\u201d \u2192 \u201c" + visedBoxTitle(rec.links[0].to) + "\u201d";
+            return i18n.t("editor.toolbar.undo_unlink", { from: visedBoxTitle(rec.links[0].from), to: visedBoxTitle(rec.links[0].to) });
         }
-        return "Undo";
+        return i18n.t("editor.toolbar.undo");
     }
 
     function visedRefreshUndo()
@@ -1803,8 +1800,8 @@ function drawPath(box1, box2)
         var isMac = /Mac|iPhone|iPad/.test(navigator.platform || "");
         $b.toggleClass("is-disabled", !rec).attr("aria-disabled", rec ? "false" : "true");
         $b.attr("title", rec
-            ? visedUndoLabel(rec) + " (" + (isMac ? "\u2318" : "Ctrl") + "+Z)"
-            : "Nothing to undo. Deleting a screen or removing a connection can be undone.");
+            ? i18n.t("editor.toolbar.undo_label", { label: visedUndoLabel(rec), shortcut: (isMac ? "\u2318" : "Ctrl") + "+Z" })
+            : i18n.t("editor.toolbar.undo_nothing"));
     }
 
     /* Put a connection back where it was in the list of choices. */
@@ -1864,7 +1861,7 @@ function drawPath(box1, box2)
             /* The full save clears the deleted flag on the server, then reloads the graph. */
             saveAdventure();
             if (typeof showAlert === "function") {
-                showAlert("Restored \u201c" + visedBoxTitle(bn) + "\u201d" + (skipped ? " (" + skipped + " connection(s) could not be put back)" : "") + ".", skipped ? "warning" : "success");
+                showAlert(skipped ? i18n.t("editor.graph.restored_partial", { title: visedBoxTitle(bn), skipped: skipped }) : i18n.t("editor.graph.restored", { title: visedBoxTitle(bn) }), skipped ? "warning" : "success");
             }
             return true;
         }
@@ -1875,7 +1872,7 @@ function drawPath(box1, box2)
         layers['boxes'].draw();
         visedSaveQuietly();
         if (typeof showAlert === "function") {
-            showAlert(skipped ? "That connection could not be put back (a screen is gone or already has eight choices)." : "Connection restored.", skipped ? "warning" : "success");
+            showAlert(i18n.t(skipped ? "editor.graph.connection_not_restored" : "editor.graph.connection_restored"), skipped ? "warning" : "success");
         }
         return true;
     }
@@ -1954,7 +1951,7 @@ function drawPath(box1, box2)
     $(document).off("click.visedstructure").on("click.visedstructure", "#vised_structure_add", visedApplyStructure);
     $(document).off("click.visedundo").on("click.visedundo", "#vised_undo", function () {
         if (!visedUndo() && typeof showAlert === "function") {
-            showAlert("Nothing to undo.", "warning");
+            showAlert(i18n.t("editor.graph.nothing_to_undo"), "warning");
         }
     });
     /* Ctrl/Cmd+Z on the graph. Typing in the screen editor or a form keeps its own undo. */

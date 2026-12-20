@@ -225,7 +225,7 @@ function choosology_last_saved_label($date): string
 {
 	$formatted = choosology_format_user_date($date, 'datetime');
 	if ($formatted === '') {
-		return 'Not saved yet';
+		return t('editor.screen.never_saved');
 	}
-	return 'Last Saved: ' . $formatted;
+	return t('editor.screen.last_saved', array('when' => $formatted));
 }

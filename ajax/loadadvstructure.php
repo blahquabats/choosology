@@ -24,23 +24,23 @@ if (!empty($_GET['advid'])) {
 }
 
 if ($advid === null || $advid === '') {
-	echo json_encode(array('0', 'Missing experiment id.'), $jsonFlags);
+	echo json_encode(array('0', t('editor.error.experiment_missing')), $jsonFlags);
 	exit;
 }
 
 if (!is_numeric($advid)) {
-	echo json_encode(array('0', 'Invalid experiment id.'), $jsonFlags);
+	echo json_encode(array('0', t('editor.error.experiment_id')), $jsonFlags);
 	exit;
 }
 
 if (empty($_SESSION['user'])) {
-	echo json_encode(array('0', 'Not signed in.'), $jsonFlags);
+	echo json_encode(array('0', t('common.not_signed_in')), $jsonFlags);
 	exit;
 }
 
 $infos = getAdv($advid);
 if ($infos === false) {
-	echo json_encode(array('0', 'Experiment not found.'), $jsonFlags);
+	echo json_encode(array('0', t('editor.error.experiment_not_found')), $jsonFlags);
 	exit;
 }
 
@@ -50,13 +50,13 @@ $owner = (string) ($adv['user'] ?? '');
 $sessionUser = (string) $_SESSION['user'];
 $isAdmin = !empty($_SESSION['usertype']) && (int) $_SESSION['usertype'] >= 1;
 if ($owner !== $sessionUser && !$isAdmin) {
-	echo json_encode(array('0', 'Not allowed.'), $jsonFlags);
+	echo json_encode(array('0', t('editor.error.not_allowed')), $jsonFlags);
 	exit;
 }
 
 $payload = json_encode(array($adv, $screens), $jsonFlags);
 if ($payload === false) {
-	echo json_encode(array('0', 'Could not encode experiment data: ' . json_last_error_msg()), $jsonFlags);
+	echo json_encode(array('0', t('editor.error.encode', array('reason' => json_last_error_msg()))), $jsonFlags);
 	exit;
 }
 

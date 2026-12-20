@@ -32,7 +32,7 @@ describe("Onboarding surfaces", () => {
     const save = fs.readFileSync(path.join(__dirname, "../../vised/saveadv.php"), "utf8");
     expect(vised).toContain("ajax/trydraft.php");
     expect(vised).toContain("choosologyTryDraft");
-    expect(vised).toContain("Apply for lab access");
+    expect(vised).toContain('i18n.t("editor.try.account_message")');
     const trySave = vised.slice(vised.indexOf("function saveAdventure"), vised.indexOf("function saveAdventure") + 700);
     expect(trySave.indexOf("postTryDraft")).toBeGreaterThan(-1);
     expect(trySave.indexOf("vised/saveadv.php")).toBeGreaterThan(trySave.indexOf("postTryDraft"));

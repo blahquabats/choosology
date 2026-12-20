@@ -20,13 +20,13 @@ $plain = static function ($s): string {
 $tryEditor = choosology_get('try') === '1';
 if ($tryEditor) {
 	if (choosology_try_visitor_is_logged_in()) {
-		echo "<p class='home-copy-card'>Try it yourself is only for visitors who are not signed in.</p>";
+		echo "<p class='home-copy-card'>" . th('editor.try.signed_in') . "</p>";
 		exit;
 	}
 	$sid = choosology_get('screenid');
 	$draft = choosology_try_draft_get(true);
 	if (!isset($draft['screens'][$sid])) {
-		echo "<div class='error'>Screen could not be found!</div>";
+		echo "<div class='error'>" . th('editor.screen.not_found') . "</div>";
 		exit;
 	}
 	$screen = $draft['screens'][$sid];
@@ -46,7 +46,7 @@ if ($tryEditor) {
 	$editorIsAdmin = !empty($_SESSION['usertype']) && (int) $_SESSION['usertype'] >= 1;
 	if (!$screen || !is_array($adv)
 		|| (!$editorIsAdmin && (empty($_SESSION['user']) || (string) $adv['user'] !== (string) $_SESSION['user']))) {
-		echo "<div class='error'>Screen could not be found!</div>";
+		echo "<div class='error'>" . th('editor.screen.not_found') . "</div>";
 		exit;
 	}
 	$advid = (int) $adv['id'];
@@ -74,10 +74,10 @@ for ($c = 1; $c <= 8; $c++) {
 	$targetId = isset($parts[1]) ? trim((string) $parts[1]) : '';
 	if ($targetId !== '' && isset($allscreens[$targetId])) {
 		$dest = $plain($allscreens[$targetId]);
-		$dest = $dest !== '' ? $dest : 'Untitled screen';
+		$dest = $dest !== '' ? $dest : t('editor.screen.untitled_target');
 		$destState = 'ok';
 	} else {
-		$dest = $targetId !== '' ? 'a screen that was deleted' : 'nowhere yet';
+		$dest = t($targetId !== '' ? 'editor.screen.target_deleted' : 'editor.screen.target_none');
 		$destState = 'missing';
 	}
 	$choices[] = array(
@@ -106,30 +106,33 @@ $config = array(
 <div class="labpanel-head">
 	<div class="labpanel-head-text">
 		<p class="labpanel-eyebrow">
-			<?php echo $advTitle !== '' ? $h($advTitle) . ' · ' : ''; ?>Screen<?php echo $tryEditor ? '' : ' #' . $h($sid); ?>
-			<?php if ($isStart) { ?><span class="labpanel-badge labpanel-badge--start">Starting screen</span><?php } ?>
-			<?php if (!$choices) { ?><span class="labpanel-badge labpanel-badge--end">Ending</span><?php } ?>
+			<?php
+			$screenTag = $tryEditor ? t('editor.screen.eyebrow') : t('editor.screen.eyebrow_numbered', array('id' => $sid));
+			echo $advTitle !== '' ? th('editor.screen.eyebrow_in', array('title' => $advTitle, 'screen' => $screenTag)) : $h($screenTag);
+			?>
+			<?php if ($isStart) { ?><span class="labpanel-badge labpanel-badge--start"><?php echo th('editor.screen.badge_start'); ?></span><?php } ?>
+			<?php if (!$choices) { ?><span class="labpanel-badge labpanel-badge--end"><?php echo th('editor.screen.badge_end'); ?></span><?php } ?>
 		</p>
 		<div class="screened-label">
-			<label class="labpanel-sr" for="screenlabel">Screen label</label>
-			<input type="text" id="screenlabel" class="labpanel-title-input" maxlength="60" value="<?php echo $h($plain($screen['name'] ?? '')); ?>" placeholder="Name this screen" aria-describedby="screenlabel_error" autocomplete="off" />
+			<label class="labpanel-sr" for="screenlabel"><?php echo th('editor.screen.label'); ?></label>
+			<input type="text" id="screenlabel" class="labpanel-title-input" maxlength="60" value="<?php echo $h($plain($screen['name'] ?? '')); ?>" placeholder="<?php echo ta('editor.screen.label_placeholder'); ?>" aria-describedby="screenlabel_error" autocomplete="off" />
 		</div>
 		<p class="labpanel-error" id="screenlabel_error" hidden></p>
 	</div>
-	<button type="button" class="labpanel-close" id="screened_close" aria-label="Close the screen editor">&times;</button>
+	<button type="button" class="labpanel-close" id="screened_close" aria-label="<?php echo ta('editor.screen.close_label'); ?>">&times;</button>
 </div>
 
 <div class="labpanel-body">
 	<section class="labpanel-section labpanel-section--teal screened-text">
-		<h3 class="labpanel-section-title"><span class="labpanel-step">01</span> Screen text</h3>
-		<textarea id="bodytext" aria-label="Screen text"><?php
+		<h3 class="labpanel-section-title"><span class="labpanel-step">01</span> <?php echo th('editor.screen.text'); ?></h3>
+		<textarea id="bodytext" aria-label="<?php echo ta('editor.screen.text'); ?>"><?php
 			/* Escaped for the textarea; TinyMCE reads it back as HTML. */
 			echo $h(choosology_screen_body_html($screen['text'] ?? ''));
 		?></textarea>
 	</section>
 
 	<section class="labpanel-section labpanel-section--blue screened-choices">
-		<h3 class="labpanel-section-title"><span class="labpanel-step">02</span> Choices</h3>
+		<h3 class="labpanel-section-title"><span class="labpanel-step">02</span> <?php echo th('editor.screen.choices'); ?></h3>
 		<?php if ($choices) { ?>
 		<div class="screened-choice-grid">
 			<?php foreach ($choices as $ch) { ?>
@@ -138,35 +141,35 @@ $config = array(
 					<span class="labpanel-step"><?php echo $ch['n']; ?></span>
 					<span class="screened-choice-dest">&rarr; <?php echo $h($ch['dest']); ?></span>
 				</div>
-				<div class="choicetext screened-choice-label" id="choice<?php echo $ch['n']; ?>" role="textbox" aria-label="Choice <?php echo $ch['n']; ?>, leads to <?php echo $h($ch['dest']); ?>"><?php echo $ch['label']; ?></div>
+				<div class="choicetext screened-choice-label" id="choice<?php echo $ch['n']; ?>" role="textbox" aria-label="<?php echo ta('editor.screen.choice_label', array('n' => $ch['n'], 'dest' => $ch['dest'])); ?>"><?php echo $ch['label']; ?></div>
 				<p class="labpanel-error" id="choice<?php echo $ch['n']; ?>_error" hidden></p>
 				<input type="hidden" id="choice<?php echo $ch['n']; ?>id" value="<?php echo $h($ch['target']); ?>">
 			</div>
 			<?php } ?>
 		</div>
 		<?php } else { ?>
-		<p class="labpanel-note screened-noconnections">No choices: readers reach an ending here. To continue the story, add a choice below or draw a path on the graph.</p>
+		<p class="labpanel-note screened-noconnections"><?php echo th('editor.screen.no_choices'); ?></p>
 		<?php } ?>
 		<div class="screened-addchoice">
 			<?php if (count($choices) < 8) { ?>
-			<button type="button" class="labpanel-btn labpanel-btn--small" id="addchoice_open" aria-expanded="false" aria-controls="addchoice_form">+ Choice to a new screen</button>
+			<button type="button" class="labpanel-btn labpanel-btn--small" id="addchoice_open" aria-expanded="false" aria-controls="addchoice_form"><?php echo th('editor.screen.add_open'); ?></button>
 			<div class="screened-addchoice-form" id="addchoice_form" hidden>
 				<div class="labpanel-field">
-					<label class="labpanel-label" for="addchoice_label">Choice</label>
-					<input type="text" id="addchoice_label" class="labpanel-input" maxlength="200" placeholder="e.g. Open the door" autocomplete="off" aria-describedby="addchoice_error" />
+					<label class="labpanel-label" for="addchoice_label"><?php echo th('editor.screen.add_choice'); ?></label>
+					<input type="text" id="addchoice_label" class="labpanel-input" maxlength="200" placeholder="<?php echo ta('editor.screen.add_choice_placeholder'); ?>" autocomplete="off" aria-describedby="addchoice_error" />
 				</div>
 				<div class="labpanel-field">
-					<label class="labpanel-label" for="addchoice_name">New screen&rsquo;s label <span class="labpanel-req">optional</span></label>
-					<input type="text" id="addchoice_name" class="labpanel-input" maxlength="60" placeholder="Same as the choice" autocomplete="off" />
+					<label class="labpanel-label" for="addchoice_name"><?php echo th('editor.screen.add_name'); ?> <span class="labpanel-req"><?php echo th('editor.screen.optional'); ?></span></label>
+					<input type="text" id="addchoice_name" class="labpanel-input" maxlength="60" placeholder="<?php echo ta('editor.screen.add_name_placeholder'); ?>" autocomplete="off" />
 				</div>
 				<div class="screened-addchoice-actions">
-					<button type="button" class="labpanel-btn labpanel-btn--small labpanel-btn--primary" id="addchoice_add">Add</button>
-					<button type="button" class="labpanel-btn labpanel-btn--small labpanel-btn--quiet" id="addchoice_cancel">Cancel</button>
+					<button type="button" class="labpanel-btn labpanel-btn--small labpanel-btn--primary" id="addchoice_add"><?php echo th('editor.screen.add'); ?></button>
+					<button type="button" class="labpanel-btn labpanel-btn--small labpanel-btn--quiet" id="addchoice_cancel"><?php echo th('common.cancel'); ?></button>
 				</div>
 				<p class="labpanel-error screened-addchoice-error" id="addchoice_error" hidden></p>
 			</div>
 			<?php } else { ?>
-			<p class="labpanel-hint">This screen has all eight choices a screen can hold.</p>
+			<p class="labpanel-hint"><?php echo th('editor.screen.full'); ?></p>
 			<?php } ?>
 		</div>
 	</section>
@@ -178,8 +181,8 @@ $config = array(
 		<span id="savetime" class="screened-savetime"><?php echo $h(choosology_last_saved_label($screen['edited'] ?? '')); ?></span>
 	</span>
 	<div class="labpanel-actions">
-		<button type="button" class="labpanel-btn" id="screened_done">Close</button>
-		<button type="button" class="labpanel-btn labpanel-btn--primary" id="savescreen"><?php echo $tryEditor ? 'Update draft' : 'Save'; ?></button>
+		<button type="button" class="labpanel-btn" id="screened_done"><?php echo th('editor.screen.close'); ?></button>
+		<button type="button" class="labpanel-btn labpanel-btn--primary" id="savescreen"><?php echo th($tryEditor ? 'editor.screen.save_draft' : 'editor.screen.save'); ?></button>
 	</div>
 </div>
 <input type="hidden" id="screenid" value="<?php echo $h($sid); ?>" />

@@ -6,6 +6,7 @@ const P = require("../../scripts/editor-panels.js");
 const fs = require("fs");
 const path = require("path");
 const read = (f) => fs.readFileSync(path.join(__dirname, "../..", f), "utf8");
+require("./helpers/i18n")(["common", "editor"]);
 
 describe("Editor panels", () => {
   test("Save says when it publishes or unpublishes", () => {
@@ -60,10 +61,12 @@ describe("Editor panels", () => {
     expect(vised).toContain("ChoosologyAdvSettings.requestClose()");
     expect(vised).toContain("ChoosologyScreenEditor.init()");
     const settings = read("scripts/adv-settings.js");
-    expect(settings).toContain("Close without saving?");
+    expect(settings).toContain('root.i18n.t("editor.settings.close_unsaved")');
+    expect(window.i18n.t("editor.settings.close_unsaved")).toContain("Close without saving?");
     expect(settings).toMatch(/if \(e\.key === "Enter"\) \{\s*e\.preventDefault\(\);\s*\}/);
     const editor = read("scripts/screen-editor.js");
-    expect(editor).toContain("could not be saved");
+    expect(editor).toContain('root.i18n.t("editor.screen.close_unsaved")');
+    expect(window.i18n.t("editor.screen.close_unsaved")).toContain("could not be saved");
     expect(editor).toContain("P.screenProblems(latest).count");
   });
 

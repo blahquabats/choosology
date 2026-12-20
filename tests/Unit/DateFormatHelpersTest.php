@@ -53,7 +53,7 @@ final class DateFormatHelpersTest extends TestCase
 			$this->assertSame('Not saved yet', choosology_last_saved_label($missing));
 		}
 		$real = '2020-06-03 15:30:00';
-		$this->assertSame('Last Saved: 3:30pm on 06/03/2020', choosology_last_saved_label($real));
+		$this->assertSame('Last saved 3:30pm on 06/03/2020', choosology_last_saved_label($real));
 		$this->assertSame('3:30pm on 03/06/2020', choosology_format_user_date($real, 'datetime', 'dmy'));
 	}
 

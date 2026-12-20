@@ -19,8 +19,10 @@ final class TryDraftTest extends TestCase
 		$this->assertSame(8, choosology_try_screen_cap());
 		$src = file_get_contents(CHOOSOLOGY_ROOT . '/vised/vised.js');
 		$this->assertIsString($src);
-		$this->assertStringContainsString('eight outgoing connections', $src);
-		$this->assertStringContainsString('eight children of one screen', $src);
+		$this->assertStringContainsString('editor.graph.too_many_connections', $src);
+		$this->assertStringContainsString('editor.graph.too_many_children', $src);
+		$this->assertStringContainsString('eight outgoing connections', t('editor.graph.too_many_connections'));
+		$this->assertStringContainsString('eight children of one screen', t('editor.graph.too_many_children'));
 	}
 
 	public function testApplyAddsAScreenWithoutTouchingTheDatabase(): void
@@ -117,7 +119,7 @@ final class TryDraftTest extends TestCase
 		$saved = choosology_try_save_screen($applied['draft'], '2', 'Second beat', 'You reached the next screen.');
 		$this->assertNotSame('', $saved['draft']['screens']['2']['edited']);
 		$this->assertStringNotContainsString('1970', $saved['draft']['screens']['2']['edited']);
-		$this->assertStringStartsWith('Last Saved:', choosology_last_saved_label($saved['draft']['screens']['2']['edited']));
+		$this->assertStringStartsWith('Last saved ', choosology_last_saved_label($saved['draft']['screens']['2']['edited']));
 		$end = choosology_try_ending_html('classic');
 		$this->assertStringContainsString('END NODE', $end);
 		$this->assertStringContainsString('This path ends here.', $end);

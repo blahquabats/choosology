@@ -411,13 +411,13 @@ function makeNewExperiment(title, options) {
     if (typeof ChoosologyUtils !== "undefined" && ChoosologyUtils.isValidExperimentTitle) {
         if (!ChoosologyUtils.isValidExperimentTitle(title)) {
             if (typeof showAlert === "function") {
-                showAlert("Please enter a name for the experiment.", "error");
+                showAlert(i18n.t("editor.experiments.name_required"), "error");
             }
             return;
         }
     } else if (!title) {
         if (typeof showAlert === "function") {
-            showAlert("Please enter a name for the experiment.", "error");
+            showAlert(i18n.t("editor.experiments.name_required"), "error");
         }
         return;
     }
@@ -437,7 +437,7 @@ function makeNewExperiment(title, options) {
         }
         if (res && res.ok && res.id) {
             if (typeof showAlert === "function") {
-                showAlert(options.openSettings ? "Draft created. Opening settings..." : "Experiment created. Opening editor...", "success");
+                showAlert(i18n.t(options.openSettings ? "editor.experiments.created_settings" : "editor.experiments.created_editor"), "success");
             }
             if (options.openSettings && window.sessionStorage) {
                 try {
@@ -450,13 +450,13 @@ function makeNewExperiment(title, options) {
             return;
         }
         if (typeof showAlert === "function") {
-            showAlert((res && res.error) ? res.error : "Could not create experiment.", "error");
+            showAlert((res && res.error) ? res.error : i18n.t("editor.experiments.create_failed"), "error");
         }
     }).fail(function (xhr) {
         if ($btn.length) {
             $btn.css("pointer-events", "").removeClass("fgreen");
         }
-        var msg = "Could not create experiment.";
+        var msg = i18n.t("editor.experiments.create_failed");
         if (xhr.responseJSON && xhr.responseJSON.error) {
             msg = xhr.responseJSON.error;
         }
@@ -481,7 +481,7 @@ function listenToEdit()
             var $btn = $(this);
             var advid = $btn.attr("data-advid");
             var title = $btn.closest(".miniflag").find(".miniflag-title").text().trim();
-            var prompt = title ? "Delete \"" + title + "\"? This cannot be undone." : "Delete this experiment? This cannot be undone.";
+            var prompt = title ? i18n.t("editor.experiments.delete_confirm", { title: title }) : i18n.t("editor.experiments.delete_confirm_untitled");
             if (!advid || !window.confirm(prompt)) {
                 return false;
             }
@@ -495,7 +495,7 @@ function listenToEdit()
             }).done(function(res) {
                 if (res && res.ok) {
                     if (typeof showAlert === "function") {
-                        showAlert("Experiment deleted.", "success");
+                        showAlert(i18n.t("editor.experiments.deleted"), "success");
                     }
                     var $panel = $btn.closest(".intabs").parent();
                     if ($panel.length) {
@@ -509,11 +509,11 @@ function listenToEdit()
                 }
                 $btn.css("pointer-events", "").text("X");
                 if (typeof showAlert === "function") {
-                    showAlert((res && res.error) ? res.error : "Could not delete experiment.", "error");
+                    showAlert((res && res.error) ? res.error : i18n.t("editor.experiments.delete_failed"), "error");
                 }
             }).fail(function(xhr) {
                 $btn.css("pointer-events", "").text("X");
-                var msg = "Could not delete experiment.";
+                var msg = i18n.t("editor.experiments.delete_failed");
                 if (xhr.responseJSON && xhr.responseJSON.error) {
                     msg = xhr.responseJSON.error;
                 }

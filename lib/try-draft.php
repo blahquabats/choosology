@@ -18,12 +18,12 @@ function choosology_try_screen_cap(): int
 
 function choosology_try_account_message(): string
 {
-	return 'This draft stays in this browser session and is not saved to the lab until you create an account (Apply for lab access) in this browser. Signing up keeps it as a private experiment.';
+	return t('editor.try.account_message');
 }
 
 function choosology_try_cap_message(): string
 {
-	return 'This draft holds eight screens, the same ceiling as one screen\'s outgoing choices. ' . choosology_try_account_message();
+	return t('editor.try.cap_message', array('account' => choosology_try_account_message()));
 }
 
 function choosology_try_visitor_is_logged_in(): bool
@@ -41,7 +41,7 @@ function choosology_try_draft_blank(): array
 		'adv' => array(
 			'id' => 'try',
 			'user' => 'guest',
-			'title' => 'Untitled draft',
+			'title' => t('editor.try.default_title'),
 			'begin' => '1',
 			'bg' => '#FFFFFF',
 			'box' => '#ccddff',
@@ -58,7 +58,7 @@ function choosology_try_draft_blank(): array
 			'bgpic' => '',
 		),
 		'screens' => array(
-			'1' => choosology_try_blank_screen('1', 'Start', CHOOSOLOGY_START_SCREEN_X, CHOOSOLOGY_START_SCREEN_Y, 'This is the first screen of your draft.'),
+			'1' => choosology_try_blank_screen('1', t('editor.try.start_name'), CHOOSOLOGY_START_SCREEN_X, CHOOSOLOGY_START_SCREEN_Y, t('editor.try.start_text')),
 		),
 	);
 }
@@ -70,7 +70,7 @@ function choosology_try_blank_screen(string $id, string $name, int $x, int $y, s
 {
 	$screen = array(
 		'id' => $id,
-		'name' => $name !== '' ? $name : 'New Screen',
+		'name' => $name !== '' ? $name : t('editor.graph.new_screen_default'),
 		'title' => '',
 		'text' => $text,
 		'xpos' => (string) $x,
@@ -180,7 +180,7 @@ function choosology_try_apply_boxes(array $draft, array $boxes): array
 		$box = $boxes[$key];
 		$screens[$newId] = choosology_try_blank_screen(
 			$newId,
-			trim((string) ($box['title'] ?? 'New Screen')),
+			trim((string) ($box['title'] ?? t('editor.graph.new_screen_default'))),
 			(int) ($box['x'] ?? 100),
 			(int) ($box['y'] ?? 100)
 		);
@@ -251,7 +251,7 @@ function choosology_try_apply_boxes(array $draft, array $boxes): array
 function choosology_try_save_screen(array $draft, string $id, string $name, string $text, array $choiceLabels = array()): array
 {
 	if (!isset($draft['screens'][$id]) || !is_array($draft['screens'][$id])) {
-		return array('ok' => 0, 'error' => 'Screen could not be found.', 'draft' => $draft);
+		return array('ok' => 0, 'error' => t('editor.try.screen_missing'), 'draft' => $draft);
 	}
 	$name = trim(strip_tags($name));
 	if ($name !== '') {
@@ -284,20 +284,21 @@ function choosology_try_ending_html(string $surface): string
 	$href = function_exists('choosology_site_url')
 		? choosology_site_url('index.php?stay=1') . '#/home'
 		: 'index.php?stay=1#/home';
-	$note = 'Other users may rate or comment on published experiments in end nodes like this. '
-		. '<a class="login-signup-link" href="' . htmlspecialchars($href, ENT_QUOTES, 'UTF-8') . '" onclick="var el=document.getElementById(\'opensignup\'); if(el){el.click(); return false;}">Create an account</a>'
-		. ' to save and publish your work so far!';
+	$note = th('editor.try.ending_note', array(), array(
+		'link_start' => '<a class="login-signup-link" href="' . htmlspecialchars($href, ENT_QUOTES, 'UTF-8') . '" onclick="var el=document.getElementById(\'opensignup\'); if(el){el.click(); return false;}">',
+		'link_end' => '</a>',
+	));
 	if ($surface === 'lite') {
 		return '<fieldset class="lite-ending" role="status">'
-			. '<legend class="lite-ending-legend"><span class="lite-ending-pill">END NODE</span></legend>'
-			. '<p>This path ends here.</p>'
+			. '<legend class="lite-ending-legend"><span class="lite-ending-pill">' . th('reader.ending.pill') . '</span></legend>'
+			. '<p>' . th('editor.try.ending_lede') . '</p>'
 			. '<p>' . $note . '</p>'
 			. '</fieldset>';
 	}
-	return '<div class="ending-panel" role="status" aria-label="End of experiment">'
+	return '<div class="ending-panel" role="status" aria-label="' . ta('reader.ending.label') . '">'
 		. '<fieldset class="ending-panel-notice">'
-		. '<legend class="ending-panel-legend"><span class="ending-panel-pill">END NODE</span></legend>'
-		. '<p class="ending-panel-lede">This path ends here.</p>'
+		. '<legend class="ending-panel-legend"><span class="ending-panel-pill">' . th('reader.ending.pill') . '</span></legend>'
+		. '<p class="ending-panel-lede">' . th('editor.try.ending_lede') . '</p>'
 		. '</fieldset>'
 		. '<p class="ending-panel-lede">' . $note . '</p>'
 		. '</div>';
@@ -344,7 +345,7 @@ function choosology_try_screen_payload(array $draft, string $screenId): array
 	if (!isset($draft['screens'][$screenId]) || !choosology_try_screen_is_active($draft['screens'][$screenId])) {
 		$screenId = (string) ($adv['begin'] ?? '1');
 	}
-	$screen = $draft['screens'][$screenId] ?? choosology_try_blank_screen('1', 'Start', CHOOSOLOGY_START_SCREEN_X, CHOOSOLOGY_START_SCREEN_Y, '');
+	$screen = $draft['screens'][$screenId] ?? choosology_try_blank_screen('1', t('editor.try.start_name'), CHOOSOLOGY_START_SCREEN_X, CHOOSOLOGY_START_SCREEN_Y, '');
 	$text = choosology_screen_body_html($screen['text'] ?? '');
 	$body = nl2br($text) . "<br/><div class='spacebox'>&emsp;</div>";
 	$bgColor = (string) ($screen['screenbgcolor'] ?? '');

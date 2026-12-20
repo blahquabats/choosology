@@ -447,7 +447,7 @@ var visedRingActions = [];
     }));
     ringGroup.add(visedRingAction({
         key: "connect",
-        label: "Connect",
+        label: i18n.t("editor.graph.menu_connect"),
         angle: -90,
         hover: "rgba(51, 170, 255, 0.2)",
         icon: function () { return visedIconChain(false); },
@@ -455,7 +455,7 @@ var visedRingActions = [];
     }));
     ringGroup.add(visedRingAction({
         key: "new",
-        label: "New",
+        label: i18n.t("editor.graph.menu_new"),
         angle: -18,
         labelFill: "#1d6b32",
         hover: "rgba(47, 158, 68, 0.2)",
@@ -464,7 +464,7 @@ var visedRingActions = [];
     }));
     ringGroup.add(visedRingAction({
         key: "edit",
-        label: "Edit",
+        label: i18n.t("editor.graph.menu_edit"),
         angle: 54,
         hover: "rgba(51, 170, 255, 0.2)",
         icon: visedIconPen,
@@ -472,7 +472,7 @@ var visedRingActions = [];
     }));
     ringGroup.add(visedRingAction({
         key: "delete",
-        label: "Delete",
+        label: i18n.t("editor.graph.menu_delete"),
         angle: 126,
         labelFill: "#8b2e2e",
         hover: "rgba(201, 75, 75, 0.22)",
@@ -481,7 +481,7 @@ var visedRingActions = [];
     }));
     ringGroup.add(visedRingAction({
         key: "unlink",
-        label: "Unlink",
+        label: i18n.t("editor.graph.menu_unlink"),
         angle: 198,
         hover: "rgba(51, 170, 255, 0.2)",
         icon: function () { return visedIconChain(true); },
@@ -509,7 +509,7 @@ var visedRingActions = [];
     });
     var statusPillText = new Konva.Text({
         id: "status_pill_text",
-        text: "Ready",
+        text: i18n.t("editor.graph.status_ready"),
         x: 14,
         y: 8,
         fontSize: 13,
@@ -590,7 +590,7 @@ var visedRingActions = [];
         strokeWidth: 1
     }));
     statusCancel.add(new Konva.Text({
-        text: "Cancel",
+        text: i18n.t("editor.graph.cancel"),
         width: 68,
         align: "center",
         y: 5,
