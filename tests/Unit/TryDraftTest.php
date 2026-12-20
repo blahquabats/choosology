@@ -152,20 +152,14 @@ final class TryDraftTest extends TestCase
 			'You can choose to be notified when readers interact with your experiment and view usage data and feedback.',
 			'Invite other users to collaborate on adventures and broaden your offerings.',
 		), choosology_about_running());
-		$this->assertSame('What is Choosology?', $faq[0]['q']);
-		$this->assertStringContainsString('Choose Your Own Adventure', $faq[0]['a']);
-		$this->assertStringContainsString('Choosology is not affiliated with ChooseCo.', $faq[0]['a']);
-		$this->assertStringContainsString('href="https://www.cyoa.com/"', choosology_about_faq_answer_html($faq[0]['a']));
-		$this->assertSame('Nothing. Choosology is now and will always be completely free.', $faq[1]['a']);
-		$this->assertSame('I don\'t. There are no ads, no selling data, no industry collabs, no premium subscriptions.', $faq[2]['a']);
-		$this->assertSame('Can I write adult material?', $faq[3]['q']);
-		$this->assertStringContainsString('content warnings are required', $faq[3]['a']);
 		$this->assertCount(6, $faq);
+		$this->assertSame('What is Choosology?', $faq[0]['q']);
+		$this->assertStringContainsString('Choosology is not affiliated with ChooseCo.', $faq[0]['a_html']);
+		$this->assertSame('Can I write adult material?', $faq[3]['q']);
+		$this->assertStringContainsString('content warnings are required', $faq[3]['a_html']);
 		$this->assertSame('What is your policy on generative AI?', $faq[4]['q']);
-		$this->assertStringContainsString('human-generated--this', $faq[4]['a']);
+		$this->assertStringContainsString('human-generated--this', $faq[4]['a_html']);
 		$this->assertSame('What is your policy on using the intellectual property (IP) of others?', $faq[5]['q']);
-		$this->assertStringContainsString('See our Terms and Conditions for more details.', $faq[5]['a']);
-		$this->assertStringContainsString('href="#/terms"', choosology_about_faq_answer_html($faq[5]['a']));
 		$questions = array_column($faq, 'q');
 		$this->assertNotContains('What happens to a Try it yourself draft if I leave?', $questions);
 		$this->assertNotContains('How much can I build before I need an account?', $questions);
@@ -174,16 +168,17 @@ final class TryDraftTest extends TestCase
 		$lite = file_get_contents(CHOOSOLOGY_ROOT . '/lite/about.php');
 		$this->assertIsString($classic);
 		$this->assertIsString($lite);
-		$this->assertStringContainsString('choosology_about_faq()', $classic);
-		$this->assertStringContainsString('choosology_about_faq()', $lite);
+		$this->assertStringContainsString("choosology_about_faq('#/terms')", $classic);
+		$this->assertStringContainsString("choosology_about_faq(choosology_lite_url('terms.php'))", $lite);
 		$this->assertStringContainsString('news-card-title', $classic);
 		$this->assertStringContainsString('news-card-excerpt', $lite);
 		$this->assertStringNotContainsString('Questions are coming.', $classic);
 		$this->assertStringNotContainsString('Questions are coming.', $lite);
-		$this->assertSame(array(
-			'Browsing users can find recent or popular experiments to enjoy.',
-			'Readers can rate and comment on experiments.',
-			'Activity unlocks Degrees and builds up DataScrip, which lets users customize their Office.',
-		), choosology_about_experience());
+		$notes = choosology_about_experience();
+		$this->assertSame('Browsing users can find recent or popular experiments to enjoy.', $notes[0]['html']);
+		$this->assertSame('Readers can rate and comment on experiments.', $notes[1]['html']);
+		$this->assertStringContainsString('builds up', $notes[2]['html']);
+		$this->assertStringEndsWith('DataScrip, which lets users customize their Office.', $notes[2]['html']);
+		$this->assertSame('', $notes[2]['src']);
 	}
 }

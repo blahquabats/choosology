@@ -4,6 +4,8 @@
  * Classic and Lite both call choosology_account_remove().
  */
 
+require_once __DIR__ . '/i18n.php';
+
 function choosology_account_password_matches(string $storedHash, string $password): bool
 {
 	require_once __DIR__ . '/password-helpers.php';

@@ -1,45 +1,4 @@
 area,surface,file,line,kind,fragment,words,text
-about-faq,classic/shared,about.php,9,html-text,,3,How Choosology Works
-about-faq,classic/shared,about.php,22,html-text,,2,Experiencing Experiments
-about-faq,classic/shared,about.php,33,html-attr:aria-label,,7,Customized Office image is not available yet
-about-faq,classic/shared,about.php,36,php-string,,4,Browse listing of experiments
-about-faq,classic/shared,about.php,36,php-string,,5,Star rating and comment count
-about-faq,classic/shared,about.php,45,html-text,,2,Running Experiments
-about-faq,classic/shared,about.php,51,html-attr:aria-label,,4,Screenshot not available yet
-about-faq,classic/shared,lib/about-content.php,9,php-string,,28,"An author builds a screen for each moment in the visual editor, connects that screen to what can happen next, and a reader plays the graph by choosing."
-about-faq,classic/shared,lib/about-content.php,20,php-string,,15,Visual editor graph with The alley connected to The ink room and The side street
-about-faq,classic/shared,lib/about-content.php,21,php-string,,8,Build a branching narrative in the visual editor
-about-faq,classic/shared,lib/about-content.php,25,php-string,,23,"The Last Lantern as a reader sees it, over the alley, with choices to follow the lantern or turn down the side street"
-about-faq,classic/shared,lib/about-content.php,26,php-string,,11,Readers explore your narrative with the style and atmosphere you've chosen.
-about-faq,classic/shared,lib/about-content.php,34,php-string,,10,"After building the experiment, make it available privately or publicly."
-about-faq,classic/shared,lib/about-content.php,35,php-string,,18,You can choose to be notified when readers interact with your experiment and view usage data and feedback.
-about-faq,classic/shared,lib/about-content.php,36,php-string,,11,Invite other users to collaborate on adventures and broaden your offerings.
-about-faq,classic/shared,lib/about-content.php,48,php-string,,10,Browsing users can find recent or popular experiments to enjoy.
-about-faq,classic/shared,lib/about-content.php,49,php-string,,7,Readers can rate and comment on experiments.
-about-faq,classic/shared,lib/about-content.php,50,php-string,,13,"Activity unlocks Degrees and builds up DataScrip, which lets users customize their Office."
-about-faq,classic/shared,lib/about-content.php,68,php-string,,4,Choose Your Own Adventure
-about-faq,classic/shared,lib/about-content.php,72,php-string,,8,See our Terms and Conditions for more details.
-about-faq,classic/shared,lib/about-content.php,82,php-string,,4,FAQ (Frequently Assumed Questions)
-about-faq,classic/shared,lib/about-content.php,92,php-string,,3,What is Choosology?
-about-faq,classic/shared,lib/about-content.php,93,php-string,,65,"Choosology is a tool for authors to build interactive stories, or ""gamebooks"", similar to the classic ""Choose Your Own Adventure"" series. With an intuitive interface for writing, styling, and organizing adventures, or ""experiments,"" Choosology is meant to unlock your inner world-builder, fanfic-writer, or flowchart-developer. Do it for yourself, share it with your friends, or share it with the world. Choosology is not affiliated with ChooseCo."
-about-faq,classic/shared,lib/about-content.php,96,php-string,,4,What does it cost?
-about-faq,classic/shared,lib/about-content.php,97,php-string,,10,Nothing. Choosology is now and will always be completely free.
-about-faq,classic/shared,lib/about-content.php,100,php-string,,6,Then how do you make money?
-about-faq,classic/shared,lib/about-content.php,101,php-string,,15,"I don't. There are no ads, no selling data, no industry collabs, no premium subscriptions."
-about-faq,classic/shared,lib/about-content.php,104,php-string,,5,Can I write adult material?
-about-faq,classic/shared,lib/about-content.php,105,php-string,,29,"Yes, to the extent permissible by law. However, content warnings are required and users need to log in and opt in to find such content without a direct link."
-about-faq,classic/shared,lib/about-content.php,108,php-string,,7,What is your policy on generative AI?
-about-faq,classic/shared,lib/about-content.php,109,php-string,,84,"While AI tools were helpful in building this iteration of Choosology, the art and text are human-generated. We encourage experiments and imagery to also be human-generated--this is meant to be conducive to creativity, and it's okay to be a little rough around the edges. Content deemed ""AI slop"" may be de-published in egregious cases, but otherwise the reading community will determine whether they are interested in content made with AI assistance. Choosology itself will not integrate with AI tools for text or image generation."
-about-faq,classic/shared,lib/about-content.php,112,php-string,,12,What is your policy on using the intellectual property (IP) of others?
-about-faq,classic/shared,lib/about-content.php,113,php-string,,64,"Fan fiction has long been an important and sometimes very high-quality art form, and I am not interested in suppressing it. Choosology is a creative, noncommercial platform with little likelihood of being mistaken for official tie-ins, so fair use applies in most cases. Choosology will only remove content which clearly violates the tenets of fair use. See our Terms and Conditions for more details."
-about-faq,lite,lite/about.php,7,php-string,,1,About
-about-faq,lite,lite/about.php,11,html-text,,3,How Choosology Works
-about-faq,lite,lite/about.php,26,html-text,,2,Experiencing Experiments
-about-faq,lite,lite/about.php,37,html-attr:aria-label,,7,Customized Office image is not available yet
-about-faq,lite,lite/about.php,40,php-string,,4,Browse listing of experiments
-about-faq,lite,lite/about.php,40,php-string,,5,Star rating and comment count
-about-faq,lite,lite/about.php,49,html-text,,2,Running Experiments
-about-faq,lite,lite/about.php,55,html-attr:aria-label,,4,Screenshot not available yet
 admin,classic/shared,ajax/officeadmin.php,25,php-string,,3,Admin access required.
 admin,classic/shared,ajax/officeadmin.php,45,php-string,,2,Invalid request.
 admin,classic/shared,ajax/officeadmin.php,76,php-string,,6,The image could not be read.
@@ -138,17 +97,17 @@ admin,classic/shared,lib/office-admin-helpers.php,579,php-string,,6,Could not cr
 admin,classic/shared,lib/office-admin-helpers.php,586,php-string,,8,PHP GD is needed to place décor art.
 admin,classic/shared,lib/office-admin-helpers.php,591,php-string,,5,Could not save the image.
 admin,classic/shared,lib/office-admin-helpers.php,630,php-string,,5,Could not save the item.
-admin,classic/shared,lib/restricted-helpers.php,85,php-string,,3,Researcher username required.
-admin,classic/shared,lib/restricted-helpers.php,89,php-string,,2,Unknown researcher.
-admin,classic/shared,lib/restricted-helpers.php,112,php-string,,5,Admin and recipient are required.
-admin,classic/shared,lib/restricted-helpers.php,115,php-string,,2,Unknown Degree.
-admin,classic/shared,lib/restricted-helpers.php,120,php-string,,2,Unknown recipient.
-admin,classic/shared,lib/restricted-helpers.php,134,php-string,concat,4,already has this Degree.
-admin,classic/shared,lib/restricted-helpers.php,138,php-string,,6,The Degree could not be granted.
-admin,classic/shared,lib/restricted-helpers.php,150,php-string,,1,Choosology
-admin,classic/shared,lib/restricted-helpers.php,204,php-string,,5,Comments could not be approved.
-admin,classic/shared,lib/restricted-helpers.php,207,php-string,,3,Invalid comment action.
-admin,classic/shared,lib/restricted-helpers.php,214,php-string,,3,Comment not found.
+admin,classic/shared,lib/restricted-helpers.php,87,php-string,,3,Researcher username required.
+admin,classic/shared,lib/restricted-helpers.php,91,php-string,,2,Unknown researcher.
+admin,classic/shared,lib/restricted-helpers.php,114,php-string,,5,Admin and recipient are required.
+admin,classic/shared,lib/restricted-helpers.php,117,php-string,,2,Unknown Degree.
+admin,classic/shared,lib/restricted-helpers.php,122,php-string,,2,Unknown recipient.
+admin,classic/shared,lib/restricted-helpers.php,136,php-string,concat,4,already has this Degree.
+admin,classic/shared,lib/restricted-helpers.php,140,php-string,,6,The Degree could not be granted.
+admin,classic/shared,lib/restricted-helpers.php,152,php-string,,1,Choosology
+admin,classic/shared,lib/restricted-helpers.php,206,php-string,,5,Comments could not be approved.
+admin,classic/shared,lib/restricted-helpers.php,209,php-string,,3,Invalid comment action.
+admin,classic/shared,lib/restricted-helpers.php,216,php-string,,3,Comment not found.
 admin,lite,lite/restricted.php,19,php-html:html-text,,2,Access denied
 admin,lite,lite/restricted.php,19,php-html:html-text,,5,Lab admin authorization is required.
 admin,lite,lite/restricted.php,28,php-string,,2,Unknown action.
@@ -500,10 +459,10 @@ editor,classic/shared,ajax/deleteadventure.php,70,php-string,,4,No experiment ro
 editor,classic/shared,ajax/newadventure.php,56,php-string,,4,No adventure id returned.
 editor,classic/shared,ajax/newadventure.php,94,php-string,,4,No screen id returned.
 editor,classic/shared,ajax/screenajax.php,84,php-string,concat,3,px; left: -
-editor,classic/shared,lib/screen-choice-add.php,104,php-string,,2,slot taken
-editor,classic/shared,lib/structure-templates.php,214,php-string,concat,3,WHERE id =
-editor,classic/shared,lib/try-draft-save.php,109,php-string,,4,No adventure id returned.
-editor,classic/shared,lib/try-draft-save.php,140,php-string,,4,No screen id returned.
+editor,classic/shared,lib/screen-choice-add.php,107,php-string,,2,slot taken
+editor,classic/shared,lib/structure-templates.php,216,php-string,concat,3,WHERE id =
+editor,classic/shared,lib/try-draft-save.php,111,php-string,,4,No adventure id returned.
+editor,classic/shared,lib/try-draft-save.php,142,php-string,,4,No screen id returned.
 editor,classic/shared,lib/try-draft.php,378,php-string,concat,4,border: 2px solid rgb(
 editor,classic/shared,lib/try-draft.php,379,php-string,concat,3,px; left: -
 editor,classic/shared,scripts/adv-settings.js,358,js-string,,3,"input, select, textarea"
@@ -667,40 +626,6 @@ guide-mascot,classic/shared,lib/guide-helpers.php,1059,php-string,,5,That choice
 guide-mascot,classic/shared,lib/guide-helpers.php,1082,php-string,,5,That choice is not available.
 guide-mascot,classic/shared,lib/guide-helpers.php,1435,php-string,,5,That choice is not available.
 guide-mascot,classic/shared,lib/guide-helpers.php,1473,php-string,,5,That choice is not available.
-legal,classic/shared,lib/legal-pages.php,14,php-string,,59,"Lawful adult material is allowed. An experiment with adult material needs a content warning, and readers see it only after they log in and opt in. Users choose what they read. Otherwise Choosology is as permissive as the law allows. Illegal content is not allowed. The administrator may remove illegal content or content that is missing a required warning."
-legal,classic/shared,lib/legal-pages.php,15,php-html:html-text,,4,Sexual content involving minors.
-legal,classic/shared,lib/legal-pages.php,15,php-html:html-text,interpolated,30,"Sexual content involving anyone under 18 is prohibited, including photographs, drawings, and other depictions that sexually exploit a minor. That material will be removed and reported as required by law."
-legal,classic/shared,lib/legal-pages.php,17,php-string,,26,"In comments, excessive obscenity, harassment (""trolling""), spam, or malicious actions are strictly prohibited and may result in suspension of registration, at the discretion of site administration."
-legal,classic/shared,lib/legal-pages.php,18,php-html:html-text,interpolated,19,"All user-submitted material must be a legitimate use of the material. In general, that is to say, it is"
-legal,classic/shared,lib/legal-pages.php,18,php-html:html-text,,2,short excerpts
-legal,classic/shared,lib/legal-pages.php,18,php-html:html-text,,7,"of copyrighted material with proper attribution, obvious"
-legal,classic/shared,lib/legal-pages.php,18,php-html:html-text,,3,parody or satire
-legal,classic/shared,lib/legal-pages.php,18,php-html:html-text,,4,", or used with"
-legal,classic/shared,lib/legal-pages.php,18,php-html:html-text,interpolated,4,of the content's originator.
-legal,classic/shared,lib/legal-pages.php,19,php-html:html-text,,2,Copyright takedown.
-legal,classic/shared,lib/legal-pages.php,19,php-html:html-text,interpolated,67,"Notices go to admin@choosology.com and should include a signature, the copyrighted work, the URL of the material, the sender's contact information, a good-faith statement that the use is not authorized, and a statement under penalty of perjury that the notice is accurate and the sender is the owner or authorized to act. A counter-notice can be sent to the same address. Repeat infringers may lose their accounts."
-legal,classic/shared,lib/legal-pages.php,20,php-string,,42,"All legitimate user-submitted material is the sole intellectual and creative property of that user. There is virtually no way to easily enforce a copyright over a particular image or block of text once it has been shared. Consider using ""watermarks"" on images."
-legal,classic/shared,lib/legal-pages.php,21,php-string,,55,"If any material on this site appears to be in violation of these terms or an applicable law, any user may send an email to admin@choosology.com. We guarantee a response within 48 hours, and probably within 12. We'd offer you your money back if the guarantee is not met, but the site is free anyway."
-legal,classic/shared,lib/legal-pages.php,22,php-html:html-text,,1,Liability.
-legal,classic/shared,lib/legal-pages.php,23,php-html:html-text,,2,Governing law.
-legal,classic/shared,lib/legal-pages.php,23,php-html:html-text,interpolated,19,These terms are governed by California law. Disputes are brought in the state or federal courts located in California.
-legal,classic/shared,lib/legal-pages.php,24,php-html:html-text,interpolated,58,"By default an experiment is all rights reserved to its author. The author grants Choosology a non-exclusive license to host, display, and back up the work at the availability the author chose. An author may also apply a Creative Commons license or CC0. Other people may use the work only as that license, or the author's permission, allows."
-legal,classic/shared,lib/legal-pages.php,42,php-html:html-text,,2,Personal Data:
-legal,classic/shared,lib/legal-pages.php,43,php-html:html-text,concat,1,Age:
-legal,classic/shared,lib/legal-pages.php,44,php-html:html-text,concat,2,User-Submitted Content:
-legal,classic/shared,lib/legal-pages.php,44,php-html:html-text,concat,24,"Due to the nature of the site, Choosology stores user-submitted creative content. We make no claim of ownership or editorial rights over this material,"
-legal,classic/shared,lib/legal-pages.php,44,php-html:html-text,concat,12,the right to remove or hide material insofar as it violates the
-legal,classic/shared,lib/legal-pages.php,45,php-html:html-text,,2,Non-Personal Data:
-legal,classic/shared,lib/legal-pages.php,45,php-html:html-text,interpolated,76,"Our website also collects non-personal data through the use of server-based ""session variables,"" which we use to achieve important site functionality, including the recognition of logged-in users and the temporary access of visitors to private experiments. In order to identify users as they proceed through the site, our website also uses ""cookies"" (small files stored by your browser on your hard drive); thus, logging in or reading a private experiment requires a browser that accepts ""cookies."""
-legal,classic/shared,lib/legal-pages.php,46,php-html:html-text,,1,Ratings:
-legal,classic/shared,lib/legal-pages.php,46,php-html:html-text,interpolated,38,"If you rate an experiment without logging in, we remember that rating with your session for the rest of your visit, so you can change it. It is not linked to you or kept in any other cookie."
-legal,classic/shared,lib/legal-pages.php,48,php-string,,61,"By using Choosology, you signify your agreement to our privacy policy as stated above. Note that this policy may be revised periodically, though this will always be noted on the front page as an update or news item. Please re-read this policy prior to submitting any personal information if you have concerns about how your information is being collected and used."
-legal,lite,lite/privacy.php,5,php-string,,2,Privacy Policy
-legal,lite,lite/privacy.php,8,html-text,,2,Privacy Policy
-legal,lite,lite/terms.php,5,php-string,,3,Terms and Conditions
-legal,lite,lite/terms.php,8,html-text,,3,Terms and Conditions
-legal,classic/shared,privacy.php,7,html-text,,2,Privacy Policy
-legal,classic/shared,terms.php,7,html-text,,3,Terms and Conditions
 messages-comments,classic/shared,ajax/fetchcomments.php,34,php-html:html-text,,2,Not authorized.
 messages-comments,classic/shared,ajax/fetchcomments.php,209,php-string,,2,<br />
 messages-comments,classic/shared,ajax/messages.php,241,php-string,,3,Admin access required.
@@ -743,80 +668,80 @@ office-dashboard,classic/shared,lib/datascrip-helpers.php,587,php-string,concat,
 office-dashboard,classic/shared,lib/datascrip-helpers.php,588,php-string,concat,2,Award from
 office-dashboard,classic/shared,lib/datascrip-helpers.php,605,php-string,,1,Choosology
 office-dashboard,classic/shared,lib/datascrip-helpers.php,615,php-string,,3,No grants applied.
-office-dashboard,classic/shared,lib/office-helpers.php,70,php-string,,3,Plain Lab Green
-office-dashboard,classic/shared,lib/office-helpers.php,70,php-string,,3,Institutional sage wash.
-office-dashboard,classic/shared,lib/office-helpers.php,71,php-string,,2,Blueprint Grid
-office-dashboard,classic/shared,lib/office-helpers.php,71,php-string,,3,Faint graph-paper wall.
-office-dashboard,classic/shared,lib/office-helpers.php,72,php-string,,2,Cork Pinboard
-office-dashboard,classic/shared,lib/office-helpers.php,72,php-string,,5,Warm cork with pin marks.
-office-dashboard,classic/shared,lib/office-helpers.php,75,php-string,,2,Lab Linoleum
-office-dashboard,classic/shared,lib/office-helpers.php,75,php-string,,3,Speckled institutional floor.
-office-dashboard,classic/shared,lib/office-helpers.php,76,php-string,,2,Checker Tile
-office-dashboard,classic/shared,lib/office-helpers.php,76,php-string,,3,Muted two-tone tile.
-office-dashboard,classic/shared,lib/office-helpers.php,77,php-string,,2,Oak Strip
-office-dashboard,classic/shared,lib/office-helpers.php,77,php-string,,3,Worn office hardwood.
-office-dashboard,classic/shared,lib/office-helpers.php,80,php-string,,2,Basic CRT
-office-dashboard,classic/shared,lib/office-helpers.php,80,php-string,,3,Amber terminal glow.
-office-dashboard,classic/shared,lib/office-helpers.php,81,php-string,,3,Beige Tower Set
-office-dashboard,classic/shared,lib/office-helpers.php,81,php-string,,3,Late-90s lab workstation.
-office-dashboard,classic/shared,lib/office-helpers.php,82,php-string,,2,Slate Terminal
-office-dashboard,classic/shared,lib/office-helpers.php,82,php-string,,4,Cool slate CRT stack.
-office-dashboard,classic/shared,lib/office-helpers.php,85,php-string,,2,Beige Desk
-office-dashboard,classic/shared,lib/office-helpers.php,85,php-string,,3,Simple laminate desk.
-office-dashboard,classic/shared,lib/office-helpers.php,86,php-string,,3,Metal Lab Bench
-office-dashboard,classic/shared,lib/office-helpers.php,86,php-string,,3,Steel-edged work surface.
-office-dashboard,classic/shared,lib/office-helpers.php,87,php-string,,3,Oak Writing Desk
-office-dashboard,classic/shared,lib/office-helpers.php,87,php-string,,5,Warm wood with drawer pulls.
-office-dashboard,classic/shared,lib/office-helpers.php,90,php-string,,2,Sparse Shelf
-office-dashboard,classic/shared,lib/office-helpers.php,90,php-string,,4,Mostly empty metal shelf.
-office-dashboard,classic/shared,lib/office-helpers.php,91,php-string,,2,Filled Stack
-office-dashboard,classic/shared,lib/office-helpers.php,91,php-string,,4,Binders and field manuals.
-office-dashboard,classic/shared,lib/office-helpers.php,92,php-string,,3,Glass Case Shelf
-office-dashboard,classic/shared,lib/office-helpers.php,92,php-string,,2,Display-friendly cabinet.
-office-dashboard,classic/shared,lib/office-helpers.php,95,php-string,,2,Sparse Corner
-office-dashboard,classic/shared,lib/office-helpers.php,95,php-string,,5,A lonely box and cable.
-office-dashboard,classic/shared,lib/office-helpers.php,96,php-string,,2,Corner Plant
-office-dashboard,classic/shared,lib/office-helpers.php,96,php-string,,4,A hardy lab fern.
-office-dashboard,classic/shared,lib/office-helpers.php,97,php-string,,2,Archive Crates
-office-dashboard,classic/shared,lib/office-helpers.php,97,php-string,,3,Stacked specimen crates.
-office-dashboard,classic/shared,lib/office-helpers.php,100,php-string,,2,Overhead Fluorescents
-office-dashboard,classic/shared,lib/office-helpers.php,100,php-string,,3,Cool institutional tubes.
-office-dashboard,classic/shared,lib/office-helpers.php,101,php-string,,2,Desk Lamp
-office-dashboard,classic/shared,lib/office-helpers.php,101,php-string,,5,Warm cone of desk light.
-office-dashboard,classic/shared,lib/office-helpers.php,102,php-string,,2,Gallery Spots
-office-dashboard,classic/shared,lib/office-helpers.php,102,php-string,,4,Soft amber accent spots.
-office-dashboard,classic/shared,lib/office-helpers.php,103,php-string,,2,Lonely Lightbulb
-office-dashboard,classic/shared,lib/office-helpers.php,103,php-string,,13,One bare bulb over the desk; the rest of the lab in shadow.
-office-dashboard,classic/shared,lib/office-helpers.php,106,php-string,,2,Painted Frame
-office-dashboard,classic/shared,lib/office-helpers.php,106,php-string,,5,Standard-issue window frame and sill.
-office-dashboard,classic/shared,lib/office-helpers.php,107,php-string,,2,Broken Blinds
-office-dashboard,classic/shared,lib/office-helpers.php,107,php-string,,7,Venetian blinds with a few slats missing.
-office-dashboard,classic/shared,lib/office-helpers.php,110,php-string,,2,Gray Courtyard
-office-dashboard,classic/shared,lib/office-helpers.php,110,php-string,,3,Muted concrete courtyard.
-office-dashboard,classic/shared,lib/office-helpers.php,111,php-string,,2,Dusk Skyline
-office-dashboard,classic/shared,lib/office-helpers.php,111,php-string,,4,Soft evening lab campus.
-office-dashboard,classic/shared,lib/office-helpers.php,112,php-string,,2,Rain Pane
-office-dashboard,classic/shared,lib/office-helpers.php,112,php-string,,4,"Streaked glass, gray day."
-office-dashboard,classic/shared,lib/office-helpers.php,133,php-string,,3,Lab Initiate Plaque
-office-dashboard,classic/shared,lib/office-helpers.php,133,php-string,,3,First draft credential.
-office-dashboard,classic/shared,lib/office-helpers.php,134,php-string,,2,Screenwright Quill
-office-dashboard,classic/shared,lib/office-helpers.php,134,php-string,,4,A tiny saved-screen token.
-office-dashboard,classic/shared,lib/office-helpers.php,135,php-string,,3,Field Release Pin
-office-dashboard,classic/shared,lib/office-helpers.php,135,php-string,,3,Public release commemorative.
-office-dashboard,classic/shared,lib/office-helpers.php,136,php-string,,2,Clipboard Clip
-office-dashboard,classic/shared,lib/office-helpers.php,136,php-string,,3,Desk clipboard miniature.
-office-dashboard,classic/shared,lib/office-helpers.php,137,php-string,,2,Scribbler Pad
-office-dashboard,classic/shared,lib/office-helpers.php,137,php-string,,4,Pocket note pad trophy.
-office-dashboard,classic/shared,lib/office-helpers.php,138,php-string,,2,Taskmaster Check
-office-dashboard,classic/shared,lib/office-helpers.php,138,php-string,,4,A finished checklist badge.
-office-dashboard,classic/shared,lib/office-helpers.php,139,php-string,,2,Results Chart
-office-dashboard,classic/shared,lib/office-helpers.php,139,php-string,,4,Tiny metrics wall chart.
-office-dashboard,classic/shared,lib/office-helpers.php,140,php-string,,2,Terminal Specimen
-office-dashboard,classic/shared,lib/office-helpers.php,140,php-string,,4,First catalogued end screen.
-office-dashboard,classic/shared,lib/office-helpers.php,141,php-string,,2,Orientation Compass
-office-dashboard,classic/shared,lib/office-helpers.php,141,php-string,,6,Found your way around the lab.
-office-dashboard,classic/shared,lib/office-helpers.php,728,php-string,concat,2,Office shop:
-reader,classic/shared,lib/ending-helpers.php,294,php-string,concat,3,", 0, this)"">"
+office-dashboard,classic/shared,lib/office-helpers.php,72,php-string,,3,Plain Lab Green
+office-dashboard,classic/shared,lib/office-helpers.php,72,php-string,,3,Institutional sage wash.
+office-dashboard,classic/shared,lib/office-helpers.php,73,php-string,,2,Blueprint Grid
+office-dashboard,classic/shared,lib/office-helpers.php,73,php-string,,3,Faint graph-paper wall.
+office-dashboard,classic/shared,lib/office-helpers.php,74,php-string,,2,Cork Pinboard
+office-dashboard,classic/shared,lib/office-helpers.php,74,php-string,,5,Warm cork with pin marks.
+office-dashboard,classic/shared,lib/office-helpers.php,77,php-string,,2,Lab Linoleum
+office-dashboard,classic/shared,lib/office-helpers.php,77,php-string,,3,Speckled institutional floor.
+office-dashboard,classic/shared,lib/office-helpers.php,78,php-string,,2,Checker Tile
+office-dashboard,classic/shared,lib/office-helpers.php,78,php-string,,3,Muted two-tone tile.
+office-dashboard,classic/shared,lib/office-helpers.php,79,php-string,,2,Oak Strip
+office-dashboard,classic/shared,lib/office-helpers.php,79,php-string,,3,Worn office hardwood.
+office-dashboard,classic/shared,lib/office-helpers.php,82,php-string,,2,Basic CRT
+office-dashboard,classic/shared,lib/office-helpers.php,82,php-string,,3,Amber terminal glow.
+office-dashboard,classic/shared,lib/office-helpers.php,83,php-string,,3,Beige Tower Set
+office-dashboard,classic/shared,lib/office-helpers.php,83,php-string,,3,Late-90s lab workstation.
+office-dashboard,classic/shared,lib/office-helpers.php,84,php-string,,2,Slate Terminal
+office-dashboard,classic/shared,lib/office-helpers.php,84,php-string,,4,Cool slate CRT stack.
+office-dashboard,classic/shared,lib/office-helpers.php,87,php-string,,2,Beige Desk
+office-dashboard,classic/shared,lib/office-helpers.php,87,php-string,,3,Simple laminate desk.
+office-dashboard,classic/shared,lib/office-helpers.php,88,php-string,,3,Metal Lab Bench
+office-dashboard,classic/shared,lib/office-helpers.php,88,php-string,,3,Steel-edged work surface.
+office-dashboard,classic/shared,lib/office-helpers.php,89,php-string,,3,Oak Writing Desk
+office-dashboard,classic/shared,lib/office-helpers.php,89,php-string,,5,Warm wood with drawer pulls.
+office-dashboard,classic/shared,lib/office-helpers.php,92,php-string,,2,Sparse Shelf
+office-dashboard,classic/shared,lib/office-helpers.php,92,php-string,,4,Mostly empty metal shelf.
+office-dashboard,classic/shared,lib/office-helpers.php,93,php-string,,2,Filled Stack
+office-dashboard,classic/shared,lib/office-helpers.php,93,php-string,,4,Binders and field manuals.
+office-dashboard,classic/shared,lib/office-helpers.php,94,php-string,,3,Glass Case Shelf
+office-dashboard,classic/shared,lib/office-helpers.php,94,php-string,,2,Display-friendly cabinet.
+office-dashboard,classic/shared,lib/office-helpers.php,97,php-string,,2,Sparse Corner
+office-dashboard,classic/shared,lib/office-helpers.php,97,php-string,,5,A lonely box and cable.
+office-dashboard,classic/shared,lib/office-helpers.php,98,php-string,,2,Corner Plant
+office-dashboard,classic/shared,lib/office-helpers.php,98,php-string,,4,A hardy lab fern.
+office-dashboard,classic/shared,lib/office-helpers.php,99,php-string,,2,Archive Crates
+office-dashboard,classic/shared,lib/office-helpers.php,99,php-string,,3,Stacked specimen crates.
+office-dashboard,classic/shared,lib/office-helpers.php,102,php-string,,2,Overhead Fluorescents
+office-dashboard,classic/shared,lib/office-helpers.php,102,php-string,,3,Cool institutional tubes.
+office-dashboard,classic/shared,lib/office-helpers.php,103,php-string,,2,Desk Lamp
+office-dashboard,classic/shared,lib/office-helpers.php,103,php-string,,5,Warm cone of desk light.
+office-dashboard,classic/shared,lib/office-helpers.php,104,php-string,,2,Gallery Spots
+office-dashboard,classic/shared,lib/office-helpers.php,104,php-string,,4,Soft amber accent spots.
+office-dashboard,classic/shared,lib/office-helpers.php,105,php-string,,2,Lonely Lightbulb
+office-dashboard,classic/shared,lib/office-helpers.php,105,php-string,,13,One bare bulb over the desk; the rest of the lab in shadow.
+office-dashboard,classic/shared,lib/office-helpers.php,108,php-string,,2,Painted Frame
+office-dashboard,classic/shared,lib/office-helpers.php,108,php-string,,5,Standard-issue window frame and sill.
+office-dashboard,classic/shared,lib/office-helpers.php,109,php-string,,2,Broken Blinds
+office-dashboard,classic/shared,lib/office-helpers.php,109,php-string,,7,Venetian blinds with a few slats missing.
+office-dashboard,classic/shared,lib/office-helpers.php,112,php-string,,2,Gray Courtyard
+office-dashboard,classic/shared,lib/office-helpers.php,112,php-string,,3,Muted concrete courtyard.
+office-dashboard,classic/shared,lib/office-helpers.php,113,php-string,,2,Dusk Skyline
+office-dashboard,classic/shared,lib/office-helpers.php,113,php-string,,4,Soft evening lab campus.
+office-dashboard,classic/shared,lib/office-helpers.php,114,php-string,,2,Rain Pane
+office-dashboard,classic/shared,lib/office-helpers.php,114,php-string,,4,"Streaked glass, gray day."
+office-dashboard,classic/shared,lib/office-helpers.php,135,php-string,,3,Lab Initiate Plaque
+office-dashboard,classic/shared,lib/office-helpers.php,135,php-string,,3,First draft credential.
+office-dashboard,classic/shared,lib/office-helpers.php,136,php-string,,2,Screenwright Quill
+office-dashboard,classic/shared,lib/office-helpers.php,136,php-string,,4,A tiny saved-screen token.
+office-dashboard,classic/shared,lib/office-helpers.php,137,php-string,,3,Field Release Pin
+office-dashboard,classic/shared,lib/office-helpers.php,137,php-string,,3,Public release commemorative.
+office-dashboard,classic/shared,lib/office-helpers.php,138,php-string,,2,Clipboard Clip
+office-dashboard,classic/shared,lib/office-helpers.php,138,php-string,,3,Desk clipboard miniature.
+office-dashboard,classic/shared,lib/office-helpers.php,139,php-string,,2,Scribbler Pad
+office-dashboard,classic/shared,lib/office-helpers.php,139,php-string,,4,Pocket note pad trophy.
+office-dashboard,classic/shared,lib/office-helpers.php,140,php-string,,2,Taskmaster Check
+office-dashboard,classic/shared,lib/office-helpers.php,140,php-string,,4,A finished checklist badge.
+office-dashboard,classic/shared,lib/office-helpers.php,141,php-string,,2,Results Chart
+office-dashboard,classic/shared,lib/office-helpers.php,141,php-string,,4,Tiny metrics wall chart.
+office-dashboard,classic/shared,lib/office-helpers.php,142,php-string,,2,Terminal Specimen
+office-dashboard,classic/shared,lib/office-helpers.php,142,php-string,,4,First catalogued end screen.
+office-dashboard,classic/shared,lib/office-helpers.php,143,php-string,,2,Orientation Compass
+office-dashboard,classic/shared,lib/office-helpers.php,143,php-string,,6,Found your way around the lab.
+office-dashboard,classic/shared,lib/office-helpers.php,730,php-string,concat,2,Office shop:
+reader,classic/shared,lib/ending-helpers.php,296,php-string,concat,3,", 0, this)"">"
 reader,classic/shared,lib/play-surface.php,114,php-string,concat,3,) / SUM(
 reader,classic/shared,lib/rating-helpers.php,105,php-string,concat,4,' WHERE id =
 reader,classic/shared,lib/share-helpers.php,90,php-string,,1,Choosology

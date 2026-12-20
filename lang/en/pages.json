@@ -1,0 +1,81 @@
+{
+  "_meta": {
+    "description": "The About page (Classic #/about, Lite lite/about.php). The FAQ, Terms and Privacy are Markdown documents in pages/ (faq.md, terms.md, privacy.md)."
+  },
+  "pages.about.title": {
+    "message": "About",
+    "context": "Lite page title"
+  },
+  "pages.about.how_heading": {
+    "message": "How Choosology Works",
+    "context": "About: first section heading"
+  },
+  "pages.about.lead": {
+    "message": "An author builds a screen for each moment in the visual editor, connects that screen to what can happen next, and a reader plays the graph by choosing.",
+    "context": "About: the one-sentence explanation of the site"
+  },
+  "pages.about.shot_editor_caption": {
+    "message": "Build a branching narrative in the visual editor",
+    "context": "Caption above the editor screenshot"
+  },
+  "pages.about.shot_editor_alt": {
+    "message": "Visual editor graph with The alley connected to The ink room and The side street",
+    "context": "Alt text of the editor screenshot (describes the picture; the screen names are from the sample story)"
+  },
+  "pages.about.shot_play_caption": {
+    "message": "Readers explore your narrative with the style and atmosphere you've chosen.",
+    "context": "Caption above the reading screenshot"
+  },
+  "pages.about.shot_play_alt": {
+    "message": "The Last Lantern as a reader sees it, over the alley, with choices to follow the lantern or turn down the side street",
+    "context": "Alt text of the reading screenshot (the sample story)"
+  },
+  "pages.about.experience_heading": {
+    "message": "Experiencing Experiments",
+    "context": "About: reader section heading"
+  },
+  "pages.about.experience_browse": {
+    "message": "Browsing users can find recent or popular experiments to enjoy.",
+    "context": "Reader note 1"
+  },
+  "pages.about.slice_browse_alt": {
+    "message": "Browse listing of experiments",
+    "context": "Alt text of the small Browse picture"
+  },
+  "pages.about.experience_rating": {
+    "message": "Readers can rate and comment on experiments.",
+    "context": "Reader note 2"
+  },
+  "pages.about.slice_rating_alt": {
+    "message": "Star rating and comment count",
+    "context": "Alt text of the small rating picture"
+  },
+  "pages.about.experience_office": {
+    "message": "Activity unlocks Degrees and builds up {datascrip_sign}DataScrip, which lets users customize their Office.",
+    "context": "Reader note 3. {datascrip_sign} is the DataScrip coin icon; keep it just before the word DataScrip (a brand name)"
+  },
+  "pages.about.slice_office_missing": {
+    "message": "Customized Office image is not available yet",
+    "context": "Screen-reader text for an empty picture slot"
+  },
+  "pages.about.running_heading": {
+    "message": "Running Experiments",
+    "context": "About: author section heading"
+  },
+  "pages.about.running_publish": {
+    "message": "After building the experiment, make it available privately or publicly.",
+    "context": "Author note 1"
+  },
+  "pages.about.running_notify": {
+    "message": "You can choose to be notified when readers interact with your experiment and view usage data and feedback.",
+    "context": "Author note 2"
+  },
+  "pages.about.running_collaborate": {
+    "message": "Invite other users to collaborate on adventures and broaden your offerings.",
+    "context": "Author note 3"
+  },
+  "pages.about.screenshot_missing": {
+    "message": "Screenshot not available yet",
+    "context": "Screen-reader text for an empty picture slot"
+  }
+}

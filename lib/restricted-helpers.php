@@ -6,6 +6,8 @@
  * so Classic, Lite, and JSON endpoints use the same rules.
  */
 
+require_once __DIR__ . '/i18n.php';
+
 require_once __DIR__ . '/clipboard-helpers.php';
 require_once __DIR__ . '/datascrip-helpers.php';
 require_once __DIR__ . '/feed-helpers.php';

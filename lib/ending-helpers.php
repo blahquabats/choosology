@@ -4,6 +4,8 @@
  * Requires choosology_screen_is_ending() from lib/choosology-core.php.
  */
 
+require_once __DIR__ . '/i18n.php';
+
 function choosology_ensure_ending_finds_table(mysqli $db): void
 {
 	static $done = false;

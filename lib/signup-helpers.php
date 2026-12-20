@@ -3,6 +3,8 @@
  * Shared signup rules. Age is never written to the database.
  */
 
+require_once __DIR__ . '/i18n.php';
+
 function choosology_signup_under13_refusal(): string
 {
 	return t('auth.signup.error_under13');
