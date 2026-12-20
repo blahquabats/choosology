@@ -1,0 +1,441 @@
+{
+  "_meta": {
+    "description": "CLIC messages (Classic inbox and notifications), notices the site sends, digests, and comments."
+  },
+  "messages.clic.sign_in": {
+    "message": "Please sign in to view messages.",
+    "context": "CLIC page when signed out"
+  },
+  "messages.clic.legend": {
+    "message": "Choosology Labs Internal Communications",
+    "context": "Small line above the CLIC wordmark (CLIC is the name of the lab's message system)"
+  },
+  "messages.clic.wordmark": {
+    "message": "CLIC",
+    "context": "Big wordmark on the message page; the system's name, usually kept"
+  },
+  "messages.clic.skin_title": {
+    "message": "Preview CLIC visual themes",
+    "context": "Tooltip on the theme buttons"
+  },
+  "messages.clic.skin_label": {
+    "message": "Skin preview",
+    "context": "Label before the theme buttons"
+  },
+  "messages.clic.skin_amber": {
+    "message": "Amber ledger",
+    "context": "Theme name (amber colours, ledger look)"
+  },
+  "messages.clic.skin_violet": {
+    "message": "Violet wire",
+    "context": "Theme name (violet colours, telegraph-wire look)"
+  },
+  "messages.clic.skin_slate": {
+    "message": "Slate ticker",
+    "context": "Theme name (grey colours, stock-ticker look)"
+  },
+  "messages.clic.search": {
+    "message": "Search",
+    "context": "Message search label"
+  },
+  "messages.clic.search_placeholder": {
+    "message": "Title, body, or handle…",
+    "context": "Message search placeholder"
+  },
+  "messages.clic.folders": {
+    "message": "Folder",
+    "context": "Accessible name of the folder buttons (screen readers only)"
+  },
+  "messages.clic.inbox": {
+    "message": "Inbox",
+    "context": "Folder"
+  },
+  "messages.clic.sent": {
+    "message": "Sent",
+    "context": "Folder"
+  },
+  "messages.clic.compose": {
+    "message": "Compose",
+    "context": "Button and dialog title: write a new message"
+  },
+  "messages.clic.reply": {
+    "message": "Reply",
+    "context": "Button and dialog title"
+  },
+  "messages.clic.report": {
+    "message": "Report",
+    "context": "Button: report a message to admins"
+  },
+  "messages.clic.list_label": {
+    "message": "Message list",
+    "context": "Accessible name of the list (screen readers only)"
+  },
+  "messages.clic.unread": {
+    "message": "{count} unread",
+    "context": "Above the list"
+  },
+  "messages.clic.caught_up": {
+    "message": "All caught up",
+    "context": "Above the list when nothing is unread"
+  },
+  "messages.clic.loading": {
+    "message": "Loading…",
+    "context": "While messages load"
+  },
+  "messages.clic.load_failed": {
+    "message": "Failed to load.",
+    "context": "Messages failed to load"
+  },
+  "messages.clic.no_matches": {
+    "message": "No matches.",
+    "context": "Search found nothing"
+  },
+  "messages.clic.empty": {
+    "message": "No messages here yet.",
+    "context": "Empty folder"
+  },
+  "messages.clic.count": {
+    "message": "{total, plural, one {# message} other {# messages}}",
+    "context": "Above the list"
+  },
+  "messages.clic.count_unread": {
+    "message": "{total, plural, one {# message} other {# messages}} · {unread} unread",
+    "context": "Above the inbox list"
+  },
+  "messages.clic.to": {
+    "message": "To {name}",
+    "context": "Sent folder: the recipient"
+  },
+  "messages.clic.no_subject": {
+    "message": "(no subject)",
+    "context": "Message without a subject"
+  },
+  "messages.clic.newer": {
+    "message": "Newer",
+    "context": "Message list pager"
+  },
+  "messages.clic.older": {
+    "message": "Older",
+    "context": "Message list pager"
+  },
+  "messages.clic.page": {
+    "message": "Page {page} / {pages}",
+    "context": "Message list pager"
+  },
+  "messages.clic.no_selection": {
+    "message": "No selection",
+    "context": "Reading pane, nothing open: small heading"
+  },
+  "messages.clic.pick": {
+    "message": "Pick a message from the list, or compose a new one.",
+    "context": "Reading pane, nothing open"
+  },
+  "messages.clic.open_failed": {
+    "message": "Could not open message.",
+    "context": "A message failed to open"
+  },
+  "messages.clic.type.system": {
+    "message": "system",
+    "context": "Label on a message the site sent"
+  },
+  "messages.clic.type.digest": {
+    "message": "digest",
+    "context": "Label on an activity digest"
+  },
+  "messages.clic.type.report": {
+    "message": "report",
+    "context": "Label on a report sent to admins"
+  },
+  "messages.compose.legend": {
+    "message": "CLIC · Outbound",
+    "context": "Small line above the compose dialog title"
+  },
+  "messages.compose.to": {
+    "message": "To",
+    "context": "Compose: recipient name"
+  },
+  "messages.compose.subject": {
+    "message": "Subject",
+    "context": "Compose"
+  },
+  "messages.compose.message": {
+    "message": "Message",
+    "context": "Compose: body"
+  },
+  "messages.compose.send": {
+    "message": "Send",
+    "context": "Compose button"
+  },
+  "messages.compose.failed": {
+    "message": "Send failed.",
+    "context": "Sending failed"
+  },
+  "messages.compose.sent": {
+    "message": "Sent.",
+    "context": "Status after sending"
+  },
+  "messages.compose.sent_alert": {
+    "message": "Message sent.",
+    "context": "Pop-up after sending"
+  },
+  "messages.compose.reply_subject": {
+    "message": "Re: {subject}",
+    "context": "Subject of a reply"
+  },
+  "messages.report.legend": {
+    "message": "CLIC · Escalation",
+    "context": "Small line above the report dialog title"
+  },
+  "messages.report.title": {
+    "message": "Report message",
+    "context": "Report dialog title"
+  },
+  "messages.report.hint": {
+    "message": "This sends the original message plus your note to Lab admins.",
+    "context": "Report dialog"
+  },
+  "messages.report.why": {
+    "message": "Why are you reporting?",
+    "context": "Report dialog: note label"
+  },
+  "messages.report.send": {
+    "message": "Send report",
+    "context": "Report dialog button"
+  },
+  "messages.report.failed": {
+    "message": "Report failed.",
+    "context": "Reporting failed"
+  },
+  "messages.report.sent": {
+    "message": "Report sent to admins.",
+    "context": "Pop-up after reporting"
+  },
+  "messages.quick.new": {
+    "message": "New",
+    "context": "Notifications dropdown title"
+  },
+  "messages.quick.new_count": {
+    "message": "New ({count})",
+    "context": "Notifications dropdown title with unread count"
+  },
+  "messages.quick.mark_all": {
+    "message": "Mark all as read",
+    "context": "Notifications dropdown button"
+  },
+  "messages.quick.empty": {
+    "message": "No new notifications.",
+    "context": "Notifications dropdown"
+  },
+  "messages.quick.load_failed": {
+    "message": "Could not load.",
+    "context": "Notifications dropdown failed to load"
+  },
+  "messages.quick.mark_read": {
+    "message": "Click to mark as read",
+    "context": "Tooltip on a notification"
+  },
+  "messages.quick.open_reply": {
+    "message": "Open / reply",
+    "context": "Notification link"
+  },
+  "messages.quick.open": {
+    "message": "Open",
+    "context": "Notification link (messages you can't reply to)"
+  },
+  "messages.quick.inbox": {
+    "message": "Open full inbox",
+    "context": "Notifications dropdown footer link"
+  },
+  "messages.error.not_found": {
+    "message": "Message not found.",
+    "context": "Server error"
+  },
+  "messages.error.invalid_id": {
+    "message": "Invalid id.",
+    "context": "Server error"
+  },
+  "messages.error.recipient_body": {
+    "message": "Recipient and body are required.",
+    "context": "Server error when sending"
+  },
+  "messages.error.unknown_recipient": {
+    "message": "Could not send (unknown recipient?).",
+    "context": "Server error when sending"
+  },
+  "messages.error.no_admins": {
+    "message": "No admin recipients available.",
+    "context": "Server error when reporting"
+  },
+  "messages.error.unknown_action": {
+    "message": "Unknown action.",
+    "context": "Server error"
+  },
+  "messages.system.profile_comment_subject": {
+    "message": "{name} commented on your profile",
+    "context": "Subject of a CLIC notice. Keep it short: subjects are cut at 55 characters"
+  },
+  "messages.system.profile_comment_body": {
+    "message": "See the new comment {link_start}in My Office{link_end} or on your profile.",
+    "context": "CLIC notice body"
+  },
+  "messages.system.adv_comment_subject": {
+    "message": "{name} commented on your experiment",
+    "context": "Subject of a CLIC notice (cut at 55 characters)"
+  },
+  "messages.system.adv_comment_body": {
+    "message": "<strong>{name}</strong> left a comment on <em>{title}</em>.",
+    "context": "CLIC notice body"
+  },
+  "messages.system.open_experiment": {
+    "message": "Open experiment",
+    "context": "Link in a CLIC notice"
+  },
+  "messages.system.open_screen": {
+    "message": "Open screen",
+    "context": "Link in a CLIC notice: the screen the comment was left on"
+  },
+  "messages.system.untitled": {
+    "message": "Experiment",
+    "context": "Stand-in for an experiment with no title"
+  },
+  "messages.system.report_subject": {
+    "message": "Report: message #{id}",
+    "context": "Subject of a report sent to admins"
+  },
+  "messages.system.report_lead": {
+    "message": "<strong>{name}</strong> reported a message.",
+    "context": "Report body sent to admins"
+  },
+  "messages.system.report_note": {
+    "message": "Note: {note}",
+    "context": "Report body: the reporter's note"
+  },
+  "messages.system.report_meta": {
+    "message": "From: <strong>{from}</strong> → To: <strong>{to}</strong><br>Sent: {sent}<br>Title: {title}",
+    "context": "Report body: the original message's details"
+  },
+  "messages.system.report_open": {
+    "message": "Open in Messages",
+    "context": "Report body link"
+  },
+  "messages.system.degree_subject": {
+    "message": "Degree awarded",
+    "context": "Subject of the notice when an admin grants a Degree"
+  },
+  "messages.system.degree_body": {
+    "message": "You received the <strong>{degree}</strong> Degree from lab admin {admin}.",
+    "context": "Notice when an admin grants a Degree"
+  },
+  "messages.system.rejected_subject": {
+    "message": "Experiment not accepted",
+    "context": "Subject when a moderator rejects a listing"
+  },
+  "messages.system.rejected_body": {
+    "message": "Your experiment “{title}” was not accepted for public listing and has been removed.<br><br>Moderator note:<br>{note}",
+    "context": "Notice when a moderator rejects a listing"
+  },
+  "messages.digest.subject": {
+    "message": "{period, select, weekly {Weekly digest: {title}} other {Daily digest: {title}}}",
+    "context": "Subject of an experiment's activity digest (cut at 55 characters)"
+  },
+  "messages.digest.lead": {
+    "message": "Activity digest for <em>{title}</em> ({period, select, weekly {weekly} other {daily}}).",
+    "context": "First line of an activity digest"
+  },
+  "messages.digest.comments": {
+    "message": "New comments: <strong>{count}</strong>",
+    "context": "Digest line"
+  },
+  "messages.digest.endings": {
+    "message": "Ending discoveries: <strong>{count}</strong>",
+    "context": "Digest line: endings readers found"
+  },
+  "messages.digest.ratings": {
+    "message": "Ratings on file: <strong>{count}</strong>",
+    "context": "Digest line"
+  },
+  "messages.digest.ratings_avg": {
+    "message": "Ratings on file: <strong>{count}</strong> (avg {average}★)",
+    "context": "Digest line with the average rating"
+  },
+  "messages.digest.inbox": {
+    "message": "Inbox",
+    "context": "Digest link to CLIC"
+  },
+  "messages.comments.heading": {
+    "message": "Comments",
+    "context": "Heading over the comments on an experiment"
+  },
+  "messages.comments.placeholder": {
+    "message": "Enter your comment here...",
+    "context": "Comment box placeholder"
+  },
+  "messages.comments.max": {
+    "message": "(500 characters max)",
+    "context": "Under the comment box"
+  },
+  "messages.comments.submit": {
+    "message": "Submit",
+    "context": "Comment button"
+  },
+  "messages.comments.loading": {
+    "message": "Loading comments...",
+    "context": "While comments load"
+  },
+  "messages.comments.none": {
+    "message": "No comments yet",
+    "context": "No comments"
+  },
+  "messages.comments.delete": {
+    "message": "delete",
+    "context": "Link on your own comment (lower case is the look)"
+  },
+  "messages.comments.delete_confirm": {
+    "message": "Are you sure you want to delete this?",
+    "context": "Before deleting a comment"
+  },
+  "messages.comments.deleted": {
+    "message": "Comment deleted!",
+    "context": "Pop-up"
+  },
+  "messages.comments.posted": {
+    "message": "Comment posted!",
+    "context": "Pop-up"
+  },
+  "messages.comments.newer": {
+    "message": "<- Newer",
+    "context": "Comments pager"
+  },
+  "messages.comments.older": {
+    "message": "Older ->",
+    "context": "Comments pager"
+  },
+  "messages.comments.range": {
+    "message": "{start} to {end}",
+    "context": "Which comments are shown"
+  },
+  "messages.comments.range_of": {
+    "message": "{start} to {end} of {total}",
+    "context": "Which comments are shown, when there's more than one page"
+  },
+  "messages.comments.nothing": {
+    "message": "Nothing entered!",
+    "context": "Submitting an empty comment"
+  },
+  "messages.comments.too_quick": {
+    "message": "Comment blocked: Too quick!",
+    "context": "The same comment twice, or two within a second"
+  },
+  "messages.comments.save_failed": {
+    "message": "Something went awry saving your comment!",
+    "context": "Server error"
+  },
+  "messages.comments.not_found": {
+    "message": "Post not found!",
+    "context": "Deleting a comment that's gone"
+  },
+  "messages.comments.delete_failed": {
+    "message": "Something went awry deleting your comment!",
+    "context": "Server error"
+  }
+}

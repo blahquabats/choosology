@@ -201,29 +201,16 @@ function showAlert(message, type)
         });
 }
 
-function checkCATextArea(element, forb)
-{
-    if(element.value=='Enter your comment here...' && forb=='f') 
-    {
-      element.value='';
-      element.className = 'CAtextarea';
-      //removeClass(element,'empty');
-    }
-    else if(element.value==='' && forb=='b')
-    {
-      element.value='Enter your comment here...';
-      element.className = 'CAtextarea empty';
-      //addClass(element,'empty');
-    }
-}
-
 function submitCAComment(name, screen)
 {
    if(!screen) screen = 0;
    //document.getElementById('CAloader'+name).style.display='block';
    var area=$('#CAtext'+name);
    var desc=area.val().replace(/^\s\s*/, '').replace(/\s\s*$/, '').replace(/(\\r\\n|\\n|\\r)/gm,'<br />');
-   var post='text='+desc;
+   if (desc === '') {
+      showAlert(window.i18n.t('messages.comments.nothing'), "error");
+      return;
+   }
    
    $.ajax({
         url: 'ajax/fetchcomments.php?name='+name+'&screen='+screen+'&page=1',
@@ -239,7 +226,7 @@ function submitCAComment(name, screen)
 
 function deleteCAComment(cid, which)
 {
-   if (!confirm('Are you sure you want to delete this?')) return false;
+   if (!confirm(window.i18n.t('messages.comments.delete_confirm'))) return false;
    document.getElementById('CAloader'+which).style.display='block';
     $.ajax({
         url: 'ajax/fetchcomments.php',
@@ -262,13 +249,13 @@ function loadCommentsResponse(response)
          var id=xmlDocEl.getElementsByTagName('id');
          if(id) id=id[0].firstChild.data;
     	 var num=xmlDocEl.getElementsByTagName('num');
-         if(num) num=num[0].firstChild.data;
+         if(num) num=parseInt(num[0].firstChild.data, 10) || 0;
          var page=xmlDocEl.getElementsByTagName('page');
          if(page) page=parseInt(page[0].firstChild.data);
          var errmes=xmlDocEl.getElementsByTagName('error');
          if(errmes) errmes=errmes[0].firstChild.data;
          var pagesize=xmlDocEl.getElementsByTagName('pagesize');
-         if(pagesize) pagesize=pagesize[0].firstChild.data;
+         if(pagesize) pagesize=parseInt(pagesize[0].firstChild.data, 10) || 20;
          
         if(xmlDocEl.getElementsByTagName('insertion')) 
         {
@@ -298,7 +285,7 @@ function loadCommentsResponse(response)
             }
             else
             {
-                showAlert("Comment deleted!", "success");
+                showAlert(window.i18n.t('messages.comments.deleted'), "success");
             }
         }
 
@@ -311,11 +298,9 @@ function loadCommentsResponse(response)
             }
             else 
             {
-              showAlert("Comment posted!");
+              showAlert(window.i18n.t('messages.comments.posted'));
             }
-            document.getElementById('CAtext'+id).value='';
-            document.getElementById('CAtext'+id).focus();
-            document.getElementById('CAtext'+id).blur();
+            if (insertion == 1) document.getElementById('CAtext'+id).value='';
         }
          document.getElementById('CAcommentsnextpage'+id).innerHTML='';
          document.getElementById('CAcommentslastpage'+id).innerHTML='';
@@ -328,10 +313,10 @@ function loadCommentsResponse(response)
             if (holder) holder.innerHTML += comments[ci].firstChild.data;
          }
          
-          if(num !== 0) document.getElementById('CAcommentscountbegin'+id).innerHTML=1+((page-1)*pagesize)+' to ';
+          var rangeStart = 1+((page-1)*pagesize);
           if(page > 1) {
             var _sc=(document.querySelector(".CAcomments[data-ca-board='"+id+"']")||{getAttribute:function(){return 0;}}).getAttribute('data-screen')||0;
-            document.getElementById('CAcommentslastpage'+id).innerHTML='<small><a onclick="loadComments(\''+id+'\', '+(page-1)+', '+_sc+')"><- Newer</a></small>';
+            document.getElementById('CAcommentslastpage'+id).innerHTML='<small><a onclick="loadComments(\''+id+'\', '+(page-1)+', '+_sc+')">'+window.i18n.th('messages.comments.newer')+'</a></small>';
           }
 
      if(num == 0)
@@ -343,23 +328,20 @@ function loadCommentsResponse(response)
       }
 
      if(num>0)
-     { 
+     {
+      /* The whole "1 to 20 of 45" goes in the first span, so it reads as one sentence in any language. */
+      var rangeEnd = num;
       if(page*pagesize<num) // if end of the page is less than the total
       {
-         document.getElementById('CAcommentscountend'+id).innerHTML=page*pagesize;
+         rangeEnd = page*pagesize;
          var _sc2=(document.querySelector(".CAcomments[data-ca-board='"+id+"']")||{getAttribute:function(){return 0;}}).getAttribute('data-screen')||0;
-         document.getElementById('CAcommentsnextpage'+id).innerHTML='<small><a onclick="loadComments(\''+id+'\', '+(page+1)+', '+_sc2+')">Older -></a></small>';
+         document.getElementById('CAcommentsnextpage'+id).innerHTML='<small><a onclick="loadComments(\''+id+'\', '+(page+1)+', '+_sc2+')">'+window.i18n.th('messages.comments.older')+'</a></small>';
       }
-      else
-      {
-         document.getElementById('CAcommentscountend'+id).innerHTML=num;
-      }
-           }
-         if(num > pagesize)
-         {
-      document.getElementById('CAcommentscountfull'+id).innerHTML=' of '+num;
-      
-   }
+      document.getElementById('CAcommentscountbegin'+id).innerHTML = num > pagesize
+         ? window.i18n.th('messages.comments.range_of', { start: rangeStart, end: rangeEnd, total: num })
+         : window.i18n.th('messages.comments.range', { start: rangeStart, end: rangeEnd });
+      document.getElementById('CAcommentscountend'+id).innerHTML='';
+     }
    if(document.getElementById('CAloader'+id)) document.getElementById('CAloader'+id).style.display='none';
 }
          

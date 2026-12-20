@@ -1,0 +1,241 @@
+{
+  "_meta": {
+    "description": "The member's picture library (Classic My Office → Resources) and its upload/save/delete endpoints."
+  },
+  "resources.sign_in": {
+    "message": "Please sign in to manage resources.",
+    "context": "Resources tab when signed out"
+  },
+  "resources.eyebrow": {
+    "message": "Resource drawer",
+    "context": "Small label above the title"
+  },
+  "resources.title": {
+    "message": "Pictures",
+    "context": "Resources tab title"
+  },
+  "resources.note": {
+    "message": "Upload image resources for experiments, then name and categorize them here. Maximum upload size: 1 MB.",
+    "context": "Resources intro"
+  },
+  "resources.add": {
+    "message": "Add picture",
+    "context": "Upload section heading"
+  },
+  "resources.drop": {
+    "message": "Drop pictures here",
+    "context": "Upload area"
+  },
+  "resources.drop_hint": {
+    "message": "or click to choose files. JPG, PNG, GIF, or WebP; 1 MB each.",
+    "context": "Upload area"
+  },
+  "resources.save_uploads": {
+    "message": "Save uploaded pictures",
+    "context": "Upload button"
+  },
+  "resources.yours": {
+    "message": "Your pictures",
+    "context": "Gallery heading"
+  },
+  "resources.show_by": {
+    "message": "Show by",
+    "context": "Gallery sort label"
+  },
+  "resources.sort_recent": {
+    "message": "Recency",
+    "context": "Gallery sort"
+  },
+  "resources.sort_category": {
+    "message": "Category",
+    "context": "Gallery sort"
+  },
+  "resources.sort_name": {
+    "message": "Name",
+    "context": "Gallery sort"
+  },
+  "resources.info": {
+    "message": "Picture info",
+    "context": "Detail panel heading"
+  },
+  "resources.select": {
+    "message": "Select a picture to edit its name or category.",
+    "context": "Detail panel, nothing selected"
+  },
+  "resources.name": {
+    "message": "Name",
+    "context": "Field label"
+  },
+  "resources.category": {
+    "message": "Category",
+    "context": "Field label"
+  },
+  "resources.uploaded": {
+    "message": "Uploaded",
+    "context": "Detail panel: upload date label"
+  },
+  "resources.save_info": {
+    "message": "Save info",
+    "context": "Detail panel button"
+  },
+  "resources.delete": {
+    "message": "Delete picture",
+    "context": "Detail panel button"
+  },
+  "resources.guard": {
+    "message": "You have unsaved resource changes. Leave without saving?",
+    "context": "Leaving with unsaved changes"
+  },
+  "resources.none": {
+    "message": "No pictures uploaded yet.",
+    "context": "Empty gallery"
+  },
+  "resources.uncategorized": {
+    "message": "Uncategorized",
+    "context": "Gallery group for pictures with no category"
+  },
+  "resources.load_failed": {
+    "message": "Could not load pictures.",
+    "context": "Gallery failed to load"
+  },
+  "resources.over_limit": {
+    "message": "{file} (over 1 MB)",
+    "context": "Pending upload that's too big"
+  },
+  "resources.optional": {
+    "message": "optional",
+    "context": "Placeholder of the optional category field"
+  },
+  "resources.remove": {
+    "message": "Remove",
+    "context": "Remove a pending upload"
+  },
+  "resources.non_images": {
+    "message": "{count, plural, one {# non-image file ignored.} other {# non-image files ignored.}}",
+    "context": "After dropping files that aren't pictures"
+  },
+  "resources.choose_first": {
+    "message": "Choose or drop images first.",
+    "context": "Saving with nothing chosen"
+  },
+  "resources.remove_large": {
+    "message": "Remove files over 1 MB before saving.",
+    "context": "Saving with a too-big file"
+  },
+  "resources.uploading": {
+    "message": "{count, plural, one {Uploading # picture...} other {Uploading # pictures...}}",
+    "context": "Status while uploading"
+  },
+  "resources.upload_failed": {
+    "message": "Upload failed.",
+    "context": "Status"
+  },
+  "resources.uploaded_n": {
+    "message": "{count, plural, one {Uploaded # picture.} other {Uploaded # pictures.}}",
+    "context": "Status after uploading"
+  },
+  "resources.saving": {
+    "message": "Saving...",
+    "context": "Status"
+  },
+  "resources.save_failed": {
+    "message": "Save failed.",
+    "context": "Status"
+  },
+  "resources.saved": {
+    "message": "Saved.",
+    "context": "Status"
+  },
+  "resources.delete_confirm": {
+    "message": "Delete “{name}”?",
+    "context": "Before deleting a picture"
+  },
+  "resources.this_picture": {
+    "message": "this picture",
+    "context": "Stand-in name in the delete question"
+  },
+  "resources.deleting": {
+    "message": "Deleting...",
+    "context": "Status"
+  },
+  "resources.delete_failed": {
+    "message": "Delete failed.",
+    "context": "Status"
+  },
+  "resources.error.no_thumb_dir": {
+    "message": "Could not create thumbnail directory.",
+    "context": "Server error"
+  },
+  "resources.error.no_image": {
+    "message": "No image uploaded.",
+    "context": "Server error"
+  },
+  "resources.error.upload_failed": {
+    "message": "Upload failed for one of the images.",
+    "context": "Server error"
+  },
+  "resources.error.empty_file": {
+    "message": "One uploaded file is empty.",
+    "context": "Server error"
+  },
+  "resources.error.too_large": {
+    "message": "Each image must be 1 MB or smaller.",
+    "context": "Server error"
+  },
+  "resources.error.not_accepted": {
+    "message": "Upload was not accepted.",
+    "context": "Server error"
+  },
+  "resources.error.type": {
+    "message": "Only JPG, PNG, GIF, and WebP images are supported.",
+    "context": "Server error"
+  },
+  "resources.error.not_image": {
+    "message": "Uploaded file is not a valid image.",
+    "context": "Server error"
+  },
+  "resources.error.save_file": {
+    "message": "Could not save uploaded image.",
+    "context": "Server error"
+  },
+  "resources.error.save_record": {
+    "message": "Could not save image record.",
+    "context": "Server error"
+  },
+  "resources.error.invalid_id": {
+    "message": "Invalid picture id.",
+    "context": "Server error"
+  },
+  "resources.error.name_required": {
+    "message": "Name is required.",
+    "context": "Saving a picture with no name"
+  },
+  "resources.error.not_found": {
+    "message": "Picture not found.",
+    "context": "Server error"
+  },
+  "resources.error.not_found_yours": {
+    "message": "Picture not found or not yours.",
+    "context": "Server error"
+  },
+  "resources.error.save_info": {
+    "message": "Could not save picture info.",
+    "context": "Server error"
+  },
+  "resources.error.delete": {
+    "message": "Could not delete picture.",
+    "context": "Server error"
+  },
+  "resources.error.advid": {
+    "message": "Missing or invalid advid.",
+    "context": "Server error (image picker)"
+  },
+  "resources.error.adv_not_yours": {
+    "message": "Experiment not found or not yours.",
+    "context": "Server error (image picker)"
+  },
+  "resources.missing_files": {
+    "message": "Picture files for this library were not copied onto this machine. Showing images that exist on disk.",
+    "context": "Image picker note on a dev copy without the picture files"
+  }
+}

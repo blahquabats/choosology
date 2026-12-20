@@ -30,6 +30,33 @@
 		return $("<div/>").text(String(s == null ? "" : s)).html();
 	}
 
+	function T(key, params) {
+		return window.i18n.t(key, params);
+	}
+
+	/* Plain-text label for a message type pill; unknown types show as stored. */
+	function typeLabel(type) {
+		switch (type) {
+			case "system":
+				return T("messages.clic.type.system");
+			case "digest":
+				return T("messages.clic.type.digest");
+			case "report":
+				return T("messages.clic.type.report");
+		}
+		return String(type || "");
+	}
+
+	/* "Re: <subject>", unless the subject already starts with the reply prefix (or English "Re:"). */
+	function replySubject(subject) {
+		var prefix = T("messages.compose.reply_subject", { subject: "" }).trim().toLowerCase();
+		var lower = String(subject).toLowerCase();
+		if ((prefix && lower.indexOf(prefix) === 0) || lower.indexOf("re:") === 0) {
+			return subject;
+		}
+		return T("messages.compose.reply_subject", { subject: subject });
+	}
+
 	var CLIC_THEMES = (window.ChoosologyUtils && window.ChoosologyUtils.CLIC_THEMES)
 		? window.ChoosologyUtils.CLIC_THEMES.slice()
 		: ["amber", "violet", "slate"];
@@ -78,7 +105,7 @@
 			? window.ChoosologyUtils.formatUnreadBadge(unread)
 			: null;
 		var n = info ? info.count : (parseInt(unread, 10) || 0);
-		var label = info ? info.label : (n > 0 ? ("CLIC (" + n + ")") : "CLIC");
+		var label = info ? info.label : (n > 0 ? T("common.tab.clic_count", { count: n }) : T("common.tab.clic"));
 		$("#mystuff-messages").text(label);
 		var $badge = $("#msg_unread_badge");
 		if (!$badge.length) {
@@ -127,29 +154,28 @@
 		};
 
 		function loadList() {
-			$("#msg_list_status").text("Loading…");
+			$("#msg_list_status").text(T("messages.clic.loading"));
 			post("list", { folder: state.folder, page: state.page, q: state.q }).done(function (res) {
 				if (!res || !res.ok) {
-					$("#msg_list_status").text((res && res.error) || "Failed to load.");
+					$("#msg_list_status").text((res && res.error) || T("messages.clic.load_failed"));
 					return;
 				}
 				updateBadges(res.unread);
 				var items = res.items || [];
 				var $ul = $("#msg_list").empty();
 				if (!items.length) {
-					$("#msg_list_status").text(state.q ? "No matches." : "No messages here yet.");
+					$("#msg_list_status").text(state.q ? T("messages.clic.no_matches") : T("messages.clic.empty"));
 				} else {
-					var unreadN = items.filter(function (it) { return !it.seen && state.folder === "inbox"; }).length;
-					$("#msg_list_status").text(
-						(res.total || items.length) + " message" + ((res.total || items.length) === 1 ? "" : "s") +
-						(state.folder === "inbox" && res.unread ? (" · " + res.unread + " unread") : "")
-					);
+					var total = res.total || items.length;
+					$("#msg_list_status").text(state.folder === "inbox" && res.unread
+						? T("messages.clic.count_unread", { total: total, unread: res.unread })
+						: T("messages.clic.count", { total: total }));
 					items.forEach(function (it) {
 						var $li = $("<li/>")
 							.addClass("msg-list-item" + (!it.seen && state.folder === "inbox" ? " is-unread" : "") + (it.id === state.selectedId ? " is-selected" : ""))
 							.attr("data-id", it.id)
-							.append($("<span class='msg-list-from'/>").text(state.folder === "sent" ? ("To " + it.to) : it.from))
-							.append($("<span class='msg-list-title'/>").text(it.title || "(no subject)"))
+							.append($("<span class='msg-list-from'/>").text(state.folder === "sent" ? T("messages.clic.to", { name: it.to }) : it.from))
+							.append($("<span class='msg-list-title'/>").text(it.title || T("messages.clic.no_subject")))
 							.append($("<span class='msg-list-preview'/>").text(it.preview || ""))
 							.append($("<time class='msg-list-time'/>").text(it.sent || ""));
 						$ul.append($li);
@@ -158,14 +184,14 @@
 				var pages = Math.max(1, Math.ceil((res.total || 0) / 25));
 				if (pages > 1) {
 					$("#msg_pager").removeAttr("hidden");
-					$("#msg_page_label").text("Page " + state.page + " / " + pages);
+					$("#msg_page_label").text(T("messages.clic.page", { page: state.page, pages: pages }));
 					$("#msg_prev").prop("disabled", state.page <= 1);
 					$("#msg_next").prop("disabled", state.page >= pages);
 				} else {
 					$("#msg_pager").attr("hidden", "hidden");
 				}
 			}).fail(function () {
-				$("#msg_list_status").text("Network error.");
+				$("#msg_list_status").text(T("common.network_error"));
 			});
 		}
 
@@ -175,9 +201,9 @@
 			$("#msg_read").removeAttr("hidden");
 			$("#msg_read_meta").html(
 				esc(msg.from) + " → " + esc(msg.to) + " · " + esc(msg.sent) +
-				(msg.type && msg.type !== "normal" ? (" · <span class='msg-type-pill'>" + esc(msg.type) + "</span>") : "")
+				(msg.type && msg.type !== "normal" ? (" · <span class='msg-type-pill'>" + esc(typeLabel(msg.type)) + "</span>") : "")
 			);
-			$("#msg_read_title").text(msg.title || "(no subject)");
+			$("#msg_read_title").text(msg.title || T("messages.clic.no_subject"));
 			$("#msg_read_body").html(msg.body || "");
 			$("#msg_reply_btn").toggle(!!msg.can_reply);
 			$("#msg_report_btn").toggle(!!msg.can_report);
@@ -188,7 +214,7 @@
 			post("get", { id: id }).done(function (res) {
 				if (!res || !res.ok) {
 					if (typeof showAlert === "function") {
-						showAlert((res && res.error) || "Could not open message.", "error");
+						showAlert((res && res.error) || T("messages.clic.open_failed"), "error");
 					}
 					return;
 				}
@@ -208,7 +234,7 @@
 			$("#msg_title").val(opts.title || "");
 			$("#msg_body").val(opts.body || "");
 			$("#msg_compose_status").text("");
-			$("#msg_compose_title").text(opts.replyTo ? "Reply" : "Compose");
+			$("#msg_compose_title").text(opts.replyTo ? T("messages.clic.reply") : T("messages.clic.compose"));
 			$("#msg_compose").removeClass("msg-compose--hidden").attr("aria-hidden", "false");
 		}
 
@@ -332,7 +358,7 @@
 			openCompose({
 				replyTo: state.current.id,
 				to: state.current.from,
-				title: /^re:/i.test(state.current.title || "") ? state.current.title : ("Re: " + (state.current.title || ""))
+				title: replySubject(state.current.title || "")
 			});
 		});
 
@@ -351,23 +377,23 @@
 				body: String($("#msg_body").val() || "").trim(),
 				reply_to: parseInt($("#msg_reply_to").val(), 10) || 0
 			};
-			$("#msg_compose_status").text("Sending…");
+			$("#msg_compose_status").text(T("common.sending"));
 			post("send", payload).done(function (res) {
 				if (!res || !res.ok) {
-					$("#msg_compose_status").text((res && res.error) || "Send failed.");
+					$("#msg_compose_status").text((res && res.error) || T("messages.compose.failed"));
 					return;
 				}
-				$("#msg_compose_status").text("Sent.");
+				$("#msg_compose_status").text(T("messages.compose.sent"));
 				closeCompose();
 				if (typeof showAlert === "function") {
-					showAlert("Message sent.", "success");
+					showAlert(T("messages.compose.sent_alert"), "success");
 				}
 				state.folder = "sent";
 				$(".msg-folder", root).removeClass("is-active").attr("aria-selected", "false");
 				$(".msg-folder[data-folder='sent']", root).addClass("is-active").attr("aria-selected", "true");
 				loadList();
 			}).fail(function () {
-				$("#msg_compose_status").text("Network error.");
+				$("#msg_compose_status").text(T("common.network_error"));
 			});
 		});
 
@@ -376,13 +402,13 @@
 			post("report", { id: id, note: String($("#msg_report_note").val() || "").trim() }).done(function (res) {
 				if (!res || !res.ok) {
 					if (typeof showAlert === "function") {
-						showAlert((res && res.error) || "Report failed.", "error");
+						showAlert((res && res.error) || T("messages.report.failed"), "error");
 					}
 					return;
 				}
 				closeReport();
 				if (typeof showAlert === "function") {
-					showAlert("Report sent to admins.", "success");
+					showAlert(T("messages.report.sent"), "success");
 				}
 			});
 		});
@@ -415,7 +441,7 @@
 
 	function syncQuickHeader() {
 		var n = parseInt(quickState.unread, 10) || 0;
-		$("#msg_quick_title").text(n > 0 ? ("New (" + n + ")") : "New");
+		$("#msg_quick_title").text(n > 0 ? T("messages.quick.new_count", { count: n }) : T("messages.quick.new"));
 		var $markAll = $("#msg_quick_mark_all");
 		if (n > 0) {
 			$markAll.removeAttr("hidden").prop("disabled", false);
@@ -432,7 +458,7 @@
 		}
 		var items = quickState.items || [];
 		if (!items.length) {
-			$body.html("<p class='msg-hint msg-quick-empty'>No new notifications.</p>");
+			$body.html("<p class='msg-hint msg-quick-empty'>" + esc(T("messages.quick.empty")) + "</p>");
 			return;
 		}
 		var prevScroll = $body.scrollTop();
@@ -442,11 +468,11 @@
 			var isReplyable = !it.type || it.type === "normal";
 			var canReport = it.from && it.from !== "Choosology";
 			var $li = $("<li class='msg-quick-item is-unread'/>").attr("data-id", String(id));
-			var $main = $("<div class='msg-quick-item-main' role='button' tabindex='0' title='Click to mark as read'/>");
+			var $main = $("<div class='msg-quick-item-main' role='button' tabindex='0'/>").attr("title", T("messages.quick.mark_read"));
 			$main.append($("<div class='msg-quick-item-top'/>")
 				.append($("<strong/>").text(it.from))
 				.append($("<time/>").text(it.sent || "")));
-			$main.append($("<div class='msg-quick-item-title'/>").text(it.title || "(no subject)"));
+			$main.append($("<div class='msg-quick-item-title'/>").text(it.title || T("messages.clic.no_subject")));
 			$main.append($("<div class='msg-quick-item-preview'/>").text(it.preview || ""));
 			$li.append($main);
 			var $actions = $("<div class='msg-quick-item-actions'/>");
@@ -454,7 +480,7 @@
 				$("<a class='msg-quick-link'/>")
 					.attr("href", "#/mystuff/messages?id=" + id)
 					.attr("data-quick-nav", "open")
-					.text(isReplyable ? "Open / reply" : "Open")
+					.text(isReplyable ? T("messages.quick.open_reply") : T("messages.quick.open"))
 			);
 			if (canReport) {
 				$actions.append($("<span class='msg-quick-sep'/>").text("·"));
@@ -462,7 +488,7 @@
 					$("<a class='msg-quick-link msg-quick-link--danger'/>")
 						.attr("href", "#/mystuff/messages?id=" + id + "&report=1")
 						.attr("data-quick-nav", "report")
-						.text("Report")
+						.text(T("messages.clic.report"))
 				);
 			}
 			$li.append($actions);
@@ -475,7 +501,7 @@
 	function loadQuickItems() {
 		return post("recent", { limit: QUICK_LIMIT, unread_only: 1 }).done(function (res) {
 			if (!res || !res.ok) {
-				$("#msg_quick_body").html("<p class='msg-hint msg-quick-empty'>" + esc((res && res.error) || "Could not load.") + "</p>");
+				$("#msg_quick_body").html("<p class='msg-hint msg-quick-empty'>" + esc((res && res.error) || T("messages.quick.load_failed")) + "</p>");
 				return;
 			}
 			var rawItems = res.items || [];
@@ -486,7 +512,7 @@
 			updateBadges(quickState.unread);
 			renderQuickModal();
 		}).fail(function () {
-			$("#msg_quick_body").html("<p class='msg-hint msg-quick-empty'>Network error.</p>");
+			$("#msg_quick_body").html("<p class='msg-hint msg-quick-empty'>" + esc(T("common.network_error")) + "</p>");
 		});
 	}
 
@@ -573,16 +599,16 @@
 			'  <div class="msg-quick-backdrop" tabindex="-1"></div>' +
 			'  <div class="msg-quick-panel" role="dialog" aria-modal="true" aria-labelledby="msg_quick_title">' +
 			'    <div class="msg-quick-header">' +
-			'      <div><p class="clic-legend clic-legend--compact">CLIC</p>' +
-			'      <p class="msg-quick-title" id="msg_quick_title" role="heading" aria-level="2">New</p></div>' +
+			'      <div><p class="clic-legend clic-legend--compact">' + esc(T("messages.clic.wordmark")) + '</p>' +
+			'      <p class="msg-quick-title" id="msg_quick_title" role="heading" aria-level="2">' + esc(T("messages.quick.new")) + '</p></div>' +
 			'      <div class="msg-quick-header-actions">' +
-			'        <button type="button" class="msg-quick-mark-all" id="msg_quick_mark_all" hidden>Mark all as read</button>' +
-			'        <button type="button" class="msg-compose-x" id="msg_quick_close" aria-label="Close">&times;</button>' +
+			'        <button type="button" class="msg-quick-mark-all" id="msg_quick_mark_all" hidden>' + esc(T("messages.quick.mark_all")) + '</button>' +
+			'        <button type="button" class="msg-compose-x" id="msg_quick_close" aria-label="' + esc(T("common.close")) + '">&times;</button>' +
 			'      </div>' +
 			'    </div>' +
 			'    <div class="msg-quick-body" id="msg_quick_body"></div>' +
 			'    <div class="msg-quick-footer">' +
-			'      <a class="msg-quick-link" id="msg_quick_inbox" href="#/mystuff/messages">Open full inbox</a>' +
+			'      <a class="msg-quick-link" id="msg_quick_inbox" href="#/mystuff/messages">' + esc(T("messages.quick.inbox")) + '</a>' +
 			'    </div>' +
 			'  </div>' +
 			'</div>';
@@ -633,7 +659,7 @@
 		ensureModal();
 		applyClicTheme(getClicTheme());
 		syncQuickHeader();
-		$("#msg_quick_body").html("<p class='msg-hint msg-quick-empty'>Loading…</p>");
+		$("#msg_quick_body").html("<p class='msg-hint msg-quick-empty'>" + esc(T("messages.clic.loading")) + "</p>");
 		$("#msg_quick_modal").removeClass("msg-quick--hidden").attr("aria-hidden", "false");
 		$("body").addClass("msg-quick-open");
 		loadQuickItems();

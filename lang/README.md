@@ -12,6 +12,8 @@ lang/
     editor.json   writing experiments: My Experiments, graph and screen editors, settings, Try it yourself
     office.json   My Office, Shop and Trophy Room items, clipboard, Degrees, Results, DataScrip ledger
     browse.json   Home, Browse, experiment cards, News, author profiles, story length/shape labels
+    messages.json CLIC inbox and notifications, notices and digests the site sends, comments
+    resources.json the picture library (My Office → Resources) and its endpoints
   es/             (a translation: same file names, same keys, only "message" needs changing)
 ```
 

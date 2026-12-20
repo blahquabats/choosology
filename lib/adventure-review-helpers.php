@@ -522,12 +522,14 @@ function choosology_adventure_review_moderate(
 
 	$messageId = 0;
 	if ($owner !== '' && function_exists('choosology_send_message')) {
-		$body = 'Your experiment “' . $title . '” was not accepted for public listing and has been removed.'
-			. "\n\nModerator note:\n" . $note;
+		/* The note goes out as text: its line breaks become <br>, nothing in it is markup. */
+		$body = th('messages.system.rejected_body', array('title' => $title), array(
+			'note' => nl2br(htmlspecialchars($note, ENT_QUOTES, 'UTF-8'), false),
+		));
 		$messageId = (int) choosology_send_message(
 			$owner,
 			$admin,
-			'Experiment not accepted',
+			t('messages.system.rejected_subject'),
 			$body,
 			'system'
 		);

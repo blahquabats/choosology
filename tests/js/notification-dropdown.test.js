@@ -13,8 +13,11 @@ describe("Classic notification dropdown", () => {
     const src = read("scripts/messages.js");
     expect(src).toContain("unread_only: 1");
     expect(src).toContain('id="msg_quick_mark_all"');
-    expect(src).toContain("Mark all as read");
-    expect(src).toContain("No new notifications.");
+    expect(src).toContain('T("messages.quick.mark_all")');
+    expect(src).toContain('T("messages.quick.empty")');
+    const catalog = JSON.parse(read("lang/en/messages.json"));
+    expect(catalog["messages.quick.mark_all"].message).toBe("Mark all as read");
+    expect(catalog["messages.quick.empty"].message).toBe("No new notifications.");
     expect(src).toContain('post("mark_seen", { id: targetId })');
     expect(src).toContain('post("mark_seen", {})');
     expect(src).toContain("dismissQuickItem");

@@ -1,7 +1,7 @@
 <?php
 /**
  * Messaging helpers: send, notify, report, digests.
- * Prefer choosology_send_message() for new code (returns bool, no HTML echo).
+ * Send with choosology_send_message() (returns the new id, or 0).
  * Expects connect.php / $db already available.
  */
 
@@ -51,9 +51,7 @@ function choosology_send_message(
 		return 0;
 	}
 	$type = preg_replace('/[^a-z0-9_-]/i', '', $type) ?: 'normal';
-	if (strlen($title) > 55) {
-		$title = substr($title, 0, 55);
-	}
+	$title = choosology_message_subject($title);
 	$tEsc = mysqli_real_escape_string($db, $title);
 	$bEsc = mysqli_real_escape_string($db, $body);
 	$toEsc = mysqli_real_escape_string($db, $to);
@@ -70,16 +68,36 @@ function choosology_send_message(
 	return (int) mysqli_insert_id($db);
 }
 
-/** @deprecated Prefer choosology_send_message(); kept for legacy callers. */
-function sendMessage($touser, $fromuser, $messagetitle, $messagebody, $type = 'normal')
+/**
+ * A message subject cut to the 55 characters the messages table keeps, without splitting a
+ * multi-byte character. Notices the site sends are written in the site's language at the
+ * moment they're sent (members have no language setting yet).
+ */
+function choosology_message_subject(string $subject): string
 {
-	$id = choosology_send_message((string) $touser, (string) $fromuser, (string) $messagetitle, (string) $messagebody, (string) $type);
-	if ($id > 0) {
-		echo "<div class='success'>Message sent!</div>";
-		return true;
+	if (function_exists('mb_strcut')) {
+		return mb_strcut($subject, 0, 55, 'UTF-8');
 	}
-	echo "<div class='error'>Couldn't figure out which user to send to!</div>";
-	return false;
+	return substr($subject, 0, 55);
+}
+
+/** Subject for a reply: "Re: <subject>", unless the subject already starts that way. */
+function choosology_message_reply_subject(string $subject): string
+{
+	$prefix = trim(t('messages.compose.reply_subject', array('subject' => '')));
+	foreach (array_unique(array($prefix, 'Re:')) as $p) {
+		if ($p !== '' && stripos($subject, $p) === 0) {
+			return choosology_message_subject($subject);
+		}
+	}
+	return choosology_message_subject(t('messages.compose.reply_subject', array('subject' => $subject)));
+}
+
+/** An experiment title as plain text for a notice (stored titles may hold entities or old markup). */
+function choosology_message_story_title($title): string
+{
+	$plain = trim(strip_tags(html_entity_decode((string) $title, ENT_QUOTES | ENT_HTML5, 'UTF-8')));
+	return $plain !== '' ? $plain : t('messages.system.untitled');
 }
 
 function choosology_unread_message_count(?string $user = null): int
@@ -214,25 +232,20 @@ function choosology_report_message(int $messageId, string $reporter, string $not
 	if ($admins === array()) {
 		return 0;
 	}
-	$title = 'Report: message #' . $messageId;
-	if (strlen($title) > 55) {
-		$title = substr($title, 0, 55);
-	}
-	$origTitle = htmlspecialchars((string) ($msg['title'] ?? ''), ENT_QUOTES, 'UTF-8');
-	$origFrom = htmlspecialchars((string) ($msg['from_user'] ?? ''), ENT_QUOTES, 'UTF-8');
-	$origTo = htmlspecialchars((string) ($msg['to_user'] ?? ''), ENT_QUOTES, 'UTF-8');
+	$title = choosology_message_subject(t('messages.system.report_subject', array('id' => $messageId)));
 	$origBody = htmlspecialchars((string) ($msg['body'] ?? ''), ENT_QUOTES, 'UTF-8');
-	$noteEsc = htmlspecialchars(trim($note), ENT_QUOTES, 'UTF-8');
-	$reporterEsc = htmlspecialchars($reporter, ENT_QUOTES, 'UTF-8');
-	$body = '<p><strong>' . $reporterEsc . '</strong> reported a message.</p>';
-	if ($noteEsc !== '') {
-		$body .= '<p>Note: ' . $noteEsc . '</p>';
+	$body = '<p>' . th('messages.system.report_lead', array('name' => $reporter)) . '</p>';
+	if (trim($note) !== '') {
+		$body .= '<p>' . th('messages.system.report_note', array('note' => trim($note))) . '</p>';
 	}
-	$body .= '<p>From: <strong>' . $origFrom . '</strong> → To: <strong>' . $origTo . '</strong><br>';
-	$body .= 'Sent: ' . htmlspecialchars((string) ($msg['sent_date'] ?? ''), ENT_QUOTES, 'UTF-8') . '<br>';
-	$body .= 'Title: ' . $origTitle . '</p>';
+	$body .= '<p>' . th('messages.system.report_meta', array(
+		'from' => (string) ($msg['from_user'] ?? ''),
+		'to' => (string) ($msg['to_user'] ?? ''),
+		'sent' => (string) ($msg['sent_date'] ?? ''),
+		'title' => (string) ($msg['title'] ?? ''),
+	)) . '</p>';
 	$body .= '<blockquote style="border-left:3px solid #999;padding-left:8px;margin:8px 0;color:#333">' . nl2br($origBody) . '</blockquote>';
-	$body .= '<p><a href="#/mystuff/messages?id=' . $messageId . '">Open in Messages</a></p>';
+	$body .= '<p><a href="#/mystuff/messages?id=' . $messageId . '">' . th('messages.system.report_open') . '</a></p>';
 
 	$sent = 0;
 	foreach ($admins as $admin) {
@@ -266,8 +279,8 @@ function checkSendMessage($user, $board, $screen = 0)
 		if ((string) $res[0] === $user) {
 			return false;
 		}
-		$title = "$user commented on your profile";
-		$body = 'See the new comment <a href="#/mystuff">in My Office</a> or on your profile.';
+		$title = choosology_message_subject(t('messages.system.profile_comment_subject', array('name' => $user)));
+		$body = th('messages.system.profile_comment_body', array(), array('link_start' => '<a href="#/mystuff">', 'link_end' => '</a>'));
 		choosology_send_message((string) $res[0], 'Choosology', $title, $body, 'system');
 		return true;
 	}
@@ -290,16 +303,12 @@ function checkSendMessage($user, $board, $screen = 0)
 			return false;
 		}
 		$screenQ = ((int) $screen > 0) ? ('&screen=' . (int) $screen) : '';
-		$advTitle = htmlspecialchars(strip_tags(html_entity_decode((string) ($adv['title'] ?? 'Experiment'))), ENT_QUOTES, 'UTF-8');
-		$title = "$user commented on your experiment";
-		if (strlen($title) > 55) {
-			$title = substr($title, 0, 55);
-		}
-		$body = '<p><strong>' . htmlspecialchars($user, ENT_QUOTES, 'UTF-8') . '</strong> left a comment on ';
-		$body .= '<em>' . $advTitle . '</em>.</p>';
-		$body .= '<p><a href="#/view/' . $advid . '">Open experiment</a>';
+		$advTitle = choosology_message_story_title($adv['title'] ?? '');
+		$title = choosology_message_subject(t('messages.system.adv_comment_subject', array('name' => $user)));
+		$body = '<p>' . th('messages.system.adv_comment_body', array('name' => $user, 'title' => $advTitle)) . '</p>';
+		$body .= '<p><a href="#/view/' . $advid . '">' . th('messages.system.open_experiment') . '</a>';
 		if ($screenQ !== '') {
-			$body .= ' · <a href="view.php?id=' . $advid . $screenQ . '">Open screen</a>';
+			$body .= ' · <a href="view.php?id=' . $advid . $screenQ . '">' . th('messages.system.open_screen') . '</a>';
 		}
 		$body .= '</p>';
 		choosology_send_message($owner, 'Choosology', $title, $body, 'system');
@@ -460,24 +469,20 @@ function choosology_run_adventure_digests(?string $onlyOwner = null): int
 		}
 
 		$periodLabel = ($mode === 'weekly') ? 'weekly' : 'daily';
-		$advTitle = htmlspecialchars(strip_tags(html_entity_decode((string) ($adv['title'] ?? 'Experiment'))), ENT_QUOTES, 'UTF-8');
-		$title = ucfirst($periodLabel) . ' digest: ' . substr(strip_tags(html_entity_decode((string) ($adv['title'] ?? 'Experiment'))), 0, 40);
-		if (strlen($title) > 55) {
-			$title = substr($title, 0, 55);
-		}
-		$body = '<p>Activity digest for <em>' . $advTitle . '</em> (' . htmlspecialchars($periodLabel, ENT_QUOTES, 'UTF-8') . ').</p><ul>';
-		$body .= '<li>New comments: <strong>' . $commentCount . '</strong></li>';
+		$advTitle = choosology_message_story_title($adv['title'] ?? '');
+		$shortTitle = function_exists('mb_substr') ? mb_substr($advTitle, 0, 40, 'UTF-8') : substr($advTitle, 0, 40);
+		$title = choosology_message_subject(t('messages.digest.subject', array('period' => $periodLabel, 'title' => $shortTitle)));
+		$body = '<p>' . th('messages.digest.lead', array('title' => $advTitle, 'period' => $periodLabel)) . '</p><ul>';
+		$body .= '<li>' . th('messages.digest.comments', array('count' => $commentCount)) . '</li>';
 		if ($endingCount > 0) {
-			$body .= '<li>Ending discoveries: <strong>' . $endingCount . '</strong></li>';
+			$body .= '<li>' . th('messages.digest.endings', array('count' => $endingCount)) . '</li>';
 		}
 		if ($ratingCount > 0) {
-			$body .= '<li>Ratings on file: <strong>' . $ratingCount . '</strong>';
-			if ($ratingAvg !== null) {
-				$body .= ' (avg ' . htmlspecialchars((string) $ratingAvg, ENT_QUOTES, 'UTF-8') . '★)';
-			}
-			$body .= '</li>';
+			$body .= '<li>' . ($ratingAvg !== null
+				? th('messages.digest.ratings_avg', array('count' => $ratingCount, 'average' => (string) $ratingAvg))
+				: th('messages.digest.ratings', array('count' => $ratingCount))) . '</li>';
 		}
-		$body .= '</ul><p><a href="#/view/' . $advid . '">Open experiment</a> · <a href="#/mystuff/messages">Inbox</a></p>';
+		$body .= '</ul><p><a href="#/view/' . $advid . '">' . th('messages.system.open_experiment') . '</a> · <a href="#/mystuff/messages">' . th('messages.digest.inbox') . '</a></p>';
 
 		$owner = (string) ($adv['user'] ?? '');
 		if ($owner !== '' && choosology_send_message($owner, 'Choosology', $title, $body, 'digest') > 0) {

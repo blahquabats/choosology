@@ -1,24 +1,24 @@
 # Choosology user-facing text inventory
 
-- Strings found: **1003** (785 distinct), about **4,508** words
-- Built from fragments (concatenated or interpolated): **138**
-- In Lite pages: 80; Classic/shared: 896; email: 27
+- Strings found: **826** (650 distinct), about **3,959** words
+- Built from fragments (concatenated or interpolated): **104**
+- In Lite pages: 80; Classic/shared: 719; email: 27
 
 | Area | Strings | Distinct | Words | Fragments | Files |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| admin | 402 | 312 | 1,456 | 32 | 10 |
-| messages-comments | 135 | 108 | 341 | 30 | 6 |
+| admin | 395 | 305 | 1,428 | 27 | 10 |
 | office-dashboard | 88 | 87 | 274 | 8 | 2 |
 | guide-mascot | 86 | 74 | 443 | 5 | 3 |
-| resources-images | 59 | 47 | 265 | 2 | 8 |
 | editor | 45 | 30 | 178 | 8 | 13 |
 | about-faq | 41 | 34 | 529 | 0 | 3 |
 | email | 40 | 36 | 157 | 10 | 4 |
 | legal | 34 | 30 | 638 | 12 | 5 |
 | browse-home-news | 31 | 24 | 96 | 9 | 11 |
-| common-misc | 30 | 28 | 99 | 15 | 11 |
+| messages-comments | 27 | 23 | 71 | 4 | 5 |
+| common-misc | 24 | 22 | 79 | 14 | 11 |
 | auth-account | 6 | 5 | 16 | 3 | 5 |
 | reader | 6 | 6 | 16 | 4 | 6 |
+| resources-images | 3 | 3 | 34 | 0 | 2 |
 
 ## Files with the most strings
 
@@ -30,39 +30,36 @@
 | lib/office-admin-helpers.php | 48 |
 | lib/guide-helpers.php | 47 |
 | lite/restricted.php | 46 |
-| mystuff/messages.php | 42 |
-| scripts/messages.js | 40 |
 | scripts/office-admin.js | 39 |
 | lib/guide-admin-helpers.php | 36 |
 | lib/legal-pages.php | 28 |
-| messagesfunc.php | 28 |
-| mystuff/resources.php | 28 |
-| lib/adventure-review-helpers.php | 27 |
 | lib/about-content.php | 26 |
+| lib/adventure-review-helpers.php | 23 |
 | lib/bulletin-helpers.php | 22 |
 | lib/news-admin-helpers.php | 19 |
 | lib/datascrip-helpers.php | 15 |
-| lib/restricted-helpers.php | 14 |
 | lite/bulletin.php | 13 |
-| ajax/uploadresource.php | 13 |
 | vised/vised.js | 12 |
-| ajax/messages.php | 12 |
+| mystuff/messages.php | 12 |
+| lib/restricted-helpers.php | 11 |
 | vised/setup.js | 10 |
 | lite/about.php | 8 |
+| lib/news-helpers.php | 8 |
+| scripts/screen-editor.js | 8 |
+| about.php | 7 |
+| lib/charset-helpers.php | 6 |
+| scripts/messages.js | 6 |
 
 ## Most repeated strings (candidates for shared `common.*` keys)
 
 | Text | Times |
 | --- | ---: |
-| New | 8 |
 | Choosology | 7 |
 | Award DataScrip | 7 |
-| Not signed in. | 7 |
-| Unknown action. | 5 |
-| Network error. | 5 |
+| New | 6 |
 | That choice is not available. | 5 |
 | Admin access required. | 4 |
-| Cancel | 4 |
+| Unknown action. | 4 |
 | Degree | 4 |
 | Requirement | 4 |
 | Recipient | 4 |
@@ -70,8 +67,6 @@
 | Next | 4 |
 | Lab fax | 4 |
 | application/json; charset=UTF-8 | 4 |
-| (no subject) | 4 |
-| Close | 4 |
 | Invalid request. | 3 |
 | Could not save. | 3 |
 | Invalid experiment id. | 3 |
@@ -84,17 +79,18 @@
 | Grant Degree | 3 |
 | New item | 3 |
 | Got it | 3 |
+| Choosology Lab | 3 |
+| Content-Type: text/plain; charset=UTF-8 | 3 |
+| (pointer: coarse) | 3 |
+| px; left: - | 3 |
+| Ctrl | 3 |
 
 ## By kind
 
-- php-string: 486
-- html-text: 219
-- js-string: 214
-- php-html:html-text: 58
-- html-attr:aria-label: 13
-- js-html:html-text: 6
+- php-string: 424
+- html-text: 184
+- js-string: 167
+- php-html:html-text: 38
+- html-attr:aria-label: 10
 - html-attr:label: 2
-- html-attr:title: 2
-- html-attr:placeholder: 1
-- js-html:html-attr:title: 1
-- js-html:html-attr:aria-label: 1
+- html-attr:title: 1
