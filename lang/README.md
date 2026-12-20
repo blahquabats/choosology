@@ -28,6 +28,12 @@ Each entry is keyed `<area>.<group>.<name>` and gives the wording plus a note on
 
 Keys are listed in the order a visitor meets them, so reading a file top to bottom is a review of everything that area can say.
 
+## Changing wording
+
+- **Same meaning, better words:** edit the `message`. No code changes.
+- **Different meaning:** a developer gives it a new key, so existing translations of the old wording aren't shown for the new one.
+- A message that appears in several places shares one key only when it means exactly the same thing everywhere.
+
 ## Message syntax
 
 - `{name}`: a value filled in by the site, e.g. `More by {author}`.

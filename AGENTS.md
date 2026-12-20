@@ -85,7 +85,11 @@ No credentials live in the repository. `lib/site-config.php` merges a per-site c
 
 ### User-facing text (i18n)
 
-Text shown to users is moving into message catalogs, one area at a time: `lang/<locale>/<namespace>.json` (see `lang/README.md`). Converted so far: **reader** (play view, end screens, ratings, preview stamp, not-available notice, suggestions, sharing), **auth** (sign in/out, lab application, password reset, their emails), **account** (Classic My Information, Lite My Account, removal), **editor** (My Experiments, graph editor, screen editor, Experiment settings, image chooser, starting structures, Try it yourself, Lite structure page), **office** (My Office room, Shop/Inventory/Trophy Room, clipboard, Degrees, Results, DataScrip ledger in Classic and Lite, awards toast), **browse** (Home, Browse and its columns, experiment cards, News and patch notes, author profiles and ID badge, story length/shape labels), **messages** (CLIC inbox and notifications dropdown, the notices and digests the site sends, comments), **resources** (the picture library and its upload/save/delete endpoints) and **common** (shared words plus the site chrome: Classic menu, tabs, header buttons, footer, Lite title bar, menu and preference forms, the Lite suggestion banner, hint sentences, rating stars). Admin (`restricted`) tools stay English-only by decision. In converted areas, never hard-code wording:
+Text shown to users is moving into message catalogs, one area at a time: `lang/<locale>/<namespace>.json` (see `lang/README.md`). Converted so far: **reader** (play view, end screens, ratings, preview stamp, not-available notice, suggestions, sharing), **auth** (sign in/out, lab application, password reset, their emails), **account** (Classic My Information, Lite My Account, removal), **editor** (My Experiments, graph editor, screen editor, Experiment settings, image chooser, starting structures, Try it yourself, Lite structure page), **office** (My Office room, Shop/Inventory/Trophy Room, clipboard, Degrees, Results, DataScrip ledger in Classic and Lite, awards toast), **browse** (Home, Browse and its columns, experiment cards, News and patch notes, author profiles and ID badge, story length/shape labels), **messages** (CLIC inbox and notifications dropdown, the notices and digests the site sends, comments), **resources** (the picture library and its upload/save/delete endpoints) and **common** (shared words plus the site chrome: Classic menu, tabs, header buttons, footer, Lite title bar, menu and preference forms, the Lite suggestion banner, hint sentences, rating stars). Not converted yet: the lab guide/mascot, About/FAQ/legal pages, the Lab bulletin email and its stop page (`lib/bulletin-helpers.php`, `lite/bulletin.php`) and dates (`date('M j, Y')` month names). Admin (`restricted`) tools stay English-only by decision.
+
+**All new and changed user-facing text goes in a catalog, in every area, converted or not.** That covers page text, buttons, labels, placeholders, `title`/`aria-label`/`alt` attributes, JS alerts and confirms, status lines, JSON `error` strings a member can see, and email or CLIC text the site sends. When you touch a hard-coded string in an unconverted file, move that string (ideally its neighbours too) into the catalog rather than adding more hard-coded text beside it. The only exceptions: admin-only tools, developer-facing setup or server errors, log lines, CLI script output, brand names (Choosology, CLIC, DataScrip) and stored data.
+
+How to use the catalogs:
 
 - PHP (`lib/i18n.php`, loaded by `lib/choosology-core.php`): `t('reader.x', ['name' => $v])` plain text; `th(...)` for element content (escapes; `<strong>/<em>/<b>/<i>/<br>` in the message survive; raw markup such as links goes in the third argument, e.g. `{link_start}`/`{link_end}`); `ta(...)` for attribute values.
 - JS (`scripts/i18n.js`): `i18n.t(key, params)` / `i18n.th(key, params, html)`. The page must send the namespace with `choosology_i18n_script_html(['reader'])` before the script (`index.php` sends common/auth/account/reader/editor/office/browse/messages/resources for Classic; Lite pages send their own or pass a small JSON object of `t()` strings inline).
@@ -94,13 +98,24 @@ Text shown to users is moving into message catalogs, one area at a time: `lang/<
 - Jest tests of scripts that use `window.i18n` load it with `require("./helpers/i18n")(["editor", ...])`.
 - `python3 tools/i18n_inventory.py` lists remaining hard-coded strings by area.
 
+**Adding or changing text:**
+
+- **Pick the namespace** by where the text shows (the list above). Add to an existing file when it fits; create `lang/en/<namespace>.json` (with a `_meta.description`) only for a genuinely new area, add it to `lang/README.md` and the list above, and to the `choosology_i18n_script_html()` list in `index.php` if Classic scripts need it. Lite pages send what they use.
+- **Keys:** `<namespace>.<group>.<name>`, lower-case with underscores, named for what the text *is* (`editor.settings.save_publish`), not its current wording. Keep entries in the order a visitor meets them. Reuse a `common.*` key only when the meaning is identical (Cancel, Close, Network error).
+- **Rewording** with the same meaning: change the `message` in the catalog, never the code. **Changing the meaning** (a different fact, different placeholders): use a new key and remove the old one, so translations of the old text don't silently show the wrong thing.
+- **Removing text:** delete the key; `I18nTest` fails on unused keys.
+- **Text built from stored data** (a type, status or id saved in the database): store the id, not English, and turn it into words at display with a `switch` that names each key literally (the key check reads the source, so a key glued together at run time like `t('x.' . $type)` must also be listed in that file's `_meta.dynamic_prefixes` and covered by a test).
+- **Tests:** assert on the key in source-guard tests and on the catalog text (`choosology_i18n_message('ns.key', 'en')` in PHPUnit, the JSON file or the i18n helper in Jest), not on English typed into the test, so rewording the catalog doesn't break them.
+- **Cache-busting:** bump the `?v=` of any script whose wording moved, to a value not used before.
+
 ### Keeping Classic, Lite, and tests in sync
 
 When adding or changing features, **update the following in the same change**:
 
 1. **Classic UI** — existing SPA / My Office surfaces as today.
 2. **Lite UI** (`lite/`) — multi-page equivalent at basic fidelity for reader/author flows (Home, News, Browse, View, Ledger, prefs). **Admin / moderation tools are Classic-only** and do not need Lite mirrors; link to Classic `#/admin` instead of duplicating admin chrome in Lite.
-3. **Automated tests** — extend or adjust PHPUnit (`tests/Unit`, `tests/Integration`) and Jest (`tests/js`) for new helpers, endpoints, and regressions. Prefer testing shared PHP helpers and Lite URL/preference logic in Unit tests; use Integration/HTTP smoke when request/response contracts change. Run the relevant suites before finishing.
+3. **User-facing text** — every new or changed string in the catalogs (see "User-facing text (i18n)"), with a `context` note, in both Classic and Lite.
+4. **Automated tests** — extend or adjust PHPUnit (`tests/Unit`, `tests/Integration`) and Jest (`tests/js`) for new helpers, endpoints, and regressions. Prefer testing shared PHP helpers and Lite URL/preference logic in Unit tests; use Integration/HTTP smoke when request/response contracts change. Run the relevant suites before finishing.
 
 Shared reader/author logic belongs in `lib/` so Classic and Lite do not diverge. Lite-specific presentation stays under `lite/` + `lib/lite-helpers.php`.
 
