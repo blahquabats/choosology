@@ -7,7 +7,7 @@ require_once("../auxfuncs.php");
 require_once("../lib/clipboard-helpers.php");
 
 if (empty($_SESSION['user'])) {
-	echo "<div class='intabs'><p class='error'>Please sign in to view your degrees.</p></div>";
+	echo "<div class='intabs'><p class='error'>" . th('office.degrees.sign_in') . "</p></div>";
 	return;
 }
 
@@ -30,10 +30,10 @@ $total = count($achievements);
 <div class="intabs ms-degrees-page">
 	<div class="ms-degrees-paper">
 		<div class="ms-degrees-head">
-			<p class="ms-degrees-eyebrow">Credentials <span class="ms-degrees-eyebrow-tag">lab</span></p>
-			<h2 class="ms-degrees-title">My Degrees</h2>
-			<p class="ms-degrees-lede">Awards unlocked by checklist progress and authoring milestones.
-				<strong><?php echo (int) $earnedCount; ?></strong> of <strong><?php echo (int) $total; ?></strong> earned.</p>
+			<p class="ms-degrees-eyebrow"><?php echo th('office.degrees.eyebrow'); ?> <span class="ms-degrees-eyebrow-tag"><?php echo th('office.degrees.eyebrow_tag'); ?></span></p>
+			<h2 class="ms-degrees-title"><?php echo th('office.degrees.title'); ?></h2>
+			<p class="ms-degrees-lede"><?php echo th('office.degrees.lede'); ?>
+				<?php echo th('office.degrees.count', array('earned' => (int) $earnedCount, 'total' => (int) $total)); ?></p>
 		</div>
 
 		<ul class="ms-degrees-list">
@@ -51,17 +51,20 @@ $total = count($achievements);
 					<span class="ms-degrees-item-blurb"><?php echo htmlspecialchars($a['blurb'], ENT_QUOTES, 'UTF-8'); ?></span>
 				</div>
 				<div class="ms-degrees-item-meta">
-					<span class="ms-degrees-group"><?php echo htmlspecialchars($a['group'], ENT_QUOTES, 'UTF-8'); ?></span>
+					<span class="ms-degrees-group"><?php
+						$groupLabel = $a['group'] === 'authoring' ? t('office.degrees.group_authoring') : ($a['group'] === 'office' ? t('office.degrees.group_office') : (string) $a['group']);
+						echo htmlspecialchars($groupLabel, ENT_QUOTES, 'UTF-8');
+					?></span>
 					<?php if ($earned) { ?>
-					<span class="ms-degrees-earned">Earned <?php echo htmlspecialchars($when, ENT_QUOTES, 'UTF-8'); ?></span>
+					<span class="ms-degrees-earned"><?php echo th('office.degrees.earned', array('date' => $when)); ?></span>
 					<?php } else { ?>
-					<span class="ms-degrees-locked">Not yet</span>
+					<span class="ms-degrees-locked"><?php echo th('office.degrees.not_yet'); ?></span>
 					<?php } ?>
 				</div>
 			</li>
 			<?php } ?>
 		</ul>
 
-		<p class="ms-degrees-foot">Tip: open the <strong>Clip</strong> button beside your login name for the new researcher checklist.</p>
+		<p class="ms-degrees-foot"><?php echo th('office.degrees.tip'); ?></p>
 	</div>
 </div>

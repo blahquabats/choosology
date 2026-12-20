@@ -25,7 +25,7 @@ function choosology_office_json(array $payload): void
 }
 
 if (empty($_SESSION['user'])) {
-	choosology_office_json(array('ok' => 0, 'error' => 'Not signed in.'));
+	choosology_office_json(array('ok' => 0, 'error' => t('common.not_signed_in')));
 }
 
 $user = (string) $_SESSION['user'];
@@ -89,4 +89,4 @@ if ($action === 'clear_trinket') {
 	));
 }
 
-choosology_office_json(array('ok' => 0, 'error' => 'Unknown action.'));
+choosology_office_json(array('ok' => 0, 'error' => t('office.error.unknown_action')));

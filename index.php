@@ -82,7 +82,7 @@
     <script src="scripts/vendor/jquery-dateformat-1.0.3/jquery-dateFormat.min.js"></script>
     <script src="scripts/vendor/minicolors-2.1.12/jquery.minicolors.min.js"></script>
     <?php /* Messages for scripts (lang/<locale>/<namespace>.json); add namespaces as areas are converted. */ ?>
-    <?php echo choosology_i18n_script_html(array('common', 'auth', 'account', 'reader', 'editor')); ?>
+    <?php echo choosology_i18n_script_html(array('common', 'auth', 'account', 'reader', 'editor', 'office')); ?>
     <script src="scripts/i18n.js?v=1"></script>
     <script src="scripts/lib/choosology-utils.js?v=clic4"></script>
     <script src="scripts/choosology.js?v=i18n2"></script>
@@ -91,9 +91,9 @@
     
     <script src='scripts/index.js?v=i18n1'></script>
     <script src='scripts/messages.js?v=clic4'></script>
-    <script src='scripts/clipboard.js?v=jq3'></script>
-    <script src='scripts/office.js?v=shop1'></script>
-    <script src='scripts/awards.js?v=1'></script>
+    <script src='scripts/clipboard.js?v=i18n1'></script>
+    <script src='scripts/office.js?v=i18n1'></script>
+    <script src='scripts/awards.js?v=i18n1'></script>
     <script src='scripts/guide.js?v=guide2'></script>
     <script src='scripts/restricted.js?v=jq3'></script>
     <script src='scripts/office-admin.js?v=3'></script>

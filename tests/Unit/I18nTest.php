@@ -177,14 +177,42 @@ final class I18nTest extends TestCase
 		}
 		foreach ($used as $key => $where) {
 			$ns = strstr($key, '.', true);
-			if (!isset($namespaces[$ns]) || preg_match('/\.(php|js|css|json|png|gif|jpe?g|svg|html?|md|txt|sql)$/', $key)) {
+			if (!isset($namespaces[$ns]) || substr($key, -1) === '.' || preg_match('/\.(php|js|css|json|png|gif|jpe?g|svg|html?|md|txt|sql)$/', $key)) {
 				continue; // not a message key (file names, css classes…)
 			}
 			$this->assertNotNull(choosology_i18n_message($key, 'en'), "$key is used in " . implode(', ', array_unique($where)) . ' but missing from lang/en/' . $ns . '.json');
 		}
 		foreach (array_keys($namespaces) as $ns) {
+			/* Keys built in code from data (e.g. office.item.<item_key>.label) are listed in _meta.dynamic_prefixes. */
+			$meta = json_decode((string) file_get_contents(CHOOSOLOGY_ROOT . "/lang/en/$ns.json"), true)['_meta'] ?? array();
+			$dynamic = (array) ($meta['dynamic_prefixes'] ?? array());
 			foreach (array_keys(choosology_i18n_catalog('en', $ns)) as $key) {
+				foreach ($dynamic as $prefix) {
+					if (strpos($key, $prefix) === 0) {
+						continue 2;
+					}
+				}
 				$this->assertArrayHasKey($key, $used, "lang/en/$ns.json: $key is not used anywhere");
+			}
+		}
+	}
+
+	/** Built-in office items are named in office.json; the English there must match the seed. */
+	public function testBuiltInOfficeItemsHaveMatchingMessages(): void
+	{
+		require_once CHOOSOLOGY_ROOT . '/lib/office-helpers.php';
+		$defs = choosology_office_catalog_defs();
+		$this->assertNotEmpty($defs);
+		$itemKeys = array();
+		foreach ($defs as $def) {
+			$itemKeys['office.item.' . $def['item_key'] . '.label'] = true;
+			$itemKeys['office.item.' . $def['item_key'] . '.blurb'] = true;
+			$this->assertSame($def['label'], choosology_i18n_message('office.item.' . $def['item_key'] . '.label', 'en'), $def['item_key']);
+			$this->assertSame($def['blurb'], choosology_i18n_message('office.item.' . $def['item_key'] . '.blurb', 'en'), $def['item_key']);
+		}
+		foreach (array_keys(choosology_i18n_catalog('en', 'office')) as $key) {
+			if (strpos($key, 'office.item.') === 0) {
+				$this->assertArrayHasKey($key, $itemKeys, "$key names no built-in item");
 			}
 		}
 	}

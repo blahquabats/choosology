@@ -27,7 +27,7 @@ function choosology_clipboard_json(array $payload): void
 }
 
 if (empty($_SESSION['user'])) {
-	choosology_clipboard_json(array('ok' => 0, 'error' => 'Not signed in.'));
+	choosology_clipboard_json(array('ok' => 0, 'error' => t('common.not_signed_in')));
 }
 
 $user = (string) $_SESSION['user'];
@@ -80,7 +80,7 @@ if ($action === 'add_todo') {
 		'ok' => $id > 0 ? 1 : 0,
 		'id' => $id,
 		'todos' => choosology_clipboard_list_todos($db, $user),
-		'error' => $id > 0 ? null : 'Enter a to-do item.',
+		'error' => $id > 0 ? null : t('office.clip.error_todo'),
 	));
 }
 
@@ -113,7 +113,7 @@ if ($action === 'dismiss_checklist') {
 		}
 	}
 	if (!$valid) {
-		choosology_clipboard_json(array('ok' => 0, 'error' => 'Unknown checklist item.'));
+		choosology_clipboard_json(array('ok' => 0, 'error' => t('office.clip.error_check')));
 	}
 	choosology_clipboard_set_checklist_flag($db, $user, $key, 'dismissed', 1);
 	/* Dismissing the last item clears the checklist for good and earns an introductory Degree. */
@@ -146,7 +146,7 @@ if ($action === 'complete_checklist') {
 		}
 	}
 	if ($found === null) {
-		choosology_clipboard_json(array('ok' => 0, 'error' => 'Unknown checklist item.'));
+		choosology_clipboard_json(array('ok' => 0, 'error' => t('office.clip.error_check')));
 	}
 	/* Require the auto-condition so Done cannot grant Degrees/DataScrip without the task. */
 	$autoMap = choosology_clipboard_eval_auto($db, $user, $sessionFlags);
@@ -154,7 +154,7 @@ if ($action === 'complete_checklist') {
 	if ($autoKey === '' || empty($autoMap[$autoKey])) {
 		choosology_clipboard_json(array(
 			'ok' => 0,
-			'error' => 'Finish this task before marking it done.',
+			'error' => t('office.clip.error_finish'),
 		));
 	}
 	choosology_clipboard_set_checklist_flag($db, $user, $key, 'completed', 1);

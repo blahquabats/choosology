@@ -42,7 +42,8 @@ final class ClipboardReturningTest extends TestCase
 	public function testDismissIsASubtleXWithATitle(): void
 	{
 		$js = (string) file_get_contents(CHOOSOLOGY_ROOT . '/scripts/clipboard.js');
-		$this->assertStringContainsString('class="clip-check-x" data-check-dismiss title="Dismiss task"', $js);
+		$this->assertStringContainsString('class="clip-check-x" data-check-dismiss title="\' + esc(T("office.clip.check_dismiss"))', $js);
+		$this->assertSame('Dismiss task', t('office.clip.check_dismiss'));
 		$this->assertStringNotContainsString('data-check-dismiss>Dismiss</button>', $js);
 	}
 

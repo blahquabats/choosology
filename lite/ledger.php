@@ -6,10 +6,10 @@ require_once dirname(__DIR__) . '/lib/datascrip-helpers.php';
 global $db;
 
 if (empty($_SESSION['user'])) {
-	choosology_lite_header(array('title' => 'Ledger', 'active' => 'ledger'));
-	echo '<fieldset class="lite-panel"><legend>Sign in required</legend>';
-	echo '<p>Sign in to view your DataScrip ledger.</p>';
-	echo '<p><a class="lite-btn" href="' . htmlspecialchars(choosology_lite_url('login.php'), ENT_QUOTES, 'UTF-8') . '">Sign in</a></p>';
+	choosology_lite_header(array('title' => t('office.ledger.title'), 'active' => 'ledger'));
+	echo '<fieldset class="lite-panel"><legend>' . th('office.ledger.lite_sign_in_title') . '</legend>';
+	echo '<p>' . th('office.ledger.lite_sign_in') . '</p>';
+	echo '<p><a class="lite-btn" href="' . htmlspecialchars(choosology_lite_url('login.php'), ENT_QUOTES, 'UTF-8') . '">' . th('auth.nav.sign_in') . '</a></p>';
 	echo '</fieldset>';
 	choosology_lite_footer();
 	exit;
@@ -27,19 +27,18 @@ $offset = ($page - 1) * $perPage;
 $entries = choosology_datascrip_ledger_entries($db, $user, $perPage, $offset);
 $balance = choosology_datascrip_balance($db, $user);
 
-choosology_lite_header(array('title' => 'Ledger', 'active' => 'ledger'));
+choosology_lite_header(array('title' => t('office.ledger.title'), 'active' => 'ledger'));
 choosology_lite_guide_panel('ledger', 'ledger.php' . ($page > 1 ? ('?page=' . $page) : ''));
 ?>
 <fieldset class="lite-panel">
-	<legend>DataScrip Ledger</legend>
-	<p class="lite-meta">Balance: <strong><?php echo choosology_datascrip_format_html($balance); ?></strong>
-		· <?php echo (int) $total; ?> entries · page <?php echo (int) $page; ?> / <?php echo (int) $totalPages; ?></p>
+	<legend><?php echo th('office.ledger.lite_title'); ?></legend>
+	<p class="lite-meta"><?php echo th('office.ledger.lite_meta', array('total' => (int) $total, 'page' => (int) $page, 'pages' => (int) $totalPages), array('amount' => choosology_datascrip_format_html($balance))); ?></p>
 	<?php if (!$entries) { ?>
-		<p class="lite-muted">No transactions yet. Daily check-ins, Degrees, and play earn DataScrip.</p>
+		<p class="lite-muted"><?php echo th('office.clip.ledger_empty'); ?></p>
 	<?php } else { ?>
 		<table class="lite-ledger-table">
 			<thead>
-				<tr><th>When</th><th>Amount</th><th>Balance</th><th>Memo</th></tr>
+				<tr><th><?php echo th('office.ledger.col_when'); ?></th><th><?php echo th('office.ledger.col_amount'); ?></th><th><?php echo th('office.ledger.col_balance'); ?></th><th><?php echo th('office.ledger.col_memo'); ?></th></tr>
 			</thead>
 			<tbody>
 				<?php foreach ($entries as $e) {
@@ -61,13 +60,13 @@ choosology_lite_guide_panel('ledger', 'ledger.php' . ($page > 1 ? ('?page=' . $p
 				return choosology_lite_url('ledger.php?page=' . $p);
 			};
 			?>
-			<nav class="lite-pager" aria-label="Ledger pages">
+			<nav class="lite-pager" aria-label="<?php echo ta('office.ledger.pages_label'); ?>">
 				<?php if ($page > 1) { ?>
-					<a class="lite-btn" href="<?php echo htmlspecialchars($mk($page - 1), ENT_QUOTES, 'UTF-8'); ?>">← Newer</a>
+					<a class="lite-btn" href="<?php echo htmlspecialchars($mk($page - 1), ENT_QUOTES, 'UTF-8'); ?>"><?php echo th('office.ledger.newer'); ?></a>
 				<?php } ?>
-				<span class="lite-muted">Page <?php echo (int) $page; ?> / <?php echo (int) $totalPages; ?></span>
+				<span class="lite-muted"><?php echo th('office.ledger.page', array('page' => (int) $page, 'pages' => (int) $totalPages)); ?></span>
 				<?php if ($page < $totalPages) { ?>
-					<a class="lite-btn" href="<?php echo htmlspecialchars($mk($page + 1), ENT_QUOTES, 'UTF-8'); ?>">Older →</a>
+					<a class="lite-btn" href="<?php echo htmlspecialchars($mk($page + 1), ENT_QUOTES, 'UTF-8'); ?>"><?php echo th('office.ledger.older'); ?></a>
 				<?php } ?>
 			</nav>
 		<?php } ?>
