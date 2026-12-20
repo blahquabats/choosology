@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 use PHPUnit\Framework\TestCase;
 
+require_once dirname(__DIR__, 2) . '/lib/rating-helpers.php';
+
 /**
  * "From the Archives" lists stories no reader has rated, whatever advs.rating says.
  */
