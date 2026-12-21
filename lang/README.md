@@ -31,6 +31,15 @@ Each entry is keyed `<area>.<group>.<name>` and gives the wording plus a note on
 
 Keys are listed in the order a visitor meets them, so reading a file top to bottom is a review of everything that area can say.
 
+## Reviewing all the copy in a spreadsheet
+
+`python tools/copy_sheet.py export` writes every message to one spreadsheet (`tools/copy_sheet_out/copy-review.xlsx`), one row each: area, screen, the text, a Review column (OK / Change / Question) and Notes for the reviewer, the context note, plural forms written out, the files that use it, and the key. Reword in the Text column, then:
+
+    python tools/copy_sheet.py import copy-review.xlsx           # list the changes
+    python tools/copy_sheet.py import copy-review.xlsx --apply   # write them into lang/en/
+
+A downloaded .csv works too. Only Text and Context are read back. A row whose new text would break a page (a missing or renamed `{placeholder}`, unbalanced braces, HTML other than the five allowed tags, an empty text) is refused with the reason, and the other rows still apply.
+
 ## Long documents (pages/)
 
 Terms, Privacy and the About FAQ are whole documents in `pages/<name>.md`, so they read top to bottom and can be translated or reviewed (by a lawyer, say) as one file. Each starts with notes in `<!-- … -->` for editors, then a `# Title` line.

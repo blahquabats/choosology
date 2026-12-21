@@ -16,3 +16,6 @@ CLAUDE.local.md
 *.zip
 deploy/deploy.local.conf
 *.bundle
+
+# Copy review spreadsheet export (python tools/copy_sheet.py export)
+/tools/copy_sheet_out/
