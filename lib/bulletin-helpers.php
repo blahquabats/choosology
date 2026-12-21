@@ -144,7 +144,7 @@ function choosology_bulletin_time($stored): ?int
 function choosology_bulletin_title(string $stored): string
 {
 	$t = trim(html_entity_decode(strip_tags(decode($stored, 1)), ENT_QUOTES, 'UTF-8'));
-	return $t === '' ? 'Untitled' : $t;
+	return $t === '' ? t('bulletin.untitled') : $t;
 }
 
 /** A member's stop-link token, created on first use. */
@@ -203,14 +203,20 @@ function choosology_bulletin_section_lines(mysqli $db, array $row, int $since, ?
 			);
 			while ($res && ($r = mysqli_fetch_assoc($res))) {
 				$bits = array();
-				foreach (array('comments' => array('new comment', 'new comments'), 'ratings' => array('new rating', 'new ratings'), 'endings' => array('ending found', 'endings found')) as $col => $words) {
-					$n = (int) $r[$col];
-					if ($n > 0) {
-						$bits[] = $n . ' ' . ($n === 1 ? $words[0] : $words[1]);
-					}
+				if ((int) $r['comments'] > 0) {
+					$bits[] = t('bulletin.activity.comments', array('n' => (int) $r['comments']));
+				}
+				if ((int) $r['ratings'] > 0) {
+					$bits[] = t('bulletin.activity.ratings', array('n' => (int) $r['ratings']));
+				}
+				if ((int) $r['endings'] > 0) {
+					$bits[] = t('bulletin.activity.endings', array('n' => (int) $r['endings']));
 				}
 				if ($bits) {
-					$lines[] = '* ' . choosology_bulletin_title((string) $r['title']) . ': ' . implode(', ', $bits) . "\n  " . choosology_public_url('lite/view.php?id=' . (int) $r['id']);
+					$lines[] = '* ' . t('bulletin.activity.line', array(
+						'title' => choosology_bulletin_title((string) $r['title']),
+						'counts' => implode(t('bulletin.list_separator'), $bits),
+					)) . "\n  " . choosology_public_url('lite/view.php?id=' . (int) $r['id']);
 				}
 				if (count($lines) >= 8) {
 					break;
@@ -225,7 +231,10 @@ function choosology_bulletin_section_lines(mysqli $db, array $row, int $since, ?
 				 ORDER BY edited DESC LIMIT 3"
 			);
 			while ($res && ($r = mysqli_fetch_assoc($res))) {
-				$lines[] = '* ' . choosology_bulletin_title((string) $r['title']) . ' (last edited ' . date('M j, Y', (int) strtotime((string) $r['edited'])) . ")\n  Pick it back up: " . choosology_public_url('index.php#/edit/' . (int) $r['id']);
+				$lines[] = '* ' . t('bulletin.drafts.line', array(
+					'title' => choosology_bulletin_title((string) $r['title']),
+					'date' => date('M j, Y', (int) strtotime((string) $r['edited'])),
+				)) . "\n  " . t('bulletin.drafts.resume', array('url' => choosology_public_url('index.php#/edit/' . (int) $r['id'])));
 			}
 		} elseif ($key === 'notes') {
 			$res = mysqli_query($db, "SELECT id, headline FROM news WHERE whenposted > '$escS' ORDER BY whenposted DESC LIMIT 3");
@@ -253,7 +262,8 @@ function choosology_bulletin_section_lines(mysqli $db, array $row, int $since, ?
 				 LIMIT 3"
 			);
 			while ($res && ($r = mysqli_fetch_assoc($res))) {
-				$lines[] = '* ' . choosology_bulletin_title((string) $r['title']) . ' by ' . (string) $r['user'] . "\n  " . choosology_public_url('lite/view.php?id=' . (int) $r['id']);
+				$lines[] = '* ' . t('bulletin.picks.line', array('title' => choosology_bulletin_title((string) $r['title']), 'author' => (string) $r['user']))
+					. "\n  " . choosology_public_url('lite/view.php?id=' . (int) $r['id']);
 			}
 		}
 		if ($lines) {
@@ -266,13 +276,17 @@ function choosology_bulletin_section_lines(mysqli $db, array $row, int $since, ?
 /** Section headings as they appear in the email. */
 function choosology_bulletin_heading(string $key): string
 {
-	$headings = array(
-		'activity' => 'Activity on your experiments',
-		'drafts' => 'Unfinished experiments',
-		'notes' => 'Lab notes',
-		'picks' => 'You might like',
-	);
-	return $headings[$key] ?? ucfirst($key);
+	switch ($key) {
+		case 'activity':
+			return t('bulletin.heading.activity');
+		case 'drafts':
+			return t('bulletin.heading.drafts');
+		case 'notes':
+			return t('bulletin.heading.notes');
+		case 'picks':
+			return t('bulletin.heading.picks');
+	}
+	return ucfirst($key);
 }
 
 /**
@@ -283,17 +297,18 @@ function choosology_bulletin_heading(string $key): string
  */
 function choosology_bulletin_render(string $name, array $sections, int $since, int $now, string $settingsUrl, string $stopUrl): array
 {
-	$body = 'Hello ' . $name . ",\n\n"
-		. 'Your Choosology Lab bulletin for ' . date('M j', $since) . ' to ' . date('M j, Y', $now) . ".\n";
+	$body = t('bulletin.email.greeting', array('name' => $name)) . "\n\n"
+		. t('bulletin.email.intro', array('from' => date('M j', $since), 'to' => date('M j, Y', $now))) . "\n";
 	foreach ($sections as $key => $lines) {
 		$heading = choosology_bulletin_heading((string) $key);
-		$body .= "\n" . $heading . "\n" . str_repeat('-', strlen($heading)) . "\n" . implode("\n", $lines) . "\n";
+		$rule = str_repeat('-', function_exists('mb_strlen') ? mb_strlen($heading, 'UTF-8') : strlen($heading));
+		$body .= "\n" . $heading . "\n" . $rule . "\n" . implode("\n", $lines) . "\n";
 	}
-	$body .= "\n— The Choosology Lab\n\n"
-		. "You get this because you asked for the Lab bulletin.\n"
-		. 'Choose what goes in it, or how often: ' . $settingsUrl . "\n"
-		. 'Stop the bulletin: ' . $stopUrl . "\n";
-	return array('subject' => 'Choosology Lab bulletin — ' . date('M j, Y', $now), 'body' => $body);
+	$body .= "\n" . t('bulletin.email.signoff') . "\n\n"
+		. t('bulletin.email.why') . "\n"
+		. t('bulletin.email.settings', array('url' => $settingsUrl)) . "\n"
+		. t('bulletin.email.stop', array('url' => $stopUrl)) . "\n";
+	return array('subject' => t('bulletin.email.subject', array('date' => date('M j, Y', $now))), 'body' => $body);
 }
 
 /**

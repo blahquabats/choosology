@@ -1,8 +1,8 @@
 # Choosology user-facing text inventory
 
-- Strings found: **751** (586 distinct), about **2,792** words
-- Built from fragments (concatenated or interpolated): **92**
-- In Lite pages: 68; Classic/shared: 656; email: 27
+- Strings found: **720** (560 distinct), about **2,652** words
+- Built from fragments (concatenated or interpolated): **85**
+- In Lite pages: 55; Classic/shared: 656; email: 9
 
 | Area | Strings | Distinct | Words | Fragments | Files |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -10,10 +10,10 @@
 | office-dashboard | 88 | 87 | 274 | 8 | 2 |
 | guide-mascot | 86 | 74 | 443 | 5 | 3 |
 | editor | 45 | 30 | 178 | 8 | 13 |
-| email | 40 | 36 | 157 | 10 | 4 |
 | browse-home-news | 31 | 24 | 96 | 9 | 11 |
 | messages-comments | 27 | 23 | 71 | 4 | 5 |
 | common-misc | 24 | 22 | 79 | 14 | 11 |
+| email | 9 | 8 | 17 | 3 | 3 |
 | auth-account | 6 | 5 | 16 | 3 | 5 |
 | reader | 6 | 6 | 16 | 4 | 6 |
 | resources-images | 3 | 3 | 34 | 0 | 2 |
@@ -31,10 +31,8 @@
 | scripts/office-admin.js | 39 |
 | lib/guide-admin-helpers.php | 36 |
 | lib/adventure-review-helpers.php | 23 |
-| lib/bulletin-helpers.php | 22 |
 | lib/news-admin-helpers.php | 19 |
 | lib/datascrip-helpers.php | 15 |
-| lite/bulletin.php | 13 |
 | vised/vised.js | 12 |
 | mystuff/messages.php | 12 |
 | lib/restricted-helpers.php | 11 |
@@ -47,6 +45,8 @@
 | news.php | 5 |
 | auxfuncs.php | 5 |
 | messagesfunc.php | 5 |
+| searchadv.php | 4 |
+| lib/site-config.php | 4 |
 
 ## Most repeated strings (candidates for shared `common.*` keys)
 
@@ -85,9 +85,9 @@
 
 ## By kind
 
-- php-string: 386
-- html-text: 174
+- php-string: 367
 - js-string: 167
+- html-text: 162
 - php-html:html-text: 15
 - html-attr:aria-label: 6
 - html-attr:label: 2
