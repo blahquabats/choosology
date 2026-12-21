@@ -57,6 +57,9 @@ def load_font_names():
     for m in re.findall(r'["\']([^"\'<>]{2,40})["\']\s*=>\s*["\'][^"\']*(?:serif|monospace|cursive|fantasy)', src):
         FONT_NAMES.add(m.strip())
 
+# Kept hard-coded by decision (AGENTS.md): admin tools and the lab guide/mascot.
+EXEMPT_AREAS = {'admin', 'guide-mascot'}
+
 SQL_RX = re.compile(r'^\s*(select|insert|update|delete|create|alter|show|replace|drop|set\s+names)\b|\b(from|where|values)\b.*\b(and|or|limit|order|=)', re.I)
 EVENTS = set('click dblclick keyup keydown keypress change input submit focus blur mouseenter mouseleave mouseover mouseout mousedown mouseup touchstart touchend resize scroll load hover'.split())
 TAG_RX = re.compile(r'<[^>]*>')
@@ -360,13 +363,15 @@ def main():
         by_area[r['area']].append(r)
     uniq_texts = Counter(r['text'] for r in out)
     lines = ['# Choosology user-facing text inventory', '',
+             'Areas marked (exempt) stay hard-coded by decision (see AGENTS.md, "User-facing text"). Date formats are not listed.', '',
              f'- Strings found: **{len(out)}** ({len(uniq_texts)} distinct), about **{sum(r["words"] for r in out):,}** words',
              f'- Built from fragments (concatenated or interpolated): **{sum(1 for r in out if r["fragment"])}**',
              f'- In Lite pages: {sum(1 for r in out if r["surface"]=="lite")}; Classic/shared: {sum(1 for r in out if r["surface"]=="classic/shared")}; email: {sum(1 for r in out if r["surface"]=="email")}',
              '', '| Area | Strings | Distinct | Words | Fragments | Files |', '| --- | ---: | ---: | ---: | ---: | ---: |']
-    for a in sorted(by_area, key=lambda a: -len(by_area[a])):
+    for a in sorted(by_area, key=lambda a: (a in EXEMPT_AREAS, -len(by_area[a]))):
         rs = by_area[a]
-        lines.append(f'| {a} | {len(rs)} | {len(set(r["text"] for r in rs))} | {sum(r["words"] for r in rs):,} | {sum(1 for r in rs if r["fragment"])} | {len(set(r["file"] for r in rs))} |')
+        label = f'{a} (exempt)' if a in EXEMPT_AREAS else a
+        lines.append(f'| {label} | {len(rs)} | {len(set(r["text"] for r in rs))} | {sum(r["words"] for r in rs):,} | {sum(1 for r in rs if r["fragment"])} | {len(set(r["file"] for r in rs))} |')
     lines += ['', '## Files with the most strings', '', '| File | Strings |', '| --- | ---: |']
     for fpath, c in Counter(r['file'] for r in out).most_common(25):
         lines.append(f'| {fpath} | {c} |')
