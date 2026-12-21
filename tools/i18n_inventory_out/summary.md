@@ -1,14 +1,14 @@
 # Choosology user-facing text inventory
 
+Areas marked (exempt) stay hard-coded by decision (see AGENTS.md, "User-facing text"). Date formats are not listed.
+
 - Strings found: **720** (560 distinct), about **2,652** words
 - Built from fragments (concatenated or interpolated): **85**
 - In Lite pages: 55; Classic/shared: 656; email: 9
 
 | Area | Strings | Distinct | Words | Fragments | Files |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| admin | 395 | 305 | 1,428 | 27 | 10 |
 | office-dashboard | 88 | 87 | 274 | 8 | 2 |
-| guide-mascot | 86 | 74 | 443 | 5 | 3 |
 | editor | 45 | 30 | 178 | 8 | 13 |
 | browse-home-news | 31 | 24 | 96 | 9 | 11 |
 | messages-comments | 27 | 23 | 71 | 4 | 5 |
@@ -17,6 +17,8 @@
 | auth-account | 6 | 5 | 16 | 3 | 5 |
 | reader | 6 | 6 | 16 | 4 | 6 |
 | resources-images | 3 | 3 | 34 | 0 | 2 |
+| admin (exempt) | 395 | 305 | 1,428 | 27 | 10 |
+| guide-mascot (exempt) | 86 | 74 | 443 | 5 | 3 |
 
 ## Files with the most strings
 
