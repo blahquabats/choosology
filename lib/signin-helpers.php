@@ -7,6 +7,8 @@
  * and limits failed attempts; choosology_signin_start_session() is the one
  * place a session becomes signed in.
  */
+
+require_once __DIR__ . '/i18n.php';
 require_once __DIR__ . '/password-helpers.php';
 
 /** Failed attempts are counted over this many minutes. */

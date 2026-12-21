@@ -5,6 +5,8 @@
  * screen. The starting screen's name and text are never changed.
  */
 
+require_once __DIR__ . '/i18n.php';
+
 /**
  * key => label, in menu order.
  *

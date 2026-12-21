@@ -5,6 +5,8 @@
  * which never writes to the database.
  */
 
+require_once __DIR__ . '/i18n.php';
+
 require_once __DIR__ . '/try-draft.php';
 
 /**

@@ -7,6 +7,8 @@
  * story exists. A few public stories are suggested instead.
  */
 
+require_once __DIR__ . '/i18n.php';
+
 require_once __DIR__ . '/story-suggestions.php';
 
 /**

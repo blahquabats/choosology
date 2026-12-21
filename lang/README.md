@@ -14,6 +14,8 @@ lang/
     browse.json   Home, Browse, experiment cards, News, author profiles, story length/shape labels
     messages.json CLIC inbox and notifications, notices and digests the site sends, comments
     resources.json the picture library (My Office → Resources) and its endpoints
+    pages.json    the About page
+    pages/        long documents, one Markdown file each: terms.md, privacy.md, faq.md (the About FAQ)
   es/             (a translation: same file names, same keys, only "message" needs changing)
 ```
 
@@ -27,6 +29,16 @@ Each entry is keyed `<area>.<group>.<name>` and gives the wording plus a note on
 ```
 
 Keys are listed in the order a visitor meets them, so reading a file top to bottom is a review of everything that area can say.
+
+## Long documents (pages/)
+
+Terms, Privacy and the About FAQ are whole documents in `pages/<name>.md`, so they read top to bottom and can be translated or reviewed (by a lawyer, say) as one file. Each starts with notes in `<!-- … -->` for editors, then a `# Title` line.
+
+- A blank line separates paragraphs. `1. ` starts a numbered item (Terms).
+- In `faq.md`, each `## ` line is a question and the paragraphs under it are its answer. Add or remove questions freely.
+- `**words**` makes bold; `[words](https://…)` makes a link. Nothing else is formatting: HTML is shown as typed.
+- `{under13_policy}`, `{terms_url}` and similar are filled in by the site; keep them as they are.
+- A language without one of these files shows the English one.
 
 ## Changing wording
 
@@ -46,7 +58,7 @@ Keys are listed in the order a visitor meets them, so reading a file top to bott
 ## Adding a language
 
 1. Copy `en/` to a folder named for the language (`es`, `fr`, `pt-BR`…).
-2. Translate each `message`; leave keys, placeholders and `context` as they are (or delete `context` in the copy).
+2. Translate each `message`; leave keys, placeholders and `context` as they are (or delete `context` in the copy). In `pages/`, translate the text and keep the `#`, `##`, `1.`, `**`, `[…](…)` marks and `{placeholders}`.
 3. Missing keys fall back to English, so a partial translation is safe to ship.
 
 The site picks a language from the `choosology_lang` cookie, then the browser's languages, then English. `tests/Unit/I18nTest.php` checks every catalog (valid JSON, matching placeholders, allowed tags) and that every key used in the code exists.

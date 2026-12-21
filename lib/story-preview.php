@@ -4,6 +4,8 @@
  * a persistent marker that this is their story, its current state, and a way back to the editor.
  */
 
+require_once __DIR__ . '/i18n.php';
+
 /**
  * Who can see the story right now, in plain words; null when the viewer is not its author.
  *

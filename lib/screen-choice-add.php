@@ -1,5 +1,8 @@
 <?php
+
 declare(strict_types=1);
+
+require_once __DIR__ . '/i18n.php';
 
 /*
  * "Add a choice to a new screen" from the screen editor: one new screen, and a

@@ -30,6 +30,26 @@ final class AjaxHttpSmokeTest extends TestCase
 		$this->assertStringContainsString('CHOOSOLOGY_GUIDE', $body);
 	}
 
+	/** About, Terms and Privacy render their documents in Classic and Lite (Classic Terms/Privacy once crashed on a missing t()). */
+	public function testAboutAndLegalPagesRender(): void
+	{
+		$pages = array(
+			'/about.php' => 'FAQ (Frequently Assumed Questions)',
+			'/lite/about.php' => 'What does it cost?',
+			'/terms.php' => 'Governing law.',
+			'/lite/terms.php' => 'Copyright takedown.',
+			'/privacy.php' => 'Non-Personal Data:',
+			'/lite/privacy.php' => 'terms.php">Terms and Conditions</a>',
+		);
+		foreach ($pages as $path => $needle) {
+			[$code, $body] = $this->httpGet($path);
+			$this->assertSame(200, $code, $path);
+			$this->assertStringContainsString($needle, $body, $path);
+			$this->assertStringNotContainsString('{under13_policy}', $body, $path);
+			$this->assertStringNotContainsString('{terms_url}', $body, $path);
+		}
+	}
+
 	public function testSignupChallengeJson(): void
 	{
 		[$code, $body] = $this->httpGet('/ajax/signupchallenge.php');

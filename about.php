@@ -6,7 +6,7 @@ require_once __DIR__ . '/lib/datascrip-helpers.php';
 <div class="about-page">
     <article class="home-copy-card home-copy-card--intro about-inset">
         <span class="home-copy-code" aria-hidden="true">01</span>
-        <h2 class="home-copy-heading" id="about-intro-heading">How Choosology Works</h2>
+        <h2 class="home-copy-heading" id="about-intro-heading"><?php echo th('pages.about.how_heading'); ?></h2>
         <p><?php echo htmlspecialchars(choosology_about_lead(), ENT_QUOTES, 'UTF-8'); ?></p>
     </article>
     <div class="about-shots about-inset">
@@ -19,36 +19,29 @@ require_once __DIR__ . '/lib/datascrip-helpers.php';
     </div>
     <div class="about-pair about-inset">
     <section class="browse-section browse-section--intro" aria-labelledby="about-experience-heading">
-        <h2 class="browse-section-heading" id="about-experience-heading"><span class="browse-section-num" aria-hidden="true">02</span> Experiencing Experiments</h2>
+        <h2 class="browse-section-heading" id="about-experience-heading"><span class="browse-section-num" aria-hidden="true">02</span> <?php echo th('pages.about.experience_heading'); ?></h2>
         <div class="news-archive-results">
-            <?php
-            $expNum = 1;
-            foreach (choosology_about_experience() as $i => $line) {
-                $slice = $i === 0 ? 'browse' : ($i === 1 ? 'rating' : 'office');
-            ?>
+            <?php foreach (choosology_about_experience() as $i => $note) { ?>
             <article class="news-card">
-                <span class="news-card-title"><?php echo sprintf('%02d', $expNum); ?></span>
-                <span class="news-card-excerpt"><?php echo choosology_about_experience_excerpt_html($line); ?></span>
-                <?php if ($slice === 'office') { ?>
-                <div class="about-slice about-slice--empty" role="img" aria-label="Customized Office image is not available yet"></div>
-                <?php } else {
-                    $sliceSrc = $slice === 'browse' ? 'images/about/browse-slice.png' : 'images/about/rating-slice.png';
-                    $sliceAlt = $slice === 'browse' ? 'Browse listing of experiments' : 'Star rating and comment count';
-                ?>
-                <img class="about-slice" src="<?php echo htmlspecialchars($sliceSrc, ENT_QUOTES, 'UTF-8'); ?>" alt="<?php echo htmlspecialchars($sliceAlt, ENT_QUOTES, 'UTF-8'); ?>">
+                <span class="news-card-title"><?php echo sprintf('%02d', $i + 1); ?></span>
+                <span class="news-card-excerpt"><?php echo $note['html']; ?></span>
+                <?php if ($note['src'] === '') { ?>
+                <div class="about-slice about-slice--empty" role="img" aria-label="<?php echo htmlspecialchars($note['alt'], ENT_QUOTES, 'UTF-8'); ?>"></div>
+                <?php } else { ?>
+                <img class="about-slice" src="<?php echo htmlspecialchars($note['src'], ENT_QUOTES, 'UTF-8'); ?>" alt="<?php echo htmlspecialchars($note['alt'], ENT_QUOTES, 'UTF-8'); ?>">
                 <?php } ?>
             </article>
-            <?php $expNum++; } ?>
+            <?php } ?>
         </div>
     </section>
     <section class="browse-section browse-section--intro" aria-labelledby="about-running-heading">
-        <h2 class="browse-section-heading" id="about-running-heading"><span class="browse-section-num" aria-hidden="true">03</span> Running Experiments</h2>
+        <h2 class="browse-section-heading" id="about-running-heading"><span class="browse-section-num" aria-hidden="true">03</span> <?php echo th('pages.about.running_heading'); ?></h2>
         <div class="news-archive-results">
             <?php $stepNum = 1; foreach (choosology_about_running() as $step) { ?>
             <article class="news-card">
                 <span class="news-card-title"><?php echo sprintf('%02d', $stepNum); ?></span>
                 <span class="news-card-excerpt"><?php echo htmlspecialchars($step, ENT_QUOTES, 'UTF-8'); ?></span>
-                <div class="about-slice about-slice--empty" role="img" aria-label="Screenshot not available yet"></div>
+                <div class="about-slice about-slice--empty" role="img" aria-label="<?php echo ta('pages.about.screenshot_missing'); ?>"></div>
             </article>
             <?php $stepNum++; } ?>
         </div>
@@ -57,10 +50,10 @@ require_once __DIR__ . '/lib/datascrip-helpers.php';
     <section class="browse-section browse-section--intro about-inset" aria-labelledby="about-faq-heading">
         <h2 class="browse-section-heading" id="about-faq-heading"><span class="browse-section-num" aria-hidden="true">04</span> <?php echo htmlspecialchars(choosology_about_faq_heading(), ENT_QUOTES, 'UTF-8'); ?></h2>
         <div class="news-archive-results">
-            <?php foreach (choosology_about_faq() as $item) { ?>
+            <?php foreach (choosology_about_faq('#/terms') as $item) { ?>
             <article class="news-card about-faq-card">
                 <span class="news-card-title"><?php echo htmlspecialchars($item['q'], ENT_QUOTES, 'UTF-8'); ?></span>
-                <span class="news-card-excerpt"><?php echo choosology_about_faq_answer_html($item['a']); ?></span>
+                <span class="news-card-excerpt"><?php echo $item['a_html']; ?></span>
             </article>
             <?php } ?>
         </div>
