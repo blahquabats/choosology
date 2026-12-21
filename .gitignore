@@ -19,3 +19,4 @@ deploy/deploy.local.conf
 
 # Copy review spreadsheet export (python tools/copy_sheet.py export)
 /tools/copy_sheet_out/
+__pycache__/
