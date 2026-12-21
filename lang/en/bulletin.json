@@ -1,0 +1,117 @@
+{
+  "_meta": {
+    "description": "The Lab bulletin email (plain text, lib/bulletin-helpers.php) and its one-click stop page (lite/bulletin.php). Its settings are in account.json (account.bulletin.*)."
+  },
+  "bulletin.email.subject": {
+    "message": "Choosology Lab bulletin — {date}",
+    "context": "Email subject. {date} is the day it was sent"
+  },
+  "bulletin.email.greeting": {
+    "message": "Hello {name},",
+    "context": "First line of the email. {name} is the member's lab name"
+  },
+  "bulletin.email.intro": {
+    "message": "Your Choosology Lab bulletin for {from} to {to}.",
+    "context": "Second line: the period it covers"
+  },
+  "bulletin.heading.activity": {
+    "message": "Activity on your experiments",
+    "context": "Section heading (underlined with dashes in the plain-text email)"
+  },
+  "bulletin.heading.drafts": {
+    "message": "Unfinished experiments",
+    "context": "Section heading"
+  },
+  "bulletin.heading.notes": {
+    "message": "Lab notes",
+    "context": "Section heading. Lab notes = site news and patch notes"
+  },
+  "bulletin.heading.picks": {
+    "message": "You might like",
+    "context": "Section heading: suggested experiments"
+  },
+  "bulletin.activity.line": {
+    "message": "{title}: {counts}",
+    "context": "One of the member's experiments and what happened on it, e.g. 'The Last Lantern: 2 new comments, 1 ending found'"
+  },
+  "bulletin.activity.comments": {
+    "message": "{n, plural, one {# new comment} other {# new comments}}",
+    "context": "Part of an activity line"
+  },
+  "bulletin.activity.ratings": {
+    "message": "{n, plural, one {# new rating} other {# new ratings}}",
+    "context": "Part of an activity line"
+  },
+  "bulletin.activity.endings": {
+    "message": "{n, plural, one {# ending found} other {# endings found}}",
+    "context": "Part of an activity line: readers who reached an ending"
+  },
+  "bulletin.list_separator": {
+    "message": ", ",
+    "context": "Between the parts of an activity line"
+  },
+  "bulletin.drafts.line": {
+    "message": "{title} (last edited {date})",
+    "context": "An unfinished experiment"
+  },
+  "bulletin.drafts.resume": {
+    "message": "Pick it back up: {url}",
+    "context": "Link under an unfinished experiment"
+  },
+  "bulletin.picks.line": {
+    "message": "{title} by {author}",
+    "context": "A suggested experiment"
+  },
+  "bulletin.untitled": {
+    "message": "Untitled",
+    "context": "Stand-in for an experiment with no title"
+  },
+  "bulletin.email.signoff": {
+    "message": "— The Choosology Lab",
+    "context": "Sign-off at the end of the email"
+  },
+  "bulletin.email.why": {
+    "message": "You get this because you asked for the Lab bulletin.",
+    "context": "Footer: why the member gets this email"
+  },
+  "bulletin.email.settings": {
+    "message": "Choose what goes in it, or how often: {url}",
+    "context": "Footer link to the bulletin settings"
+  },
+  "bulletin.email.stop": {
+    "message": "Stop the bulletin: {url}",
+    "context": "Footer link to the one-click stop page"
+  },
+  "bulletin.stop.title": {
+    "message": "Lab bulletin",
+    "context": "Stop page (Lite): title and panel heading"
+  },
+  "bulletin.stop.invalid": {
+    "message": "This link is incomplete or out of date. Sign in and change the Lab bulletin in {link_start}My Account{link_end}.",
+    "context": "Stop page: the link's code doesn't match"
+  },
+  "bulletin.stop.done": {
+    "message": "Done. The Lab bulletin is stopped for <strong>{name}</strong>; nothing more will be sent.",
+    "context": "Stop page after pressing the button"
+  },
+  "bulletin.stop.turn_back_on": {
+    "message": "You can turn it back on any time in {link_start}My Account{link_end}.",
+    "context": "Stop page after stopping"
+  },
+  "bulletin.stop.already_off": {
+    "message": "The Lab bulletin is already off for <strong>{name}</strong>.",
+    "context": "Stop page when it was already stopped"
+  },
+  "bulletin.stop.ask": {
+    "message": "Stop sending the Lab bulletin to <strong>{name}</strong>?",
+    "context": "Stop page: the question before the button (opening the link alone changes nothing)"
+  },
+  "bulletin.stop.button": {
+    "message": "Stop the bulletin",
+    "context": "Stop page button"
+  },
+  "bulletin.stop.keep": {
+    "message": "To keep it but change what's in it or how often, use {link_start}My Account{link_end}.",
+    "context": "Stop page, under the button"
+  }
+}

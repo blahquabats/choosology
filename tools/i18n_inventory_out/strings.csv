@@ -500,41 +500,10 @@ editor,classic/shared,vised/vised.js,672,js-string,,3,transform 400ms linear
 editor,classic/shared,vised/vised.js,694,js-string,,1,Ctrl
 editor,classic/shared,vised/vised.js,1079,js-string,,4,"not a mode, sorry!"
 editor,classic/shared,vised/vised.js,1803,js-string,,1,Ctrl
-email,email,lib/bulletin-helpers.php,206,php-string,,2,new comment
-email,email,lib/bulletin-helpers.php,206,php-string,,2,new comments
-email,email,lib/bulletin-helpers.php,206,php-string,,2,new rating
-email,email,lib/bulletin-helpers.php,206,php-string,,2,new ratings
-email,email,lib/bulletin-helpers.php,206,php-string,,2,ending found
-email,email,lib/bulletin-helpers.php,206,php-string,,2,endings found
-email,email,lib/bulletin-helpers.php,228,php-string,concat,2,(last edited
-email,email,lib/bulletin-helpers.php,228,php-string,concat,5,) Pick it back up:
-email,email,lib/bulletin-helpers.php,270,php-string,,4,Activity on your experiments
-email,email,lib/bulletin-helpers.php,271,php-string,,2,Unfinished experiments
-email,email,lib/bulletin-helpers.php,272,php-string,,2,Lab notes
-email,email,lib/bulletin-helpers.php,273,php-string,,3,You might like
-email,email,lib/bulletin-helpers.php,287,php-string,concat,5,Your Choosology Lab bulletin for
-email,email,lib/bulletin-helpers.php,292,php-string,,4,— The Choosology Lab
-email,email,lib/bulletin-helpers.php,293,php-string,concat,10,You get this because you asked for the Lab bulletin.
-email,email,lib/bulletin-helpers.php,294,php-string,concat,8,"Choose what goes in it, or how often:"
-email,email,lib/bulletin-helpers.php,295,php-string,concat,3,Stop the bulletin:
-email,email,lib/bulletin-helpers.php,296,php-string,concat,4,Choosology Lab bulletin —
-email,email,lib/bulletin-helpers.php,344,php-string,,3,nothing to say
-email,email,lib/bulletin-helpers.php,349,php-html:html-text,interpolated,2,Choosology Lab
-email,email,lib/bulletin-helpers.php,351,php-string,concat,3,Content-Type: text/plain; charset=UTF-8
-email,email,lib/bulletin-helpers.php,360,php-string,,2,not sent
-email,lite,lite/bulletin.php,45,php-string,,2,Lab bulletin
-email,lite,lite/bulletin.php,48,html-text,,2,Lab bulletin
-email,lite,lite/bulletin.php,50,html-text,,16,This link is incomplete or out of date. Sign in and change the Lab bulletin in
-email,lite,lite/bulletin.php,50,html-text,,2,My Account
-email,lite,lite/bulletin.php,52,html-text,,7,Done. The Lab bulletin is stopped for
-email,lite,lite/bulletin.php,52,html-text,,6,; nothing more will be sent.
-email,lite,lite/bulletin.php,53,html-text,,9,You can turn it back on any time in
-email,lite,lite/bulletin.php,53,html-text,,2,My Account
-email,lite,lite/bulletin.php,55,html-text,,7,The Lab bulletin is already off for
-email,lite,lite/bulletin.php,57,html-text,,6,Stop sending the Lab bulletin to
-email,lite,lite/bulletin.php,62,html-text,,3,Stop the bulletin
-email,lite,lite/bulletin.php,64,html-text,,12,"To keep it but change what's in it or how often, use"
-email,lite,lite/bulletin.php,64,html-text,,2,My Account
+email,email,lib/bulletin-helpers.php,359,php-string,,3,nothing to say
+email,email,lib/bulletin-helpers.php,364,php-html:html-text,interpolated,2,Choosology Lab
+email,email,lib/bulletin-helpers.php,366,php-string,concat,3,Content-Type: text/plain; charset=UTF-8
+email,email,lib/bulletin-helpers.php,375,php-string,,2,not sent
 email,email,scripts/run_digests.php,3,php-string,,2,Command-line only.
 email,email,scripts/send_bulletins.php,3,php-string,,2,Command-line only.
 email,email,scripts/send_bulletins.php,38,php-string,concat,1,Subject:

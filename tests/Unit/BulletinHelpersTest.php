@@ -62,6 +62,20 @@ final class BulletinHelpersTest extends TestCase
 		$this->assertStringNotContainsString('You might like', $mail['body']);
 		$this->assertStringContainsString('Choose what goes in it, or how often: https://choosology.com/index.php#/mystuff/account', $mail['body']);
 		$this->assertStringContainsString('Stop the bulletin: https://choosology.com/lite/bulletin.php?u=Ada&t=abc', $mail['body']);
+		$this->assertStringContainsString("\n— The Choosology Lab\n\nYou get this because you asked for the Lab bulletin.\n", $mail['body']);
+		$this->assertStringContainsString('Your Choosology Lab bulletin for Dec 1 to Dec 15, 2026.', $mail['body']);
+	}
+
+	public function testActivityLinesReadAsOneSentence(): void
+	{
+		$counts = implode(t('bulletin.list_separator'), array(
+			t('bulletin.activity.comments', array('n' => 2)),
+			t('bulletin.activity.endings', array('n' => 1)),
+		));
+		$this->assertSame('The Lantern: 2 new comments, 1 ending found', t('bulletin.activity.line', array('title' => 'The Lantern', 'counts' => $counts)));
+		$this->assertSame('1 new rating', t('bulletin.activity.ratings', array('n' => 1)));
+		$this->assertSame('Untitled', choosology_bulletin_title('  '));
+		$this->assertSame('Activity on your experiments', choosology_bulletin_heading('activity'));
 	}
 
 	public function testAccountSettingsShapeTheBulletin(): void
@@ -77,8 +91,9 @@ final class BulletinHelpersTest extends TestCase
 	public function testStopPageOnlyStopsOnTheButtonNotOnOpeningTheLink(): void
 	{
 		$page = (string) file_get_contents(CHOOSOLOGY_ROOT . '/lite/bulletin.php');
-		$this->assertStringContainsString("if (\$valid && !empty(\$form['stop']))", $page);
+		$this->assertStringContainsString("if (\$valid && \$isPost && choosology_post('stop') !== '')", $page);
 		$this->assertStringContainsString('hash_equals(', $page);
+		$this->assertStringContainsString("th('bulletin.stop.ask', array('name' => \$name))", $page);
 	}
 
 	public function testSignupPutsTheEmailChoicesInAnInsetUnderTheAddress(): void

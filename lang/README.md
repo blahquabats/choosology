@@ -15,6 +15,7 @@ lang/
     messages.json CLIC inbox and notifications, notices and digests the site sends, comments
     resources.json the picture library (My Office → Resources) and its endpoints
     pages.json    the About page
+    bulletin.json the Lab bulletin email and its stop page (its settings are in account.json)
     pages/        long documents, one Markdown file each: terms.md, privacy.md, faq.md (the About FAQ)
   es/             (a translation: same file names, same keys, only "message" needs changing)
 ```
