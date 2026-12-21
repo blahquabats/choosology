@@ -11,6 +11,9 @@
 	function T(key, params) { return window.i18n.t(key, params); }
 	function TH(key, params, html) { return window.i18n.th(key, params, html); }
 
+	/* The experiment the Clipboard was opened from (the graph editor), 0 elsewhere. */
+	var contextAdv = 0;
+
 	function apiUrl() {
 		if (typeof choosologyUrlSafeGlobal === "function") {
 			return choosologyUrlSafeGlobal("ajax/clipboard.php");
@@ -24,6 +27,9 @@
 	function post(action, payload) {
 		payload = payload || {};
 		payload.action = action;
+		if (contextAdv > 0 && payload.context_adv == null) {
+			payload.context_adv = contextAdv;
+		}
 		return $.ajax({
 			type: "POST",
 			url: apiUrl(),
@@ -116,12 +122,10 @@
 		});
 	}
 
-	function renderTodos(todos) {
-		if (!todos || !todos.length) {
-			return '<p class="clip-empty" id="clip_todos_empty">' + TH("office.clip.todo_empty") + '</p><ul class="clip-todos" id="clip_todos"></ul>';
-		}
-		var html = '<ul class="clip-todos" id="clip_todos">';
-		todos.forEach(function (t) {
+	/* One list of to-dos (shared with the graph editor's small panel). */
+	function todoItemsHtml(todos) {
+		var html = '<ul class="clip-todos">';
+		(todos || []).forEach(function (t) {
 			html +=
 				'<li class="clip-todo' + (t.done ? " is-done" : "") + '" data-todo-id="' + esc(String(t.id)) + '">' +
 				'<label class="clip-todo-label">' +
@@ -130,8 +134,57 @@
 				'<button type="button" class="clip-btn clip-btn--ghost clip-btn--small" data-todo-delete>' + TH("office.clip.todo_remove") + '</button>' +
 				"</li>";
 		});
-		html += "</ul>";
+		return html + "</ul>";
+	}
+
+	/* Every list: general first, each experiment after (the editor's experiment ahead of all). */
+	function renderTodoGroups(groups) {
+		groups = groups || [];
+		if (!groups.length) {
+			return '<p class="clip-empty" id="clip_todos_empty">' + TH("office.clip.todo_empty") + "</p>";
+		}
+		var html = "";
+		groups.forEach(function (g) {
+			var adv = parseInt(g.adv_id, 10) || 0;
+			var name = adv > 0 ? (g.title || T("office.clip.untitled")) : T("office.clip.todo_group_general");
+			html += '<div class="clip-todo-group' + (g.current ? " is-current" : "") + '" data-adv-id="' + adv + '">' +
+				'<h4 class="clip-todo-group-title"><span class="clip-todo-group-name">' + esc(name) + "</span>";
+			if (g.current) {
+				html += ' <span class="clip-todo-group-tag">' + TH("office.clip.todo_group_current") + "</span>";
+			} else if (adv > 0) {
+				html += ' <a class="clip-link clip-todo-group-open" href="#/edit/' + adv + '">' + TH("office.clip.todo_group_open") + "</a>";
+			}
+			html += "</h4>";
+			html += (g.todos && g.todos.length)
+				? todoItemsHtml(g.todos)
+				: '<p class="clip-empty">' + TH("office.clip.todo_group_empty") + "</p>";
+			html += "</div>";
+		});
 		return html;
+	}
+
+	/* Which list a new to-do goes on: General, or one of the member's experiments. */
+	function renderTodoTarget(targets) {
+		var list = (targets || []).slice();
+		if (contextAdv > 0) {
+			list.sort(function (a, b) {
+				return (parseInt(b.id, 10) === contextAdv) - (parseInt(a.id, 10) === contextAdv);
+			});
+		}
+		var html = '<select id="clip_todo_target" class="clip-select" aria-label="' + esc(T("office.clip.todo_target_label")) + '">' +
+			'<option value="0"' + (contextAdv > 0 ? "" : " selected") + ">" + TH("office.clip.todo_group_general") + "</option>";
+		list.forEach(function (t) {
+			var id = parseInt(t.id, 10) || 0;
+			html += '<option value="' + id + '"' + (id === contextAdv ? " selected" : "") + ">" + esc(t.title || T("office.clip.untitled")) + "</option>";
+		});
+		return html + "</select>";
+	}
+
+	/* Tell anything else showing to-dos (the editor's small panel) that they changed. */
+	function announceTodos(res) {
+		if (res && res.todos) {
+			$(document).trigger("choosology:todos", [res.todos]);
+		}
 	}
 
 	function renderChecklist(items) {
@@ -250,7 +303,9 @@
 				html +=
 					'<li class="clip-progress-item">' +
 					'<span class="clip-progress-title">' + esc(titleText(it.title)) + "</span>" +
-					'<span class="clip-muted clip-progress-meta">' + TH("office.clip.edited", { when: it.edited || "" }) + "</span>" +
+					'<span class="clip-muted clip-progress-meta">' + TH("office.clip.edited", { when: it.edited || "" }) +
+					((parseInt(it.todo_open, 10) || 0) > 0 ? ' <span class="clip-sep">·</span>' + TH("office.clip.todo_open", { count: parseInt(it.todo_open, 10) }) : "") +
+					"</span>" +
 					'<span class="clip-progress-actions">' +
 					'<a class="clip-link clip-progress-resume" href="#/edit/' + id + '">' + TH("office.clip.resume") + '</a>' +
 					'<span class="clip-sep">·</span>' +
@@ -298,6 +353,18 @@
 
 		var padBody = (data.pad && data.pad.body) ? data.pad.body : "";
 		var html = "";
+		var todoSection =
+			'<section class="clip-section clip-section--todos" aria-labelledby="clip_todo_h">' +
+			'<h3 id="clip_todo_h">' + TH("office.clip.todo_title") + '</h3>' +
+			'<form id="clip_todo_form" class="clip-todo-form" onsubmit="return false;">' +
+			'<input type="text" id="clip_todo_input" class="clip-input" maxlength="500" placeholder="' + esc(T("office.clip.todo_placeholder")) + '" autocomplete="off">' +
+			renderTodoTarget(data.todo_targets) +
+			'<button type="submit" class="clip-btn" id="clip_todo_add">' + TH("office.clip.todo_add") + '</button></form>' +
+			'<div id="clip_todo_groups">' + renderTodoGroups(data.todo_groups) + "</div></section>";
+		/* Opened from the graph editor: that experiment's to-dos come first. */
+		if (contextAdv > 0) {
+			html += todoSection;
+		}
 		if (data.since_visit) {
 			html +=
 				'<section class="clip-section clip-section--since" aria-labelledby="clip_since_h">' +
@@ -324,12 +391,7 @@
 			'<div class="clip-row clip-row--pad-save">' +
 			'<span id="clip_pad_status" class="clip-status" aria-live="polite"></span>' +
 			'<button type="button" class="clip-btn" id="clip_pad_save">' + TH("office.clip.pad_save") + '</button></div></section>' +
-			'<section class="clip-section" aria-labelledby="clip_todo_h">' +
-			'<h3 id="clip_todo_h">' + TH("office.clip.todo_title") + '</h3>' +
-			'<form id="clip_todo_form" class="clip-todo-form" onsubmit="return false;">' +
-			'<input type="text" id="clip_todo_input" class="clip-input" maxlength="500" placeholder="' + esc(T("office.clip.todo_placeholder")) + '" autocomplete="off">' +
-			'<button type="submit" class="clip-btn" id="clip_todo_add">' + TH("office.clip.todo_add") + '</button></form>' +
-			renderTodos(data.todos) + "</section>" +
+			(contextAdv > 0 ? "" : todoSection) +
 			'<section class="clip-section" aria-labelledby="clip_results_h">' +
 			'<h3 id="clip_results_h">' + TH("office.clip.results_title") + '</h3>' +
 			renderHighLevelResults(data.metrics) + "</section>";
@@ -338,10 +400,12 @@
 		bindBodyHandlers();
 	}
 
-	function refreshTodos(todos) {
-		var $section = $("#clip_todo_h").closest(".clip-section");
-		$section.find("#clip_todos, #clip_todos_empty").remove();
-		$section.append(renderTodos(todos));
+	function refreshTodos(res) {
+		if (!res || !res.todo_groups) {
+			return;
+		}
+		$("#clip_todo_groups").html(renderTodoGroups(res.todo_groups));
+		announceTodos(res);
 	}
 
 	function bindBodyHandlers() {
@@ -360,29 +424,22 @@
 			if (!body) {
 				return;
 			}
-			post("add_todo", { body: body }).done(function (res) {
+			var advId = parseInt($("#clip_todo_target").val(), 10) || 0;
+			post("add_todo", { body: body, adv_id: advId }).done(function (res) {
 				if (res && res.ok) {
-					$("#clip_todo_input").val("");
-					refreshTodos(res.todos || []);
+					$("#clip_todo_input").val("").trigger("focus");
+					refreshTodos(res);
 				}
 			});
 		});
 
 		$("#clipboard_modal_body").off("change.clipTodo").on("change.clipTodo", ".clip-todo-check", function () {
 			var id = parseInt($(this).closest(".clip-todo").attr("data-todo-id"), 10) || 0;
-			post("toggle_todo", { id: id, done: $(this).is(":checked") ? 1 : 0 }).done(function (res) {
-				if (res && res.todos) {
-					refreshTodos(res.todos);
-				}
-			});
+			post("toggle_todo", { id: id, done: $(this).is(":checked") ? 1 : 0 }).done(refreshTodos);
 		});
 		$("#clipboard_modal_body").off("click.clipTodoDel").on("click.clipTodoDel", "[data-todo-delete]", function () {
 			var id = parseInt($(this).closest(".clip-todo").attr("data-todo-id"), 10) || 0;
-			post("delete_todo", { id: id }).done(function (res) {
-				if (res && res.todos) {
-					refreshTodos(res.todos);
-				}
-			});
+			post("delete_todo", { id: id }).done(refreshTodos);
 		});
 		$("#clipboard_modal_body").off("click.clipCheck").on("click.clipCheck", "[data-check-dismiss]", function () {
 			var $item = $(this).closest(".clip-check-item");
@@ -414,6 +471,8 @@
 		if (!isLoggedIn()) {
 			return;
 		}
+		/* From the graph editor: { contextAdv: id } files new to-dos under that experiment by default. */
+		contextAdv = parseInt(opts.contextAdv, 10) || 0;
 		ensureModal();
 		showLoadingState();
 		$("#clipboard_modal").removeClass("clip-modal--hidden").attr("aria-hidden", "false");
@@ -443,6 +502,9 @@
 					return;
 				}
 				renderBody(res);
+				if (contextAdv > 0) {
+					$("#clip_todo_input").trigger("focus");
+				}
 				post("visit_clipboard");
 			});
 		}).fail(function () {
@@ -454,10 +516,15 @@
 	}
 
 	function close() {
+		var wasOpen = $("#clipboard_modal").length && !$("#clipboard_modal").hasClass("clip-modal--hidden");
 		var $panel = $("#clipboard_modal .clip-modal-panel");
 		$panel.off("transitionend.clipExpand").removeClass("clip-modal-panel--loading").css("max-height", "");
 		$("#clipboard_modal").addClass("clip-modal--hidden").attr("aria-hidden", "true");
 		$("body").removeClass("clipboard-modal-open");
+		if (wasOpen) {
+			$(document).trigger("choosology:clipboard-closed");
+		}
+		contextAdv = 0;
 	}
 
 	function shouldAutoOpen() {
@@ -479,6 +546,8 @@
 	window.ChoosologyClipboard = {
 		open: open,
 		close: close,
+		post: post,
+		todoItemsHtml: todoItemsHtml,
 		maybeAutoOpen: maybeAutoOpen,
 		markForceAutoOpenOnNextLoad: markForceAutoOpenOnNextLoad,
 		shouldAutoOpen: shouldAutoOpen

@@ -115,6 +115,70 @@
     "message": "Dragged and new screens line up with the grid",
     "context": "Tooltip on Snap to grid"
   },
+  "editor.toolbar.todos": {
+    "message": "To-dos",
+    "context": "Graph editor toolbar button: shows or hides this experiment's to-do panel; a count of open to-dos follows it"
+  },
+  "editor.todos.toggle_show": {
+    "message": "Show this experiment's to-dos",
+    "context": "Tooltip on the toolbar To-dos button while the panel is hidden"
+  },
+  "editor.todos.toggle_hide": {
+    "message": "Hide this experiment's to-dos",
+    "context": "Tooltip on the toolbar To-dos button while the panel shows"
+  },
+  "editor.todos.title": {
+    "message": "To-dos",
+    "context": "Heading of the to-do panel pinned to the graph editor's corner (this experiment's list from the Clipboard)"
+  },
+  "editor.todos.full": {
+    "message": "Clipboard",
+    "context": "Button in the to-do panel: opens the full Clipboard with this experiment's list first"
+  },
+  "editor.todos.full_title": {
+    "message": "Open the whole Clipboard, with this experiment's list first",
+    "context": "Tooltip on the to-do panel's Clipboard button"
+  },
+  "editor.todos.hide_title": {
+    "message": "Hide the to-do panel (the toolbar's To-dos button brings it back)",
+    "context": "Tooltip and accessible label of the to-do panel's close (×) button"
+  },
+  "editor.todos.loading": {
+    "message": "Loading…",
+    "context": "To-do panel while its list loads"
+  },
+  "editor.todos.empty": {
+    "message": "No to-dos for this experiment yet.",
+    "context": "To-do panel with an empty list"
+  },
+  "editor.todos.remove": {
+    "message": "Remove",
+    "context": "Tooltip on a to-do's remove (×) button in the editor panel"
+  },
+  "editor.todos.remove_label": {
+    "message": "Remove “{task}”",
+    "context": "Accessible label of a to-do's remove (×) button; {task} is the to-do"
+  },
+  "editor.todos.placeholder": {
+    "message": "Add a to-do…",
+    "context": "To-do panel field placeholder (also its accessible label); the panel holds only this experiment's list"
+  },
+  "editor.todos.add": {
+    "message": "Add",
+    "context": "To-do panel button: adds the typed to-do"
+  },
+  "editor.todos.need_text": {
+    "message": "Type a to-do first.",
+    "context": "To-do panel status after Add with an empty field"
+  },
+  "editor.todos.save_failed": {
+    "message": "That didn't save. Try again.",
+    "context": "To-do panel status when adding, ticking or removing fails"
+  },
+  "editor.todos.load_failed": {
+    "message": "The to-dos didn't load. Reopen the editor to try again.",
+    "context": "To-do panel status when its list can't be loaded"
+  },
   "editor.toolbar.try_note": {
     "message": "Session draft only. Eight screens maximum. Nothing is written to an account.",
     "context": "Try-it-yourself editor: note in the toolbar"
@@ -1122,6 +1186,54 @@
   "editor.lite_structure.open_classic": {
     "message": "Open in Classic →",
     "context": "Lite structure page button"
+  },
+  "editor.lite_structure.todos_legend": {
+    "message": "To-dos for this experiment",
+    "context": "Lite structure page, the experiment's author only: heading of its to-do list (the same list as the Classic editor's panel and the Clipboard)"
+  },
+  "editor.lite_structure.todos_empty": {
+    "message": "Nothing on this list yet.",
+    "context": "Lite structure page: the experiment's to-do list is empty"
+  },
+  "editor.lite_structure.todos_done": {
+    "message": "Done",
+    "context": "Lite structure page: button marking a to-do done"
+  },
+  "editor.lite_structure.todos_undone": {
+    "message": "Not done",
+    "context": "Lite structure page: button putting a done to-do back on the list"
+  },
+  "editor.lite_structure.todos_remove": {
+    "message": "Remove",
+    "context": "Lite structure page: button removing a to-do"
+  },
+  "editor.lite_structure.todos_remove_label": {
+    "message": "Remove “{task}”",
+    "context": "Accessible label of a to-do's Remove button; {task} is the to-do"
+  },
+  "editor.lite_structure.todos_add_label": {
+    "message": "New to-do",
+    "context": "Lite structure page: label of the field for a new to-do"
+  },
+  "editor.lite_structure.todos_add": {
+    "message": "Add to-do",
+    "context": "Lite structure page: button adding the typed to-do"
+  },
+  "editor.lite_structure.todos_note": {
+    "message": "The same list is pinned to the corner of the Classic graph editor and shows in the Clipboard.",
+    "context": "Lite structure page: note under the to-do list"
+  },
+  "editor.lite_structure.todos_need_text": {
+    "message": "Type a to-do first.",
+    "context": "Lite structure page: Add to-do with an empty field"
+  },
+  "editor.lite_structure.todos_failed": {
+    "message": "That didn't save. Try again.",
+    "context": "Lite structure page: adding, marking or removing a to-do failed"
+  },
+  "editor.lite_structure.todos_expired": {
+    "message": "This page was open too long to save from. Try again.",
+    "context": "Lite structure page: the form's session token didn't match (an old tab, or signed in elsewhere)"
   },
   "editor.lite_structure.ascii_screen": {
     "message": "Screen {id}",

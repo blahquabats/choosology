@@ -11,6 +11,9 @@ CREATE TABLE IF NOT EXISTS clipboard_pad (
 CREATE TABLE IF NOT EXISTS clipboard_todos (
 	id int unsigned NOT NULL AUTO_INCREMENT,
 	uname varchar(45) NOT NULL,
+	-- 0 = the general list; otherwise the experiment (advs.id) the to-do belongs to.
+	-- Older tables gain this column (and its key) from choosology_clipboard_ensure_schema().
+	adv_id int unsigned NOT NULL DEFAULT 0,
 	body varchar(500) NOT NULL,
 	done tinyint(1) NOT NULL DEFAULT 0,
 	sort_order int NOT NULL DEFAULT 0,
@@ -18,7 +21,8 @@ CREATE TABLE IF NOT EXISTS clipboard_todos (
 	done_at datetime DEFAULT NULL,
 	PRIMARY KEY (id),
 	KEY clipboard_todos_user_done (uname, done),
-	KEY clipboard_todos_user_sort (uname, sort_order, id)
+	KEY clipboard_todos_user_sort (uname, sort_order, id),
+	KEY clipboard_todos_user_adv (uname, adv_id, done)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 CREATE TABLE IF NOT EXISTS clipboard_checklist (

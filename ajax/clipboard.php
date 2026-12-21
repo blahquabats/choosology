@@ -43,6 +43,29 @@ if (!is_array($data)) {
 }
 $action = (string) ($data['action'] ?? $_GET['action'] ?? 'summary');
 
+/*
+ * To-do lists: the general list (adv_id 0) and one per experiment. A request may name
+ * the experiment it was made from ("context", e.g. the graph editor's); that list comes
+ * first in the grouped view and is kept even when empty.
+ */
+$contextAdv = max(0, (int) ($data['context_adv'] ?? 0));
+$contextTitle = $contextAdv > 0 ? choosology_clipboard_owned_adv_title($db, $user, $contextAdv) : null;
+if ($contextTitle === null) {
+	$contextAdv = 0;
+	$contextTitle = '';
+}
+
+/** Every to-do plus the grouped view, for any reply that changes them. */
+function choosology_clipboard_todo_payload(mysqli $db, string $user, int $contextAdv, string $contextTitle): array
+{
+	$todos = choosology_clipboard_list_todos($db, $user);
+	return array(
+		'todos' => $todos,
+		'todo_groups' => choosology_clipboard_todo_groups($todos, $contextAdv, $contextTitle),
+		'context_adv' => $contextAdv,
+	);
+}
+
 $sessionFlags = array(
 	'visited_clipboard' => !empty($_SESSION['clipboard_visited']),
 	'visited_results' => !empty($_SESSION['clipboard_results_visited']),
@@ -73,34 +96,33 @@ if ($action === 'save_pad') {
 	choosology_clipboard_json(array('ok' => $ok ? 1 : 0, 'pad' => choosology_clipboard_get_pad($db, $user)));
 }
 
+/* Just the to-dos (the graph editor's small panel). */
+if ($action === 'todos') {
+	choosology_clipboard_json(array('ok' => 1) + choosology_clipboard_todo_payload($db, $user, $contextAdv, $contextTitle));
+}
+
 if ($action === 'add_todo') {
-	$id = choosology_clipboard_add_todo($db, $user, (string) ($data['body'] ?? ''));
+	$advId = max(0, (int) ($data['adv_id'] ?? 0));
+	$id = choosology_clipboard_add_todo($db, $user, (string) ($data['body'] ?? ''), $advId);
 	choosology_clipboard_sync_checklist($db, $user, $sessionFlags);
 	choosology_clipboard_json(array(
 		'ok' => $id > 0 ? 1 : 0,
 		'id' => $id,
-		'todos' => choosology_clipboard_list_todos($db, $user),
 		'error' => $id > 0 ? null : t('office.clip.error_todo'),
-	));
+	) + choosology_clipboard_todo_payload($db, $user, $contextAdv, $contextTitle));
 }
 
 if ($action === 'toggle_todo') {
 	$id = (int) ($data['id'] ?? 0);
 	$done = !empty($data['done']);
 	$ok = choosology_clipboard_set_todo_done($db, $user, $id, $done);
-	choosology_clipboard_json(array(
-		'ok' => $ok ? 1 : 0,
-		'todos' => choosology_clipboard_list_todos($db, $user),
-	));
+	choosology_clipboard_json(array('ok' => $ok ? 1 : 0) + choosology_clipboard_todo_payload($db, $user, $contextAdv, $contextTitle));
 }
 
 if ($action === 'delete_todo') {
 	$id = (int) ($data['id'] ?? 0);
 	$ok = choosology_clipboard_delete_todo($db, $user, $id);
-	choosology_clipboard_json(array(
-		'ok' => $ok ? 1 : 0,
-		'todos' => choosology_clipboard_list_todos($db, $user),
-	));
+	choosology_clipboard_json(array('ok' => $ok ? 1 : 0) + choosology_clipboard_todo_payload($db, $user, $contextAdv, $contextTitle));
 }
 
 if ($action === 'dismiss_checklist') {
@@ -204,7 +226,7 @@ $since = choosology_visit_since();
 choosology_clipboard_json(array(
 	'ok' => 1,
 	'pad' => choosology_clipboard_get_pad($db, $user),
-	'todos' => choosology_clipboard_list_todos($db, $user),
+	'todo_targets' => choosology_clipboard_todo_targets($db, $user),
 	'checklist' => $checklist,
 	'checklist_cleared' => $checklistCleared ? 1 : 0,
 	'in_progress' => choosology_clipboard_in_progress($db, $user),
@@ -213,4 +235,4 @@ choosology_clipboard_json(array(
 	'metrics' => choosology_clipboard_experiment_metrics($db, $user),
 	'achievements' => choosology_user_achievements($db, $user),
 	'datascrip' => $scrip,
-));
+) + choosology_clipboard_todo_payload($db, $user, $contextAdv, $contextTitle));

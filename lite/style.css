@@ -1571,3 +1571,34 @@ a.login-signup-link {
 .lite-awards li {
 	margin: 0.2rem 0;
 }
+
+/* Structure page: the owner's to-do list for the experiment. */
+.lite-btn--small,
+button.lite-btn--small {
+	padding: 0.1rem 0.45rem;
+	font-size: 0.8rem;
+}
+
+.lite-todo {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 0.35rem 0.75rem;
+}
+
+.lite-todo-text {
+	flex: 1 1 12rem;
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+
+.lite-todo.is-done .lite-todo-text {
+	color: var(--lite-muted, #555);
+}
+
+.lite-todo-actions {
+	display: inline-flex;
+	gap: 0.35rem;
+	white-space: nowrap;
+}

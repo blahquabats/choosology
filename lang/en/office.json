@@ -656,12 +656,16 @@
 		"context": "Clipboard notepad status"
 	},
 	"office.clip.todo_title": {
-		"message": "To-do list",
-		"context": "Clipboard section"
+		"message": "To-do lists",
+		"context": "Clipboard section: the general list plus one list per experiment"
 	},
 	"office.clip.todo_placeholder": {
 		"message": "Add a lab task…",
 		"context": "To-do field placeholder"
+	},
+	"office.clip.todo_target_label": {
+		"message": "Which list",
+		"context": "Clipboard to-dos: accessible label of the dropdown choosing General or an experiment for a new to-do"
 	},
 	"office.clip.todo_add": {
 		"message": "Add",
@@ -674,6 +678,26 @@
 	"office.clip.todo_remove": {
 		"message": "Remove",
 		"context": "To-do remove button"
+	},
+	"office.clip.todo_group_general": {
+		"message": "General",
+		"context": "Clipboard to-dos: name of the list not tied to any experiment (heading and dropdown option)"
+	},
+	"office.clip.todo_group_current": {
+		"message": "This experiment",
+		"context": "Clipboard to-dos: tag beside the list of the experiment open in the graph editor"
+	},
+	"office.clip.todo_group_open": {
+		"message": "Open in editor",
+		"context": "Clipboard to-dos: link beside an experiment's list heading, opens that experiment in the graph editor"
+	},
+	"office.clip.todo_group_empty": {
+		"message": "Nothing on this list yet.",
+		"context": "Clipboard to-dos: an experiment's list with no to-dos (shown for the experiment open in the editor)"
+	},
+	"office.clip.todo_open": {
+		"message": "{count, plural, one {# to-do} other {# to-dos}}",
+		"context": "Clipboard In progress: open to-dos on that experiment's list, after 'edited …'"
 	},
 	"office.clip.results_title": {
 		"message": "Recent results",
@@ -710,6 +734,10 @@
 	"office.clip.error_finish": {
 		"message": "Finish this task before marking it done.",
 		"context": "Clipboard error"
+	},
+	"office.editor_change.todos": {
+		"message": "Each experiment has its own to-do list, pinned to the corner of the graph editor. The Clipboard shows every list.",
+		"context": "Clipboard 'New in the editor' line"
 	},
 	"office.editor_change.add_choice_screen": {
 		"message": "The screen editor can add a choice that leads to a brand-new screen, without going back to the graph.",

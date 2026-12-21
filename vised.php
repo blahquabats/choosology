@@ -42,6 +42,7 @@ if ($tryMode) {
 		<span class='fakebutton vised-settings-button vised-structure-add is-disabled' id='vised_structure_add' role='button' tabindex='0' aria-disabled='true'><?php echo th('editor.toolbar.structure_add'); ?></span>
 	</span>
 	<label class='vised-snap' title='<?php echo ta('editor.toolbar.snap_title'); ?>'><input type='checkbox' id='vised_snap'> <?php echo th('editor.toolbar.snap'); ?></label>
+	<span class='fakebutton vised-settings-button vised-todo-button' id='vised_todos' role='button' tabindex='0' aria-pressed='false' aria-controls='vised_todo_panel' title='<?php echo ta('editor.todos.toggle_show'); ?>'><?php echo th('editor.toolbar.todos'); ?><span class='vised-todo-button-count' aria-hidden='true'></span></span>
 <?php } ?>
 </div>
 <div id='visedcontainer' class='intabs'>
@@ -66,5 +67,6 @@ window.choosologyTryDraft = <?php echo $tryMode ? 'true' : 'false'; ?>;
     <script src='scripts/editor-panels.js?v=i18n1'></script>
     <script src='scripts/adv-settings.js?v=i18n1'></script>
     <script src='scripts/screen-editor.js?v=i18n1'></script>
-    <script src='vised/vised.js?v=i18n1'></script>
+    <script src='scripts/editor-todos.js?v=1'></script>
+    <script src='vised/vised.js?v=todos1'></script>
 

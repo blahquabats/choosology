@@ -1944,6 +1944,11 @@ function drawPath(box1, box2)
         
     loadAdv(advid);
 
+    /* This experiment's to-dos, pinned to the corner (none for Try-it drafts). */
+    if (window.ChoosologyEditorTodos) {
+        window.ChoosologyEditorTodos.init(window.choosologyTryDraft ? 0 : advid);
+    }
+
     visedRefreshUndo();
     $(document).off("change.visedstructure").on("change.visedstructure", "#vised_structure_select", function () {
         visedRefreshStats();

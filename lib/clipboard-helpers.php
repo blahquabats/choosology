@@ -5,6 +5,7 @@
  */
 
 require_once __DIR__ . '/choosology-core.php';
+require_once __DIR__ . '/db-helpers.php';
 
 /**
  * Ensure clipboard / achievement tables (and optional adv metrics columns) exist.
@@ -32,6 +33,7 @@ function choosology_clipboard_ensure_schema(mysqli $db): void
 		'CREATE TABLE IF NOT EXISTS clipboard_todos (
 			id int unsigned NOT NULL AUTO_INCREMENT,
 			uname varchar(45) NOT NULL,
+			adv_id int unsigned NOT NULL DEFAULT 0,
 			body varchar(500) NOT NULL,
 			done tinyint(1) NOT NULL DEFAULT 0,
 			sort_order int NOT NULL DEFAULT 0,
@@ -39,9 +41,23 @@ function choosology_clipboard_ensure_schema(mysqli $db): void
 			done_at datetime DEFAULT NULL,
 			PRIMARY KEY (id),
 			KEY clipboard_todos_user_done (uname, done),
-			KEY clipboard_todos_user_sort (uname, sort_order, id)
+			KEY clipboard_todos_user_sort (uname, sort_order, id),
+			KEY clipboard_todos_user_adv (uname, adv_id, done)
 		) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci'
 	);
+
+	/* Per-experiment to-dos (adv_id 0 = the general list); tables made before that gain the column. */
+	$todoCols = array();
+	$tr = @mysqli_query($db, 'SHOW COLUMNS FROM clipboard_todos');
+	if ($tr) {
+		while ($row = mysqli_fetch_assoc($tr)) {
+			$todoCols[(string) ($row['Field'] ?? '')] = true;
+		}
+	}
+	if ($todoCols && empty($todoCols['adv_id'])) {
+		@mysqli_query($db, 'ALTER TABLE clipboard_todos ADD COLUMN adv_id int unsigned NOT NULL DEFAULT 0 AFTER uname');
+		@mysqli_query($db, 'ALTER TABLE clipboard_todos ADD KEY clipboard_todos_user_adv (uname, adv_id, done)');
+	}
 
 	@mysqli_query(
 		$db,
@@ -405,55 +421,213 @@ function choosology_clipboard_save_pad(mysqli $db, string $uname, string $body):
 	return (bool) $ok;
 }
 
+/** Longest to-do, in characters (the column holds 500). */
+const CHOOSOLOGY_TODO_MAX_CHARS = 500;
+
+/** Most to-dos one list call returns. */
+const CHOOSOLOGY_TODO_LIST_LIMIT = 200;
+
+/** A stored title as plain text for the to-do lists ('' when it has none). */
+function choosology_clipboard_plain_title(string $stored): string
+{
+	return trim(html_entity_decode(strip_tags(choosology_title_html($stored)), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+}
+
 /**
- * @return list<array{id:int,body:string,done:bool,created_at:string,done_at:?string}>
+ * Pure: a to-do as typed, trimmed and cut to the column size ('' when empty).
  */
-function choosology_clipboard_list_todos(mysqli $db, string $uname): array
+function choosology_clipboard_todo_body(string $body): string
+{
+	$body = trim(preg_replace('/\s+/u', ' ', $body) ?? $body);
+	if ($body === '') {
+		return '';
+	}
+	if (function_exists('mb_substr')) {
+		return mb_substr($body, 0, CHOOSOLOGY_TODO_MAX_CHARS, 'UTF-8');
+	}
+	return substr($body, 0, CHOOSOLOGY_TODO_MAX_CHARS);
+}
+
+/**
+ * The member's to-dos, open ones first. $advId null lists every list; 0 the
+ * general list; a story id that story's list. A to-do whose experiment is gone
+ * (deleted, or no longer the member's) shows on the general list, so nothing
+ * written down is lost.
+ *
+ * @return list<array{id:int,adv_id:int,title:string,body:string,done:bool,created_at:string,done_at:?string}>
+ */
+function choosology_clipboard_list_todos(mysqli $db, string $uname, ?int $advId = null): array
 {
 	choosology_clipboard_ensure_schema($db);
-	$escU = mysqli_real_escape_string($db, $uname);
-	$out = array();
-	$r = mysqli_query(
+	$rows = choosology_db_all(
 		$db,
-		"SELECT id, body, done, created_at, done_at FROM clipboard_todos
-		 WHERE uname = '$escU' ORDER BY done ASC, sort_order ASC, id ASC LIMIT 100"
+		"SELECT t.id, t.adv_id, t.body, t.done, t.created_at, t.done_at, a.id AS live_adv, a.title
+		 FROM clipboard_todos t
+		 LEFT JOIN advs a ON a.id = t.adv_id AND a.user = t.uname AND a.avail <> 'removed'
+		 WHERE t.uname = ?
+		 ORDER BY t.done ASC, t.sort_order ASC, t.id ASC
+		 LIMIT ?",
+		array($uname, CHOOSOLOGY_TODO_LIST_LIMIT)
 	);
-	if ($r) {
-		while ($row = mysqli_fetch_assoc($r)) {
-			$out[] = array(
-				'id' => (int) ($row['id'] ?? 0),
-				'body' => (string) ($row['body'] ?? ''),
-				'done' => (int) ($row['done'] ?? 0) === 1,
-				'created_at' => (string) ($row['created_at'] ?? ''),
-				'done_at' => isset($row['done_at']) && $row['done_at'] !== null && $row['done_at'] !== ''
-					? (string) $row['done_at'] : null,
-			);
+	$out = array();
+	foreach ($rows as $row) {
+		$adv = $row['live_adv'] !== null ? (int) $row['live_adv'] : 0;
+		if ($advId !== null && $adv !== $advId) {
+			continue;
 		}
+		$doneAt = $row['done_at'] ?? null;
+		$out[] = array(
+			'id' => (int) ($row['id'] ?? 0),
+			'adv_id' => $adv,
+			'title' => $adv > 0 ? choosology_clipboard_plain_title((string) ($row['title'] ?? '')) : '',
+			'body' => (string) ($row['body'] ?? ''),
+			'done' => (int) ($row['done'] ?? 0) === 1,
+			'created_at' => (string) ($row['created_at'] ?? ''),
+			'done_at' => ($doneAt !== null && $doneAt !== '') ? (string) $doneAt : null,
+		);
 	}
 	return $out;
 }
 
-function choosology_clipboard_add_todo(mysqli $db, string $uname, string $body): int
+/**
+ * Pure: to-dos grouped into lists for the Clipboard. The general list comes
+ * first, then each experiment's list in the order its first to-do appears
+ * (open work first, as the rows arrive). $currentAdv's list moves to the very
+ * front and is included even when empty, so the editor's experiment always has
+ * a place to add to.
+ *
+ * @param list<array{id:int,adv_id:int,title:string,body:string,done:bool}> $todos
+ * @return list<array{adv_id:int,title:string,current:bool,open:int,todos:list<array>}>
+ */
+function choosology_clipboard_todo_groups(array $todos, int $currentAdv = 0, string $currentTitle = ''): array
 {
-	$body = trim($body);
-	if ($body === '') {
-		return 0;
+	$groups = array();
+	$order = array();
+	foreach ($todos as $todo) {
+		$adv = (int) ($todo['adv_id'] ?? 0);
+		if (!isset($groups[$adv])) {
+			$groups[$adv] = array(
+				'adv_id' => $adv,
+				'title' => $adv > 0 ? (string) ($todo['title'] ?? '') : '',
+				'current' => false,
+				'open' => 0,
+				'todos' => array(),
+			);
+			$order[] = $adv;
+		}
+		$groups[$adv]['todos'][] = $todo;
+		if (empty($todo['done'])) {
+			$groups[$adv]['open']++;
+		}
 	}
-	if (strlen($body) > 500) {
-		$body = substr($body, 0, 500);
+	if ($currentAdv > 0 && !isset($groups[$currentAdv])) {
+		$groups[$currentAdv] = array(
+			'adv_id' => $currentAdv,
+			'title' => $currentTitle,
+			'current' => false,
+			'open' => 0,
+			'todos' => array(),
+		);
+		$order[] = $currentAdv;
+	}
+	/* General list first, then experiments; the current experiment ahead of everything. */
+	usort($order, static function (int $a, int $b) use ($order, $currentAdv): int {
+		$rank = static function (int $id) use ($order, $currentAdv): array {
+			if ($currentAdv > 0 && $id === $currentAdv) {
+				return array(0, 0);
+			}
+			return array($id === 0 ? 1 : 2, (int) array_search($id, $order, true));
+		};
+		return $rank($a) <=> $rank($b);
+	});
+	$out = array();
+	foreach ($order as $adv) {
+		$g = $groups[$adv];
+		$g['current'] = $currentAdv > 0 && $adv === $currentAdv;
+		$out[] = $g;
+	}
+	return $out;
+}
+
+/**
+ * Experiments a member can file a to-do under (their own, most recently edited first).
+ *
+ * @return list<array{id:int,title:string}>
+ */
+function choosology_clipboard_todo_targets(mysqli $db, string $uname, int $limit = 30): array
+{
+	$rows = choosology_db_all(
+		$db,
+		"SELECT id, title FROM advs WHERE user = ? AND avail <> 'removed' ORDER BY edited DESC, id DESC LIMIT ?",
+		array($uname, max(1, min(100, $limit)))
+	);
+	$out = array();
+	foreach ($rows as $row) {
+		$out[] = array(
+			'id' => (int) $row['id'],
+			'title' => choosology_clipboard_plain_title((string) ($row['title'] ?? '')),
+		);
+	}
+	return $out;
+}
+
+/** The plain title of one of the member's experiments, or null when it isn't theirs. */
+function choosology_clipboard_owned_adv_title(mysqli $db, string $uname, int $advId): ?string
+{
+	if ($advId < 1) {
+		return null;
+	}
+	$row = choosology_db_one(
+		$db,
+		"SELECT title FROM advs WHERE id = ? AND user = ? AND avail <> 'removed' LIMIT 1",
+		array($advId, $uname)
+	);
+	return $row === null ? null : choosology_clipboard_plain_title((string) ($row['title'] ?? ''));
+}
+
+/**
+ * Open to-dos per experiment for the member: story id => count.
+ *
+ * @return array<int,int>
+ */
+function choosology_clipboard_open_todo_counts(mysqli $db, string $uname): array
+{
+	choosology_clipboard_ensure_schema($db);
+	$rows = choosology_db_all(
+		$db,
+		'SELECT adv_id, COUNT(*) AS c FROM clipboard_todos WHERE uname = ? AND done = 0 AND adv_id > 0 GROUP BY adv_id',
+		array($uname)
+	);
+	$out = array();
+	foreach ($rows as $row) {
+		$out[(int) $row['adv_id']] = (int) $row['c'];
+	}
+	return $out;
+}
+
+/**
+ * Add a to-do. $advId 0 files it on the general list; otherwise the experiment
+ * must be the member's. Returns the new id, or 0.
+ */
+function choosology_clipboard_add_todo(mysqli $db, string $uname, string $body, int $advId = 0): int
+{
+	$body = choosology_clipboard_todo_body($body);
+	if ($body === '' || $advId < 0) {
+		return 0;
 	}
 	choosology_clipboard_ensure_schema($db);
-	$escU = mysqli_real_escape_string($db, $uname);
-	$escB = mysqli_real_escape_string($db, $body);
-	$ok = mysqli_query(
-		$db,
-		"INSERT INTO clipboard_todos (uname, body, done, sort_order, created_at)
-		 VALUES ('$escU', '$escB', 0, 0, NOW())"
-	);
-	if (!$ok) {
+	if ($advId > 0 && choosology_clipboard_owned_adv_title($db, $uname, $advId) === null) {
 		return 0;
 	}
-	$id = (int) mysqli_insert_id($db);
+	$n = choosology_db_exec(
+		$db,
+		'INSERT INTO clipboard_todos (uname, adv_id, body, done, sort_order, created_at) VALUES (?, ?, ?, 0, 0, NOW())',
+		array($uname, $advId, $body)
+	);
+	if ($n < 1) {
+		return 0;
+	}
+	$id = choosology_db_insert_id();
 	choosology_award_achievement($db, $uname, 'taskmaster');
 	choosology_clipboard_set_checklist_flag($db, $uname, 'add_todo', 'completed', 1);
 	return $id;
@@ -465,13 +639,10 @@ function choosology_clipboard_set_todo_done(mysqli $db, string $uname, int $id, 
 		return false;
 	}
 	choosology_clipboard_ensure_schema($db);
-	$escU = mysqli_real_escape_string($db, $uname);
-	$doneSql = $done ? '1, done_at = NOW()' : '0, done_at = NULL';
-	$ok = (bool) mysqli_query(
-		$db,
-		"UPDATE clipboard_todos SET done = $doneSql WHERE id = $id AND uname = '$escU' LIMIT 1"
-	);
-	return $ok && mysqli_affected_rows($db) > 0;
+	$sql = $done
+		? 'UPDATE clipboard_todos SET done = 1, done_at = NOW() WHERE id = ? AND uname = ? LIMIT 1'
+		: 'UPDATE clipboard_todos SET done = 0, done_at = NULL WHERE id = ? AND uname = ? LIMIT 1';
+	return choosology_db_exec($db, $sql, array($id, $uname)) > 0;
 }
 
 function choosology_clipboard_delete_todo(mysqli $db, string $uname, int $id): bool
@@ -480,9 +651,7 @@ function choosology_clipboard_delete_todo(mysqli $db, string $uname, int $id): b
 		return false;
 	}
 	choosology_clipboard_ensure_schema($db);
-	$escU = mysqli_real_escape_string($db, $uname);
-	$ok = (bool) mysqli_query($db, "DELETE FROM clipboard_todos WHERE id = $id AND uname = '$escU' LIMIT 1");
-	return $ok && mysqli_affected_rows($db) > 0;
+	return choosology_db_exec($db, 'DELETE FROM clipboard_todos WHERE id = ? AND uname = ? LIMIT 1', array($id, $uname)) > 0;
 }
 
 /**
@@ -644,11 +813,13 @@ function choosology_clipboard_in_progress(mysqli $db, string $uname, int $limit 
 		 ORDER BY edited DESC, id DESC LIMIT $limit"
 	);
 	$out = array();
+	$counts = choosology_clipboard_open_todo_counts($db, $uname);
 	while ($r && ($row = mysqli_fetch_assoc($r))) {
 		$out[] = array(
 			'id' => (int) $row['id'],
 			'title' => choosology_clipboard_title_html((string) ($row['title'] ?? '')),
 			'edited' => nicedatetime((string) ($row['edited'] ?? ''), 'date'),
+			'todo_open' => $counts[(int) $row['id']] ?? 0,
 		);
 	}
 	return $out;
@@ -664,6 +835,7 @@ function choosology_clipboard_in_progress(mysqli $db, string $uname, int $limit 
 function choosology_editor_changes(): array
 {
 	return array(
+		array('date' => '2026-12-21', 'text' => t('office.editor_change.todos')),
 		array('date' => '2026-12-19', 'text' => t('office.editor_change.add_choice_screen')),
 		array('date' => '2026-12-19', 'text' => t('office.editor_change.panels')),
 		array('date' => '2026-12-19', 'text' => t('office.editor_change.colours')),
