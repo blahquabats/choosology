@@ -435,7 +435,7 @@ const CHOOSOLOGY_TODO_LIST_LIMIT = 200;
 /** A stored title as plain text for the to-do lists ('' when it has none). */
 function choosology_clipboard_plain_title(string $stored): string
 {
-	return trim(html_entity_decode(strip_tags(choosology_title_html($stored)), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+	return choosology_title_text($stored);
 }
 
 /**

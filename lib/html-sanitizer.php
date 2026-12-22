@@ -394,6 +394,16 @@ function choosology_title_html($stored): string
 	return choosology_html_sanitize(decode((string) ($stored ?? '')), 'title');
 }
 
+/**
+ * An experiment title as plain text (not yet escaped): entities decoded first, then
+ * markup dropped. Older titles are stored encoded ("&lt;font size=..."), so stripping
+ * tags before decoding, as choosology_plain_text_html() does, would show the markup.
+ */
+function choosology_title_text($stored): string
+{
+	return trim(html_entity_decode(strip_tags(choosology_title_html($stored)), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+}
+
 /** Experiment notes (advs.description) as HTML: text, line breaks, simple formatting and links. */
 function choosology_description_html($stored): string
 {

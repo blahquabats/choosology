@@ -2672,10 +2672,11 @@ ui-tabs: The outer container of the tabs. This element will additionally have a 
 {
     flex: 1 1 auto;
     min-width: 0;
-    font-size: 0.64rem;
+    /* Titles show as the author typed them, not in capitals. */
+    font-size: 0.78rem;
     font-weight: 700;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    text-transform: none;
     color: #0d2137;
     line-height: 1.3;
     word-break: break-word;
