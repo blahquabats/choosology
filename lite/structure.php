@@ -59,7 +59,7 @@ if ($isOwner) {
 				if (choosology_clipboard_todo_body(choosology_post('body')) === '') {
 					$todoError = t('editor.lite_structure.todos_need_text');
 				} else {
-					$ok = choosology_clipboard_add_todo($db, $sessionUser, choosology_post('body'), $id) > 0;
+					$ok = choosology_clipboard_add_todo($db, $sessionUser, choosology_post('body'), $id, choosology_post_int('screen')) > 0;
 				}
 			} elseif ($op === 'done' || $op === 'undone') {
 				$ok = choosology_clipboard_set_todo_done($db, $sessionUser, $todoId, $op === 'done');
@@ -76,6 +76,7 @@ if ($isOwner) {
 		}
 	}
 	$todos = choosology_clipboard_list_todos($db, $sessionUser, $id);
+	$todoScreens = choosology_clipboard_adv_screens($db, $sessionUser, $id);
 }
 
 $title = trim(decode((string) ($adv['title'] ?? ''), 1));
@@ -120,7 +121,9 @@ choosology_lite_header(array('title' => t('editor.lite_structure.title_named', a
 				$done = !empty($todo['done']);
 				?>
 				<li class="lite-todo<?php echo $done ? ' is-done' : ''; ?>">
-					<span class="lite-todo-text"><?php echo $done ? '<del>' . $h($todo['body']) . '</del>' : $h($todo['body']); ?></span>
+					<span class="lite-todo-text"><?php echo $done ? '<del>' . $h($todo['body']) . '</del>' : $h($todo['body']); ?>
+						<?php if ((int) $todo['screen_id'] > 0) { ?><span class="lite-todo-screen"><?php echo th('editor.lite_structure.todos_on_screen', array('screen' => $todo['screen_name'] !== '' ? $todo['screen_name'] : t('editor.todos.screen_unnamed', array('id' => (int) $todo['screen_id'])))); ?></span><?php } ?>
+					</span>
 					<span class="lite-todo-actions">
 						<form class="lite-inline-form" method="post" action="<?php echo $action; ?>">
 							<input type="hidden" name="token" value="<?php echo $h($todoToken); ?>">
@@ -142,6 +145,17 @@ choosology_lite_header(array('title' => t('editor.lite_structure.title_named', a
 	<form class="lite-form" method="post" action="<?php echo $action; ?>">
 		<input type="hidden" name="token" value="<?php echo $h($todoToken); ?>">
 		<input type="hidden" name="op" value="add">
+		<?php if ($todoScreens) { ?>
+		<label for="lite_todo_screen"><?php echo th('editor.todos.screen_label'); ?></label>
+		<select id="lite_todo_screen" name="screen">
+			<option value="0"><?php echo th('editor.todos.screen_whole'); ?></option>
+			<?php foreach ($todoScreens as $sc) {
+				$scName = $sc['name'] !== '' ? $sc['name'] : t('editor.todos.screen_unnamed', array('id' => $sc['id']));
+				?>
+			<option value="<?php echo (int) $sc['id']; ?>"><?php echo $h($sc['start'] ? t('editor.todos.screen_start', array('name' => $scName)) : $scName); ?></option>
+			<?php } ?>
+		</select>
+		<?php } ?>
 		<label for="lite_todo_body"><?php echo th('editor.lite_structure.todos_add_label'); ?></label>
 		<input type="text" id="lite_todo_body" name="body" maxlength="500" autocomplete="off">
 		<p><button type="submit" class="lite-btn"><?php echo th('editor.lite_structure.todos_add'); ?></button></p>

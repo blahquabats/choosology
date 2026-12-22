@@ -61,12 +61,12 @@ var advid = "<?php echo htmlspecialchars((string) $id, ENT_QUOTES, 'UTF-8'); ?>"
 window.choosologyTryDraft = <?php echo $tryMode ? 'true' : 'false'; ?>;
 </script>
 
-    <script src='vised/config.js?v=choicelabel1'></script>
+    <script src='vised/config.js?v=todos1'></script>
     <script src='vised/setup.js?v=i18n1'></script>
     <script src='scripts/screen-autosave.js?v=1'></script>
     <script src='scripts/editor-panels.js?v=i18n1'></script>
     <script src='scripts/adv-settings.js?v=i18n1'></script>
     <script src='scripts/screen-editor.js?v=i18n1'></script>
-    <script src='scripts/editor-todos.js?v=1'></script>
-    <script src='vised/vised.js?v=todos1'></script>
+    <script src='scripts/editor-todos.js?v=2'></script>
+    <script src='vised/vised.js?v=todos2'></script>
 

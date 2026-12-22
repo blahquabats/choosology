@@ -14,6 +14,8 @@ CREATE TABLE IF NOT EXISTS clipboard_todos (
 	-- 0 = the general list; otherwise the experiment (advs.id) the to-do belongs to.
 	-- Older tables gain this column (and its key) from choosology_clipboard_ensure_schema().
 	adv_id int unsigned NOT NULL DEFAULT 0,
+	-- On an experiment's list: one of its screens (advscreens.id), or 0 for the whole experiment.
+	screen_id int unsigned NOT NULL DEFAULT 0,
 	body varchar(500) NOT NULL,
 	done tinyint(1) NOT NULL DEFAULT 0,
 	sort_order int NOT NULL DEFAULT 0,

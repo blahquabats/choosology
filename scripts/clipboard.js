@@ -131,8 +131,11 @@
 				'<label class="clip-todo-label">' +
 				'<input type="checkbox" class="clip-todo-check"' + (t.done ? " checked" : "") + ">" +
 				"<span>" + esc(t.body) + "</span></label>" +
-				'<button type="button" class="clip-btn clip-btn--ghost clip-btn--small" data-todo-delete>' + TH("office.clip.todo_remove") + '</button>' +
-				"</li>";
+				(t.screen_name ? '<span class="clip-todo-screen" title="' + esc(T("office.clip.todo_screen_title")) + '">' + esc(t.screen_name) + "</span>" : "") +
+				'<span class="clip-todo-actions">' +
+				'<button type="button" class="clip-btn clip-btn--ghost clip-btn--small" data-todo-edit>' + TH("office.clip.todo_edit") + "</button>" +
+				'<button type="button" class="clip-btn clip-btn--ghost clip-btn--small" data-todo-delete>' + TH("office.clip.todo_remove") + "</button>" +
+				"</span></li>";
 		});
 		return html + "</ul>";
 	}
@@ -436,6 +439,40 @@
 		$("#clipboard_modal_body").off("change.clipTodo").on("change.clipTodo", ".clip-todo-check", function () {
 			var id = parseInt($(this).closest(".clip-todo").attr("data-todo-id"), 10) || 0;
 			post("toggle_todo", { id: id, done: $(this).is(":checked") ? 1 : 0 }).done(refreshTodos);
+		});
+		/* Edit a to-do's words in place: Enter saves, Escape puts it back (its screen stays as it is). */
+		$("#clipboard_modal_body").off("click.clipTodoEdit").on("click.clipTodoEdit", "[data-todo-edit]", function () {
+			var $li = $(this).closest(".clip-todo");
+			if ($li.hasClass("is-editing")) {
+				return;
+			}
+			var $span = $li.find(".clip-todo-label span");
+			var $edit = $('<form class="clip-todo-edit" onsubmit="return false;">' +
+				'<input type="text" class="clip-input clip-todo-edit-input" maxlength="500" aria-label="' + esc(T("office.clip.todo_edit_label")) + '">' +
+				'<button type="submit" class="clip-btn clip-btn--small">' + TH("office.clip.todo_save") + "</button>" +
+				'<button type="button" class="clip-btn clip-btn--ghost clip-btn--small" data-todo-edit-cancel>' + TH("office.clip.todo_cancel") + "</button></form>");
+			$edit.find("input").val($span.text());
+			$li.addClass("is-editing").find(".clip-todo-label").after($edit);
+			$edit.find("input").trigger("focus");
+		});
+		$("#clipboard_modal_body").off("click.clipTodoEditCancel").on("click.clipTodoEditCancel", "[data-todo-edit-cancel]", function () {
+			$(this).closest(".clip-todo").removeClass("is-editing").find(".clip-todo-edit").remove();
+		});
+		$("#clipboard_modal_body").off("keydown.clipTodoEdit").on("keydown.clipTodoEdit", ".clip-todo-edit-input", function (e) {
+			if (e.key === "Escape") {
+				e.preventDefault();
+				e.stopPropagation();
+				$(this).closest(".clip-todo").removeClass("is-editing").find(".clip-todo-edit").remove();
+			}
+		});
+		$("#clipboard_modal_body").off("submit.clipTodoEdit").on("submit.clipTodoEdit", ".clip-todo-edit", function (e) {
+			e.preventDefault();
+			var id = parseInt($(this).closest(".clip-todo").attr("data-todo-id"), 10) || 0;
+			var body = String($(this).find("input").val() || "").trim();
+			if (!body) {
+				return;
+			}
+			post("edit_todo", { id: id, body: body }).done(refreshTodos);
 		});
 		$("#clipboard_modal_body").off("click.clipTodoDel").on("click.clipTodoDel", "[data-todo-delete]", function () {
 			var id = parseInt($(this).closest(".clip-todo").attr("data-todo-id"), 10) || 0;

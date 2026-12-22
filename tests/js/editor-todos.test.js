@@ -52,7 +52,6 @@ describe("Graph editor to-do panel", () => {
     expect(src).toContain("data-todos-full");
     expect(src).toContain("data-todos-hide");
     expect(src).toContain("window.ChoosologyClipboard.open({ contextAdv: state.adv })");
-    expect(src).toContain('post("add_todo", { body: body, adv_id: state.adv })');
     expect(src).toContain("payload.context_adv = state.adv;");
   });
 
@@ -70,6 +69,43 @@ describe("Graph editor to-do panel", () => {
     expect(css).toMatch(/\.vised-todos\s*\{[^}]*position:\s*absolute;[^}]*right:\s*14px;[^}]*bottom:\s*14px;/s);
     expect(css).toContain(".vised-todos[hidden]");
     expect(css).toMatch(/\.vised-toolbar \.vised-todo-button\s*\{[^}]*margin-left:\s*auto;/s);
+  });
+});
+
+describe("To-dos tied to screens", () => {
+  const todos = load();
+
+  test("the picker comes before the text and offers the whole experiment, then each screen", () => {
+    const form = src.slice(src.indexOf('id="vised_todo_form"'), src.indexOf("</form>", src.indexOf('id="vised_todo_form"')));
+    expect(form.indexOf('id="vised_todo_screen"')).toBeLessThan(form.indexOf('id="vised_todo_input"'));
+    expect(src).toContain('TH("editor.todos.screen_whole")');
+    expect(src).toContain('T("editor.todos.screen_start", { name: name })');
+    expect(todos.screenNames([{ id: 4, name: "Cellar" }, { id: 9, name: "Roof" }])).toEqual({ "4": "Cellar", "9": "Roof" });
+  });
+
+  test("adding and editing send the chosen screen", () => {
+    expect(src).toContain('post("edit_todo", { id: state.editing, body: body, screen_id: screenId })');
+    expect(src).toContain('post("add_todo", { body: body, adv_id: state.adv, screen_id: screenId })');
+    expect(src).toContain("data-todo-edit");
+    expect(src).toContain('$("#vised_todo_submit").html(TH("editor.todos.save"));');
+  });
+
+  test("hovering a to-do glows its screen and the tag slides the graph there", () => {
+    expect(src).toContain('"mouseenter.visedTodos focusin.visedTodos", "#vised_todo_panel .vised-todo"');
+    expect(src).toContain("window.visedHighlightScreen(sid, on);");
+    expect(src).toContain("window.visedPanToScreen(sid);");
+    expect(vised).toContain("window.visedTodoScreens = function () {");
+    expect(vised).toContain("window.visedHighlightScreen = function (sid, on) {");
+    expect(vised).toContain("window.visedPanToScreen = function (sid) {");
+    expect(vised).toContain('$(document).trigger("choosology:vised-screens");');
+    // deleted screens are left out of the picker
+    expect(vised).toMatch(/if \(!bg \|\| bg\.deleted \|\| !screens\[sid\]/);
+  });
+
+  test("the full Clipboard shows the screen and edits words in place", () => {
+    expect(clip).toContain('class="clip-todo-screen"');
+    expect(clip).toContain('post("edit_todo", { id: id, body: body }).done(refreshTodos);');
+    expect(clip).toContain("e.stopPropagation();");
   });
 });
 

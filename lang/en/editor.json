@@ -159,13 +159,49 @@
     "message": "Remove “{task}”",
     "context": "Accessible label of a to-do's remove (×) button; {task} is the to-do"
   },
+  "editor.todos.screen_jump": {
+    "message": "Show this screen on the graph",
+    "context": "Tooltip on the screen tag under a to-do in the editor's to-do panel; clicking slides the graph to that screen"
+  },
+  "editor.todos.screen_unnamed": {
+    "message": "Screen {id}",
+    "context": "Name used for a screen with no label, in the to-do screen picker and tags; {id} is the screen's number"
+  },
+  "editor.todos.edit": {
+    "message": "Edit",
+    "context": "Tooltip on a to-do's edit (✎) button in the editor panel"
+  },
+  "editor.todos.edit_label": {
+    "message": "Edit “{task}”",
+    "context": "Accessible label of a to-do's edit (✎) button; {task} is the to-do"
+  },
   "editor.todos.placeholder": {
     "message": "Add a to-do…",
     "context": "To-do panel field placeholder (also its accessible label); the panel holds only this experiment's list"
   },
+  "editor.todos.screen_label": {
+    "message": "Screen",
+    "context": "Label of the to-do screen picker (editor panel and Lite structure page): which screen the to-do is about, chosen before typing it"
+  },
+  "editor.todos.screen_whole": {
+    "message": "Whole experiment",
+    "context": "Screen picker option: the to-do isn't about one screen"
+  },
+  "editor.todos.screen_start": {
+    "message": "{name} (start)",
+    "context": "Screen picker option for the experiment's starting screen; {name} is its label"
+  },
   "editor.todos.add": {
     "message": "Add",
     "context": "To-do panel button: adds the typed to-do"
+  },
+  "editor.todos.save": {
+    "message": "Save",
+    "context": "To-do panel button while editing a to-do: saves the new words and screen"
+  },
+  "editor.todos.cancel": {
+    "message": "Cancel",
+    "context": "To-do panel button while editing a to-do: stops editing without saving"
   },
   "editor.todos.need_text": {
     "message": "Type a to-do first.",
@@ -1194,6 +1230,10 @@
   "editor.lite_structure.todos_empty": {
     "message": "Nothing on this list yet.",
     "context": "Lite structure page: the experiment's to-do list is empty"
+  },
+  "editor.lite_structure.todos_on_screen": {
+    "message": "on “{screen}”",
+    "context": "Lite structure page: after a to-do, the screen it's about; {screen} is the screen's label"
   },
   "editor.lite_structure.todos_done": {
     "message": "Done",

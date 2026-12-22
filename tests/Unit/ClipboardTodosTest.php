@@ -71,6 +71,23 @@ final class ClipboardTodosTest extends TestCase
 		$this->assertStringNotContainsString('mysqli_real_escape_string', substr($lib, $start, $end - $start));
 	}
 
+	public function testATodoCanPointAtOneOfItsExperimentsScreens(): void
+	{
+		$lib = self::src('lib/clipboard-helpers.php');
+		$this->assertStringContainsString('screen_id int unsigned NOT NULL DEFAULT 0', $lib);
+		$this->assertStringContainsString('ALTER TABLE clipboard_todos ADD COLUMN screen_id', $lib);
+		$this->assertStringContainsString('screen_id int unsigned NOT NULL DEFAULT 0', self::src('sql/clipboard_setup.sql'));
+		/* Only a live screen of the same experiment counts; anything else means the whole experiment. */
+		$this->assertStringContainsString("s.advused = CAST(t.adv_id AS CHAR) AND IFNULL(s.deleted, 0) <> 1", $lib);
+		$this->assertStringContainsString('if (!choosology_clipboard_screen_in_adv($db, $advId, $screenId)) {', $lib);
+		$this->assertStringContainsString("if (!choosology_clipboard_screen_in_adv(\$db, (int) \$row['adv_id'], \$screenId)) {", $lib);
+		$this->assertSame('Cellar door & stairs', choosology_clipboard_screen_name(' <b>Cellar</b> door &amp; stairs '));
+		$api = self::src('ajax/clipboard.php');
+		$this->assertStringContainsString("if (\$action === 'edit_todo') {", $api);
+		$this->assertStringContainsString("array_key_exists('screen_id', \$data)", $api);
+		$this->assertStringContainsString("\$screenId = max(0, (int) (\$data['screen_id'] ?? 0));", $api);
+	}
+
 	public function testTheApiTakesAListAndTheEditorsContext(): void
 	{
 		$api = self::src('ajax/clipboard.php');
@@ -98,6 +115,8 @@ final class ClipboardTodosTest extends TestCase
 		$this->assertStringContainsString("choosology_clipboard_list_todos(\$db, \$sessionUser, \$id)", $page);
 		$this->assertStringContainsString("<?php if (\$isOwner) {", $page);
 		$this->assertStringContainsString("'#todos', true, 303", $page);
+		$this->assertStringContainsString("choosology_post_int('screen')", $page);
+		$this->assertStringContainsString('<select id="lite_todo_screen" name="screen">', $page);
 		$view = self::src('lite/view.php');
 		$this->assertStringContainsString("th('reader.view.todos_link', array('count' => \$liteTodoOpen))", $view);
 	}

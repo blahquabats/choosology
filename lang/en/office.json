@@ -679,6 +679,26 @@
 		"message": "Remove",
 		"context": "To-do remove button"
 	},
+	"office.clip.todo_edit": {
+		"message": "Edit",
+		"context": "Clipboard to-do button: change the to-do's words in place"
+	},
+	"office.clip.todo_edit_label": {
+		"message": "To-do",
+		"context": "Accessible label of the field for changing a to-do's words"
+	},
+	"office.clip.todo_save": {
+		"message": "Save",
+		"context": "Clipboard to-do button while editing: saves the new words"
+	},
+	"office.clip.todo_cancel": {
+		"message": "Cancel",
+		"context": "Clipboard to-do button while editing: leaves the words as they were"
+	},
+	"office.clip.todo_screen_title": {
+		"message": "The screen this to-do is about",
+		"context": "Tooltip on the screen name beside a to-do in the Clipboard"
+	},
 	"office.clip.todo_group_general": {
 		"message": "General",
 		"context": "Clipboard to-dos: name of the list not tied to any experiment (heading and dropdown option)"

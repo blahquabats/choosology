@@ -103,12 +103,24 @@ if ($action === 'todos') {
 
 if ($action === 'add_todo') {
 	$advId = max(0, (int) ($data['adv_id'] ?? 0));
-	$id = choosology_clipboard_add_todo($db, $user, (string) ($data['body'] ?? ''), $advId);
+	$screenId = max(0, (int) ($data['screen_id'] ?? 0));
+	$id = choosology_clipboard_add_todo($db, $user, (string) ($data['body'] ?? ''), $advId, $screenId);
 	choosology_clipboard_sync_checklist($db, $user, $sessionFlags);
 	choosology_clipboard_json(array(
 		'ok' => $id > 0 ? 1 : 0,
 		'id' => $id,
 		'error' => $id > 0 ? null : t('office.clip.error_todo'),
+	) + choosology_clipboard_todo_payload($db, $user, $contextAdv, $contextTitle));
+}
+
+/* New text, and a new screen when screen_id is sent (0 = the whole experiment). */
+if ($action === 'edit_todo') {
+	$id = (int) ($data['id'] ?? 0);
+	$screenId = array_key_exists('screen_id', $data) ? max(0, (int) $data['screen_id']) : null;
+	$ok = choosology_clipboard_edit_todo($db, $user, $id, (string) ($data['body'] ?? ''), $screenId);
+	choosology_clipboard_json(array(
+		'ok' => $ok ? 1 : 0,
+		'error' => $ok ? null : t('office.clip.error_todo'),
 	) + choosology_clipboard_todo_payload($db, $user, $contextAdv, $contextTitle));
 }
 

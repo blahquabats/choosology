@@ -4070,9 +4070,131 @@ ui-tabs: The outer container of the tabs. This element will additionally have a 
   .vised-todos-form
   {
       display: flex;
-      gap: 6px;
+      flex-direction: column;
+      gap: 5px;
       padding: 7px 8px 8px 11px;
       border-top: 1px solid #e3e8dc;
+  }
+
+  .vised-todos-row
+  {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+  }
+
+  .vised-todos-screen-label
+  {
+      flex: 0 0 auto;
+      color: #4a5f73;
+      font: 700 0.68rem/1.2 Consolas, "Courier New", Courier, monospace;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+  }
+
+  .vised-todos-screen
+  {
+      flex: 1 1 auto;
+      min-width: 0;
+      padding: 3px 4px;
+      border: 1px solid #b9c7b9;
+      border-radius: 4px;
+      background: #fff;
+      color: #0d2137;
+      font: inherit;
+      font-size: 0.8rem;
+  }
+
+  .vised-todos-cancel
+  {
+      padding: 3px 6px;
+      border: 1px solid #b9c7b9;
+      border-radius: 4px;
+      background: #fff;
+      color: #4a5f73;
+      font: 700 0.7rem/1.2 Consolas, "Courier New", Courier, monospace;
+      text-transform: uppercase;
+      cursor: pointer;
+  }
+
+  .vised-todos-cancel[hidden]
+  {
+      display: none;
+  }
+
+  .vised-todo-main
+  {
+      display: flex;
+      flex: 1 1 auto;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+      min-width: 0;
+  }
+
+  /* The screen a to-do points at: a small tag (blue, like the glow on its card) that slides the graph there. */
+  .vised-todo-screen
+  {
+      max-width: 100%;
+      margin-left: 20px;
+      padding: 0 6px;
+      overflow: hidden;
+      border: 1px solid #9cc3e6;
+      border-radius: 9px;
+      background: #eef6fd;
+      color: #1d5f96;
+      font: 0.72rem/1.5 Arial, Helvetica, sans-serif;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      cursor: pointer;
+  }
+
+  .vised-todo-screen:hover,
+  .vised-todo-screen:focus-visible
+  {
+      border-color: #2a8bd6;
+      background: #dcecfb;
+      outline: none;
+  }
+
+  .vised-todo.is-editing
+  {
+      margin: 0 -6px;
+      padding-left: 6px;
+      padding-right: 6px;
+      border-radius: 4px;
+      background: #eef6ee;
+  }
+
+  .vised-todo-edit
+  {
+      width: 18px;
+      height: 18px;
+      padding: 0;
+      border: 1px solid transparent;
+      border-radius: 4px;
+      background: transparent;
+      color: #7b8a7b;
+      font-size: 0.8rem;
+      line-height: 16px;
+      cursor: pointer;
+      visibility: hidden;
+  }
+
+  .vised-todo:hover .vised-todo-edit,
+  .vised-todo.is-editing .vised-todo-edit,
+  .vised-todo-edit:focus-visible
+  {
+      visibility: visible;
+  }
+
+  .vised-todo-edit:hover,
+  .vised-todo-edit:focus-visible
+  {
+      border-color: #b9c7b9;
+      background: #f1f6ef;
+      color: #14532d;
+      outline: none;
   }
 
   .vised-todos-input
@@ -8425,6 +8547,49 @@ body.clipboard-modal-open
     font-size: 0.84rem;
     background: #fff;
     color: #203040;
+}
+.clip-todo
+{
+    flex-wrap: wrap;
+}
+.clip-todo-screen
+{
+    align-self: center;
+    max-width: 30%;
+    padding: 0 6px;
+    overflow: hidden;
+    border: 1px solid #9cc3e6;
+    border-radius: 9px;
+    background: #eef6fd;
+    color: #1d5f96;
+    font-size: 0.72rem;
+    line-height: 1.5;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.clip-todo-actions
+{
+    display: inline-flex;
+    flex-shrink: 0;
+    gap: 4px;
+}
+.clip-todo.is-editing .clip-todo-label,
+.clip-todo.is-editing .clip-todo-screen,
+.clip-todo.is-editing .clip-todo-actions
+{
+    display: none;
+}
+.clip-todo-edit
+{
+    display: flex;
+    flex: 1 1 100%;
+    gap: 6px;
+}
+.clip-todo-edit .clip-input
+{
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 4px 7px;
 }
 /* To-do lists: General, then one per experiment (the editor's experiment first). */
 .clip-todo-group

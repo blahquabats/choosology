@@ -1602,3 +1602,12 @@ button.lite-btn--small {
 	gap: 0.35rem;
 	white-space: nowrap;
 }
+
+.lite-todo-screen {
+	display: inline-block;
+	margin-left: 0.35rem;
+	padding: 0 0.35rem;
+	border: 1px solid var(--lite-darkshadow, #000);
+	background: var(--lite-face, #c0c0c0);
+	font-size: 0.78rem;
+}

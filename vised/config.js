@@ -52,6 +52,8 @@
       box_border: "#576b55",
       box_border_highlight: "#1f7a5a",
       box_stripe: "#d6a84f",
+      /* Glow around a screen whose to-do is hovered in the to-do panel. */
+      todo_halo: "#2a8bd6",
       to_color: "#2f9e44",
       from_color: "#c94b4b",
       to_box_color: "#bbffbb",

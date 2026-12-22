@@ -187,6 +187,8 @@
             refreshAllConnectionDots();
             if (typeof refreshOffscreenArrows === "function") refreshOffscreenArrows();
             visedRefreshStats();
+            /* The to-do panel lists these screens in its picker and on its items. */
+            $(document).trigger("choosology:vised-screens");
             $("#visedloader").hide();
             if (typeof window.__konvaPatternImagesRedraw === 'function') {
                 window.__konvaPatternImagesRedraw();
@@ -861,6 +863,113 @@
             currinfo['screens'][sid]['text'] = html;
         }
         visedRefreshStats();
+    };
+
+    /* ---- Hooks for the to-do panel (scripts/editor-todos.js) ---- */
+
+    /* The experiment's screens on the graph (deleted ones left out), starting screen first. */
+    window.visedTodoScreens = function () {
+        var out = [];
+        var screens = currinfo['screens'] || {};
+        var begin = currinfo['adv'] ? String(currinfo['adv']['begin']) : "";
+        var sid;
+        for (sid in screens) {
+            if (!Object.prototype.hasOwnProperty.call(screens, sid)) continue;
+            var bg = boxgroups["box_" + sid];
+            if (!bg || bg.deleted || !screens[sid] || screens[sid]["deleted"] == 1) continue;
+            out.push({ id: parseInt(sid, 10), name: visedBoxTitle("box_" + sid), start: String(sid) === begin });
+        }
+        out.sort(function (a, b) { return (b.start - a.start) || (a.id - b.id); });
+        return out;
+    };
+
+    /* A glow around one screen's card while its to-do is hovered (or briefly, after a jump). */
+    var visedTodoHalo = null;
+    window.visedHighlightScreen = function (sid, on) {
+        if (visedTodoHalo) {
+            visedTodoHalo.destroy();
+            visedTodoHalo = null;
+        }
+        var name = "box_" + sid;
+        var bg = boxgroups[name];
+        if (on && bg && !bg.deleted && boxes[name]) {
+            visedTodoHalo = new Konva.Rect({
+                name: "todo_halo",
+                x: -7,
+                y: -7,
+                width: (boxes[name].width() || VISED_CARD_W) + 14,
+                height: (boxes[name].height() || 54) + 14,
+                cornerRadius: 12,
+                stroke: config.todo_halo || "#2a8bd6",
+                strokeWidth: 4,
+                shadowColor: config.todo_halo || "#2a8bd6",
+                shadowBlur: 14,
+                shadowOpacity: 0.85,
+                listening: false
+            });
+            bg.add(visedTodoHalo);
+            visedTodoHalo.moveToBottom();
+        }
+        if (typeof layerScene !== "undefined" && layerScene) layerScene.batchDraw();
+        return !!visedTodoHalo;
+    };
+
+    /* The part of the stage the author can see: the container clips the fixed-size stage. */
+    function visedViewSize() {
+        var el = document.getElementById("visedcontainer");
+        var w = (el && el.clientWidth) || stage.width();
+        var h = (el && el.clientHeight) || stage.height();
+        return { w: Math.min(w, stage.width()), h: Math.min(h, stage.height()) };
+    }
+
+    /* Whether a screen's card is (at least partly) inside the visible graph. */
+    window.visedScreenOnView = function (sid) {
+        var bg = boxgroups["box_" + sid];
+        if (!bg || typeof stage === "undefined" || typeof graphPan === "undefined") return false;
+        var x = graphPan.x() + bg.x();
+        var y = graphPan.y() + bg.y();
+        var w = (boxes["box_" + sid] && boxes["box_" + sid].width()) || VISED_CARD_W;
+        var h = (boxes["box_" + sid] && boxes["box_" + sid].height()) || 54;
+        var view = visedViewSize();
+        return x + w > 0 && x < view.w && y + h > 0 && y < view.h;
+    };
+
+    /* Slide the graph so a screen's card sits in the middle, then glow it for a moment. */
+    window.visedPanToScreen = function (sid) {
+        var bg = boxgroups["box_" + sid];
+        if (!bg || bg.deleted || typeof graphPan === "undefined" || typeof stage === "undefined") return false;
+        var w = (boxes["box_" + sid] && boxes["box_" + sid].width()) || VISED_CARD_W;
+        var h = (boxes["box_" + sid] && boxes["box_" + sid].height()) || 54;
+        /* Centre it in what's visible, left of the to-do panel when that's open. */
+        var view = visedViewSize();
+        var panel = document.getElementById("vised_todo_panel");
+        var usable = view.w;
+        if (panel && !panel.hidden && panel.offsetWidth) {
+            usable = Math.max(VISED_CARD_W + 40, view.w - panel.offsetWidth - 28);
+        }
+        var tx = Math.round(usable / 2 - (bg.x() + w / 2));
+        var ty = Math.round(view.h / 2 - (bg.y() + h / 2));
+        var finish = function () {
+            graphPan.position({ x: tx, y: ty });
+            refreshPanReadout();
+            if (typeof layerScene !== "undefined") layerScene.batchDraw();
+            window.visedHighlightScreen(sid, true);
+            window.setTimeout(function () { window.visedHighlightScreen(sid, false); }, 1400);
+        };
+        try {
+            new Konva.Tween({
+                node: graphPan,
+                x: tx,
+                y: ty,
+                duration: 0.35,
+                easing: Konva.Easings.EaseInOut,
+                onUpdate: refreshPanReadout,
+                onFinish: finish
+            }).play();
+        } catch (err) {
+            finish();
+        }
+        return true;
     };
 
     function visedPanToOrigin() {

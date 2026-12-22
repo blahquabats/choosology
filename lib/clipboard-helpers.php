@@ -34,6 +34,7 @@ function choosology_clipboard_ensure_schema(mysqli $db): void
 			id int unsigned NOT NULL AUTO_INCREMENT,
 			uname varchar(45) NOT NULL,
 			adv_id int unsigned NOT NULL DEFAULT 0,
+			screen_id int unsigned NOT NULL DEFAULT 0,
 			body varchar(500) NOT NULL,
 			done tinyint(1) NOT NULL DEFAULT 0,
 			sort_order int NOT NULL DEFAULT 0,
@@ -57,6 +58,10 @@ function choosology_clipboard_ensure_schema(mysqli $db): void
 	if ($todoCols && empty($todoCols['adv_id'])) {
 		@mysqli_query($db, 'ALTER TABLE clipboard_todos ADD COLUMN adv_id int unsigned NOT NULL DEFAULT 0 AFTER uname');
 		@mysqli_query($db, 'ALTER TABLE clipboard_todos ADD KEY clipboard_todos_user_adv (uname, adv_id, done)');
+	}
+	/* A to-do on an experiment's list may point at one of its screens (0 = the whole experiment). */
+	if ($todoCols && empty($todoCols['screen_id'])) {
+		@mysqli_query($db, 'ALTER TABLE clipboard_todos ADD COLUMN screen_id int unsigned NOT NULL DEFAULT 0 AFTER adv_id');
 	}
 
 	@mysqli_query(
@@ -454,16 +459,18 @@ function choosology_clipboard_todo_body(string $body): string
  * (deleted, or no longer the member's) shows on the general list, so nothing
  * written down is lost.
  *
- * @return list<array{id:int,adv_id:int,title:string,body:string,done:bool,created_at:string,done_at:?string}>
+ * @return list<array{id:int,adv_id:int,title:string,screen_id:int,screen_name:string,body:string,done:bool,created_at:string,done_at:?string}>
  */
 function choosology_clipboard_list_todos(mysqli $db, string $uname, ?int $advId = null): array
 {
 	choosology_clipboard_ensure_schema($db);
 	$rows = choosology_db_all(
 		$db,
-		"SELECT t.id, t.adv_id, t.body, t.done, t.created_at, t.done_at, a.id AS live_adv, a.title
+		"SELECT t.id, t.adv_id, t.screen_id, t.body, t.done, t.created_at, t.done_at, a.id AS live_adv, a.title,
+			s.id AS live_screen, s.name AS screen_name
 		 FROM clipboard_todos t
 		 LEFT JOIN advs a ON a.id = t.adv_id AND a.user = t.uname AND a.avail <> 'removed'
+		 LEFT JOIN advscreens s ON s.id = t.screen_id AND s.advused = CAST(t.adv_id AS CHAR) AND IFNULL(s.deleted, 0) <> 1
 		 WHERE t.uname = ?
 		 ORDER BY t.done ASC, t.sort_order ASC, t.id ASC
 		 LIMIT ?",
@@ -476,10 +483,14 @@ function choosology_clipboard_list_todos(mysqli $db, string $uname, ?int $advId 
 			continue;
 		}
 		$doneAt = $row['done_at'] ?? null;
+		/* A screen that was deleted (or never belonged to the list's experiment) no longer counts. */
+		$screen = ($adv > 0 && $row['live_screen'] !== null) ? (int) $row['live_screen'] : 0;
 		$out[] = array(
 			'id' => (int) ($row['id'] ?? 0),
 			'adv_id' => $adv,
 			'title' => $adv > 0 ? choosology_clipboard_plain_title((string) ($row['title'] ?? '')) : '',
+			'screen_id' => $screen,
+			'screen_name' => $screen > 0 ? choosology_clipboard_screen_name((string) ($row['screen_name'] ?? '')) : '',
 			'body' => (string) ($row['body'] ?? ''),
 			'done' => (int) ($row['done'] ?? 0) === 1,
 			'created_at' => (string) ($row['created_at'] ?? ''),
@@ -585,6 +596,56 @@ function choosology_clipboard_owned_adv_title(mysqli $db, string $uname, int $ad
 	return $row === null ? null : choosology_clipboard_plain_title((string) ($row['title'] ?? ''));
 }
 
+/** A stored screen name as plain text ('' when it has none). */
+function choosology_clipboard_screen_name(string $stored): string
+{
+	return trim(html_entity_decode(strip_tags($stored), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+}
+
+/**
+ * The screens of one of the member's experiments a to-do can point at, starting
+ * screen first, then in the order they were made. Empty when it isn't theirs.
+ *
+ * @return list<array{id:int,name:string,start:bool}>
+ */
+function choosology_clipboard_adv_screens(mysqli $db, string $uname, int $advId): array
+{
+	$adv = $advId > 0
+		? choosology_db_one($db, "SELECT `begin` FROM advs WHERE id = ? AND user = ? AND avail <> 'removed' LIMIT 1", array($advId, $uname))
+		: null;
+	if ($adv === null) {
+		return array();
+	}
+	$begin = (int) ($adv['begin'] ?? 0);
+	$rows = choosology_db_all(
+		$db,
+		'SELECT id, name FROM advscreens WHERE advused = ? AND IFNULL(deleted, 0) <> 1 ORDER BY (id = ?) DESC, id ASC LIMIT 500',
+		array((string) $advId, $begin)
+	);
+	$out = array();
+	foreach ($rows as $row) {
+		$out[] = array(
+			'id' => (int) $row['id'],
+			'name' => choosology_clipboard_screen_name((string) ($row['name'] ?? '')),
+			'start' => $begin > 0 && (int) $row['id'] === $begin,
+		);
+	}
+	return $out;
+}
+
+/** Whether a screen belongs to an experiment and hasn't been deleted. */
+function choosology_clipboard_screen_in_adv(mysqli $db, int $advId, int $screenId): bool
+{
+	if ($advId < 1 || $screenId < 1) {
+		return false;
+	}
+	return choosology_db_one(
+		$db,
+		'SELECT id FROM advscreens WHERE id = ? AND advused = ? AND IFNULL(deleted, 0) <> 1 LIMIT 1',
+		array($screenId, (string) $advId)
+	) !== null;
+}
+
 /**
  * Open to-dos per experiment for the member: story id => count.
  *
@@ -609,7 +670,7 @@ function choosology_clipboard_open_todo_counts(mysqli $db, string $uname): array
  * Add a to-do. $advId 0 files it on the general list; otherwise the experiment
  * must be the member's. Returns the new id, or 0.
  */
-function choosology_clipboard_add_todo(mysqli $db, string $uname, string $body, int $advId = 0): int
+function choosology_clipboard_add_todo(mysqli $db, string $uname, string $body, int $advId = 0, int $screenId = 0): int
 {
 	$body = choosology_clipboard_todo_body($body);
 	if ($body === '' || $advId < 0) {
@@ -619,10 +680,14 @@ function choosology_clipboard_add_todo(mysqli $db, string $uname, string $body, 
 	if ($advId > 0 && choosology_clipboard_owned_adv_title($db, $uname, $advId) === null) {
 		return 0;
 	}
+	/* A screen that isn't this experiment's (or was just deleted) files the to-do for the whole experiment. */
+	if (!choosology_clipboard_screen_in_adv($db, $advId, $screenId)) {
+		$screenId = 0;
+	}
 	$n = choosology_db_exec(
 		$db,
-		'INSERT INTO clipboard_todos (uname, adv_id, body, done, sort_order, created_at) VALUES (?, ?, ?, 0, 0, NOW())',
-		array($uname, $advId, $body)
+		'INSERT INTO clipboard_todos (uname, adv_id, screen_id, body, done, sort_order, created_at) VALUES (?, ?, ?, ?, 0, 0, NOW())',
+		array($uname, $advId, $screenId, $body)
 	);
 	if ($n < 1) {
 		return 0;
@@ -631,6 +696,34 @@ function choosology_clipboard_add_todo(mysqli $db, string $uname, string $body, 
 	choosology_award_achievement($db, $uname, 'taskmaster');
 	choosology_clipboard_set_checklist_flag($db, $uname, 'add_todo', 'completed', 1);
 	return $id;
+}
+
+/**
+ * Change a to-do's text, and its screen when $screenId is given (0 = the whole
+ * experiment). The screen must belong to the to-do's experiment.
+ */
+function choosology_clipboard_edit_todo(mysqli $db, string $uname, int $id, string $body, ?int $screenId = null): bool
+{
+	$body = choosology_clipboard_todo_body($body);
+	if ($id < 1 || $body === '') {
+		return false;
+	}
+	choosology_clipboard_ensure_schema($db);
+	$row = choosology_db_one($db, 'SELECT adv_id FROM clipboard_todos WHERE id = ? AND uname = ? LIMIT 1', array($id, $uname));
+	if ($row === null) {
+		return false;
+	}
+	if ($screenId === null) {
+		return choosology_db_exec($db, 'UPDATE clipboard_todos SET body = ? WHERE id = ? AND uname = ? LIMIT 1', array($body, $id, $uname)) >= 0;
+	}
+	if (!choosology_clipboard_screen_in_adv($db, (int) $row['adv_id'], $screenId)) {
+		$screenId = 0;
+	}
+	return choosology_db_exec(
+		$db,
+		'UPDATE clipboard_todos SET body = ?, screen_id = ? WHERE id = ? AND uname = ? LIMIT 1',
+		array($body, $screenId, $id, $uname)
+	) >= 0;
 }
 
 function choosology_clipboard_set_todo_done(mysqli $db, string $uname, int $id, bool $done): bool
