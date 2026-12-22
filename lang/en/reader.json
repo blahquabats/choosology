@@ -379,5 +379,37 @@
 	"reader.share.preview_title": {
 		"message": "{title} by {author}",
 		"context": "Link-preview title"
+	},
+	"reader.follow.follow": {
+		"message": "Follow Career With Interest",
+		"context": "Button for signed-in members on the story sidebar (Classic), under the story title (Lite) and on public profiles: get a CLIC notice when this member publishes"
+	},
+	"reader.follow.following": {
+		"message": "Following With Interest",
+		"context": "The same button while following; pressing it stops"
+	},
+	"reader.follow.follow_title": {
+		"message": "Get a CLIC notice when {name} publishes a new experiment",
+		"context": "Tooltip on the follow button"
+	},
+	"reader.follow.stop_title": {
+		"message": "Stop following {name}",
+		"context": "Tooltip on the button while following"
+	},
+	"reader.follow.started": {
+		"message": "You'll get a CLIC notice when {name} publishes a new experiment.",
+		"context": "Classic: short alert right after following"
+	},
+	"reader.follow.stopped": {
+		"message": "You no longer follow {name}.",
+		"context": "Classic: short alert right after stopping"
+	},
+	"reader.follow.error_unavailable": {
+		"message": "That researcher can't be followed.",
+		"context": "Follow error: no such account, a removed one, or your own"
+	},
+	"reader.follow.error_save": {
+		"message": "Could not save that. Please try again.",
+		"context": "Follow error: database or server problem"
 	}
 }

@@ -460,6 +460,8 @@ function choosology_adventure_review_moderate(
 	string $note = ''
 ): array {
 	choosology_adventure_review_ensure_schema($db);
+	require_once __DIR__ . '/follow-helpers.php';
+	choosology_follow_ensure_schema($db);
 	$admin = trim($admin);
 	$action = trim($action);
 	$note = trim($note);
@@ -497,6 +499,8 @@ function choosology_adventure_review_moderate(
 		if (!$ok) {
 			return array('ok' => false, 'error' => 'Could not accept experiment.');
 		}
+		/* One that was held is findable from now on; others were announced when published. */
+		choosology_follow_notify_published($db, $advid);
 		return array('ok' => true, 'action' => 'accept', 'id' => $advid);
 	}
 
@@ -510,6 +514,7 @@ function choosology_adventure_review_moderate(
 		if (!$ok) {
 			return array('ok' => false, 'error' => 'Could not mark experiment Restricted.');
 		}
+		choosology_follow_notify_published($db, $advid);
 		return array('ok' => true, 'action' => 'accept_restricted', 'id' => $advid);
 	}
 

@@ -85,6 +85,10 @@ if (isset($_GET['screen']))
 
     $response['bg'] = $bg;
     $response['box'] = $box;
+    $panelColor = $scrBox !== '' ? $scrBox : ($advBox !== '' ? $advBox : '#dddddd');
+    $response['panel_text'] = choosology_panel_text_css($panelColor);
+    /* "Automatic" text and choice colours follow this screen's panel. */
+    $response['play_type'] = choosology_adv_play_type_rules($adv, $panelColor);
     $response['border'] = $border;
     $response['choiceborder'] = $choiceborder;
     $response['offset'] = $offset;

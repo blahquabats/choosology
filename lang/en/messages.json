@@ -146,6 +146,10 @@
     "message": "report",
     "context": "Label on a report sent to admins"
   },
+  "messages.clic.type.follow": {
+    "message": "career",
+    "context": "Label on a notice that someone you follow has published"
+  },
   "messages.compose.legend": {
     "message": "CLIC · Outbound",
     "context": "Small line above the compose dialog title"
@@ -297,6 +301,18 @@
   "messages.system.untitled": {
     "message": "Experiment",
     "context": "Stand-in for an experiment with no title"
+  },
+  "messages.system.follow_subject": {
+    "message": "{name} published a new experiment",
+    "context": "Subject of the CLIC notice sent to a member's followers (cut at 55 characters)"
+  },
+  "messages.system.follow_body": {
+    "message": "<strong>{name}</strong>, whose career you follow with interest, has published <em>{title}</em>.",
+    "context": "CLIC notice body, followed by the Open experiment link"
+  },
+  "messages.system.follow_stop": {
+    "message": "To stop these notices, use the button on {link_start}{name}'s profile{link_end}.",
+    "context": "Last line of the same CLIC notice"
   },
   "messages.system.report_subject": {
     "message": "Report: message #{id}",

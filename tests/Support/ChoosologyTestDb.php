@@ -62,6 +62,7 @@ final class ChoosologyTestDb
 			'guide_progress',
 			'guide_seen',
 			'ending_finds',
+			'career_follows',
 			'messages',
 			'comments',
 			'ratings',

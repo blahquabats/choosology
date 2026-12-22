@@ -158,7 +158,10 @@ if ($from > 0) {
 require_once dirname(__DIR__) . '/lib/share-helpers.php';
 $headHtml = '';
 $shareHtml = '';
+$followHtml = '';
 if (empty($tryMode)) {
+	require_once dirname(__DIR__) . '/lib/follow-helpers.php';
+	$followHtml = choosology_follow_button_html($db, $sessionUser, $owner, 'lite', '', $guideNext);
 	$headHtml = choosology_preview_meta_html(choosology_story_preview_meta($adv, (int) $id));
 	if (choosology_story_is_shareable($adv)) {
 		$shareHtml = choosology_share_button_html((int) $id, $title, 'lite-share');
@@ -204,6 +207,7 @@ choosology_lite_guide_panel('view', $guideNext);
 				<?php } ?>
 				<?php } ?>
 			</p>
+			<?php echo $followHtml; ?>
 		</header>
 		<div class="lite-read-text adv-play-text"<?php echo $read['text'] !== '' ? ' style="' . htmlspecialchars($read['text'], ENT_QUOTES, 'UTF-8') . '"' : ''; ?>>
 			<?php echo $text; ?>

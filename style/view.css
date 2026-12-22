@@ -171,6 +171,7 @@ a.view-sidebar-author
     outline-offset: 2px;
     box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.45);
     background: rgba(255, 247, 237, 0.95);
+    color: #000;
 }
 
 .view-sidebar-nav
@@ -706,6 +707,23 @@ body.choosology-screen-loading #lastscreen
     line-height: 1.4;
 }
 
+/* Set with the panel's colour (choosology_panel_text_css()). */
+.ending-panel a:not([class])
+{
+    color: var(--panel-link, #0000ee);
+}
+
+/* Comment bylines keep their own pale bar. */
+.ending-panel .CAbyline
+{
+    --panel-link: #0000ee;
+}
+
+.ending-panel-rate .star > img[src*="star-n"]
+{
+    filter: var(--panel-star, none);
+}
+
 .ending-panel-notice
 {
     margin: 0 0 12px;
@@ -1003,6 +1021,13 @@ body.choosology-screen-loading #lastscreen
 .view-sidebar .view-sidebar-action#theater_toggle
 {
     margin-top: 4px;
+}
+
+/* Keeps a button's own light fill, like Theater mode, so it reads on dark story panels too. */
+.view-sidebar button.view-sidebar-action.follow-career
+{
+    margin-top: 4px;
+    cursor: pointer;
 }
 
 /* Share is a link (works without JavaScript); match the sidebar buttons. */

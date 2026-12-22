@@ -219,8 +219,9 @@ function choosology_author_barcode_widths(string $seed, int $bars = 34): array
 /**
  * The public profile badge, shared by Classic and Lite (styled per surface):
  * a band, the photo, name, badge number and date, four stat boxes and a barcode.
+ * $belowHtml is ready markup shown under the card (the follow button).
  */
-function choosology_author_badge_html(array $profile, string $picUrl, string $surface): string
+function choosology_author_badge_html(array $profile, string $picUrl, string $surface, string $belowHtml = ''): string
 {
 	$name = (string) ($profile['name'] ?? '');
 	$safeName = htmlspecialchars($name, ENT_QUOTES, 'UTF-8');
@@ -272,7 +273,7 @@ function choosology_author_badge_html(array $profile, string $picUrl, string $su
 	$html .= '</dl>';
 	$html .= '<div class="author-badge-code" aria-hidden="true"><span class="author-badge-bars">' . $bars . '</span>'
 		. '<span class="author-badge-codeno">' . $number . '</span></div>';
-	$html .= '</div></div>';
+	$html .= '</div>' . $belowHtml . '</div>';
 	return $html;
 }
 

@@ -528,7 +528,8 @@ button.lite-btn:active {
 	opacity: 0.88;
 }
 
-.lite-read-meta a {
+.lite-read-meta a,
+.lite-read-meta .hint-mark {
 	color: inherit;
 }
 
@@ -688,6 +689,7 @@ button.lite-btn:active {
 .lite-ending {
 	border: 1px solid var(--lite-navy);
 	background: #e8e8f8;
+	color: var(--lite-ink); /* its own light box, whatever the story's panel */
 	padding: 0.55rem 0.65rem;
 	margin: 0.35rem 0;
 }
@@ -1467,6 +1469,18 @@ a.login-signup-link {
 }
 .lite-rate p {
 	margin: 4px 0 8px;
+}
+
+/* "Follow Career With Interest" (lib/follow-helpers.php): under the story's byline and the profile badge. */
+.lite-follow {
+	margin: 0.4rem 0 0;
+}
+.author-badge .lite-follow {
+	margin-top: 0.6rem;
+	text-align: center;
+}
+.lite-follow .is-following {
+	border-color: var(--lite-darkshadow) var(--lite-hilite) var(--lite-hilite) var(--lite-darkshadow);
 }
 
 /* Plain-text hints (lib/hints.php): a superscript "?" and a yellow help tip. */

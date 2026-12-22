@@ -395,11 +395,43 @@ function choosology_readable_color(string $color, string $panel): string
 }
 
 /**
+ * Text colour for the site's own words on a story panel (side panel, choice cover,
+ * ending panel, Lite's story sheet): black, or light on a dark panel. Links there use
+ * --panel-link: the browser's blue while it is readable. --panel-star turns the black
+ * star outlines white on a dark panel. Goes in the same style attribute as the panel's
+ * background, so they always change together.
+ */
+function choosology_panel_text_css(string $panel): string
+{
+	$text = choosology_readable_color('#000000', $panel);
+	return 'color: ' . $text
+		. '; --panel-link: ' . choosology_readable_color('#0000ee', $panel)
+		. '; --panel-star: ' . ($text === '#000000' ? 'none' : 'invert(1)');
+}
+
+/**
+ * A story's stored title style. Black (what nearly every story stores) gives way to the
+ * panel's text colour; any other colour is the author's and stays, readable or not.
+ */
+function choosology_title_style_css(array $adv): string
+{
+	$style = choosology_css_decl_safe(htmlspecialchars_decode((string) ($adv['titlestyle'] ?? '')));
+	if (preg_match('/(?:^|;)\s*color\s*:\s*([^;]+)/i', $style, $m)) {
+		$color = trim($m[1]);
+		if (choosology_hex_rgb($color) === array(0, 0, 0) || strcasecmp($color, 'black') === 0) {
+			$style = choosology_style_apply_color_override($style, 'inherit');
+		}
+	}
+	return $style;
+}
+
+/**
  * CSS declarations for adventure play typography (body or choice labels).
  *
  * @param 'text'|'choice' $role
+ * @param string|null $panel the panel the words are on, when a screen has its own; null = the story's
  */
-function choosology_adv_play_typography_css(array $adv, string $role): string
+function choosology_adv_play_typography_css(array $adv, string $role, ?string $panel = null): string
 {
 	$fontKey = choosology_adv_default_font_key($adv);
 	if ($role === 'choice') {
@@ -412,13 +444,24 @@ function choosology_adv_play_typography_css(array $adv, string $role): string
 	/* No colour chosen ("Automatic"): the story's colour, unless it is unreadable on the panel. */
 	if (trim((string) ($adv[$role === 'choice' ? 'linkcolor' : 'textcolor'] ?? '')) === '') {
 		$current = preg_match('/(?:^|;)\s*color\s*:\s*([^;]+)/i', $style, $cm) ? trim($cm[1]) : '';
-		$readable = choosology_readable_color($current, (string) ($adv['box'] ?? ''));
+		$readable = choosology_readable_color($current, $panel ?? (string) ($adv['box'] ?? ''));
 		if ($readable !== $current) {
 			$style = choosology_style_apply_color_override($style, $readable);
 		}
 	}
 	$style = choosology_style_set_font_family($style, $fontKey);
 	return choosology_css_decl_safe($style);
+}
+
+/**
+ * Classic's rules for story text and choices on one panel: view.php prints them in
+ * <style id='adv_play_type'>, and scripts/view.js swaps them on each screen.
+ */
+function choosology_adv_play_type_rules(array $adv, string $panel): string
+{
+	$css = '.adv-play-text { ' . choosology_adv_play_typography_css($adv, 'text', $panel) . '; }'
+		. "\n" . '.adv-play-choices .choice { ' . choosology_adv_play_typography_css($adv, 'choice', $panel) . '; }';
+	return (string) preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F<>]/', '', $css);
 }
 
 /**
@@ -521,14 +564,14 @@ function choosology_adv_reading_presentation(array $adv, array $screen = array()
 		$bw = 24;
 	}
 	$border = choosology_css_color_safe((string) ($adv['border'] ?? ''), '#333333');
-	$panel = 'background-color:' . $box . ';border:' . $bw . 'px solid ' . $border . ';';
+	$panel = 'background-color:' . $box . ';border:' . $bw . 'px solid ' . $border . ';' . choosology_panel_text_css($box) . ';';
 
 	return array(
 		'background' => $background,
 		'panel' => $panel,
-		'text' => choosology_css_decl_safe(choosology_adv_play_typography_css($adv, 'text')),
-		'choice' => choosology_css_decl_safe(choosology_adv_play_typography_css($adv, 'choice')),
-		'title' => choosology_css_decl_safe(htmlspecialchars_decode((string) ($adv['titlestyle'] ?? ''))),
+		'text' => choosology_css_decl_safe(choosology_adv_play_typography_css($adv, 'text', $box)),
+		'choice' => choosology_css_decl_safe(choosology_adv_play_typography_css($adv, 'choice', $box)),
+		'title' => choosology_title_style_css($adv),
 		'title_html' => choosology_title_html($adv['title'] ?? ''),
 	);
 }

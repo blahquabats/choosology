@@ -43,6 +43,8 @@
 				return T("messages.clic.type.digest");
 			case "report":
 				return T("messages.clic.type.report");
+			case "follow":
+				return T("messages.clic.type.follow");
 		}
 		return String(type || "");
 	}

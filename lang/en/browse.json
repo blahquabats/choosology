@@ -94,6 +94,14 @@
     "message": "Welcome",
     "context": "Lite home: first panel heading"
   },
+  "browse.lite_home.follow": {
+    "message": "New from careers you follow",
+    "context": "Lite home panel, above Welcome, only while there are unread notices: experiments published by members you follow"
+  },
+  "browse.lite_home.follow_read": {
+    "message": "Mark as read",
+    "context": "Button in that panel: clears it (and the matching CLIC notices)"
+  },
   "browse.lite_home.intro": {
     "message": "Here at Choosology Labs, {choosologists} discover new elements of fiction through branching {experiments}.",
     "context": "Lite home intro. Both values are words with help bubbles"

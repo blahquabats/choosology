@@ -49,7 +49,7 @@
     <script src="scripts/lite-route.js?v=2"></script>
     <title>Choosology</title>
     <link rel="stylesheet" href="scripts/vendor/jquery-ui-1.14.2/themes/base/jquery-ui.min.css" />
-    <link rel="stylesheet" href="style/choosology.css?v=titles1" />
+    <link rel="stylesheet" href="style/choosology.css?v=paneltext1" />
     <link rel="stylesheet" href="style/editor-panels.css?v=check2" />
     <link rel="stylesheet" href="scripts/vendor/minicolors-2.1.12/jquery.minicolors.css" />
     <script src="scripts/vendor/jquery-3.8.0/jquery.min.js"></script>
@@ -90,7 +90,7 @@
     <script src="scripts/vendor/sammy-0.7.5/sammy.min.js"></script>
     
     <script src='scripts/index.js?v=i18n2'></script>
-    <script src='scripts/messages.js?v=i18n1'></script>
+    <script src='scripts/messages.js?v=follow1'></script>
     <script src='scripts/clipboard.js?v=todos2'></script>
     <script src='scripts/office.js?v=i18n1'></script>
     <script src='scripts/awards.js?v=i18n1'></script>
@@ -100,6 +100,7 @@
     <script src='scripts/routes.js?v=signin1'></script>
     <script src='scripts/lite-suggest.js?v=i18n1'></script>
     <script src='scripts/share-story.js?v=i18n1'></script>
+    <script src='scripts/follow.js?v=1'></script>
 
 
 </head>

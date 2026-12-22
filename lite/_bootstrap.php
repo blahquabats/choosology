@@ -42,7 +42,7 @@ function choosology_lite_header(array $opts = array()): void
 	$title = (string) ($opts['title'] ?? $product);
 	$active = (string) ($opts['active'] ?? '');
 	$pageTitle = $title === $product ? $title : t('common.lite.page_title', array('title' => $title));
-	$css = htmlspecialchars(choosology_site_url('lite/style.css?v=awards1'), ENT_QUOTES, 'UTF-8');
+	$css = htmlspecialchars(choosology_site_url('lite/style.css?v=paneltext1'), ENT_QUOTES, 'UTF-8');
 	$home = htmlspecialchars(choosology_lite_url('index.php'), ENT_QUOTES, 'UTF-8');
 	$browse = htmlspecialchars(choosology_lite_url('browse.php'), ENT_QUOTES, 'UTF-8');
 	$news = htmlspecialchars(choosology_lite_url('news.php'), ENT_QUOTES, 'UTF-8');

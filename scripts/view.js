@@ -130,7 +130,10 @@ function paintLoadedScreen(response, screenid, fromscreen)
     $("#innards div").html(response.text);
     silenceBrokenImages(".advcanvas");
     $(".advcanvas").prop("style", response.bg);
-    $(".realinnards,.viewcol1,.choices").prop("style", response.box + ";" + response.border);
+    var panel = response.box + ";" + response.border;
+    $(".realinnards").prop("style", panel);
+    if (response.play_type) $("#adv_play_type").text(response.play_type); /* story text and choices on this panel */
+    $(".viewcol1,.choices").prop("style", panel + ";" + (response.panel_text || ""));
     $("#choicemeat").html(response.choices);
     resetChoiceReveal($(".choicecontainer"));
 }

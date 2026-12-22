@@ -11,8 +11,34 @@ $recentFeed = choosology_build_recent_feed($db, CHOOSOLOGY_HOME_FEED_LIMIT);
 require_once dirname(__DIR__) . '/lib/adventure-review-helpers.php';
 $featured = choosology_newly_featured_adventures($db, 10);
 
+/* Lite has no CLIC inbox, so new experiments from followed members show here until marked read. */
+$followNews = array();
+if (!empty($_SESSION['user'])) {
+	require_once dirname(__DIR__) . '/lib/follow-helpers.php';
+	$followNews = choosology_follow_unread($db, (string) $_SESSION['user']);
+}
+
 choosology_lite_header(array('title' => t('browse.lite_home.title'), 'active' => 'home', 'guide_feature' => 'first_login'));
 ?>
+<?php if ($followNews) { ?>
+<fieldset class="lite-panel">
+	<legend><?php echo th('browse.lite_home.follow'); ?></legend>
+	<ul class="lite-list">
+		<?php foreach ($followNews as $item) { ?>
+		<li>
+			<a href="<?php echo htmlspecialchars(choosology_lite_url('view.php?id=' . $item['id']), ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars($item['title'] !== '' ? $item['title'] : t('browse.card.untitled', array('id' => $item['id'])), ENT_QUOTES, 'UTF-8'); ?></a>
+			<span class="lite-muted"> <?php echo th('browse.by', array('author' => $item['author'])); ?></span>
+		</li>
+		<?php } ?>
+	</ul>
+	<form method="post" action="<?php echo htmlspecialchars(choosology_lite_url('follow.php'), ENT_QUOTES, 'UTF-8'); ?>">
+		<input type="hidden" name="token" value="<?php echo htmlspecialchars(choosology_follow_token(), ENT_QUOTES, 'UTF-8'); ?>">
+		<input type="hidden" name="op" value="read">
+		<button type="submit" class="lite-btn lite-btn--small"><?php echo th('browse.lite_home.follow_read'); ?></button>
+	</form>
+</fieldset>
+
+<?php } ?>
 <fieldset class="lite-panel">
 	<legend><?php echo th('browse.lite_home.welcome'); ?></legend>
 	<p><?php echo th('browse.lite_home.intro', array(), array(

@@ -166,7 +166,7 @@ if ($action === 'get') {
 			'sent' => (string) $row['sent_date'],
 			'seen' => (int) $row['seen'] === 1,
 			'type' => (string) $row['message_type'],
-			'can_reply' => ((string) $row['to_user'] === $user && !in_array((string) $row['message_type'], array('system', 'digest', 'report'), true)),
+			'can_reply' => ((string) $row['to_user'] === $user && !in_array((string) $row['message_type'], array('system', 'digest', 'report', 'follow'), true)),
 			'can_report' => ((string) $row['to_user'] === $user && (string) $row['from_user'] !== $user),
 		),
 	), $jsonFlags);

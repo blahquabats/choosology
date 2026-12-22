@@ -39,6 +39,7 @@ function getScreenInfo($id)
 }
 
 $choosologyShareHtml = '';
+$choosologyFollowHtml = '';
 $tryMode = isset($_GET['try']) && (string) $_GET['try'] === '1';
 if ($tryMode) {
 	require_once __DIR__ . '/lib/try-draft.php';
@@ -91,6 +92,9 @@ if (choosology_story_is_shareable($adv)) {
 require_once __DIR__ . '/lib/story-preview.php';
 $choosologyPreviewHtml = choosology_story_preview_html($adv, (string) ($_SESSION['user'] ?? ''), '#/edit/' . (int) $id, 'classic');
 /* Previews skip every stat (plays, ending finds, ratings, DataScrip) and the choice blind. */
+/* Signed-in readers can follow the author (nothing for the author, or signed out). */
+require_once __DIR__ . '/lib/follow-helpers.php';
+$choosologyFollowHtml = choosology_follow_button_html($db, (string) ($_SESSION['user'] ?? ''), (string) ($adv['user'] ?? ''), 'classic', 'choice view-sidebar-action');
 $isAuthorPreview = empty($tryMode) && choosology_story_is_author_preview($adv, (string) ($_SESSION['user'] ?? ''));
 
 /* A screen that is not part of this story (or was deleted) falls back to the start. */
@@ -160,15 +164,14 @@ $advBox = choosology_css_color_or($adv['box'] ?? '', '');
 if($scrBox !== '') $box = "background-color: ".$scrBox;
 else if($advBox !== '') $box = "background-color: ".$advBox;
 else $box = "background-color: #ddd";
+$panelColor = $scrBox !== '' ? $scrBox : ($advBox !== '' ? $advBox : '#dddddd');
+$panelText = choosology_panel_text_css($panelColor);
 $border = "border: ".(int) ($adv['borderwidth'] ?? 0)."px solid ".choosology_css_color_or($adv['border'] ?? '', '#333333');
 $hex = choosology_css_color_or($adv['border'] ?? '', '#333333');
 $textstyling = choosology_css_decl_safe(htmlspecialchars_decode((string) $adv['textstyle']));
 $choicestyling = choosology_css_decl_safe(htmlspecialchars_decode((string) $adv['linkstyle']));
-$titlestyling = choosology_css_decl_safe(htmlspecialchars_decode((string) $adv['titlestyle']));
-$playTextCss = choosology_adv_play_typography_css($adv, 'text');
-$playChoiceCss = choosology_adv_play_typography_css($adv, 'choice');
-$playTextCssSafe = preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F<>]/', '', $playTextCss);
-$playChoiceCssSafe = preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F<>]/', '', $playChoiceCss);
+$titlestyling = choosology_title_style_css($adv);
+$playTypeRules = choosology_adv_play_type_rules($adv, $panelColor);
 list($r, $g, $b) = sscanf($hex, "#%02x%02x%02x");
 $choiceborder= "border: 2px solid rgb($r, $g, $b);border: 2px solid rgba($r, $g, $b, .5)";
 $choices = "";
@@ -216,23 +219,20 @@ $out = "
 
     <meta charset='utf-8' />
 
-        <link rel='stylesheet' href='style/view.css?v=anonrate1' />
+        <link rel='stylesheet' href='style/view.css?v=paneltext1' />
         <link rel='stylesheet' href='scripts/vendor/jquery-ui-1.14.2/themes/base/jquery-ui.min.css' />
       <style>
         .choice
         {
             $choiceborder;
         }
-        .adv-play-text {
-            $playTextCssSafe;
-        }
-        .adv-play-choices .choice {
-            $playChoiceCssSafe;
-        }
+        </style>
+      <style id='adv_play_type'>
+$playTypeRules
         </style>
 <div class='advcanvas' style='display:block;
 $bg;'>
-<div class='viewcol1 view-sidebar' style='$box;$border;' >
+<div class='viewcol1 view-sidebar' style='$box;$border;$panelText;' >
 ".(empty($tryMode) ? $choosologyPreviewHtml : '')."
 <div class='view-sidebar-meta'>
 <p class='view-sidebar-exp-id'>".th('reader.view.exp_id_classic', array('id' => (string) $id))."</p>
@@ -254,6 +254,7 @@ choosology_title_html($adv['title'] ?? '').
     ".th('reader.theater.enter')."
 </button>
 ".$choosologyShareHtml."
+".$choosologyFollowHtml."
 </div>
 </div>
 <div class='viewcol2'>
@@ -264,7 +265,7 @@ $text.
 "<br/>&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;</div></span>
 
     <div class='choicecontainer'>
-        <div class='choices adv-play-choices $choicesState' data-blind='$choicesBlindAttr' style='$box;$border;'>
+        <div class='choices adv-play-choices $choicesState' data-blind='$choicesBlindAttr' style='$box;$border;$panelText;'>
             <button type='button' class='choicecover' aria-expanded='$coverExpanded' aria-controls='choicemeat'>
                 <span class='choicecover-label'>".th('reader.choices.reveal')."</span>
                 <span class='choicecover-cue' aria-hidden='true'>&#9662;</span>
@@ -284,7 +285,7 @@ $text.
 
 <button type='button' class='theater-exit' id='theater_exit' hidden title='".ta('reader.theater.exit_title')."'>".th('reader.theater.exit')."</button>
 
-    <script src='scripts/view.js?v=i18n1'></script>
+    <script src='scripts/view.js?v=paneltext2'></script>
 ";
 //<div style='$choicestyling;$box;$border' class='commentsholder'>See comments...</div>
 echo $out;

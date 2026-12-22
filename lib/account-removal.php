@@ -35,6 +35,8 @@ function choosology_account_remove(mysqli $db, string $username, string $passwor
 		require_once __DIR__ . '/adventure-review-helpers.php';
 	}
 	choosology_adventure_review_ensure_schema($db);
+	require_once __DIR__ . '/follow-helpers.php';
+	choosology_follow_ensure_schema($db);
 
 	mysqli_begin_transaction($db);
 	try {
@@ -48,6 +50,7 @@ function choosology_account_remove(mysqli $db, string $username, string $passwor
 		if (!mysqli_query($db, "DELETE FROM ratings WHERE who='$esc'")) {
 			throw new RuntimeException(mysqli_error($db));
 		}
+		choosology_follow_remove_account($db, $username);
 		choosology_account_remove_experiments($db, $username);
 		/* Not a hash of anything: no password can match it (choosology_password_verify()). */
 		$deadPass = '!removed-' . bin2hex(random_bytes(16));

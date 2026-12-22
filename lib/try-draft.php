@@ -374,6 +374,7 @@ function choosology_try_screen_payload(array $draft, string $screenId): array
 		'choices' => choosology_try_choice_markup($screen, (string) ($screen['id'] ?? '')),
 		'bg' => 'background-color: ' . $bgColor,
 		'box' => 'background-color: ' . $boxColor,
+		'panel_text' => choosology_panel_text_css($boxColor),
 		'border' => 'border: ' . $borderWidth . 'px solid ' . $borderColor,
 		'choiceborder' => 'border: 2px solid rgb(' . (int) $rgb[0] . ', ' . (int) $rgb[1] . ', ' . (int) $rgb[2] . ')',
 		'offset' => 'top: -' . $borderWidth . 'px; left: -' . $borderWidth . 'px',

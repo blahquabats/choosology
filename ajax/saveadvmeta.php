@@ -255,6 +255,10 @@ if ($listingNow && !$wasListing) {
 	}
 }
 
+/* Before the listing changes: its first run marks what is already published as announced. */
+require_once __DIR__ . '/../lib/follow-helpers.php';
+choosology_follow_ensure_schema($db);
+
 $q = "UPDATE advs SET
 	title = '$tEsc',
 	description = '$dEsc',
@@ -315,6 +319,11 @@ if ($avail === 'public' || $avail === 'restricted') {
 	require_once __DIR__ . '/../lib/clipboard-helpers.php';
 	choosology_award_achievement($db, $user, 'field_release');
 	choosology_clipboard_set_checklist_flag($db, $user, 'publish_experiment', 'completed', 1);
+}
+
+/* Tell the author's followers, once, when readers can first find it (not while it's held for review). */
+if ($listingNow) {
+	choosology_follow_notify_published($db, $advid);
 }
 
 echo json_encode(array(
