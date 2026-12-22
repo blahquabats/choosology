@@ -279,9 +279,14 @@
 
     /* ---- Save and close ---- */
 
-    function save() {
+    /* checkAck: the warning the author chose to publish past (see showCheck). */
+    function save(checkAck) {
         flushTag();
         var data = payload();
+        var snapshot = JSON.stringify(data);
+        if (typeof checkAck === "string") {
+            data.check_ack = checkAck;
+        }
         var problems = P.settingsProblems({ title: data.title, avail: data.avail, begin: data.begin });
         showProblems(problems);
         if (problems.length) {
@@ -298,7 +303,7 @@
         }).done(function (res) {
             $btn.prop("disabled", false);
             if (res && res.ok) {
-                state.saved = JSON.stringify(data);
+                state.saved = snapshot;
                 if (typeof root.showAlert === "function") {
                     root.showAlert(root.i18n.t("editor.settings.saved"), "success");
                 }
@@ -308,10 +313,31 @@
                 close();
                 return;
             }
+            if (res && res.check) {
+                showCheck(res.check);
+                return;
+            }
             failed(res);
         }).fail(function (xhr) {
             $btn.prop("disabled", false);
             failed(xhr.responseJSON || { error: root.i18n.t("editor.settings.not_saved_connection") });
+        });
+    }
+
+    /* The publish check found something: show it in place of the form. Nothing is saved yet. */
+    function showCheck(check) {
+        setStatus("", "");
+        root.ChoosologyPublishCheck.open(check, {
+            onBack: function () {
+                setStatus("dirty", root.i18n.t("editor.publish_check.status"));
+                $("#as_save").trigger("focus");
+            },
+            onPublish: function (markMature) {
+                if (markMature) {
+                    $("#as_flag_mature").prop("checked", true);
+                }
+                save(String(check.fingerprint || ""));
+            }
         });
     }
 
@@ -336,6 +362,10 @@
     function requestClose() {
         if (P.isImagePickerOpen()) {
             P.closeImagePicker();
+            return false;
+        }
+        if (root.ChoosologyPublishCheck && root.ChoosologyPublishCheck.isOpen()) {
+            root.ChoosologyPublishCheck.back();
             return false;
         }
         if (isDirty() && !root.confirm(root.i18n.t("editor.settings.close_unsaved"))) {
@@ -382,7 +412,7 @@
         refreshPreview();
         state.saved = JSON.stringify(payload());
         refreshFooter();
-        $("#as_save").on("click", save);
+        $("#as_save").on("click", function () { save(); });
         $("#as_cancel, #as_close").on("click", requestClose);
         /* Enter never saves: this panel can publish, so saving is always a deliberate click. */
         $("#advsettingsform").on("keydown", "input[type=text]:not(#as_tags_input)", function (e) {

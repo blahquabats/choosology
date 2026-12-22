@@ -233,6 +233,28 @@ if ($listingNow && !$wasListing) {
 	}
 }
 
+/*
+ * Publish check: before an experiment goes from unlisted to listed, warn its author
+ * about anything found. Nothing is saved until they choose "Publish anyway", which
+ * sends back the fingerprint of the warning they saw.
+ */
+require_once __DIR__ . '/../lib/publish-check.php';
+$checkFindings = $listingNow ? choosology_publish_check_for($db, $advid, $title, $description, $tags) : array();
+if ($listingNow && !$wasListing) {
+	$toWarn = choosology_publish_check_to_warn($checkFindings, $contentFlags);
+	if (!choosology_publish_check_acknowledged($toWarn, $checkFindings, (string) ($data['check_ack'] ?? ''))) {
+		echo json_encode(array(
+			'ok' => 0,
+			'error' => t('editor.publish_check.status'),
+			'check' => array(
+				'fingerprint' => choosology_publish_check_fingerprint($toWarn),
+				'findings' => choosology_publish_check_trim($toWarn),
+			),
+		), $jsonFlags);
+		exit;
+	}
+}
+
 $q = "UPDATE advs SET
 	title = '$tEsc',
 	description = '$dEsc',
@@ -277,6 +299,9 @@ if (empty($review['ok'])) {
 	), $jsonFlags);
 	exit;
 }
+
+/* What the check found goes along to Adventure Review (cleared when it's no longer listed). */
+choosology_publish_check_store($db, $advid, $checkFindings ?: null);
 
 /* Measure length and shape when the story is published, and on every settings
    save while it is listed (edits to a listed story are live until working

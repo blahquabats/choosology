@@ -50,7 +50,7 @@
     <title>Choosology</title>
     <link rel="stylesheet" href="scripts/vendor/jquery-ui-1.14.2/themes/base/jquery-ui.min.css" />
     <link rel="stylesheet" href="style/choosology.css?v=titles1" />
-    <link rel="stylesheet" href="style/editor-panels.css?v=1" />
+    <link rel="stylesheet" href="style/editor-panels.css?v=check2" />
     <link rel="stylesheet" href="scripts/vendor/minicolors-2.1.12/jquery.minicolors.css" />
     <script src="scripts/vendor/jquery-3.8.0/jquery.min.js"></script>
     <!-- Migrate keeps the older plugins' APIs working on jQuery 3 (silent in this build). -->
@@ -95,7 +95,7 @@
     <script src='scripts/office.js?v=i18n1'></script>
     <script src='scripts/awards.js?v=i18n1'></script>
     <script src='scripts/guide.js?v=guide2'></script>
-    <script src='scripts/restricted.js?v=jq3'></script>
+    <script src='scripts/restricted.js?v=check1'></script>
     <script src='scripts/office-admin.js?v=3'></script>
     <script src='scripts/routes.js?v=signin1'></script>
     <script src='scripts/lite-suggest.js?v=i18n1'></script>

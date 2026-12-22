@@ -9,6 +9,8 @@ ALTER TABLE `advs`
     COMMENT '1 = hidden from public discovery until reviewed' AFTER `review_status`,
   ADD COLUMN IF NOT EXISTS `content_flags` varchar(255) NOT NULL DEFAULT ''
     COMMENT 'comma-separated flags that can force a hold (e.g. mature)' AFTER `review_hold`,
+  ADD COLUMN IF NOT EXISTS `publish_check` text NULL
+    COMMENT 'JSON: what the publish check found (lib/publish-check.php)' AFTER `content_flags`,
   ADD COLUMN IF NOT EXISTS `featured` tinyint(1) NOT NULL DEFAULT 0
     COMMENT '1 = eligible for the home Newly Featured carousel' AFTER `content_flags`,
   ADD COLUMN IF NOT EXISTS `featured_at` datetime NULL DEFAULT NULL

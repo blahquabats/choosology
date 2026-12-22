@@ -7,6 +7,8 @@
 *.cmd text eol=crlf
 # Vendored libraries are kept byte-for-byte as published (hashes in scripts/vendor/README.md).
 /scripts/vendor/** -text
+/lib/wordlists/profanity-en.json -text
+/lib/wordlists/README.md export-ignore
 # Not deployed: git archive (deploy/deploy.sh) leaves these out of releases.
 /tests/ export-ignore
 /tools/ export-ignore

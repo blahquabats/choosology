@@ -65,7 +65,8 @@ window.choosologyTryDraft = <?php echo $tryMode ? 'true' : 'false'; ?>;
     <script src='vised/setup.js?v=i18n1'></script>
     <script src='scripts/screen-autosave.js?v=1'></script>
     <script src='scripts/editor-panels.js?v=i18n1'></script>
-    <script src='scripts/adv-settings.js?v=i18n1'></script>
+    <script src='scripts/publish-check.js?v=2'></script>
+    <script src='scripts/adv-settings.js?v=check1'></script>
     <script src='scripts/screen-editor.js?v=i18n1'></script>
     <script src='scripts/editor-todos.js?v=2'></script>
     <script src='vised/vised.js?v=todos2'></script>

@@ -300,6 +300,8 @@ $descMax = 275;
 	</section>
 </form>
 
+<div class="labpanel-body pubcheck" id="as_check" role="alertdialog" aria-labelledby="as_check_title" aria-describedby="as_check_intro" hidden></div>
+
 <div class="labpanel-foot">
 	<span class="labpanel-status" id="as_status" role="status" aria-live="polite"></span>
 	<div class="labpanel-actions">

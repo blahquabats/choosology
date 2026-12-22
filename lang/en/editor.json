@@ -1035,6 +1035,94 @@
     "message": "Close without saving? Your changes to the experiment settings will be lost.",
     "context": "Browser confirmation when closing with changes"
   },
+  "editor.publish_check.status": {
+    "message": "Not published yet: have a look at the language check.",
+    "context": "Settings footer status after going back from the publish warning (and the reason given when saving stops for it)"
+  },
+  "editor.publish_check.title": {
+    "message": "Before this goes public",
+    "context": "Heading of the warning shown when publishing an experiment in which the check found something"
+  },
+  "editor.publish_check.intro": {
+    "message": "A quick automatic check found words some readers may not expect. It can’t judge context, so what happens next is up to you. Nothing has been saved yet.",
+    "context": "Publish warning, under the heading"
+  },
+  "editor.publish_check.slur": {
+    "message": "Slurs",
+    "context": "Publish warning group: racial, homophobic, ableist and similar slurs"
+  },
+  "editor.publish_check.slur_note": {
+    "message": "These can hurt people even in a villain’s mouth. If the story needs them, fine; if not, consider another word.",
+    "context": "Publish warning, under the Slurs heading"
+  },
+  "editor.publish_check.strong": {
+    "message": "Strong language",
+    "context": "Publish warning group: swearing"
+  },
+  "editor.publish_check.strong_note": {
+    "message": "Swearing is allowed. Marking the experiment “Mature themes” tells the lab what to expect.",
+    "context": "Publish warning, under the Strong language heading"
+  },
+  "editor.publish_check.sexual": {
+    "message": "Sexual words",
+    "context": "Publish warning group: sexual words"
+  },
+  "editor.publish_check.sexual_note": {
+    "message": "If the story is written for adults, mark it “Mature themes”.",
+    "context": "Publish warning, under the Sexual words heading"
+  },
+  "editor.publish_check.other": {
+    "message": "Something else to check",
+    "context": "Publish warning group for a check with no heading of its own"
+  },
+  "editor.publish_check.where": {
+    "message": "{n, plural, one {once} other {# times}}, in {places}",
+    "context": "Publish warning, under each word: how often it appears and where; {places} is a list such as: the title, “Cellar door”"
+  },
+  "editor.publish_check.place_title": {
+    "message": "the title",
+    "context": "Publish warning: where a word was found"
+  },
+  "editor.publish_check.place_description": {
+    "message": "the notes",
+    "context": "Publish warning: where a word was found (experiment notes)"
+  },
+  "editor.publish_check.place_tags": {
+    "message": "the tags",
+    "context": "Publish warning: where a word was found"
+  },
+  "editor.publish_check.place_screen": {
+    "message": "“{name}”",
+    "context": "Publish warning: where a word was found; {name} is the screen’s label"
+  },
+  "editor.publish_check.place_screen_unnamed": {
+    "message": "screen {id}",
+    "context": "Publish warning: where a word was found, for a screen with no label"
+  },
+  "editor.publish_check.more_places": {
+    "message": "{n, plural, one {# more place} other {# more places}}",
+    "context": "Publish warning: ends the list of places when a word is in more than a few"
+  },
+  "editor.publish_check.more_words": {
+    "message": "{n, plural, one {and # more word} other {and # more words}}",
+    "context": "Publish warning: ends a long list of words"
+  },
+  "editor.publish_check.mature": {
+    "message": "Mark it “Mature themes”",
+    "context": "Publish warning checkbox: ticks the content flag in the settings"
+  },
+  "editor.publish_check.mature_hint": {
+    "message": "It then appears in Browse once a moderator has looked at it.",
+    "context": "Under the publish warning’s Mature themes checkbox"
+  },
+  "editor.publish_check.back": {
+    "message": "Go back",
+    "context": "Publish warning button: returns to the settings without publishing"
+  },
+  "editor.publish_check.publish": {
+    "message": "Publish anyway",
+    "context": "Publish warning button: saves and publishes as it is"
+  },
   "editor.settings.error_title": {
     "message": "Give the experiment a title.",
     "context": "Settings field error"

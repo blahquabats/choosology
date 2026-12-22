@@ -60,6 +60,10 @@ function choosology_adventure_review_ensure_schema(mysqli $db): void
 				"ALTER TABLE advs ADD COLUMN featured_at datetime NULL DEFAULT NULL AFTER featured"
 			);
 		}
+		if (empty($advsCols['publish_check'])) {
+			/* What the publish check found (JSON, lib/publish-check.php); NULL when nothing. */
+			mysqli_query($db, 'ALTER TABLE advs ADD COLUMN publish_check text NULL AFTER content_flags');
+		}
 		$idx = mysqli_query($db, "SHOW INDEX FROM advs WHERE Key_name='idx_advs_featured'");
 		if ($idx && mysqli_num_rows($idx) === 0) {
 			mysqli_query($db, 'ALTER TABLE advs ADD INDEX idx_advs_featured (featured, featured_at)');
@@ -338,7 +342,7 @@ function choosology_adventure_review_pending(mysqli $db, int $limit = 100): arra
 	$out = array();
 	$r = mysqli_query(
 		$db,
-		"SELECT a.id, a.title, a.user, a.avail, a.description, a.tags, a.content_flags,
+		"SELECT a.id, a.title, a.user, a.avail, a.description, a.tags, a.content_flags, a.publish_check,
 		        a.review_status, a.review_hold, a.featured, a.featured_at, a.published, a.edited, a.pic,
 		        IFNULL(u.probation,0) AS author_probation
 		 FROM advs a
@@ -377,6 +381,7 @@ function choosology_adventure_review_pending(mysqli $db, int $limit = 100): arra
 			'description' => (string) ($row['description'] ?? ''),
 			'tags' => (string) ($row['tags'] ?? ''),
 			'content_flags' => $flags,
+			'publish_check' => json_decode((string) ($row['publish_check'] ?? ''), true)['findings'] ?? array(),
 			'review_status' => (string) ($row['review_status'] ?? ''),
 			'review_hold' => $held,
 			'featured' => (int) ($row['featured'] ?? 0) === 1,
