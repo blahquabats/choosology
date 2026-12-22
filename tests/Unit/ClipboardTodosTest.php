@@ -106,6 +106,23 @@ final class ClipboardTodosTest extends TestCase
 		$this->assertContains(choosology_i18n_message('office.editor_change.todos', 'en'), $texts);
 	}
 
+	public function testLiteStructureIsShownOnlyToTheAuthor(): void
+	{
+		$page = self::src('lite/structure.php');
+		$gate = strpos($page, 'if (!$isOwner) {');
+		$this->assertNotFalse($gate);
+		$this->assertLessThan(strpos($page, 'choosology_lite_ascii_structure('), $gate);
+		$refusal = substr($page, $gate, strpos($page, 'exit;', $gate) - $gate);
+		$this->assertStringContainsString('http_response_code(403);', $refusal);
+		$this->assertStringContainsString("th('editor.lite_structure.author_only')", $refusal);
+		/* The story page links to it only in the author's own view. */
+		$view = self::src('lite/view.php');
+		$author = strpos($view, 'if (!empty($isAuthorPreview)) {');
+		$this->assertNotFalse($author);
+		$this->assertLessThan(strpos($view, "th('reader.view.structure_link')"), $author);
+		$this->assertSame(1, substr_count($view, "th('reader.view.structure_link')"));
+	}
+
 	public function testLiteStructurePageCarriesTheOwnersList(): void
 	{
 		$page = self::src('lite/structure.php');

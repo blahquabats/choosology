@@ -1191,13 +1191,9 @@
     "message": "No experiment specified.",
     "context": "Lite structure page error"
   },
-  "editor.lite_structure.private": {
-    "message": "Private",
-    "context": "Lite panel heading"
-  },
-  "editor.lite_structure.unavailable": {
-    "message": "Structure is not available for this experiment.",
-    "context": "Lite structure page: private or unpublished"
+  "editor.lite_structure.author_only": {
+    "message": "Only this experiment's author can see its structure. If that's you, sign in first.",
+    "context": "Lite structure page opened by anyone but the experiment's author, signed in or not"
   },
   "editor.lite_structure.legend": {
     "message": "Structure (read-only)",
@@ -1218,10 +1214,6 @@
   "editor.lite_structure.open_editor": {
     "message": "Open graph editor in Classic →",
     "context": "Lite structure page button for the author"
-  },
-  "editor.lite_structure.open_classic": {
-    "message": "Open in Classic →",
-    "context": "Lite structure page button"
   },
   "editor.lite_structure.todos_legend": {
     "message": "To-dos for this experiment",

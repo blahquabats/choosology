@@ -15,8 +15,10 @@ if ($id < 1) {
 	exit;
 }
 
-$adv = choosology_db_one($db, 'SELECT id, title, user, avail, `begin` FROM advs WHERE id = ? LIMIT 1', array($id));
-if (!$adv) {
+require_once dirname(__DIR__) . '/lib/adventure-review-helpers.php';
+choosology_adventure_review_ensure_schema($db);
+$adv = choosology_db_one($db, 'SELECT id, title, user, avail, review_hold, `begin` FROM advs WHERE id = ? LIMIT 1', array($id));
+if (!$adv || (string) $adv['avail'] === 'removed') {
 	http_response_code(404);
 	choosology_lite_header(array('title' => t('editor.lite_structure.title'), 'active' => 'browse'));
 	echo '<fieldset class="lite-panel"><legend>' . th('editor.lite_structure.error') . '</legend><p>' . th('editor.error.experiment_not_found') . '</p></fieldset>';
@@ -24,14 +26,18 @@ if (!$adv) {
 	exit;
 }
 
-require_once dirname(__DIR__) . '/lib/adventure-review-helpers.php';
 $sessionUser = (string) ($_SESSION['user'] ?? '');
 $owner = (string) ($adv['user'] ?? '');
-$canView = choosology_adventure_can_view($adv, $sessionUser);
-if (!$canView) {
+$isOwner = $sessionUser !== '' && $sessionUser === $owner;
+/* The map gives away every branch and ending, so only the author sees it (admins use the Classic editor). */
+if (!$isOwner) {
 	http_response_code(403);
 	choosology_lite_header(array('title' => t('editor.lite_structure.title'), 'active' => 'browse'));
-	echo '<fieldset class="lite-panel"><legend>' . th('editor.lite_structure.private') . '</legend><p>' . th('editor.lite_structure.unavailable') . '</p></fieldset>';
+	echo '<fieldset class="lite-panel"><legend>' . th('editor.lite_structure.title') . '</legend><p>' . th('editor.lite_structure.author_only') . '</p>';
+	if (choosology_adventure_can_view($adv, $sessionUser)) {
+		echo '<p><a class="lite-btn" href="' . htmlspecialchars(choosology_lite_url('view.php?id=' . $id), ENT_QUOTES, 'UTF-8') . '">' . th('editor.lite_structure.back') . '</a></p>';
+	}
+	echo '</fieldset>';
 	choosology_lite_footer();
 	exit;
 }
@@ -41,7 +47,6 @@ if (!$canView) {
  * editor's panel and the Clipboard). Plain form posts with a session token, then
  * back to the list (post/redirect/get).
  */
-$isOwner = $sessionUser !== '' && $sessionUser === $owner;
 $todoError = '';
 if ($isOwner) {
 	if (empty($_SESSION['lite_todo_token'])) {
@@ -96,11 +101,7 @@ choosology_lite_header(array('title' => t('editor.lite_structure.title_named', a
 	<p class="lite-muted"><?php echo th('editor.lite_structure.classic_only'); ?></p>
 	<p>
 		<a class="lite-btn" href="<?php echo htmlspecialchars($viewUrl, ENT_QUOTES, 'UTF-8'); ?>"><?php echo th('editor.lite_structure.back'); ?></a>
-		<?php if ($sessionUser !== '' && $sessionUser === $owner) { ?>
-			<a class="lite-btn" href="<?php echo htmlspecialchars($classicEdit, ENT_QUOTES, 'UTF-8'); ?>"><?php echo th('editor.lite_structure.open_editor'); ?></a>
-		<?php } else { ?>
-			<a class="lite-btn" href="<?php echo htmlspecialchars(choosology_classic_url('view/' . $id), ENT_QUOTES, 'UTF-8'); ?>"><?php echo th('editor.lite_structure.open_classic'); ?></a>
-		<?php } ?>
+		<a class="lite-btn" href="<?php echo htmlspecialchars($classicEdit, ENT_QUOTES, 'UTF-8'); ?>"><?php echo th('editor.lite_structure.open_editor'); ?></a>
 	</p>
 </fieldset>
 <?php if ($isOwner) {

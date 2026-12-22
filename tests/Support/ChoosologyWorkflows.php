@@ -31,7 +31,7 @@ final class ChoosologyWorkflows
 	{
 		$r = mysqli_query(
 			$db,
-			"SELECT id, title, `begin` FROM advs
+			"SELECT id, title, user, `begin` FROM advs
 			 WHERE avail='public' AND title='Midnight Beaker'
 			 ORDER BY id DESC LIMIT 1"
 		);
@@ -39,7 +39,7 @@ final class ChoosologyWorkflows
 		if (!$row) {
 			$r = mysqli_query(
 				$db,
-				"SELECT id, title, `begin` FROM advs WHERE avail='public' ORDER BY id DESC LIMIT 1"
+				"SELECT id, title, user, `begin` FROM advs WHERE avail='public' ORDER BY id DESC LIMIT 1"
 			);
 			$row = $r ? mysqli_fetch_assoc($r) : null;
 		}
@@ -89,6 +89,7 @@ final class ChoosologyWorkflows
 			'middle' => $middle,
 			'ending' => $ending,
 			'title' => (string) ($row['title'] ?? ('#' . $advid)),
+			'user' => (string) ($row['user'] ?? ''),
 		);
 	}
 
@@ -426,8 +427,15 @@ final class ChoosologyWorkflows
 		$assertions['view_ok'] = $view['code'] === 200;
 
 		$struct = $client->request('GET', '/lite/structure.php?id=' . $advid, null, array(), 1, 'struct_open', 'Open ASCII structure');
-		$assertions['structure_ok'] = $struct['code'] === 200 && str_contains($struct['body'], 'lite-ascii');
-		$assertions['structure_has_begin'] = str_contains($struct['body'], '*') || str_contains($struct['body'], 'begin') || str_contains($struct['body'], 'Start');
+		/* The map is the author's alone: anyone else gets no link and a refusal without it. */
+		$linked = str_contains($view['body'], 'structure.php?id=' . $advid);
+		if ((string) ($fixture['user'] ?? '') === $user) {
+			$assertions['structure_linked'] = $linked;
+			$assertions['structure_ok'] = $struct['code'] === 200 && str_contains($struct['body'], 'lite-ascii');
+		} else {
+			$assertions['structure_not_linked'] = !$linked;
+			$assertions['structure_refused'] = $struct['code'] === 403 && !str_contains($struct['body'], 'lite-ascii');
+		}
 
 		$back = $client->request('GET', '/lite/view.php?id=' . $advid, null, array(), 1, 'struct_back_play', 'Back to play');
 		$assertions['back_ok'] = $back['code'] === 200;

@@ -26,7 +26,7 @@
 	},
 	"reader.view.structure_link": {
 		"message": "Structure (ASCII)",
-		"context": "Lite play view: link to a text diagram of the experiment's screens"
+		"context": "Lite play view, author's own experiment only: link to a text diagram of the experiment's screens"
 	},
 	"reader.view.todos_link": {
 		"message": "{count, plural, =0 {To-dos} other {To-dos (#)}}",

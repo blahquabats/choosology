@@ -193,14 +193,14 @@ choosology_lite_guide_panel('view', $guideNext);
 				}
 				if ($liteReadTime !== '') { ?>· <?php echo $liteReadTime; ?><?php } ?>
 				<?php if ($shareHtml !== '') { ?>· <?php echo $shareHtml; ?><?php } ?>
-				· <a href="<?php echo htmlspecialchars($structureUrl, ENT_QUOTES, 'UTF-8'); ?>"><?php echo th('reader.view.structure_link'); ?></a>
 				<?php if (!empty($isAuthorPreview)) {
-					/* The author's own to-do list for this experiment lives on the structure page. */
+					/* Author only: the text map, and the to-do list on the same page. */
 					if (!function_exists('choosology_clipboard_open_todo_counts')) {
 						require_once dirname(__DIR__) . '/lib/clipboard-helpers.php';
 					}
 					$liteTodoOpen = choosology_clipboard_open_todo_counts($db, $sessionUser)[(int) $id] ?? 0;
-					?>· <a href="<?php echo htmlspecialchars($structureUrl . '#todos', ENT_QUOTES, 'UTF-8'); ?>"><?php echo th('reader.view.todos_link', array('count' => $liteTodoOpen)); ?></a>
+					?>· <a href="<?php echo htmlspecialchars($structureUrl, ENT_QUOTES, 'UTF-8'); ?>"><?php echo th('reader.view.structure_link'); ?></a>
+				· <a href="<?php echo htmlspecialchars($structureUrl . '#todos', ENT_QUOTES, 'UTF-8'); ?>"><?php echo th('reader.view.todos_link', array('count' => $liteTodoOpen)); ?></a>
 				<?php } ?>
 				<?php } ?>
 			</p>
