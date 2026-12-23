@@ -1,5 +1,5 @@
 /**
- * Shop and Inventory tiles are one size: nothing in a tile may grow with its text.
+ * Furnishings tiles are one size: nothing in a tile may grow with its text.
  */
 const fs = require("fs");
 const path = require("path");
@@ -9,8 +9,8 @@ const css = read("style/choosology.css");
 const js = read("scripts/office.js");
 const rule = (sel) => (css.match(new RegExp("(?:^|\\n)" + sel.replace(/\./g, "\\.") + "\\n\\{([^}]*)\\}")) || [])[1] || "";
 
-describe("Shop and Inventory tiles", () => {
-  const render = js.slice(js.indexOf("function renderShopOrInventory("), js.indexOf("function firstFreePedestal("));
+describe("Furnishings tiles", () => {
+  const render = js.slice(js.indexOf("function tileHtml("), js.indexOf("function sectionHtml("));
 
   test("text, slot line, buttons and picture have fixed heights", () => {
     expect(rule(".ms-room-tile-text")).toMatch(/height: 5em;[\s\S]*overflow: hidden;/);

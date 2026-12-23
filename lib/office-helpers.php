@@ -330,7 +330,7 @@ function choosology_office_catalog_map(mysqli $db): array
 }
 
 /**
- * Shop/Inventory picture for an item: décor gets a close crop of the room with that
+ * Furnishings picture for an item: décor gets a close crop of the room with that
  * piece in place (images/office/thumbs/, drawn by tools/office-art.py); trinkets use their icon.
  */
 function choosology_office_thumb_path(array $item): string

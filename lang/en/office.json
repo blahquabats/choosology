@@ -1,7 +1,7 @@
 {
 	"_meta": {
 		"namespace": "office",
-		"description": "Classic My Office and everything off it: the room, Shop, Inventory, Trophy Room, the clipboard, Degrees, Results, the DataScrip ledger (Classic and Lite) and the awards toast. DataScrip is the site's play money.",
+		"description": "Classic My Office and everything off it: the room, Furnishings (owned items and the shop), Trophy Room, the clipboard, Degrees, Results, the DataScrip ledger (Classic and Lite) and the awards toast. DataScrip is the site's play money.",
 		"dynamic_prefixes": [
 			"office.item."
 		],
@@ -31,13 +31,9 @@
 		"message": "Office tools",
 		"context": "Accessible name of the toolbar (screen readers only)"
 	},
-	"office.room.shop": {
-		"message": "Shop",
-		"context": "My Office toolbar button: buy décor with DataScrip"
-	},
-	"office.room.inventory": {
-		"message": "Inventory",
-		"context": "My Office toolbar button: items the member owns"
+	"office.room.furnishings": {
+		"message": "Furnishings",
+		"context": "My Office toolbar button and panel title: the member's décor and trinkets, then those still to buy or earn"
 	},
 	"office.room.trophy": {
 		"message": "Trophy Room",
@@ -123,10 +119,6 @@
 		"message": "My Information",
 		"context": "Panel title and tooltip for the Profile hotspot"
 	},
-	"office.hotspot.shop_title": {
-		"message": "Office Shop",
-		"context": "Panel title of the shop"
-	},
 	"office.trophy.back": {
 		"message": "← Back to Office",
 		"context": "Trophy Room button"
@@ -147,21 +139,33 @@
 		"message": "Display",
 		"context": "Badge/action on a trinket that isn't on a pedestal"
 	},
-	"office.shop.empty": {
-		"message": "No décor in the catalog.",
-		"context": "Shop with nothing for sale"
+	"office.shop.owned": {
+		"message": "Owned",
+		"context": "Furnishings: heading of the first section, followed by the number of items"
 	},
-	"office.inventory.empty": {
-		"message": "Inventory is empty.",
-		"context": "Inventory with nothing in it"
+	"office.shop.owned_empty": {
+		"message": "Nothing of this kind yet.",
+		"context": "Furnishings: under Owned when the open tab has no owned items"
+	},
+	"office.shop.available": {
+		"message": "Available",
+		"context": "Furnishings: heading of the second section (items to buy or earn), followed by the number of items"
+	},
+	"office.shop.available_empty": {
+		"message": "You own everything here.",
+		"context": "Furnishings: under Available when nothing is left to buy or earn in the open tab"
+	},
+	"office.shop.bought": {
+		"message": "{item} is yours!",
+		"context": "Message after buying an item, as it moves to Owned"
 	},
 	"office.shop.or_free_at": {
 		"message": "Or free at {requirement} (you: {progress})",
-		"context": "Shop tile: the item is also free once a goal is reached. requirement = e.g. '5 published experiments'"
+		"context": "Furnishings tile: the item is also free once a goal is reached. requirement = e.g. '5 published experiments'"
 	},
 	"office.shop.unlocks_at": {
 		"message": "Unlocks at {requirement} (you: {progress})",
-		"context": "Shop tile: the item can only be earned"
+		"context": "Furnishings tile: the item can only be earned"
 	},
 	"office.shop.display": {
 		"message": "Display in office",
@@ -169,7 +173,7 @@
 	},
 	"office.shop.locked": {
 		"message": "Locked",
-		"context": "Shop tile: not yet earned"
+		"context": "Furnishings tile: not yet earned"
 	},
 	"office.shop.equipped": {
 		"message": "Equipped",
@@ -185,43 +189,43 @@
 	},
 	"office.tab.label": {
 		"message": "Item types",
-		"context": "Accessible name of the row of tabs in the Shop and Inventory (screen readers only)"
+		"context": "Accessible name of the row of tabs in Furnishings (screen readers only)"
 	},
 	"office.tab.all": {
 		"message": "All",
-		"context": "First tab in the Shop and Inventory: every item. The other tabs are the décor slot names"
+		"context": "First tab in Furnishings: every item. The other tabs are the décor slot names"
 	},
 	"office.tab.trinkets": {
 		"message": "Trinkets",
-		"context": "Last tab in the Shop and Inventory: small display items"
+		"context": "Last tab in Furnishings: small display items"
 	},
 	"office.slot.wallpaper": {
 		"message": "Wallpaper",
-		"context": "Décor slot name, on Shop and Inventory tabs and tiles"
+		"context": "Décor slot name, on Furnishings tabs and tiles"
 	},
 	"office.slot.flooring": {
 		"message": "Flooring",
-		"context": "Décor slot name, on Shop and Inventory tabs and tiles"
+		"context": "Décor slot name, on Furnishings tabs and tiles"
 	},
 	"office.slot.computer": {
 		"message": "Computer",
-		"context": "Décor slot name, on Shop and Inventory tabs and tiles"
+		"context": "Décor slot name, on Furnishings tabs and tiles"
 	},
 	"office.slot.desk": {
 		"message": "Desk",
-		"context": "Décor slot name, on Shop and Inventory tabs and tiles"
+		"context": "Décor slot name, on Furnishings tabs and tiles"
 	},
 	"office.slot.bookshelf": {
 		"message": "Bookshelf",
-		"context": "Décor slot name, on Shop and Inventory tabs and tiles"
+		"context": "Décor slot name, on Furnishings tabs and tiles"
 	},
 	"office.slot.corner": {
 		"message": "Corner",
-		"context": "Décor slot name, on Shop and Inventory tabs and tiles"
+		"context": "Décor slot name, on Furnishings tabs and tiles"
 	},
 	"office.slot.lighting": {
 		"message": "Lighting",
-		"context": "Décor slot name, on Shop and Inventory tabs and tiles"
+		"context": "Décor slot name, on Furnishings tabs and tiles"
 	},
 	"office.slot.window": {
 		"message": "Window view",
@@ -229,7 +233,7 @@
 	},
 	"office.slot.frame": {
 		"message": "Window frame",
-		"context": "Décor slot name, on Shop and Inventory tabs and tiles"
+		"context": "Décor slot name, on Furnishings tabs and tiles"
 	},
 	"office.req.published": {
 		"message": "{count, plural, one {# published experiment} other {# published experiments}}",
@@ -324,7 +328,7 @@
 		"context": "Toast line for an item that arrived"
 	},
 	"office.awards.find_it": {
-		"message": "Find it in My Office → Inventory.",
+		"message": "Find it in My Office → Furnishings.",
 		"context": "Toast: where the new item is"
 	},
 	"office.awards.reason_reached": {

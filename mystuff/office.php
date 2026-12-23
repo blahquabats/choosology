@@ -47,8 +47,7 @@ $officeDeskProps = choosology_office_asset_url('images/office/room__desk_props.p
 		</div>
 		<div class="ms-room-toolbar" role="toolbar" aria-label="<?php echo ta('office.room.tools_label'); ?>">
 			<span class="ms-room-balance" id="ms_room_balance"><?php echo $state['balance_html']; ?></span>
-			<button type="button" class="ms-room-btn" id="ms_room_shop" data-office-panel="shop"><?php echo th('office.room.shop'); ?></button>
-			<button type="button" class="ms-room-btn" id="ms_room_inventory" data-office-panel="inventory"><?php echo th('office.room.inventory'); ?></button>
+			<button type="button" class="ms-room-btn" id="ms_room_furnishings" data-office-panel="furnishings"><?php echo th('office.room.furnishings'); ?></button>
 			<button type="button" class="ms-room-btn ms-room-btn--accent" id="ms_room_trophy" data-office-panel="trophy"><?php echo th('office.room.trophy'); ?></button>
 		</div>
 	</div>

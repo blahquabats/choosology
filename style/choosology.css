@@ -9176,7 +9176,7 @@ body.clipboard-modal-open
     padding: 0.65rem 0.75rem 0.9rem;
     flex: 1;
 }
-/* Shop and Inventory: every tile the same size, whatever its text, with or without a scrollbar. */
+/* Furnishings: every tile the same size, whatever its text, with or without a scrollbar. */
 .ms-room-panel-body:has(.ms-room-grid)
 {
     scrollbar-gutter: stable;
@@ -9315,9 +9315,66 @@ body.clipboard-modal-open
     text-overflow: ellipsis;
     white-space: nowrap;
 }
+.ms-room-section + .ms-room-section
+{
+    margin-top: 1rem;
+}
+.ms-room-section-head
+{
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin: 0 0 0.45rem;
+    font: 700 0.78rem/1.2 Consolas, "Courier New", monospace;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ms-room-slate);
+}
+.ms-room-section-head::after
+{
+    content: "";
+    flex: 1;
+    border-top: 1px dashed #b8b2a2;
+}
+.ms-room-section-count
+{
+    padding: 1px 6px;
+    border-radius: 8px;
+    background: #d3ccba;
+    letter-spacing: 0;
+}
+/* A purchase: gold while it pops and flies up to Owned, then a glow that fades. */
+.ms-room-tile.is-bought,
+.ms-room-tile.is-new
+{
+    position: relative;
+    z-index: 1;
+    border-color: var(--ms-room-amber);
+}
+.ms-room-tile.is-bought
+{
+    background: #fff6d8;
+    box-shadow: 0 0 0 2px var(--ms-room-amber), 0 6px 16px rgba(42, 48, 54, 0.3);
+}
+.ms-room-tile.is-new
+{
+    animation: ms-room-new 2.6s ease-out;
+}
+@keyframes ms-room-new
+{
+    0%, 45% { background: #fff6d8; box-shadow: 0 0 0 2px var(--ms-room-amber), 0 0 18px 4px rgba(196, 146, 58, 0.65); }
+    100% { box-shadow: 0 0 0 0 rgba(196, 146, 58, 0); }
+}
+.ms-room-confetti
+{
+    position: absolute;
+    z-index: 5;
+    width: 7px;
+    height: 7px;
+    pointer-events: none;
+}
 .ms-room-empty
 {
-    grid-column: 1 / -1;
     margin: 0.5rem 0;
     color: #5a626a;
 }
