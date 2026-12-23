@@ -407,6 +407,9 @@ function choosology_office_new_item_key(string $slot, string $label, array $cata
 	return $key;
 }
 
+/** Longest item description: what fits a Shop/Inventory tile's four lines under a one-line name. */
+const CHOOSOLOGY_OFFICE_BLURB_MAX = 60;
+
 /**
  * Validate an item posted by the editor. A missing image is fine when editing.
  *
@@ -424,8 +427,9 @@ function choosology_office_admin_validate(array $in, ?array $existing): array
 		return array('ok' => false, 'error' => 'Give the item a name (up to 60 characters).');
 	}
 	$blurb = trim(preg_replace('/\s+/', ' ', (string) ($in['blurb'] ?? '')) ?? '');
-	if (mb_strlen($blurb) > 200) {
-		return array('ok' => false, 'error' => 'Keep the description under 200 characters.');
+	/* An older, longer description can stay as it is, so its item can still be edited or retired. */
+	if (mb_strlen($blurb) > CHOOSOLOGY_OFFICE_BLURB_MAX && ($existing === null || $blurb !== trim((string) ($existing['blurb'] ?? '')))) {
+		return array('ok' => false, 'error' => 'Keep the description to ' . CHOOSOLOGY_OFFICE_BLURB_MAX . ' characters, so it fits the Shop card.');
 	}
 	$price = (int) ($in['price'] ?? 0);
 	if ($price < 0 || $price > 100000) {

@@ -71,6 +71,13 @@ final class OfficeShopAdminTest extends TestCase
 		$this->assertFalse(choosology_office_admin_validate(array('slot' => 'desk', 'label' => ''), null)['ok']);
 		$this->assertFalse(choosology_office_admin_validate(array('slot' => 'desk', 'label' => 'X', 'price' => -1), null)['ok']);
 		$this->assertFalse(choosology_office_admin_validate(array('slot' => 'desk', 'label' => 'X', 'req_type' => 'plays', 'req_count' => 0), null)['ok']);
+		$max = str_repeat('é', CHOOSOLOGY_OFFICE_BLURB_MAX);
+		$this->assertTrue(choosology_office_admin_validate(array('slot' => 'desk', 'label' => 'X', 'blurb' => $max), null)['ok']);
+		$this->assertFalse(choosology_office_admin_validate(array('slot' => 'desk', 'label' => 'X', 'blurb' => $max . 'é'), null)['ok']);
+		/* A longer description from before the limit may stay, but not grow or change. */
+		$old = $this->item(array('blurb' => $max . 'old'));
+		$this->assertTrue(choosology_office_admin_validate(array('label' => 'X', 'blurb' => $max . 'old'), $old)['ok']);
+		$this->assertFalse(choosology_office_admin_validate(array('label' => 'X', 'blurb' => $max . 'new'), $old)['ok']);
 		$none = choosology_office_admin_validate(array('slot' => 'desk', 'label' => 'X', 'req_type' => '', 'req_count' => 9), null);
 		$this->assertSame(0, $none['item']['req_count']);
 

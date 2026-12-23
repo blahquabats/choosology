@@ -5,6 +5,7 @@
 require_once __DIR__ . '/../connect.php';
 require_once __DIR__ . '/../auxfuncs.php';
 require_once __DIR__ . '/../lib/restricted-helpers.php';
+require_once __DIR__ . '/../lib/office-admin-helpers.php';
 
 if (!choosology_restricted_is_admin()) {
 	http_response_code(403);
@@ -322,7 +323,7 @@ if (!choosology_restricted_is_admin()) {
 				<div class="restricted-fields">
 					<label>Slot <select id="office_admin_slot"></select></label>
 					<label>Name <input id="office_admin_label" maxlength="60"></label>
-					<label>Description <textarea id="office_admin_blurb" rows="2" maxlength="200"></textarea></label>
+					<label>Description (up to <?php echo CHOOSOLOGY_OFFICE_BLURB_MAX; ?> characters) <textarea id="office_admin_blurb" rows="2" maxlength="<?php echo CHOOSOLOGY_OFFICE_BLURB_MAX; ?>"></textarea></label>
 					<label>Cost in DataScrip (0 = not for sale) <input type="number" id="office_admin_price" min="0" max="100000" step="1" value="0"></label>
 					<div class="office-admin-req">
 						<label>Requirement <select id="office_admin_req_type"></select></label>
