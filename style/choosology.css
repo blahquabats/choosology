@@ -2009,18 +2009,11 @@ ui-tabs: The outer container of the tabs. This element will additionally have a 
     opacity: 0.75;
     pointer-events: none;
 }
-.browse-search-row .browse-btn
+.browse-program .browse-search-row .browse-btn
 {
-    float: none;
-    flex: 0 0 auto;
     height: 2.3rem;
-    margin: 0;
     padding: 0 0.95rem;
-    font-family: Consolas, "Courier New", Courier, monospace;
-    font-size: 0.65rem;
-    font-weight: 700;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
+    font-size: 0.68rem;
 }
 /* Suggestions drop over the results instead of pushing them down. */
 .browse-live-results
@@ -2512,28 +2505,34 @@ ui-tabs: The outer container of the tabs. This element will additionally have a 
     box-sizing: border-box;
 }
 
-.columntitle .seemore
+/* Every button on Browse: see more / previous / next, Search, and Edit on your own cards. */
+.columntitle .seemore,
+.browse-program .browse-btn,
+.browse-program .miniflag-actions .editadvbutton
 {
-    font-family: inherit;
-    font-weight: inherit;
-    text-transform: inherit;
-    cursor: pointer;
     float: none;
     flex-shrink: 0;
+    margin: 0;
+    padding: 4px 8px;
+    border: 1px solid #7aa7c2;
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.9);
+    color: #124060;
+    font-family: Consolas, "Courier New", Courier, monospace;
     font-size: 0.62rem;
+    font-weight: 700;
     letter-spacing: 0.1em;
     text-decoration: none;
-    color: #124060;
-    padding: 4px 8px;
-    border-radius: 4px;
-    border: 1px solid #7aa7c2;
-    background: rgba(255, 255, 255, 0.9);
+    text-transform: uppercase;
+    cursor: pointer;
 }
 
 .columntitle .seemore:hover,
-.columntitle .seemore:focus-visible
+.columntitle .seemore:focus-visible,
+.browse-program .browse-btn:hover,
+.browse-program .browse-btn:focus-visible,
+.browse-program .miniflag-actions .editadvbutton:hover
 {
-    text-decoration: none;
     background: rgba(40, 116, 166, 0.12);
     border-color: #2874a6;
 }
@@ -2702,6 +2701,11 @@ ui-tabs: The outer container of the tabs. This element will additionally have a 
 {
     width: auto;
     padding: 2px 7px;
+}
+.browse-program .miniflag-actions .editadvbutton:hover
+{
+    padding: 4px 8px;
+    border-width: 1px;
 }
 
 .miniflag-rule

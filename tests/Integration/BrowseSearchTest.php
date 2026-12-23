@@ -61,6 +61,20 @@ final class BrowseSearchTest extends TestCase
 		}
 	}
 
+	/** Browse offers Edit on your own cards; deleting is only in My Experiments. */
+	public function testOwnCardsHaveEditAndOnlyMyExperimentsHasDelete(): void
+	{
+		$code = 'chdir($argv[1]); $_SERVER["HTTP_HOST"] = "127.0.0.1"; require "connect.php"; require_once "auxfuncs.php"; $id = (int) choosology_db_value($db, "SELECT MIN(id) FROM advs");
+			foreach (array(array("testuser", false), array("testuser", true), array("adminuser2", true)) as $c) echo buildMiniFlag($id, $c[0], true, $c[1]), "!@!@!";';
+		$cards = explode('!@!@!', (string) shell_exec('CHOOSOLOGY_DB_DATABASE=choosology_test ' . escapeshellarg(PHP_BINARY) . ' -r ' . escapeshellarg($code) . ' -- ' . escapeshellarg(CHOOSOLOGY_ROOT)));
+		$has = static function (string $html): array { return array(strpos($html, 'editadvbutton') !== false, strpos($html, 'deleteadvbutton') !== false); };
+		$this->assertSame(array(true, false), $has($cards[0]));
+		$this->assertSame(array(true, true), $has($cards[1]));
+		$this->assertSame(array(false, false), $has($cards[2]), 'not theirs');
+		$this->assertStringContainsString('buildMiniFlag($r[\'aid\'], $name, true)', (string) file_get_contents(CHOOSOLOGY_ROOT . '/auxfuncs.php'));
+		$this->assertSame(2, substr_count((string) file_get_contents(CHOOSOLOGY_ROOT . '/mystuff/experiments.php'), 'buildMiniFlag($adv[\'id\'], $name, 1, true)'));
+	}
+
 	public function testTheArchivesShuffleHoldsAcrossColumnsAndPages(): void
 	{
 		$post = array('which' => 'fa', 'limit' => 4, 'seed' => 4242);

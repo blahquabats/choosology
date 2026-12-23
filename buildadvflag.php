@@ -1,6 +1,6 @@
 <?php
 
-function buildAdvFlag($id, $user, $mini = 0, $applyBrowseAdvTone = false, string $openHref = '')
+function buildAdvFlag($id, $user, $mini = 0, $applyBrowseAdvTone = false, string $openHref = '', bool $canDelete = false)
 {
     /* Explicit columns only: SELECT * from a join makes duplicate names (e.g. description) overwrite in mysqli_fetch_assoc */
     $query = "SELECT
@@ -167,7 +167,8 @@ function buildAdvFlag($id, $user, $mini = 0, $applyBrowseAdvTone = false, string
         $out .= "<div class='miniflag-title'>$title</div>";
         if($mine)
         {
-            $out .= "<div class='miniflag-actions'><div class='deleteadvbutton' data-advid='$id' id='delete-$id'>X</div>\n            <div class='editadvbutton' data-advid='$id' id='edit-$id'>" . th('browse.card.edit') . "</div></div>\n";
+            $delete = $canDelete ? "<div class='deleteadvbutton' data-advid='$id' id='delete-$id'>X</div>\n            " : '';
+            $out .= "<div class='miniflag-actions'>$delete<div class='editadvbutton' data-advid='$id' id='edit-$id'>" . th('browse.card.edit') . "</div></div>\n";
         }
         $out .= "</div>\n";
         $out .= "<hr class='miniflag-rule' />\n";
@@ -244,8 +245,9 @@ function buildAdvFlag($id, $user, $mini = 0, $applyBrowseAdvTone = false, string
     return $out;
 }
 
-function buildMiniFlag($id, $user, $applyBrowseAdvTone = false)
+/** A small card. The owner's gets Edit; $canDelete adds Delete, for My Experiments only. */
+function buildMiniFlag($id, $user, $applyBrowseAdvTone = false, bool $canDelete = false)
 {
-    return buildAdvFlag($id, $user, 1, $applyBrowseAdvTone);
+    return buildAdvFlag($id, $user, 1, $applyBrowseAdvTone, '', $canDelete);
 }
 ?>

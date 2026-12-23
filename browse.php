@@ -31,7 +31,7 @@ require_once("auxfuncs.php");
 							<input type="search" id="experimentsearch" class="browse-input" maxlength="100" placeholder="<?php echo ta('browse.browse.quick_placeholder'); ?>" autocomplete="off" />
 							<div id="results" class="browse-live-results"></div>
 						</div>
-						<button type="submit" class="browse-btn fakebutton fgreen"><?php echo th('browse.browse.search'); ?></button>
+						<button type="submit" class="browse-btn"><?php echo th('browse.browse.search'); ?></button>
 					</div>
 				</div>
 				<div class="browse-control browse-control--preset">
