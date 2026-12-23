@@ -28,12 +28,15 @@ const CHOOSOLOGY_OFFICE_UPLOAD_MAX = 1500000;
 function choosology_office_requirement_types(): array
 {
 	return array(
+		'experiments' => array('experiment created', 'experiments created'),
+		'screens' => array('screen written', 'screens written'),
 		'published' => array('published experiment', 'published experiments'),
 		'plays' => array('play of your experiments', 'plays of your experiments'),
 		'ratings_received' => array('rating on your experiments', 'ratings on your experiments'),
 		'ratings_given' => array('rating given', 'ratings given'),
 		'login_days' => array('day signed in', 'days signed in'),
 		'endings' => array('ending found', 'endings found'),
+		'todos_done' => array('to-do finished', 'to-dos finished'),
 		'degrees' => array('Degree earned', 'Degrees earned'),
 	);
 }
@@ -48,6 +51,9 @@ function choosology_office_requirement_label(array $item): string
 		return '';
 	}
 	switch ($type) {
+		case 'experiments': return t('office.req.experiments', array('count' => $count));
+		case 'screens': return t('office.req.screens', array('count' => $count));
+		case 'todos_done': return t('office.req.todos_done', array('count' => $count));
 		case 'published': return t('office.req.published', array('count' => $count));
 		case 'plays': return t('office.req.plays', array('count' => $count));
 		case 'ratings_received': return t('office.req.ratings_received', array('count' => $count));
@@ -125,6 +131,21 @@ function choosology_office_requirement_metrics(mysqli $db, string $uname, array 
 	}
 	foreach (array_unique($types) as $type) {
 		switch ($type) {
+			case 'experiments':
+				$out[$type] = $count("SELECT COUNT(*) FROM advs WHERE user = '$esc'");
+				break;
+			case 'screens':
+				/* Screens with words on them, in the member's own experiments. CAST keeps the advused index usable. */
+				$out[$type] = $count("SELECT COUNT(*) FROM advs a INNER JOIN advscreens s ON s.advused = CAST(a.id AS CHAR)
+					WHERE a.user = '$esc' AND s.deleted = 0 AND s.text <> ''");
+				break;
+			case 'todos_done':
+				if (!function_exists('choosology_clipboard_ensure_schema')) {
+					require_once __DIR__ . '/clipboard-helpers.php';
+				}
+				choosology_clipboard_ensure_schema($db);
+				$out[$type] = $count("SELECT COUNT(*) FROM clipboard_todos WHERE uname = '$esc' AND done = 1");
+				break;
 			case 'published':
 				$out[$type] = $count("SELECT COUNT(*) FROM advs a WHERE a.user = '$esc' AND $discovery");
 				break;
@@ -466,6 +487,13 @@ function choosology_office_upload_dir(): string
 	return choosology_pics_root() . DIRECTORY_SEPARATOR . 'office';
 }
 
+/** The upload folder, made if needed; '' when it can't be. */
+function choosology_office_upload_dir_ready(): string
+{
+	$dir = choosology_office_upload_dir();
+	return is_dir($dir) || @mkdir($dir, 0755, true) || is_dir($dir) ? $dir : '';
+}
+
 /** Path stored in office_catalog for an uploaded file (served by ajax/officeart.php). */
 function choosology_office_upload_asset_path(string $file, string $version): string
 {
@@ -547,11 +575,12 @@ function choosology_office_render_thumb(mysqli $db, string $slot, string $itemFi
 }
 
 /**
- * Create or update a shop item. $imageBytes is required for a new item.
+ * Create or update a shop item. $imageBytes is required for a new item. $degreeKey makes a
+ * new trinket that Degree's own: "trinket__<Degree>", received with it.
  *
  * @return array{ok:bool,error?:string,item_key?:string}
  */
-function choosology_office_admin_save(mysqli $db, array $in, string $imageBytes): array
+function choosology_office_admin_save(mysqli $db, array $in, string $imageBytes, string $degreeKey = ''): array
 {
 	choosology_office_ensure_schema($db);
 	$catalog = choosology_office_catalog_map($db);
@@ -569,7 +598,7 @@ function choosology_office_admin_save(mysqli $db, array $in, string $imageBytes)
 		return array('ok' => false, 'error' => 'A new item needs an image.');
 	}
 	if ($existing === null) {
-		$key = choosology_office_new_item_key($item['slot'], $item['label'], $catalog);
+		$key = $degreeKey !== '' ? 'trinket__' . $degreeKey : choosology_office_new_item_key($item['slot'], $item['label'], $catalog);
 	}
 
 	$assetPath = $existing['asset_path'] ?? '';
@@ -579,8 +608,8 @@ function choosology_office_admin_save(mysqli $db, array $in, string $imageBytes)
 		if (!$img['ok']) {
 			return $img;
 		}
-		$dir = choosology_office_upload_dir();
-		if (!is_dir($dir) && !@mkdir($dir, 0755, true) && !is_dir($dir)) {
+		$dir = choosology_office_upload_dir_ready();
+		if ($dir === '') {
 			return array('ok' => false, 'error' => 'Could not create the upload folder.');
 		}
 		$stored = $imageBytes;
@@ -606,7 +635,7 @@ function choosology_office_admin_save(mysqli $db, array $in, string $imageBytes)
 		}
 	}
 
-	$rule = $existing['unlock_rule'] ?? 'admin';
+	$rule = $existing['unlock_rule'] ?? ($degreeKey !== '' ? 'degree:' . $degreeKey : 'admin');
 	if ($rule === 'shop') {
 		$rule = 'admin';
 	}
@@ -716,7 +745,9 @@ function choosology_awards_item_reason(array $item, string $source): string
  * New Degrees and granted office items since the member last saw the toast; marks
  * them seen. The first call for a member only starts the clock (no backlog).
  *
- * @return list<array{kind:string,label:string,blurb:string,reason:string,thumb_url:string,scrip:int}>
+ * A Degree raised to a higher level comes with raised = true, its new level and what its trinket now stands on.
+ *
+ * @return list<array{kind:string,label:string,blurb:string,reason:string,thumb_url:string,scrip:int,level:int,raised:bool}>
  */
 function choosology_awards_collect(mysqli $db, string $uname): array
 {
@@ -730,6 +761,7 @@ function choosology_awards_collect(mysqli $db, string $uname): array
 		require_once __DIR__ . '/clipboard-helpers.php';
 	}
 	choosology_clipboard_ensure_schema($db);
+	choosology_degree_sync($db, $uname);
 	choosology_office_sync_requirement_items($db, $uname);
 
 	$esc = mysqli_real_escape_string($db, $uname);
@@ -747,29 +779,37 @@ function choosology_awards_collect(mysqli $db, string $uname): array
 	$seenEsc = mysqli_real_escape_string($db, (string) $seen);
 
 	$out = array();
-	$degrees = choosology_achievement_catalog();
-	if (!function_exists('choosology_datascrip_reward_catalog')) {
-		require_once __DIR__ . '/datascrip-helpers.php';
-	}
-	$rewards = choosology_datascrip_reward_catalog()['achievements'] ?? array();
-	$r = mysqli_query($db, "SELECT achievement_key FROM user_achievements
-		WHERE uname = '$esc' AND earned_at > '$seenEsc' AND earned_at <= '$now' ORDER BY earned_at ASC");
-	while ($r && ($d = mysqli_fetch_assoc($r))) {
+	$degrees = choosology_achievement_catalog($db);
+	$new = choosology_db_all($db, 'SELECT achievement_key, level, earned_at > ? AS is_new FROM user_achievements
+		WHERE uname = ? AND COALESCE(level_at, earned_at) > ? AND COALESCE(level_at, earned_at) <= ? ORDER BY COALESCE(level_at, earned_at)',
+		array($seen, $uname, $seen, $row['now_at']));
+	$trinkets = $new === array() ? array() : choosology_office_catalog_map($db);
+	$counts = $new === array() ? array() : choosology_degree_counts($db, $uname, array_intersect_key($degrees, array_flip(array_column($new, 'achievement_key'))));
+	$ownedKeys = $new === array() ? array() : choosology_office_owned_keys($db, $uname);
+	foreach ($new as $d) {
 		$k = (string) $d['achievement_key'];
 		if (!isset($degrees[$k])) {
 			continue;
 		}
+		$level = max(1, (int) $d['level']);
+		$raised = (int) $d['is_new'] === 0;
+		$trinket = in_array('trinket__' . $k, $ownedKeys, true) ? ($trinkets['trinket__' . $k] ?? null) : null;
 		$out[] = array(
 			'kind' => 'degree',
-			'label' => (string) $degrees[$k]['label'],
-			'blurb' => (string) ($degrees[$k]['blurb'] ?? ''),
-			'reason' => '',
+			'label' => choosology_degree_title($degrees[$k], $level),
+			'blurb' => $level > 1 ? choosology_degree_raised_text($degrees[$k], $level, (int) ($counts[$degrees[$k]['metric']] ?? 0)) : (string) $degrees[$k]['blurb'],
+			'reason' => $trinket !== null ? choosology_awards_pedestal_text((string) $trinket['label'], $level) : '',
 			'thumb_url' => '',
-			'scrip' => (int) ($rewards[$k] ?? 0),
+			/* Several levels at once pay several times, so the ledger knows best. */
+			'scrip' => (int) choosology_db_value($db, 'SELECT COALESCE(SUM(amount), 0) FROM datascrip_ledger
+				WHERE uname = ? AND reason_key = ? AND created_at > ? AND created_at <= ?', array($uname, 'achievement:' . $k, $seen, $row['now_at'])),
+			'level' => $level,
+			'raised' => $raised,
 		);
 	}
 
 	$catalog = choosology_office_catalog_map($db);
+	$levels = array_map('intval', array_column($new, 'level', 'achievement_key'));
 	$r = mysqli_query($db, "SELECT item_key, source FROM office_inventory
 		WHERE uname = '$esc' AND acquired_at > '$seenEsc' AND acquired_at <= '$now'
 		AND (source IN ('requirement', 'gift', 'ending_find') OR source LIKE 'degree:%') ORDER BY acquired_at ASC");
@@ -778,6 +818,10 @@ function choosology_awards_collect(mysqli $db, string $uname): array
 		if ($item === null) {
 			continue;
 		}
+		$held = choosology_office_item_degree($item, $degrees, $levels);
+		if ($held !== null) {
+			$item['asset_path'] = choosology_degree_trinket_path($held['degree'], $held['level'], (string) $item['asset_path']);
+		}
 		$out[] = array(
 			'kind' => 'item',
 			'label' => (string) $item['label'],
@@ -785,9 +829,22 @@ function choosology_awards_collect(mysqli $db, string $uname): array
 			'reason' => choosology_awards_item_reason($item, (string) $g['source']),
 			'thumb_url' => choosology_office_asset_url(choosology_office_thumb_path($item)),
 			'scrip' => 0,
+			'level' => 0,
+			'raised' => false,
 		);
 	}
 	return $out;
+}
+
+/** What a trinket stands on from level 2; '' below that. */
+function choosology_awards_pedestal_text(string $item, int $level): string
+{
+	switch ($level) {
+		case 2: return t('office.awards.pedestal_copper', array('item' => $item));
+		case 3: return t('office.awards.pedestal_silver', array('item' => $item));
+		case 4: return t('office.awards.pedestal_gold', array('item' => $item));
+	}
+	return '';
 }
 
 /** Plain-HTML version of the toast for Lite pages. */
@@ -799,13 +856,19 @@ function choosology_awards_lite_html(array $awards): string
 	$h = static function (string $s): string {
 		return htmlspecialchars($s, ENT_QUOTES, 'UTF-8');
 	};
-	$title = th(in_array('degree', array_column($awards, 'kind'), true) ? 'office.awards.degree_title' : 'office.awards.item_title');
+	$degrees = array_filter($awards, static function (array $a): bool { return $a['kind'] === 'degree'; });
+	$title = th('office.awards.item_title');
+	if ($degrees !== array()) {
+		$firsts = array_filter($degrees, static function (array $a): bool { return empty($a['raised']); });
+		$title = $firsts !== array() ? th('office.awards.degree_title') : th('office.awards.raised_title');
+	}
 	$html = '<fieldset class="lite-panel lite-awards" role="status"><legend>' . $title . '</legend><ul>';
 	foreach ($awards as $a) {
 		$html .= '<li>';
 		if ($a['kind'] === 'degree') {
 			$html .= '<strong>' . $h($a['label']) . '</strong>';
 			$html .= $a['blurb'] !== '' ? ' — ' . $h($a['blurb']) : '';
+			$html .= $a['reason'] !== '' ? ' ' . $h($a['reason']) : '';
 			$html .= $a['scrip'] > 0 ? ' <span class="lite-muted">(' . th('office.awards.scrip', array('amount' => (int) $a['scrip'])) . ')</span>' : '';
 		} else {
 			$html .= th('office.awards.new_item', array(), array('label' => '<strong>' . $h($a['label']) . '</strong>'));

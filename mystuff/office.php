@@ -105,6 +105,9 @@ $officeDeskProps = choosology_office_asset_url('images/office/room__desk_props.p
 					<span class="ms-room-pedestal-empty">+</span>
 					<?php } ?>
 				</button>
+				<?php if (!empty($state['pedestal_art'][(int) $ped['level']])) { ?>
+				<img class="ms-room-pedestal-stand" src="<?php echo htmlspecialchars((string) $state['pedestal_art'][(int) $ped['level']], ENT_QUOTES, 'UTF-8'); ?>" alt="" draggable="false">
+				<?php } ?>
 			</div>
 			<?php } ?>
 		</div>

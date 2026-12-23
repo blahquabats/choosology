@@ -211,6 +211,30 @@ describe("Furnishings", () => {
       expect(spot(1).textContent).toContain("<img src=x>");
     });
 
+    test("a higher Degree level changes the stand, the picture and the tag", () => {
+      start("a");
+      const raise = (level, level_label) => {
+        Object.assign(state.catalog[0], { level, level_label, raised: "Raised", next: "More", asset_url: "/a" + level + ".png" });
+        Object.assign(state.pedestals[0], { level, asset_url: "/a" + level + ".png" });
+        state.pedestal_art = { 2: "/copper.png", 3: "/silver.png" };
+        window.$.ajax = jest.fn(() => window.$.Deferred().resolve(JSON.parse(JSON.stringify(state))));
+        window.ChoosologyOffice.refresh();
+      };
+      const stand = () => (spot(0).querySelector(".ms-room-pedestal-stand") || { getAttribute: () => null }).getAttribute("src");
+      raise(1, "Associate's");
+      expect(stand()).toBeNull();
+      raise(2, "Bachelor's");
+      expect(stand()).toBe("/copper.png");
+      raise(3, "Master's");
+      expect(stand()).toBe("/silver.png");
+      expect(spot(0).querySelector(".ms-room-pedestal-spot img").getAttribute("src")).toBe("/a3.png");
+      expect(spot(0).querySelector(".degree-level--3").textContent).toBe("Master's");
+      expect(spot(0).textContent).toContain("Raised");
+      window.ChoosologyOffice.openHotspot("furnishings");
+      expect(btn("a").closest(".ms-room-tile").querySelector(".ms-room-tile-slot").textContent.trim()).toBe("Master's");
+      expect(btn("b").closest(".ms-room-tile").querySelector(".ms-room-tile-slot").textContent).toBe("");
+    });
+
     test("displaying and putting away show at once and save in order", () => {
       start("a");
       btn("b").click();

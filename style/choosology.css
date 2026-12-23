@@ -8154,6 +8154,40 @@ body.msg-quick-open {
     letter-spacing: 0.04em;
     color: #7a8a9a;
 }
+/* Degree levels: plain, copper, silver, gold (the metals of the display shelf's pedestals). */
+.degree-level
+{
+    display: inline-block;
+    padding: 0.05rem 0.4rem;
+    border: 1px solid #aaa290;
+    border-radius: 3px;
+    background: #e4decf;
+    color: #3d4248;
+    font: 700 0.68rem/1.35 "Trebuchet MS", Verdana, sans-serif;
+    letter-spacing: 0.02em;
+    text-transform: none;
+    white-space: nowrap;
+}
+.degree-level--2 { border-color: #7a4226; background: linear-gradient(180deg, #f0bb95, #d08a5c); color: #3a1b0b; }
+.degree-level--3 { border-color: #6b7888; background: linear-gradient(180deg, #f6fafc, #bcc7d2); color: #232d38; }
+.degree-level--4 { border-color: #986510; background: linear-gradient(180deg, #ffefa0, #e6b22c); color: #3d2803; }
+.degree-level--ahead { border-style: dashed; background: transparent; color: #69788a; font-weight: 400; }
+.ms-degrees-levels
+{
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin: 6px 0 0;
+    padding: 0;
+    list-style: none;
+}
+.ms-degrees-next
+{
+    display: block;
+    margin-top: 4px;
+    font-size: 0.8rem;
+    color: #4a5d70;
+}
 .ms-degrees-earned { color: #275522; font-weight: 700; }
 .ms-degrees-locked { color: #98a6b8; }
 .ms-degrees-foot
@@ -9113,6 +9147,18 @@ body.clipboard-modal-open
     border-color: rgba(255, 236, 180, 0.9);
     outline: none;
 }
+/* The metal plinth of a higher Degree level, over the plain one, with its plate on the shelf
+   edge (18x9 art px from y 59). */
+.ms-room-pedestal .ms-room-pedestal-stand
+{
+    position: absolute;
+    top: 100%;
+    left: 0;
+    width: 100%;
+    height: auto;
+    pointer-events: none;
+    image-rendering: pixelated;
+}
 /* A trinket's card, under it: on hover, or while it (or the card's button) has focus. The
    padding above the box bridges the gap, so the pointer can travel down to the button. */
 .ms-room-card
@@ -9122,7 +9168,7 @@ body.clipboard-modal-open
     top: 100%;
     left: 50%;
     width: 230px;
-    padding-top: 8px;
+    padding-top: 56%;                  /* of the pedestal: clears its stand and plate */
     transform: translateX(-50%);
 }
 .ms-room-pedestal:hover,
@@ -9155,6 +9201,10 @@ body.clipboard-modal-open
 {
     display: block;
     font-size: 0.84rem;
+}
+.ms-room-card-box .degree-level
+{
+    margin-top: 0.2rem;
 }
 .ms-room-card-box p
 {
@@ -9452,13 +9502,19 @@ body.clipboard-modal-open
 }
 .ms-room-tile-slot
 {
-    height: 1.25em;
+    height: 1.55em;
     overflow: hidden;
     font: 0.68rem/1.25 Consolas, monospace;
     text-transform: uppercase;
     text-overflow: ellipsis;
     white-space: nowrap;
     color: var(--ms-room-slate);
+}
+.ms-room-tile-slot .degree-level
+{
+    padding: 0 0.35rem;
+    line-height: 1.2;
+    vertical-align: top;
 }
 .ms-room-tile-actions
 {
@@ -10195,6 +10251,84 @@ label.restricted-check input
 {
     text-align: right;
     font-variant-numeric: tabular-nums;
+}
+.restricted-table td small
+{
+    display: block;
+    color: #62696e;
+}
+.restricted-sr
+{
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+}
+.degree-admin
+{
+    margin-top: 0.7rem;
+}
+.degree-admin-grid
+{
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.55rem 0.9rem;
+    margin: 0.6rem 0;
+}
+.degree-admin-wide
+{
+    grid-column: 1 / -1;
+}
+.degree-admin-levels th,
+.degree-admin-levels td
+{
+    vertical-align: middle;
+}
+.degree-admin-levels thead th:last-child
+{
+    text-align: left;
+}
+.degree-admin-levels input[type="number"]
+{
+    width: 9rem;
+}
+.degree-admin-levels tr.is-off .degree-admin-name,
+.degree-admin-levels tr.is-off td
+{
+    color: #8b9096;
+}
+.degree-admin-picture
+{
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+.degree-admin-shelf
+{
+    position: relative;
+    flex: 0 0 auto;
+    width: 54px;
+    height: 84px;
+    border-radius: 3px;
+    background: linear-gradient(180deg, #60806a 0 65px, #9a6438 65px 78px, #5c3a20 78px);
+}
+.degree-admin-shelf img,
+.degree-admin-shelf i
+{
+    position: absolute;
+    left: 0;
+    width: 54px;
+    image-rendering: pixelated;
+}
+.degree-admin-shelf .degree-admin-trinket { top: 2px; }
+.degree-admin-shelf .degree-admin-stand { top: 56px; }
+.degree-admin-shelf .degree-admin-plain { top: 56px; left: 3px; width: 48px; height: 9px; background: #b0a896; }
+.degree-admin-shelf [hidden] { display: none; }
+.degree-admin .office-admin-file.is-disabled
+{
+    opacity: 0.45;
+    pointer-events: none;
 }
 .restricted-record-head
 {
@@ -11628,7 +11762,7 @@ label.restricted-check input
     image-rendering: pixelated;
 }
 
-.awards-toast-seal
+.awards-toast-item .awards-toast-seal
 {
     flex: 0 0 auto;
     display: flex;
@@ -11641,3 +11775,6 @@ label.restricted-check input
     color: #f1fbfc;
     font-size: 1rem;
 }
+.awards-toast-item .awards-toast-seal--2 { background: #b8693c; }
+.awards-toast-item .awards-toast-seal--3 { background: #7f8d9c; }
+.awards-toast-item .awards-toast-seal--4 { background: #c9921a; }

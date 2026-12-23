@@ -83,6 +83,10 @@
 		"message": "A gift from the lab.",
 		"context": "Card on a displayed trinket every member was given"
 	},
+	"office.trinket.next": {
+		"message": "Next: {next}",
+		"context": "Card on a displayed trinket whose Degree has a higher level. next = office.level.next, e.g. 'Master's at 100 screens written (you: 40).'"
+	},
 	"office.trinket.since": {
 		"message": "In your collection since {date}.",
 		"context": "Card on a displayed trinket, last line"
@@ -231,6 +235,18 @@
 		"message": "Window frame",
 		"context": "Décor slot name, on Furnishings tabs and tiles"
 	},
+	"office.req.experiments": {
+		"message": "{count, plural, one {# experiment created} other {# experiments created}}",
+		"context": "Shop goal, and what a Degree level takes"
+	},
+	"office.req.screens": {
+		"message": "{count, plural, one {# screen written} other {# screens written}}",
+		"context": "Shop goal, and what a Degree level takes: screens with words on them"
+	},
+	"office.req.todos_done": {
+		"message": "{count, plural, one {# to-do finished} other {# to-dos finished}}",
+		"context": "Shop goal, and what a Degree level takes: to-dos ticked off on the clipboard"
+	},
 	"office.req.published": {
 		"message": "{count, plural, one {# published experiment} other {# published experiments}}",
 		"context": "Shop goal"
@@ -307,9 +323,25 @@
 		"message": "Degree granted",
 		"context": "Toast title when a Degree was earned"
 	},
+	"office.awards.raised_title": {
+		"message": "Degree upgraded",
+		"context": "Title of the toast when a Degree the member already holds reaches a higher level"
+	},
 	"office.awards.item_title": {
 		"message": "Granted to your office",
 		"context": "Toast title when only office items arrived"
+	},
+	"office.awards.pedestal_copper": {
+		"message": "Your {item} now has a copper pedestal.",
+		"context": "Toast: a Degree reached Bachelor's. item = its trinket"
+	},
+	"office.awards.pedestal_silver": {
+		"message": "Your {item} now has a silver pedestal.",
+		"context": "Toast: a Degree reached Master's. item = its trinket"
+	},
+	"office.awards.pedestal_gold": {
+		"message": "Your {item} now has a gold pedestal.",
+		"context": "Toast: a Degree reached Doctorate. item = its trinket"
 	},
 	"office.awards.dismiss": {
 		"message": "Dismiss",
@@ -364,7 +396,7 @@
 		"context": "Degrees page title"
 	},
 	"office.degrees.lede": {
-		"message": "Awards unlocked by checklist progress and authoring milestones.",
+		"message": "Awards unlocked by checklist progress and lab milestones. Some rise with your work, from an Associate's to a Doctorate.",
 		"context": "Degrees page intro"
 	},
 	"office.degrees.count": {
@@ -387,9 +419,61 @@
 		"message": "authoring",
 		"context": "Degree group label (lower case is the look)"
 	},
+	"office.degrees.group_reading": {
+		"message": "reading",
+		"context": "Degree group label (lower case is the look)"
+	},
 	"office.degrees.group_office": {
 		"message": "office",
 		"context": "Degree group label (lower case is the look)"
+	},
+	"office.level.associate": {
+		"message": "Associate's",
+		"context": "Degree level 1 of 4 (plain pedestal)"
+	},
+	"office.level.bachelor": {
+		"message": "Bachelor's",
+		"context": "Degree level 2 of 4 (copper pedestal)"
+	},
+	"office.level.master": {
+		"message": "Master's",
+		"context": "Degree level 3 of 4 (silver pedestal)"
+	},
+	"office.level.doctorate": {
+		"message": "Doctorate",
+		"context": "Degree level 4 of 4 (gold pedestal)"
+	},
+	"office.level.titled": {
+		"message": "{degree}, {level}",
+		"context": "A Degree with its level, e.g. 'Screenwright, Master's': toast, ledger, notices"
+	},
+	"office.level.next": {
+		"message": "{level} at {requirement} (you: {progress}).",
+		"context": "What the next level takes, e.g. 'Master's at 100 screens written (you: 40).' requirement = office.req.*"
+	},
+	"office.level.goal": {
+		"message": "At {requirement} (you: {progress}).",
+		"context": "Degrees page: what a one-level Degree takes. requirement = office.req.*"
+	},
+	"office.level.raised": {
+		"message": "Raised to {level}.",
+		"context": "How a trinket's Degree got past its first level, when no count applies (an admin granted it, say)"
+	},
+	"office.level.raised_for": {
+		"message": "Raised to {level} for {requirement}.",
+		"context": "How a Degree got to its level, e.g. 'Raised to Master's for 100 screens written.' On the trinket's card, the Degrees page and in the toast"
+	},
+	"office.level.steps_label": {
+		"message": "Levels",
+		"context": "Accessible name of a Degree's row of levels (screen readers only)"
+	},
+	"office.level.reached": {
+		"message": "{level}, reached",
+		"context": "A level already reached in a Degree's row of levels (tooltip and screen readers)"
+	},
+	"office.level.ahead": {
+		"message": "{level}, at {requirement}",
+		"context": "A level not reached yet in a Degree's row of levels (tooltip and screen readers)"
 	},
 	"office.degree.lab_initiate": {
 		"message": "Lab Initiate",

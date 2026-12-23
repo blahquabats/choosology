@@ -1046,9 +1046,153 @@ def lighting_spot():
     return cv
 
 
+# ---------------------------------------------------------------- Degree levels
+# Higher levels of a Degree: (mid, light, dark, name). Level 1 keeps the plain pedestal and picture.
+METALS = {
+    2: ((190, 112, 66), (236, 170, 122), (118, 62, 36), "copper"),
+    3: ((178, 188, 198), (242, 247, 250), (104, 116, 130), "silver"),
+    4: ((230, 178, 44), (255, 240, 150), (156, 104, 14), "gold"),
+}
+SPARK = (255, 255, 240)
+
+
+def pedestal(level):
+    """The plinth and a plate on the shelf edge below it; covers x 0-17 of a pedestal, y 59-67."""
+    mid, lt, dk, _ = METALS[level]
+    cv = Canvas(18, 9)
+    cv.hline(0, 17, 0, lt)
+    cv.hline(1, 16, 1, mid)
+    cv.hline(0, 17, 2, dk)
+    cv.put(0, 0, mid)
+    cv.put(17, 0, dk)
+    cv.rect(4, 4, 13, 7, dk)
+    cv.rect(4, 4, 12, 6, mid)
+    cv.hline(4, 12, 4, lt)
+    cv.hline(6, 10, 5, dk)
+    if level == 4:
+        cv.put(3, 0, SPARK)
+        cv.put(5, 4, SPARK)
+    return cv
+
+
+def sparkle(cv, x, y):
+    for dx, dy in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1)):
+        cv.put(x + dx, y + dy, SPARK)
+
+
 # ---------------------------------------------------------------- trinkets (32x32 icons)
 def icon():
     return Canvas(32, 32)
+
+
+def upgraded_lab_initiate(level):
+    mid, lt, dk, _ = METALS[level]
+    cv = trinket_lab_initiate()
+    cv.rect(8, 8, 23, 23, mid)                 # plate in the level's metal
+    cv.hline(8, 23, 8, lt)
+    cv.vline(8, 8, 23, lt)
+    cv.hline(9, 23, 23, dk)
+    cv.hline(10, 21, 12, dk)
+    cv.hline(11, 20, 15, dk)
+    cv.rect(13, 18, 18, 21, (64, 56, 120))
+    cv.rect(15, 17, 16, 17, (64, 56, 120))
+    for x in (5, 25):                          # corner caps
+        for y in (5, 25):
+            cv.rect(x, y, x + 1, y + 1, mid)
+            cv.put(x, y, lt)
+    if level >= 3:                             # hanging ring
+        cv.rect(14, 1, 17, 3, mid)
+        cv.rect(15, 2, 16, 3, dk)
+    if level == 4:
+        sparkle(cv, 21, 10)
+    return cv
+
+
+def upgraded_screenwright(level):
+    mid, lt, dk, _ = METALS[level]
+    cv = trinket_screenwright()
+    cv.box(6, 22, 26, 28, mid)                 # inkwell in the level's metal
+    cv.hline(7, 25, 23, lt)
+    cv.hline(7, 25, 27, dk)
+    cv.hline(10, 22, 18, lt)
+    cv.hline(10, 22, 21, dk)
+    if level >= 3:                             # feather edged with it
+        for i in range(7, 16):
+            cv.put(13 + i // 2 + i // 4 + 3, 18 - i, mid)
+    if level == 4:
+        for i in range(3, 16):
+            cv.put(13 + i // 2 + i // 4 + 2, 18 - i, lt)
+        sparkle(cv, 9, 25)
+    return cv
+
+
+def upgraded_field_release(level):
+    mid, lt, dk, _ = METALS[level]
+    cv = trinket_field_release()
+    if level >= 3:                             # rays behind the medal
+        for dx, dy in ((0, -11), (8, -8), (11, 0), (8, 8), (-8, 8), (-11, 0), (-8, -8)):
+            cv.rect(16 + dx - 1, 13 + dy - 1, 16 + dx + 1, 13 + dy + 1, dk)
+            cv.put(16 + dx, 13 + dy, lt)
+    cv.disc(16, 13, 9, INK)
+    cv.disc(16, 13, 8, mid)
+    cv.disc(16, 13, 6, lt)
+    cv.disc(16, 13, 4, RED)
+    cv.rect(15, 9, 17, 17, WHITE)
+    cv.rect(12, 12, 20, 14, WHITE)
+    if level == 4:
+        sparkle(cv, 11, 8)
+    return cv
+
+
+def upgraded_taskmaster(level):
+    mid, lt, dk, _ = METALS[level]
+    cv = icon()
+    cv.disc(16, 16, 13, INK)
+    cv.disc(16, 16, 12, mid)                   # rim in the level's metal
+    cv.disc(15, 15, 10, lt)
+    cv.disc(16, 16, 9, dk)
+    cv.disc(16, 16, 8, GREEN)
+    cv.disc(15, 15, 6, (104, 150, 92))
+    for i in range(4):
+        cv.rect(10 + i, 15 + i, 11 + i, 16 + i, WHITE)
+    for i in range(8):
+        cv.rect(13 + i, 18 - i, 14 + i, 19 - i, WHITE)
+    if level >= 3:                             # studs
+        for x, y in ((16, 5), (27, 16), (16, 27), (5, 16)):
+            cv.put(x, y, WHITE)
+    if level == 4:
+        sparkle(cv, 24, 8)
+    return cv
+
+
+def upgraded_results_analyst(level):
+    mid, lt, dk, _ = METALS[level]
+    cv = trinket_results_analyst()
+    for k, c in ((0, INK), (1, mid), (2, mid)):   # framed in the level's metal
+        x0, y0, x1, y1 = 3 + k, 4 + k, 28 - k, 26 - k
+        cv.hline(x0, x1, y0, c)
+        cv.hline(x0, x1, y1, c)
+        cv.vline(x0, y0, y1, c)
+        cv.vline(x1, y0, y1, c)
+    cv.hline(4, 27, 5, lt)
+    cv.vline(4, 5, 25, lt)
+    cv.hline(4, 27, 25, dk)
+    cv.rect(14, 27, 17, 28, dk)
+    cv.rect(9, 29, 22, 30, mid)
+    cv.hline(9, 22, 29, lt)
+    if level >= 3:                             # finial
+        cv.rect(14, 1, 17, 3, mid)
+        cv.hline(14, 17, 1, lt)
+    if level == 4:
+        sparkle(cv, 25, 8)
+    return cv
+
+
+UPGRADED = {
+    "lab_initiate": upgraded_lab_initiate, "screenwright": upgraded_screenwright,
+    "field_release": upgraded_field_release, "taskmaster": upgraded_taskmaster,
+    "results_analyst": upgraded_results_analyst,
+}
 
 
 def trinket_lab_initiate():
@@ -1303,6 +1447,10 @@ def main():
     images["_desk_props"].save(os.path.join(out, "room__desk_props.png"))
     for key, fn in TRINKETS.items():
         fn().im.save(os.path.join(out, "trinket__%s.png" % key))
+    for level, metal in METALS.items():
+        pedestal(level).im.save(os.path.join(out, "pedestal__%s.png" % metal[3]))
+        for key, fn in UPGRADED.items():
+            fn(level).im.save(os.path.join(out, "trinket__%s__%d.png" % (key, level)))
     trophy_bay_tile().im.save(os.path.join(out, "trophy_bay__tile.png"))
 
     # Shop thumbnails: the item in color, the starter room around it in grey, cropped to the item.

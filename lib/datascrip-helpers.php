@@ -352,7 +352,8 @@ function choosology_datascrip_movement_html(int $amount): string
 	return ($amount >= 0 ? '+' : '−') . choosology_datascrip_format_html(abs($amount));
 }
 
-function choosology_datascrip_reason_label(string $reasonKey, string $memo = ''): string
+/** $level names the level a Degree's entry was for (2 and up). */
+function choosology_datascrip_reason_label(string $reasonKey, string $memo = '', int $level = 1): string
 {
 	if ($memo !== '') {
 		return $memo;
@@ -362,7 +363,7 @@ function choosology_datascrip_reason_label(string $reasonKey, string $memo = '')
 		if (function_exists('choosology_achievement_catalog')) {
 			$cat = choosology_achievement_catalog();
 			if (isset($cat[$key]['label'])) {
-				return t('office.reason.degree', array('label' => $cat[$key]['label']));
+				return t('office.reason.degree', array('label' => $level > 1 ? choosology_degree_title($cat[$key], $level) : $cat[$key]['label']));
 			}
 		}
 		return t('office.reason.degree_award');
@@ -434,7 +435,7 @@ function choosology_datascrip_entry_label(string $reasonKey, string $memo, strin
 			break;
 		default:
 			if (strpos($reasonKey, 'achievement:') === 0) {
-				return choosology_datascrip_reason_label($reasonKey);
+				return choosology_datascrip_reason_label($reasonKey, '', (int) ($parts[2] ?? 1));
 			}
 	}
 	return choosology_datascrip_reason_label($reasonKey, $memo);
@@ -494,32 +495,29 @@ function choosology_datascrip_try_daily_login(mysqli $db, string $uname): array
 }
 
 /**
- * Award DataScrip when a new achievement is earned.
+ * Award a Degree level's DataScrip: the Degree's amount, twice that for the second level,
+ * three times for the third and four for the fourth.
  *
  * @return array{ok:bool,applied:bool,balance:int,amount:int}
  */
-function choosology_datascrip_on_achievement(mysqli $db, string $uname, string $achievementKey): array
+function choosology_datascrip_on_achievement(mysqli $db, string $uname, string $achievementKey, int $level = 1): array
 {
-	$catalog = choosology_datascrip_reward_catalog();
-	$amount = (int) ($catalog['achievements'][$achievementKey] ?? 0);
+	if (!function_exists('choosology_achievement_catalog')) {
+		require_once __DIR__ . '/clipboard-helpers.php';
+	}
+	$degree = choosology_achievement_catalog($db)[$achievementKey] ?? null;
+	$amount = $degree === null ? 0 : (int) $degree['reward'] * max(1, $level);
 	if ($amount < 1) {
 		return array('ok' => true, 'applied' => false, 'balance' => choosology_datascrip_balance($db, $uname), 'amount' => 0);
-	}
-	$label = $achievementKey;
-	if (function_exists('choosology_achievement_catalog')) {
-		$ach = choosology_achievement_catalog();
-		if (isset($ach[$achievementKey]['label'])) {
-			$label = (string) $ach[$achievementKey]['label'];
-		}
 	}
 	return choosology_datascrip_apply(
 		$db,
 		$uname,
 		$amount,
 		'achievement:' . $achievementKey,
-		'Degree: ' . $label,
+		'Degree: ' . ($level > 1 ? choosology_degree_title($degree, $level) : $degree['label']),
 		null,
-		'achievement:' . $achievementKey
+		'achievement:' . $achievementKey . ($level > 1 ? ':' . $level : '')
 	);
 }
 

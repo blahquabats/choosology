@@ -16,10 +16,11 @@
 
 	function itemHtml(a) {
 		if (a.kind === "degree") {
-			return '<li class="awards-toast-item awards-toast-item--degree">' +
-				'<span class="awards-toast-seal" aria-hidden="true">&#10022;</span><div>' +
+			return '<li class="awards-toast-item awards-toast-item--degree' + (a.raised ? ' is-raised' : '') + '">' +
+				'<span class="awards-toast-seal awards-toast-seal--' + (parseInt(a.level, 10) || 1) + '" aria-hidden="true">&#10022;</span><div>' +
 				'<strong>' + esc(a.label) + '</strong>' +
 				(a.blurb ? '<span>' + esc(a.blurb) + '</span>' : '') +
+				(a.reason ? '<span>' + esc(a.reason) + '</span>' : '') +
 				(a.scrip > 0 ? '<small>' + window.i18n.th("office.awards.scrip", { amount: a.scrip }) + '</small>' : '') +
 				'</div></li>';
 		}
@@ -44,8 +45,9 @@
 		}
 		var $list = $toast.find(".awards-toast-list");
 		awards.forEach(function (a) { $list.append(itemHtml(a)); });
-		var hasDegree = $list.find(".awards-toast-item--degree").length > 0;
-		$toast.find(".awards-toast-title").text(window.i18n.t(hasDegree ? "office.awards.degree_title" : "office.awards.item_title"));
+		var $degrees = $list.find(".awards-toast-item--degree");
+		var title = !$degrees.length ? "office.awards.item_title" : $degrees.not(".is-raised").length ? "office.awards.degree_title" : "office.awards.raised_title";
+		$toast.find(".awards-toast-title").text(window.i18n.t(title));
 		schedule($toast);
 	}
 

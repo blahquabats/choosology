@@ -70,6 +70,11 @@
     return ((state && state.catalog) || []).filter(function (c) { return c.item_key === key; })[0] || null;
   }
 
+  /* "Master's" in its metal, for a trinket whose Degree has levels. */
+  function levelTag(item) {
+    return item.level_label ? ' <span class="degree-level degree-level--' + (parseInt(item.level, 10) || 1) + '">' + esc(item.level_label) + "</span>" : "";
+  }
+
   /* The display shelf. A trinket's card (hover, focus or tap) says what it is and how it was earned. */
   function applyPedestals(pedestals) {
     if (!$root || !pedestals) return;
@@ -77,8 +82,9 @@
       var $p = $root.find('.ms-room-pedestal[data-pedestal="' + ped.index + '"]');
       if (!$p.length) return;
       /* Leave an unchanged trinket alone, so a card being read (or its button) isn't pulled away. */
-      if ($p.data("shown") === (ped.item_key || "")) return;
-      $p.data("shown", ped.item_key || "").toggleClass("is-filled", !!ped.item_key);
+      var shows = ped.item_key ? [ped.item_key, ped.level || 0, ped.asset_url].join("|") : "";
+      if ($p.data("shown") === shows) return;
+      $p.data("shown", shows).toggleClass("is-filled", !!ped.item_key);
       if (!ped.item_key) {
         $p.html(
           '<button type="button" class="ms-room-pedestal-spot" title="' + esc(T("office.room.empty_pedestal")) + '" aria-label="' + esc(T("office.room.empty_pedestal")) +
@@ -88,12 +94,16 @@
       }
       var item = catalogItem(ped.item_key) || {};
       var id = "ms_room_card_" + ped.index;
+      var stand = (state.pedestal_art || {})[ped.level];
       $p.html(
         '<button type="button" class="ms-room-pedestal-spot" aria-label="' + esc(ped.label) + '" aria-describedby="' + id + '">' +
           '<img src="' + esc(ped.asset_url) + '" alt="" draggable="false"></button>' +
-          '<div class="ms-room-card"><div class="ms-room-card-box"><div id="' + id + '"><strong>' + esc(ped.label) + "</strong>" +
+          (stand ? '<img class="ms-room-pedestal-stand" src="' + esc(stand) + '" alt="" draggable="false">' : "") +
+          '<div class="ms-room-card"><div class="ms-room-card-box"><div id="' + id + '"><strong>' + esc(ped.label) + "</strong>" + levelTag(item) +
           (item.blurb ? "<p>" + esc(item.blurb) + "</p>" : "") +
           (item.earned ? '<p class="ms-room-card-earned">' + esc(item.earned) + "</p>" : "") +
+          (item.raised ? "<p>" + esc(item.raised) + "</p>" : "") +
+          (item.next ? '<p class="ms-room-card-since">' + window.i18n.th("office.trinket.next", { next: item.next }) + "</p>" : "") +
           (item.since ? '<p class="ms-room-card-since">' + window.i18n.th("office.trinket.since", { date: item.since }) + "</p>" : "") +
           '</div><button type="button" class="ms-room-btn" data-putaway="' + ped.index + '">' + window.i18n.th("office.trinket.put_away") + "</button></div></div>"
       );
@@ -331,7 +341,7 @@
     return state.pedestals.map(function (p) {
       if (p.index !== index) return p;
       return item
-        ? { index: index, item_key: item.item_key, label: item.label, asset_url: item.asset_url }
+        ? { index: index, item_key: item.item_key, label: item.label, asset_url: item.asset_url, level: item.level || 0 }
         : { index: index, item_key: null, label: null, asset_url: null };
     });
   }
@@ -379,7 +389,7 @@
     var key = esc(item.item_key);
     var html = '<div class="ms-room-tile' + (equipped ? " is-equipped" : "") + '" data-tab="' + esc(itemTab(item)) + '" data-item="' + key + '">';
     html +=
-      '<div class="ms-room-tile-pic"' + (item.earned ? ' title="' + esc(item.earned) + '"' : "") + '><img class="ms-room-tile-img' + (item.kind === "trinket" ? " ms-room-tile-img--icon" : "") +
+      '<div class="ms-room-tile-pic"' + (item.earned ? ' title="' + esc([item.earned, item.raised].filter(Boolean).join(" ")) + '"' : "") + '><img class="ms-room-tile-img' + (item.kind === "trinket" ? " ms-room-tile-img--icon" : "") +
       '" src="' + esc(item.thumb_url || item.asset_url) + '" alt="">';
     /* Requirement: free once reached (buying, when priced, skips it). On the picture, so it never stretches the tile. */
     if (!owned && item.req_label) {
@@ -389,11 +399,11 @@
         "</span>";
     }
     html += "</div>";
-    /* Every tile is the same size: four lines of name and description, then the slot line (blank for trinkets). */
+    /* Every tile is the same size: four lines of name and description, then the slot line (a trinket's level, or blank). */
     html +=
       '<div class="ms-room-tile-meta"><div class="ms-room-tile-text"><strong>' + esc(item.label) +
       '</strong><br><span class="ms-room-tile-blurb">' + esc(item.blurb) + "</span></div>" +
-      '<span class="ms-room-tile-slot">' + (item.kind === "decor" ? esc(item.slot_label || item.slot) : "") + "</span></div>";
+      '<span class="ms-room-tile-slot">' + (item.kind === "decor" ? esc(item.slot_label || item.slot) : levelTag(item)) + "</span></div>";
     html += '<div class="ms-room-tile-actions">';
     var button = '<button type="button" class="ms-room-btn' + (equipped ? ' ms-room-btn--on" aria-disabled="true' : "");
     if (owned && item.kind === "trinket") {

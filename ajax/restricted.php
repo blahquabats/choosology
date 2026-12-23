@@ -7,6 +7,7 @@ require_once __DIR__ . '/../connect.php';
 require_once __DIR__ . '/../auxfuncs.php';
 require_once __DIR__ . '/../messagesfunc.php';
 require_once __DIR__ . '/../lib/restricted-helpers.php';
+require_once __DIR__ . '/../lib/office-admin-helpers.php';
 require_once __DIR__ . '/../lib/guide-admin-helpers.php';
 require_once __DIR__ . '/../lib/news-admin-helpers.php';
 require_once __DIR__ . '/../lib/adventure-review-helpers.php';
@@ -63,7 +64,9 @@ if ($action === 'state') {
 		'ok' => 1,
 		'admin' => $admin,
 		'users' => choosology_restricted_usernames($db),
-		'degrees' => choosology_achievement_catalog(),
+		'degrees' => choosology_achievement_catalog($db),
+		'degree_level_names' => array_map('choosology_degree_level_label', array(1 => 1, 2, 3, 4)),
+		'degree_metrics' => array_map(static function (array $phrases): string { return $phrases[1]; }, choosology_office_requirement_types()),
 		'degree_counts' => choosology_restricted_degree_counts($db),
 		'news' => choosology_news_admin_desk($db),
 		'comments' => choosology_restricted_pending_comments($db),
@@ -93,7 +96,8 @@ if ($action === 'award_degree') {
 		$db,
 		$admin,
 		(string) ($data['to'] ?? ''),
-		(string) ($data['degree'] ?? '')
+		(string) ($data['degree'] ?? ''),
+		max(1, (int) ($data['level'] ?? 1))
 	));
 }
 

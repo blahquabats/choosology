@@ -6,6 +6,7 @@ require_once __DIR__ . '/../connect.php';
 require_once __DIR__ . '/../auxfuncs.php';
 require_once __DIR__ . '/../lib/restricted-helpers.php';
 require_once __DIR__ . '/../lib/office-admin-helpers.php';
+require_once __DIR__ . '/../lib/degree-admin-helpers.php';
 
 if (!choosology_restricted_is_admin()) {
 	http_response_code(403);
@@ -211,7 +212,7 @@ if (!choosology_restricted_is_admin()) {
 				<h3 id="restricted_degrees_heading">Degrees</h3>
 			</div>
 		</div>
-		<p class="restricted-note">Manual grants use the normal award path: the recipient receives the DataScrip reward, the trinket, and a CLIC notice.</p>
+		<p class="restricted-note">A Degree has up to four levels: Associate&rsquo;s, Bachelor&rsquo;s, Master&rsquo;s and Doctorate. Its trinket stands on a plain, copper, silver or gold pedestal to match. Manual grants use the normal award path: the recipient receives the DataScrip, the trinket, and a CLIC notice.</p>
 		<div class="restricted-degree-layout">
 			<div class="restricted-degree-column">
 				<div class="restricted-card">
@@ -219,6 +220,7 @@ if (!choosology_restricted_is_admin()) {
 					<form id="restricted_degree_form" class="restricted-form restricted-fields" onsubmit="return false;">
 						<label>Recipient <input id="restricted_degree_user" list="restricted_users" maxlength="45" autocomplete="off"></label>
 						<label>Degree <select id="restricted_degree_key"></select></label>
+						<label id="restricted_degree_level_row" hidden>Level <select id="restricted_degree_level"></select></label>
 						<div class="restricted-actions">
 							<button type="submit" class="restricted-btn restricted-btn--primary">Grant Degree</button>
 						</div>
@@ -239,12 +241,71 @@ if (!choosology_restricted_is_admin()) {
 				<h4>Catalog</h4>
 				<table class="restricted-table" id="restricted_degree_catalog">
 					<thead>
-						<tr><th scope="col">Degree</th><th scope="col">Requirement</th><th scope="col">Holders</th></tr>
+						<tr><th scope="col">Degree</th><th scope="col">Levels</th><th scope="col">Holders</th><th scope="col"><span class="restricted-sr">Edit</span></th></tr>
 					</thead>
 					<tbody></tbody>
 				</table>
 			</div>
 		</div>
+		<form class="restricted-card restricted-form degree-admin" id="degree_admin_form" onsubmit="return false;">
+			<div class="restricted-card-head">
+				<h4 id="degree_admin_mode">New Degree</h4>
+				<div class="restricted-card-picker">
+					<select id="degree_admin_select" aria-label="Degree to edit"></select>
+					<button type="button" class="restricted-btn" id="degree_admin_new">New</button>
+				</div>
+			</div>
+			<p class="restricted-note" id="degree_admin_note"></p>
+			<div class="degree-admin-grid">
+				<label>Name <input id="degree_admin_label" maxlength="60"></label>
+				<label>Group
+					<select id="degree_admin_group">
+						<option value="authoring">Authoring</option>
+						<option value="reading">Reading</option>
+						<option value="office">Office</option>
+					</select>
+				</label>
+				<label class="degree-admin-wide">What it is for, as a sentence (up to <?php echo CHOOSOLOGY_DEGREE_BLURB_MAX; ?> characters) <input id="degree_admin_blurb" maxlength="<?php echo CHOOSOLOGY_DEGREE_BLURB_MAX; ?>"></label>
+				<label>Levels count <select id="degree_admin_metric"></select></label>
+				<label>DataScrip for the first level <input type="number" id="degree_admin_reward" min="0" max="10000" step="1"></label>
+			</div>
+			<table class="restricted-table degree-admin-levels">
+				<thead>
+					<tr><th scope="col">Level</th><th scope="col">Total needed</th><th scope="col">DataScrip</th><th scope="col">Holders</th><th scope="col">Trinket (32&times;32 px PNG)</th></tr>
+				</thead>
+				<tbody>
+					<?php for ($l = 1; $l <= CHOOSOLOGY_DEGREE_MAX_LEVEL; $l++) { ?>
+					<tr data-degree-level="<?php echo $l; ?>">
+						<th scope="row" class="degree-admin-name"></th>
+						<td>
+							<span class="degree-admin-first" hidden></span>
+							<input type="number" data-degree-total="<?php echo $l; ?>" min="1" max="1000000" step="1" aria-label="Total for level <?php echo $l; ?>" placeholder="<?php echo $l > 1 ? 'no such level' : ''; ?>">
+						</td>
+						<td class="degree-admin-scrip"></td>
+						<td class="degree-admin-holders"></td>
+						<td>
+							<div class="degree-admin-picture">
+								<span class="degree-admin-shelf"><img class="degree-admin-trinket" alt="" hidden><i class="degree-admin-plain" hidden></i><img class="degree-admin-stand" alt="" hidden></span>
+								<label class="restricted-btn office-admin-file">Choose PNG&hellip;<input type="file" data-degree-file="<?php echo $l; ?>" accept="image/png"></label>
+								<button type="button" class="restricted-btn" data-degree-reset="<?php echo $l; ?>" hidden></button>
+							</div>
+						</td>
+					</tr>
+					<?php } ?>
+				</tbody>
+			</table>
+			<p class="restricted-note">Leave a total empty to stop at the level before it. A level without its own picture uses the one below; the pedestal changes either way.</p>
+			<div class="degree-admin-grid">
+				<label>Trinket name (empty = the Degree&rsquo;s) <input id="degree_admin_trinket_label" maxlength="60"></label>
+				<label>Trinket description (up to <?php echo CHOOSOLOGY_OFFICE_BLURB_MAX; ?> characters) <input id="degree_admin_trinket_blurb" maxlength="<?php echo CHOOSOLOGY_OFFICE_BLURB_MAX; ?>"></label>
+				<label class="office-admin-check degree-admin-wide"><input type="checkbox" id="degree_admin_active" checked> Offered (unticked, nobody new receives it; members who hold it keep it)</label>
+			</div>
+			<p class="office-admin-imgcheck" id="degree_admin_imgcheck" aria-live="polite"></p>
+			<div class="restricted-actions">
+				<button type="button" class="restricted-btn restricted-btn--primary" id="degree_admin_save">Add Degree</button>
+				<span class="office-admin-status" id="degree_admin_status" aria-live="polite"></span>
+			</div>
+		</form>
 	</section>
 
 	<section class="restricted-view" data-restricted-panel="scrip" aria-labelledby="restricted_scrip_heading" hidden>
@@ -353,6 +414,9 @@ if (!choosology_restricted_is_admin()) {
 (function () {
 	if (window.ChoosologyRestricted && typeof ChoosologyRestricted.init === "function") {
 		ChoosologyRestricted.init(document.getElementById("restricted_center"));
+	}
+	if (window.ChoosologyDegreeAdmin && typeof ChoosologyDegreeAdmin.init === "function") {
+		ChoosologyDegreeAdmin.init(document.getElementById("restricted_center"));
 	}
 	if (window.ChoosologyOfficeAdmin && typeof ChoosologyOfficeAdmin.init === "function") {
 		ChoosologyOfficeAdmin.init(document.getElementById("restricted_center"));

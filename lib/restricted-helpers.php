@@ -60,7 +60,7 @@ function choosology_restricted_find_user(mysqli $db, string $name): ?string
 function choosology_restricted_degree_counts(mysqli $db): array
 {
 	choosology_clipboard_ensure_schema($db);
-	$counts = array_fill_keys(array_keys(choosology_achievement_catalog()), 0);
+	$counts = array_fill_keys(array_keys(choosology_achievement_catalog($db)), 0);
 	$r = mysqli_query(
 		$db,
 		'SELECT achievement_key, COUNT(*) AS c FROM user_achievements GROUP BY achievement_key'
@@ -90,9 +90,14 @@ function choosology_restricted_degree_record(mysqli $db, string $target): array
 	if ($name === null) {
 		return array('ok' => false, 'error' => 'Unknown researcher.');
 	}
+	$catalog = choosology_achievement_catalog($db);
 	$degrees = choosology_user_achievements($db, $name);
 	foreach ($degrees as $i => $degree) {
-		$degrees[$i]['earned_label'] = choosology_feed_date_label((string) ($degree['earned_at'] ?? ''));
+		$degrees[$i]['earned_label'] = choosology_feed_date_label((string) ($degree['level_at'] ?? ''));
+		/* What the Grant / Raise button offers: the next level, if there is one. */
+		$next = $degree['level'] + 1;
+		$degrees[$i]['next_level'] = $next <= count($catalog[$degree['key']]['levels']) ? $next : 0;
+		$degrees[$i]['next_label'] = $next > 1 ? choosology_degree_level_label($next) : '';
 	}
 	return array('ok' => true, 'user' => $name, 'degrees' => $degrees);
 }
@@ -104,17 +109,21 @@ function choosology_restricted_grant_degree(
 	mysqli $db,
 	string $admin,
 	string $target,
-	string $degreeKey
+	string $degreeKey,
+	int $level = 1
 ): array {
 	$admin = trim($admin);
 	$target = trim($target);
 	$degreeKey = trim($degreeKey);
-	$catalog = choosology_achievement_catalog();
+	$catalog = choosology_achievement_catalog($db);
 	if ($admin === '' || $target === '') {
 		return array('ok' => false, 'error' => 'Admin and recipient are required.');
 	}
 	if (!isset($catalog[$degreeKey])) {
 		return array('ok' => false, 'error' => 'Unknown Degree.');
+	}
+	if ($level < 1 || $level > count($catalog[$degreeKey]['levels'])) {
+		return array('ok' => false, 'error' => 'This Degree has no such level.');
 	}
 	choosology_clipboard_ensure_schema($db);
 	$found = choosology_restricted_find_user($db, $target);
@@ -122,21 +131,14 @@ function choosology_restricted_grant_degree(
 		return array('ok' => false, 'error' => 'Unknown recipient.');
 	}
 	$target = $found;
-	$escTarget = mysqli_real_escape_string($db, $target);
-	$escDegree = mysqli_real_escape_string($db, $degreeKey);
-	$earned = mysqli_query(
-		$db,
-		"SELECT id FROM user_achievements
-		 WHERE uname='$escTarget' AND achievement_key='$escDegree' LIMIT 1"
-	);
-	if ($earned && mysqli_fetch_assoc($earned)) {
+	if ((choosology_degree_held($db, $target)[$degreeKey] ?? 0) >= $level) {
 		return array(
 			'ok' => false,
 			'already' => true,
-			'error' => $target . ' already has this Degree.',
+			'error' => $target . ' already has this Degree' . ($level > 1 ? ' at that level.' : '.'),
 		);
 	}
-	if (!choosology_award_achievement($db, $target, $degreeKey)) {
+	if (!choosology_award_achievement($db, $target, $degreeKey, $level)) {
 		return array('ok' => false, 'error' => 'The Degree could not be granted.');
 	}
 
@@ -146,7 +148,7 @@ function choosology_restricted_grant_degree(
 			require_once $messages;
 		}
 	}
-	$label = (string) $catalog[$degreeKey]['label'];
+	$label = choosology_degree_title($catalog[$degreeKey], $level);
 	if (function_exists('choosology_send_message')) {
 		$body = th('messages.system.degree_body', array('degree' => $label, 'admin' => $admin));
 		choosology_send_message($target, 'Choosology', t('messages.system.degree_subject'), $body, 'system');

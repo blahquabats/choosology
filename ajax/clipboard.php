@@ -166,7 +166,7 @@ if ($action === 'dismiss_checklist') {
 	choosology_clipboard_json(array(
 		'ok' => 1,
 		'cleared' => $cleared ? 1 : 0,
-		'awarded' => $awarded ? choosology_achievement_catalog()['orientation_complete']['label'] : null,
+		'awarded' => $awarded ? choosology_achievement_catalog($db)['orientation_complete']['label'] : null,
 	));
 }
 

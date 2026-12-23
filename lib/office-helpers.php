@@ -646,6 +646,19 @@ function choosology_office_owned_details(mysqli $db, string $uname): array
 	return $out;
 }
 
+/**
+ * Pure: the Degree a trinket belongs to and the member's level in it, or null when it
+ * isn't a Degree's or the member doesn't hold that Degree (they bought it, say).
+ *
+ * @return array{degree:array,level:int}|null
+ */
+function choosology_office_item_degree(array $item, array $degrees, array $held): ?array
+{
+	$rule = (string) ($item['unlock_rule'] ?? '');
+	$key = strpos($rule, 'degree:') === 0 ? substr($rule, strlen('degree:')) : '';
+	return isset($degrees[$key], $held[$key]) ? array('degree' => $degrees[$key], 'level' => (int) $held[$key]) : null;
+}
+
 /** Pure: one sentence on how an owned item was earned, or '' when that isn't known. */
 function choosology_office_earned_text(array $item, string $source): string
 {
@@ -679,6 +692,10 @@ function choosology_office_state(mysqli $db, string $uname): array
 	$uname = trim($uname);
 	choosology_office_ensure_schema($db);
 	choosology_office_ensure_starter($db, $uname);
+	if (!function_exists('choosology_degree_sync')) {
+		require_once __DIR__ . '/clipboard-helpers.php';
+	}
+	choosology_degree_sync($db, $uname);
 	choosology_office_sync_milestone_trinkets($db, $uname);
 	if (!function_exists('choosology_office_sync_requirement_items')) {
 		require_once __DIR__ . '/office-admin-helpers.php';
@@ -686,7 +703,10 @@ function choosology_office_state(mysqli $db, string $uname): array
 	choosology_office_sync_requirement_items($db, $uname);
 
 	$catalog = choosology_office_catalog_map($db);
-	$metrics = choosology_office_requirement_metrics($db, $uname, choosology_office_requirement_types_in_use($catalog));
+	$degrees = choosology_achievement_catalog($db);
+	$held = choosology_degree_held($db, $uname);
+	$metrics = choosology_degree_counts($db, $uname, array_intersect_key($degrees, $held))
+		+ choosology_office_requirement_metrics($db, $uname, choosology_office_requirement_types_in_use($catalog));
 	$owned = choosology_office_owned_details($db, $uname);
 	$loadout = choosology_office_loadout($db, $uname);
 	$pedestals = choosology_office_trinket_placement($db, $uname);
@@ -697,6 +717,14 @@ function choosology_office_state(mysqli $db, string $uname): array
 		$key = $item['item_key'];
 		$isOwned = isset($owned[$key]);
 		$isTrinket = $isOwned && $item['kind'] === 'trinket';
+		/* A Degree's trinket follows the member's level: its picture, and what it stands on. */
+		$degree = $isTrinket ? choosology_office_item_degree($item, $degrees, $held) : null;
+		$level = $degree['level'] ?? 0;
+		if ($degree !== null) {
+			$catalog[$key]['asset_path'] = choosology_degree_trinket_path($degree['degree'], $level, (string) $item['asset_path']);
+			$item = $catalog[$key];
+			$item['thumb_path'] = '';
+		}
 		$catalogOut[] = array(
 			'item_key' => $key,
 			'kind' => $item['kind'],
@@ -716,6 +744,10 @@ function choosology_office_state(mysqli $db, string $uname): array
 			'buyable' => !$isOwned && choosology_office_item_buyable($item),
 			/* For the card on the display shelf. */
 			'earned' => $isTrinket ? choosology_office_earned_text($item, $owned[$key]['source']) : '',
+			'level' => $level,
+			'level_label' => $degree !== null && choosology_degree_has_levels($degree['degree'], $level) ? choosology_degree_level_label($level) : '',
+			'raised' => $degree !== null ? choosology_degree_raised_text($degree['degree'], $level, (int) ($metrics[$degree['degree']['metric']] ?? 0)) : '',
+			'next' => $degree !== null ? choosology_degree_next_text($degree['degree'], $level, (int) ($metrics[$degree['degree']['metric']] ?? 0)) : '',
 			'since' => $isTrinket ? nicedatetime($owned[$key]['acquired_at'], 'date') : '',
 		);
 	}
@@ -735,11 +767,12 @@ function choosology_office_state(mysqli $db, string $uname): array
 
 	$pedOut = array();
 	foreach ($pedestals as $idx => $key) {
-		$entry = array('index' => (int) $idx, 'item_key' => null, 'label' => null, 'asset_url' => null);
+		$entry = array('index' => (int) $idx, 'item_key' => null, 'label' => null, 'asset_url' => null, 'level' => 0);
 		if ($key !== null && isset($catalog[$key])) {
 			$entry['item_key'] = $key;
 			$entry['label'] = $catalog[$key]['label'];
 			$entry['asset_url'] = choosology_office_asset_url($catalog[$key]['asset_path']);
+			$entry['level'] = isset($owned[$key]) ? (choosology_office_item_degree($catalog[$key], $degrees, $held)['level'] ?? 0) : 0;
 		}
 		$pedOut[] = $entry;
 	}
@@ -751,6 +784,7 @@ function choosology_office_state(mysqli $db, string $uname): array
 		'slots' => choosology_office_decor_slots(),
 		'pedestal_count' => choosology_office_pedestal_count(),
 		'layers' => $layers,
+		'pedestal_art' => array_map('choosology_office_asset_url', array(2 => choosology_degree_pedestal_path(2), 3 => choosology_degree_pedestal_path(3), 4 => choosology_degree_pedestal_path(4))),
 		'pedestals' => $pedOut,
 		'catalog' => $catalogOut,
 	);

@@ -489,16 +489,35 @@
 		};
 	}
 
+	function degreeLevels(degree) {
+		return Object.keys((degree && degree.levels) || {}).map(Number);
+	}
+
 	function renderDegreeCatalog() {
 		var counts = state.degree_counts || {};
 		var $body = root.find("#restricted_degree_catalog tbody").empty();
 		Object.keys(state.degrees || {}).forEach(function (key) {
 			var degree = state.degrees[key];
 			var $row = $("<tr>").appendTo($body);
-			$("<th>").attr("scope", "row").text(degree.label).appendTo($row);
-			$("<td>").text(degree.blurb).appendTo($row);
+			$("<th>").attr("scope", "row").text(degree.label + (degree.active ? "" : " (not offered)")).appendTo($row);
+			var totals = degreeLevels(degree).map(function (l) { return degree.levels[l]; });
+			var $what = $("<td>").text(degree.blurb).appendTo($row);
+			if (totals.length > 1) {
+				$("<small>").text(totals.join(" · ") + " " + (state.degree_metrics[degree.metric] || "")).appendTo($what);
+			}
 			$("<td>").addClass("restricted-table-num").text(counts[key] || 0).appendTo($row);
+			$("<button>").attr({ type: "button", "data-degree-edit": key, "aria-label": "Edit " + degree.label })
+				.addClass("restricted-btn").text("Edit").appendTo($("<td>").appendTo($row));
 		});
+	}
+
+	function renderDegreeLevels() {
+		var degree = (state.degrees || {})[value("#restricted_degree_key")];
+		var levels = degreeLevels(degree);
+		root.find("#restricted_degree_level_row").prop("hidden", levels.length < 2);
+		fillOptions(root.find("#restricted_degree_level"), levels.map(function (l) {
+			return { value: l, label: state.degree_level_names[l] };
+		}));
 	}
 
 	function renderRecord(record) {
@@ -512,12 +531,13 @@
 		degrees.forEach(function (degree) {
 			var $item = $("<li>").toggleClass("is-held", !!degree.earned_at).appendTo($list);
 			$("<span>").addClass("restricted-record-label").text(degree.label).appendTo($item);
-			if (degree.earned_at) {
-				$("<span>").addClass("restricted-record-state").text("Earned " + (degree.earned_label || degree.earned_at)).appendTo($item);
-			} else {
-				$("<span>").addClass("restricted-record-state").text("Not held").appendTo($item);
-				$("<button>").attr({ type: "button", "data-degree-key": degree.key })
-					.addClass("restricted-btn restricted-record-grant").text("Grant").appendTo($item);
+			var level = degree.level && degree.levels.length ? degree.levels[degree.level - 1].label + ", " : "Earned ";
+			$("<span>").addClass("restricted-record-state")
+				.text(degree.earned_at ? level + (degree.earned_label || degree.earned_at) : "Not held").appendTo($item);
+			if (degree.next_level) {
+				$("<button>").attr({ type: "button", "data-degree-key": degree.key, "data-degree-level-to": degree.next_level })
+					.addClass("restricted-btn restricted-record-grant")
+					.text(degree.level ? "Raise to " + degree.next_label : "Grant").appendTo($item);
 			}
 		});
 	}
@@ -542,8 +562,8 @@
 		});
 	}
 
-	function grantDegree(to, degree) {
-		mutate("award_degree", { to: to, degree: degree }, "Degree granted to " + to + ".").done(function (res) {
+	function grantDegree(to, degree, level) {
+		mutate("award_degree", { to: to, degree: degree, level: parseInt(level, 10) || 1 }, "Degree granted to " + to + ".").done(function (res) {
 			if (res && res.ok && recordUser) {
 				lookupRecord(recordUser, true);
 			}
@@ -707,6 +727,7 @@
 		});
 		fillOptions(root.find("#restricted_degree_key"), degreeRows, value("#restricted_degree_key") || undefined);
 		renderDegreeCatalog();
+		renderDegreeLevels();
 
 		/* An unrelated save must not wipe a half-written news item. */
 		var keepDraft = !firstRender && selection.news === undefined;
@@ -929,14 +950,21 @@
 		});
 
 		root.on("submit.restricted", "#restricted_degree_form", function () {
-			grantDegree(value("#restricted_degree_user"), value("#restricted_degree_key"));
+			grantDegree(value("#restricted_degree_user"), value("#restricted_degree_key"), value("#restricted_degree_level"));
+		});
+		root.on("change.restricted", "#restricted_degree_key", renderDegreeLevels);
+		/* A Degree was saved in the editor below (scripts/degree-admin.js). */
+		$(document).off("choosology:degrees").on("choosology:degrees", function () {
+			if (!root || !root.closest("body").length) return;
+			reload({}, "Degree saved.");
+			if (recordUser) lookupRecord(recordUser, true);
 		});
 		root.on("submit.restricted", "#restricted_record_form", function () {
 			lookupRecord(value("#restricted_record_user"));
 		});
 		root.on("click.restricted", ".restricted-record-grant", function () {
 			if (recordUser) {
-				grantDegree(recordUser, String($(this).attr("data-degree-key") || ""));
+				grantDegree(recordUser, String($(this).attr("data-degree-key") || ""), $(this).attr("data-degree-level-to"));
 			}
 		});
 		root.on("change.restricted", "input[name='restricted_scrip_scope']", function () {

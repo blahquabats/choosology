@@ -6,6 +6,7 @@
 
 require_once __DIR__ . '/choosology-core.php';
 require_once __DIR__ . '/db-helpers.php';
+require_once __DIR__ . '/degree-helpers.php';
 
 /**
  * Ensure clipboard / achievement tables (and optional adv metrics columns) exist.
@@ -77,11 +78,15 @@ function choosology_clipboard_ensure_schema(mysqli $db): void
 			uname varchar(45) NOT NULL,
 			achievement_key varchar(64) NOT NULL,
 			earned_at datetime NOT NULL,
+			level tinyint unsigned NOT NULL DEFAULT 1,
+			level_at datetime DEFAULT NULL,
 			PRIMARY KEY (id),
 			UNIQUE KEY user_achievements_user_key (uname, achievement_key),
 			KEY user_achievements_user (uname)
 		) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci'
 	);
+
+	choosology_degree_ensure_schema($db);
 
 	$cols = choosology_db_columns($db, 'advs') ?? array();
 	if (empty($cols['play_starts'])) {
@@ -98,11 +103,28 @@ function choosology_clipboard_ensure_schema(mysqli $db): void
 }
 
 /**
- * Achievement catalog (degrees).
+ * Every Degree, with its levels and any changes made in Admin → Degrees (see lib/degree-helpers.php).
+ *
+ * @return array<string, array{label:string,blurb:string,group:string,metric:string,levels:array<int,int>,reward:int,images:array<int,string>,built_in:bool,active:bool}>
+ */
+function choosology_achievement_catalog(?mysqli $db = null): array
+{
+	if (!function_exists('choosology_datascrip_reward_catalog')) {
+		require_once __DIR__ . '/datascrip-helpers.php';
+	}
+	return choosology_degree_merge(
+		choosology_achievement_builtins(),
+		choosology_degree_rows($db),
+		choosology_datascrip_reward_catalog()['achievements']
+	);
+}
+
+/**
+ * The Degrees that come with the site, each first earned by doing the thing once.
  *
  * @return array<string, array{label:string,blurb:string,group:string}>
  */
-function choosology_achievement_catalog(): array
+function choosology_achievement_builtins(): array
 {
 	return array(
 		'lab_initiate' => array(
@@ -209,59 +231,91 @@ function choosology_clipboard_checklist_defs(): array
 	);
 }
 
-function choosology_award_achievement(mysqli $db, string $uname, string $key): bool
+/**
+ * Award a Degree at a level, or raise a held one to it (a level never goes down). Each level
+ * passed pays its DataScrip once. True when something changed.
+ */
+function choosology_award_achievement(mysqli $db, string $uname, string $key, int $level = 1): bool
 {
 	$uname = trim($uname);
 	$key = trim($key);
-	$catalog = choosology_achievement_catalog();
-	if ($uname === '' || $key === '' || !isset($catalog[$key])) {
+	$degree = choosology_achievement_catalog($db)[$key] ?? null;
+	if ($uname === '' || $degree === null) {
 		return false;
 	}
+	$level = max(1, min($level, count($degree['levels'])));
 	choosology_clipboard_ensure_schema($db);
-	$escU = mysqli_real_escape_string($db, $uname);
-	$escK = mysqli_real_escape_string($db, $key);
-	$ok = @mysqli_query(
+	$from = 0;
+	$changed = choosology_db_exec(
 		$db,
-		"INSERT IGNORE INTO user_achievements (uname, achievement_key, earned_at)
-		 VALUES ('$escU', '$escK', NOW())"
-	);
-	$awarded = (bool) $ok && mysqli_affected_rows($db) > 0;
-	if ($awarded) {
-		if (!function_exists('choosology_datascrip_on_achievement')) {
-			require_once __DIR__ . '/datascrip-helpers.php';
-		}
-		choosology_datascrip_on_achievement($db, $uname, $key);
-		if (!function_exists('choosology_office_on_achievement')) {
-			require_once __DIR__ . '/office-helpers.php';
-		}
-		choosology_office_on_achievement($db, $uname, $key);
+		'INSERT IGNORE INTO user_achievements (uname, achievement_key, earned_at, level, level_at) VALUES (?, ?, NOW(), ?, NOW())',
+		array($uname, $key, $level)
+	) > 0;
+	if (!$changed && $level > 1) {
+		$from = (int) choosology_db_value($db, 'SELECT level FROM user_achievements WHERE uname = ? AND achievement_key = ?', array($uname, $key));
+		/* "level = ?" so two requests arriving together raise it once. */
+		$changed = $from > 0 && $from < $level && choosology_db_exec(
+			$db,
+			'UPDATE user_achievements SET level = ?, level_at = NOW() WHERE uname = ? AND achievement_key = ? AND level = ?',
+			array($level, $uname, $key, $from)
+		) > 0;
 	}
-	return $awarded;
+	if (!$changed) {
+		return false;
+	}
+	if (!function_exists('choosology_datascrip_on_achievement')) {
+		require_once __DIR__ . '/datascrip-helpers.php';
+	}
+	for ($l = $from + 1; $l <= $level; $l++) {
+		choosology_datascrip_on_achievement($db, $uname, $key, $l);
+	}
+	if (!function_exists('choosology_office_on_achievement')) {
+		require_once __DIR__ . '/office-helpers.php';
+	}
+	choosology_office_on_achievement($db, $uname, $key);
+	return true;
 }
 
 /**
- * @return list<array{key:string,label:string,blurb:string,group:string,earned_at:?string}>
+ * Every offered Degree (and any retired one the member holds) with where they stand.
+ * $progress also counts how they got there and how far along the next level is.
+ *
+ * @return list<array{key:string,label:string,title:string,blurb:string,group:string,earned_at:?string,level:int,level_at:?string,levels:list<array{level:int,label:string,requirement:string}>,raised:string,next:string}>
  */
-function choosology_user_achievements(mysqli $db, string $uname): array
+function choosology_user_achievements(mysqli $db, string $uname, bool $progress = false): array
 {
 	choosology_clipboard_ensure_schema($db);
-	$catalog = choosology_achievement_catalog();
-	$escU = mysqli_real_escape_string($db, $uname);
-	$earned = array();
-	$r = mysqli_query($db, "SELECT achievement_key, earned_at FROM user_achievements WHERE uname = '$escU'");
-	if ($r) {
-		while ($row = mysqli_fetch_assoc($r)) {
-			$earned[(string) $row['achievement_key']] = (string) ($row['earned_at'] ?? '');
-		}
+	$catalog = choosology_achievement_catalog($db);
+	$rows = array();
+	foreach (choosology_db_all($db, 'SELECT achievement_key, earned_at, level, level_at FROM user_achievements WHERE uname = ?', array($uname)) as $row) {
+		$rows[(string) $row['achievement_key']] = $row;
 	}
+	$counts = $progress ? choosology_degree_counts($db, $uname, $catalog) : array();
 	$out = array();
-	foreach ($catalog as $key => $meta) {
+	foreach ($catalog as $key => $degree) {
+		$row = $rows[$key] ?? null;
+		if ($row === null && !$degree['active']) {
+			continue;
+		}
+		$level = $row === null ? 0 : max(1, (int) $row['level']);
+		$levels = array();
+		if (choosology_degree_has_levels($degree, $level)) {
+			for ($l = 1; $l <= max($level, count($degree['levels'])); $l++) {
+				$levels[] = array('level' => $l, 'label' => choosology_degree_level_label($l), 'requirement' => choosology_degree_requirement($degree, $l));
+			}
+		}
 		$out[] = array(
-			'key' => $key,
-			'label' => $meta['label'],
-			'blurb' => $meta['blurb'],
-			'group' => $meta['group'],
-			'earned_at' => isset($earned[$key]) ? $earned[$key] : null,
+			'key' => (string) $key,
+			'label' => $degree['label'],
+			'title' => $level > 0 ? choosology_degree_title($degree, $level) : $degree['label'],
+			'blurb' => $degree['blurb'],
+			'group' => $degree['group'],
+			'earned_at' => $row === null ? null : (string) $row['earned_at'],
+			'level' => $level,
+			'level_at' => $row === null ? null : (string) ($row['level_at'] ?? $row['earned_at']),
+			'levels' => $levels,
+			'raised' => $progress ? choosology_degree_raised_text($degree, $level, (int) ($counts[$degree['metric']] ?? 0)) : '',
+			'next' => $progress ? choosology_degree_next_text($degree, $level, (int) ($counts[$degree['metric']] ?? 0)) : '',
 		);
 	}
 	return $out;

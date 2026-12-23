@@ -18,7 +18,8 @@ $sessionFlags = array(
 	'visited_results' => !empty($_SESSION['clipboard_results_visited']),
 );
 choosology_clipboard_sync_checklist($db, $user, $sessionFlags);
-$achievements = choosology_user_achievements($db, $user);
+choosology_degree_sync($db, $user);
+$achievements = choosology_user_achievements($db, $user, true);
 $earnedCount = 0;
 foreach ($achievements as $a) {
 	if (!empty($a['earned_at'])) {
@@ -41,18 +42,33 @@ $total = count($achievements);
 				$earned = !empty($a['earned_at']);
 				$when = '';
 				if ($earned) {
-					$ts = strtotime((string) $a['earned_at']);
-					$when = $ts > 0 ? date('M j, Y', $ts) : (string) $a['earned_at'];
+					$ts = strtotime((string) $a['level_at']);
+					$when = $ts > 0 ? date('M j, Y', $ts) : (string) $a['level_at'];
 				}
 				?>
 			<li class="ms-degrees-item<?php echo $earned ? ' is-earned' : ' is-locked'; ?>">
 				<div class="ms-degrees-item-main">
 					<span class="ms-degrees-item-label"><?php echo htmlspecialchars($a['label'], ENT_QUOTES, 'UTF-8'); ?></span>
-					<span class="ms-degrees-item-blurb"><?php echo htmlspecialchars($a['blurb'], ENT_QUOTES, 'UTF-8'); ?></span>
+					<span class="ms-degrees-item-blurb"><?php echo htmlspecialchars($a['blurb'] . ($a['raised'] !== '' ? ' ' . $a['raised'] : ''), ENT_QUOTES, 'UTF-8'); ?></span>
+					<?php if ($a['levels']) { ?>
+					<ol class="ms-degrees-levels" aria-label="<?php echo ta('office.level.steps_label'); ?>">
+						<?php foreach ($a['levels'] as $step) {
+							$reached = $step['level'] <= $a['level'];
+							$tip = $reached || $step['requirement'] === ''
+								? ($reached ? t('office.level.reached', array('level' => $step['label'])) : $step['label'])
+								: t('office.level.ahead', array('level' => $step['label'], 'requirement' => $step['requirement']));
+							?>
+						<li class="degree-level degree-level--<?php echo $reached ? (int) $step['level'] : 'ahead'; ?>" title="<?php echo htmlspecialchars($tip, ENT_QUOTES, 'UTF-8'); ?>" aria-label="<?php echo htmlspecialchars($tip, ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars($step['label'], ENT_QUOTES, 'UTF-8'); ?></li>
+						<?php } ?>
+					</ol>
+					<?php } ?>
+					<?php if ($a['next'] !== '') { ?>
+					<span class="ms-degrees-next"><?php echo htmlspecialchars($a['next'], ENT_QUOTES, 'UTF-8'); ?></span>
+					<?php } ?>
 				</div>
 				<div class="ms-degrees-item-meta">
 					<span class="ms-degrees-group"><?php
-						$groupLabel = $a['group'] === 'authoring' ? t('office.degrees.group_authoring') : ($a['group'] === 'office' ? t('office.degrees.group_office') : (string) $a['group']);
+						$groupLabel = $a['group'] === 'authoring' ? t('office.degrees.group_authoring') : ($a['group'] === 'office' ? t('office.degrees.group_office') : ($a['group'] === 'reading' ? t('office.degrees.group_reading') : (string) $a['group']));
 						echo htmlspecialchars($groupLabel, ENT_QUOTES, 'UTF-8');
 					?></span>
 					<?php if ($earned) { ?>
