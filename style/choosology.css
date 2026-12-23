@@ -9194,6 +9194,7 @@ body.clipboard-modal-open
     padding: 0.4rem 0.75rem 0;
     border-bottom: 1px solid #b8b2a2;
     background: #ddd7c8;
+    box-shadow: 0 -12px 0 #ddd7c8;     /* no tile peeks above the strip while scrolling */
 }
 .ms-room-tabs .ms-room-tab            /* two classes: outranks jQuery UI's ".ui-widget button" font */
 {
@@ -9314,6 +9315,10 @@ body.clipboard-modal-open
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+}
+.ms-room-tile-actions .ms-room-btn     /* two classes: outranks jQuery UI's ".ui-widget button" font */
+{
+    font: 700 0.8rem/1.2 "Trebuchet MS", Verdana, sans-serif;
 }
 .ms-room-section + .ms-room-section
 {
