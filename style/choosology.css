@@ -9054,10 +9054,8 @@ body.clipboard-modal-open
 .ms-room-hotspot--ledger .ms-room-hotspot-label,
 .ms-room-hotspot--account .ms-room-hotspot-label
 {
-    margin-bottom: -2.4rem;
+    margin-bottom: -0.95rem;           /* small objects: the label goes just under them, on the desk edge */
 }
-.ms-room-hotspot--ledger .ms-room-hotspot-label { margin-right: 1.2rem; }
-.ms-room-hotspot--account .ms-room-hotspot-label { margin-left: 1.2rem; }
 /* Three pedestals on the display shelf (18 art px square, standing on y 59). */
 .ms-room-pedestal
 {
