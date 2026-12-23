@@ -318,6 +318,40 @@ function choosology_datascrip_ledger_count(mysqli $db, string $uname): int
 	return 0;
 }
 
+/** Ledger entries on one page (Classic and Lite). */
+const CHOOSOLOGY_LEDGER_PER_PAGE = 25;
+
+/** Pure: the page to show (1 to the last one) and how many there are. @return array{0:int,1:int} */
+function choosology_datascrip_page_bounds(int $page, int $total, int $perPage = CHOOSOLOGY_LEDGER_PER_PAGE): array
+{
+	$pages = max(1, (int) ceil($total / max(1, $perPage)));
+	return array(max(1, min($page, $pages)), $pages);
+}
+
+/**
+ * One page of a member's ledger, newest first, with what both ledger pages show around it.
+ *
+ * @return array{entries:list<array>,total:int,page:int,pages:int,balance:int}
+ */
+function choosology_datascrip_ledger_page(mysqli $db, string $uname, int $page): array
+{
+	$total = choosology_datascrip_ledger_count($db, $uname);
+	list($page, $pages) = choosology_datascrip_page_bounds($page, $total);
+	return array(
+		'entries' => $total > 0 ? choosology_datascrip_ledger_entries($db, $uname, CHOOSOLOGY_LEDGER_PER_PAGE, ($page - 1) * CHOOSOLOGY_LEDGER_PER_PAGE) : array(),
+		'total' => $total,
+		'page' => $page,
+		'pages' => $pages,
+		'balance' => choosology_datascrip_balance($db, $uname),
+	);
+}
+
+/** A movement with its sign: +5 or −20 (HTML). */
+function choosology_datascrip_movement_html(int $amount): string
+{
+	return ($amount >= 0 ? '+' : '−') . choosology_datascrip_format_html(abs($amount));
+}
+
 function choosology_datascrip_reason_label(string $reasonKey, string $memo = ''): string
 {
 	if ($memo !== '') {

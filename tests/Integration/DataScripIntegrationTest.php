@@ -34,6 +34,50 @@ final class DataScripIntegrationTest extends TestCase
 		$this->assertSame(5, choosology_datascrip_balance($db, 'testuser'));
 	}
 
+	public function testLedgerPagesCoverEveryEntryOnceNewestFirst(): void
+	{
+		$db = ChoosologyTestDb::mysqli();
+		$empty = choosology_datascrip_ledger_page($db, 'testuser', 3);
+		$this->assertSame(array(array(), 0, 1, 1, 0), array_values($empty));
+		for ($i = 1; $i <= 60; $i++) {
+			choosology_datascrip_apply($db, 'testuser', 1, 'daily_login', 'x', null, 'daily_login:t' . $i);
+		}
+		$seen = array();
+		foreach (array(1, 2, 3) as $n) {
+			$p = choosology_datascrip_ledger_page($db, 'testuser', $n);
+			$this->assertSame(array(60, $n, 3, 60), array($p['total'], $p['page'], $p['pages'], $p['balance']));
+			$seen = array_merge($seen, array_column($p['entries'], 'balance_after'));
+		}
+		$this->assertSame(range(60, 1), $seen);
+		$this->assertSame(3, choosology_datascrip_ledger_page($db, 'testuser', 99)['page']);
+		$this->assertSame(1, choosology_datascrip_ledger_page($db, 'testuser', -4)['page']);
+	}
+
+	public function testDatesReadTheMembersSettingOncePerRequest(): void
+	{
+		$db = ChoosologyTestDb::mysqli();
+		$queries = static function () use ($db): int {
+			return (int) mysqli_fetch_row(mysqli_query($db, "SHOW SESSION STATUS LIKE 'Questions'"))[1];
+		};
+		choosology_date_format_ensure_schema($db);
+		mysqli_query($db, "UPDATE users SET date_format = 'dmy' WHERE name = 'testuser'");
+		choosology_date_format_forget();
+		$_SESSION['user'] = 'testuser';
+		try {
+			$before = $queries();
+			for ($i = 0; $i < 50; $i++) {
+				$this->assertSame('31/12/2025', nicedatetime('2025-12-31 10:00:00', 'date'));
+			}
+			$this->assertLessThanOrEqual(2, $queries() - $before);
+			/* A change in the same request shows at once. */
+			@choosology_date_format_save($db, 'mdy');
+			$this->assertSame('12/31/2025', nicedatetime('2025-12-31 10:00:00', 'date'));
+		} finally {
+			unset($_SESSION['user'], $_COOKIE[CHOOSOLOGY_DATE_FMT_COOKIE]);
+			choosology_date_format_forget();
+		}
+	}
+
 	public function testAchievementAwardsScripOnce(): void
 	{
 		$db = ChoosologyTestDb::mysqli();

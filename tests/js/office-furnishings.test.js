@@ -169,6 +169,56 @@ describe("Furnishings", () => {
     expect(shown("available")).toContain("Oak");
   });
 
+  describe("panel pages", () => {
+    let calls;
+    const body = () => document.getElementById("ms_room_panel_body").innerHTML;
+    beforeEach(() => {
+      calls = [];
+      window.$.ajax = jest.fn((o) => {
+        const d = window.$.Deferred();
+        d.abort = jest.fn(() => d.reject());
+        calls.push({ url: o.url, d });
+        return d;
+      });
+    });
+    const ledger = (page) =>
+      (page > 1 ? "<button data-ledger-page='" + (page - 1) + "' data-ledger-dir='newer'>Newer</button>" : "") + "<i>page " + page + "</i>" +
+      (page < 3 ? "<button data-ledger-page='" + (page + 1) + "' data-ledger-dir='older'>Older</button>" : "");
+
+    test("a slow page never lands in a panel opened on something else, or closed", () => {
+      window.ChoosologyOffice.openHotspot("ledger");
+      window.ChoosologyOffice.openHotspot("degrees");
+      expect(calls[0].d.abort).toHaveBeenCalled();
+      calls[1].d.resolve("<b>degrees</b>");
+      expect(body()).toBe("<b>degrees</b>");
+      window.ChoosologyOffice.openHotspot("ledger");
+      window.ChoosologyOffice.closeOverlay();
+      calls[2].d.resolve("late");
+      expect(body()).toBe("");
+    });
+
+    test("a page that fails says so", () => {
+      window.ChoosologyOffice.openHotspot("ledger");
+      calls[0].d.reject();
+      expect(body()).toContain(text("room.panel_failed"));
+    });
+
+    test("the ledger pager loads the page and keeps the keyboard on it", () => {
+      window.ChoosologyOffice.openHotspot("ledger");
+      calls[0].d.resolve(ledger(1));
+      document.querySelector("[data-ledger-page='2']").click();
+      expect(calls[1].url).toBe("mystuff/ledger.php?page=2");
+      calls[1].d.resolve(ledger(2));
+      expect(document.activeElement.textContent).toBe("Older");
+      document.activeElement.click();
+      calls[2].d.resolve(ledger(3));
+      expect(document.activeElement.textContent).toBe("Newer");
+      document.activeElement.click();
+      calls[3].d.resolve(ledger(2));
+      expect(document.activeElement.textContent).toBe("Newer");
+    });
+  });
+
   test("arrow keys move between tabs", () => {
     tab("all").focus();
     const key = (k) => document.activeElement.dispatchEvent(new KeyboardEvent("keydown", { key: k, bubbles: true }));

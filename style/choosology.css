@@ -8710,53 +8710,82 @@ body.clipboard-modal-open
     width: 11px;
     height: 10px;
 }
+/* My Office → Ledger. The panel around it scrolls; this must not (no .intabs, no height). */
 .ms-ledger-page
 {
-    padding: 8px 4px 16px;
+    max-width: 760px;
+    margin: 0 auto;
+    font: 0.86rem/1.35 Verdana, sans-serif;
 }
-.ms-ledger-eyebrow
+.ms-ledger-head
+{
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.2rem 1rem;
+    margin: 0 0 0.5rem;
+}
+.ms-ledger-head p
 {
     margin: 0;
-    font-size: 0.75rem;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: #5a6a7a;
-}
-.ms-ledger-title
-{
-    margin: 0.15rem 0 0.35rem;
-    font-size: 1.25rem;
 }
 .ms-ledger-balance
 {
-    margin: 0 0 0.35rem;
-    font-size: 1rem;
+    font-size: 1.1rem;
 }
 .ms-ledger-note,
 .ms-ledger-empty
 {
     color: #4a5d70;
-    font-size: 0.9rem;
+    font-size: 0.82rem;
 }
 .ms-ledger-table
 {
     width: 100%;
     border-collapse: collapse;
-    font-size: 0.88rem;
-    margin-top: 0.75rem;
 }
 .ms-ledger-table th,
 .ms-ledger-table td
 {
-    border-bottom: 1px solid #d5dde6;
-    padding: 0.4rem 0.45rem;
+    padding: 0.35rem 0.5rem;
+    border-bottom: 1px solid #d3ccba;
     text-align: left;
     vertical-align: top;
 }
-.ms-ledger-table th
+.ms-ledger-table thead th
 {
     color: #3d5a73;
     font-weight: bold;
+}
+.ms-ledger-table .ms-ledger-num
+{
+    text-align: right;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+.ms-ledger-day th
+{
+    padding-top: 0.7rem;
+    border-bottom-color: #b8b2a2;
+    font: 700 0.76rem/1.2 Consolas, "Courier New", monospace;
+    letter-spacing: 0.06em;
+    color: #3d5a73;
+}
+.ms-ledger-time
+{
+    width: 5.5rem;
+    white-space: nowrap;
+    color: #5a626a;
+}
+.ms-ledger-pager
+{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    margin-top: 0.8rem;
+    color: #4a5d70;
 }
 .ms-ledger-amt--credit { color: #0b5c2e; font-weight: bold; }
 .ms-ledger-amt--debit { color: #8b1e1e; font-weight: bold; }

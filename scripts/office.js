@@ -104,26 +104,49 @@
     });
   }
 
+  /* The panel page being fetched. Only the latest one may fill the panel: a slow page must
+     not land in a panel that has since been closed or opened on something else. */
+  var loading = null;
+
+  function stopLoading() {
+    var old = loading;
+    loading = null;
+    if (old) old.abort();
+  }
+
+  function loadPanel($body, url, done) {
+    $body.html('<div class="ajaxloader"></div>').scrollTop(0);
+    var mine = $.ajax({ url: url, dataType: "html" });
+    loading = mine;
+    mine.done(function (html) {
+      if (loading !== mine) return;
+      loading = null;
+      $body.html(html);
+      if (done) done();
+    }).fail(function () {
+      if (loading !== mine) return;
+      loading = null;
+      $body.html("<p class='error'>" + window.i18n.th("office.room.panel_failed") + "</p>");
+    });
+  }
+
   function closeOverlay() {
+    stopLoading();
     if (!$root) return;
     var $ov = $root.find("#ms_room_overlay");
     $ov.removeClass("ms-room-overlay--full").addClass("ms-room-overlay--hidden").attr("aria-hidden", "true");
     $root.find("#ms_room_panel_body").empty();
   }
 
-  function openOverlay(title, htmlOrUrl, isUrl) {
+  function openOverlay(title, htmlOrUrl, isUrl, done) {
     if (!$root) return;
+    stopLoading();
     var $ov = $root.find("#ms_room_overlay");
     var $body = $root.find("#ms_room_panel_body");
     $root.find("#ms_room_overlay_title").text(title || T("office.room.panel"));
     $ov.removeClass("ms-room-overlay--hidden").attr("aria-hidden", "false");
     if (isUrl) {
-      $body.html('<div class="ajaxloader"></div>');
-      $body.load(htmlOrUrl, function (response, status) {
-        if (status === "error") {
-          $body.html("<p class='error'>" + window.i18n.th("office.room.panel_failed") + "</p>");
-        }
-      });
+      loadPanel($body, htmlOrUrl, done);
     } else {
       $body.html(htmlOrUrl);
     }
@@ -607,6 +630,16 @@
         } else {
           openHotspot("trophy");
         }
+      })
+      .on("click.choosologyOffice", "[data-ledger-page]", function () {
+        var to = parseInt($(this).attr("data-ledger-page"), 10) || 1;
+        var dir = $(this).attr("data-ledger-dir");
+        openOverlay(HOTSPOT_TITLES.ledger, HOTSPOT_URLS.ledger + "?page=" + to, true, function () {
+          /* Keep the keyboard on the pager: the same button, or the other at either end. */
+          var $b = $root.find("[data-ledger-page]");
+          var btn = $b.filter('[data-ledger-dir="' + dir + '"]')[0] || $b[0];
+          if (btn) btn.focus({ preventScroll: true });
+        });
       })
       .on("click.choosologyOffice", "[data-buy-key]", function (e) {
         e.preventDefault();

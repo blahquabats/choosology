@@ -49,7 +49,7 @@
     <script src="scripts/lite-route.js?v=2"></script>
     <title>Choosology</title>
     <link rel="stylesheet" href="scripts/vendor/jquery-ui-1.14.2/themes/base/jquery-ui.min.css" />
-    <link rel="stylesheet" href="style/choosology.css?v=equip1" />
+    <link rel="stylesheet" href="style/choosology.css?v=ledger1" />
     <link rel="stylesheet" href="style/editor-panels.css?v=check2" />
     <link rel="stylesheet" href="scripts/vendor/minicolors-2.1.12/jquery.minicolors.css" />
     <script src="scripts/vendor/jquery-3.8.0/jquery.min.js"></script>
@@ -93,7 +93,7 @@
     <script src='scripts/index.js?v=i18n2'></script>
     <script src='scripts/messages.js?v=follow1'></script>
     <script src='scripts/clipboard.js?v=todos2'></script>
-    <script src='scripts/office.js?v=equip1'></script>
+    <script src='scripts/office.js?v=ledger1'></script>
     <script src='scripts/awards.js?v=i18n1'></script>
     <script src='scripts/guide.js?v=guide2'></script>
     <script src='scripts/restricted.js?v=empty1'></script>

@@ -130,7 +130,7 @@ final class RequestSafetyTest extends TestCase
 		}
 		sort($raw);
 		/* Pages moved so far; the list only grows. */
-		foreach (array('ajax/authentajax.php', 'ajax/screenajax.php', 'lite/guide.php', 'lite/login.php', 'lite/prefs.php', 'lite/switch.php', 'searchadv.php', 'vised/advsettings.php', 'vised/screeneditor.php', 'ajax/addchoicescreen.php', 'lite/bulletin.php', 'lite/structure.php') as $page) {
+		foreach (array('ajax/authentajax.php', 'ajax/screenajax.php', 'lite/guide.php', 'lite/login.php', 'lite/prefs.php', 'lite/switch.php', 'searchadv.php', 'vised/advsettings.php', 'vised/screeneditor.php', 'ajax/addchoicescreen.php', 'lite/bulletin.php', 'lite/structure.php', 'mystuff/ledger.php') as $page) {
 			$this->assertContains($page, $raw);
 		}
 	}

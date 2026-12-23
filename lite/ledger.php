@@ -16,24 +16,17 @@ if (empty($_SESSION['user'])) {
 }
 
 $user = (string) $_SESSION['user'];
-$page = max(1, (int) ($_GET['page'] ?? 1));
-$perPage = 25;
-$total = choosology_datascrip_ledger_count($db, $user);
-$totalPages = max(1, (int) ceil($total / $perPage));
-if ($page > $totalPages) {
-	$page = $totalPages;
-}
-$offset = ($page - 1) * $perPage;
-$entries = choosology_datascrip_ledger_entries($db, $user, $perPage, $offset);
-$balance = choosology_datascrip_balance($db, $user);
+$ledger = choosology_datascrip_ledger_page($db, $user, choosology_get_int('page', 1));
+$page = $ledger['page'];
+$totalPages = $ledger['pages'];
 
 choosology_lite_header(array('title' => t('office.ledger.title'), 'active' => 'ledger'));
 choosology_lite_guide_panel('ledger', 'ledger.php' . ($page > 1 ? ('?page=' . $page) : ''));
 ?>
 <fieldset class="lite-panel">
 	<legend><?php echo th('office.ledger.lite_title'); ?></legend>
-	<p class="lite-meta"><?php echo th('office.ledger.lite_meta', array('total' => (int) $total, 'page' => (int) $page, 'pages' => (int) $totalPages), array('amount' => choosology_datascrip_format_html($balance))); ?></p>
-	<?php if (!$entries) { ?>
+	<p class="lite-meta"><?php echo th('office.ledger.lite_meta', array('total' => $ledger['total'], 'page' => $page, 'pages' => $totalPages), array('amount' => choosology_datascrip_format_html($ledger['balance']))); ?></p>
+	<?php if (!$ledger['entries']) { ?>
 		<p class="lite-muted"><?php echo th('office.clip.ledger_empty'); ?></p>
 	<?php } else { ?>
 		<table class="lite-ledger-table">
@@ -41,16 +34,12 @@ choosology_lite_guide_panel('ledger', 'ledger.php' . ($page > 1 ? ('?page=' . $p
 				<tr><th><?php echo th('office.ledger.col_when'); ?></th><th><?php echo th('office.ledger.col_amount'); ?></th><th><?php echo th('office.ledger.col_balance'); ?></th><th><?php echo th('office.ledger.col_memo'); ?></th></tr>
 			</thead>
 			<tbody>
-				<?php foreach ($entries as $e) {
-					$when = $e['created_at'] !== '' ? nicedatetime($e['created_at']) : '';
-					$amt = (int) $e['amount'];
-					$amtHtml = ($amt >= 0 ? '+' : '−') . choosology_datascrip_format_html(abs($amt));
-					?>
+				<?php foreach ($ledger['entries'] as $e) { ?>
 					<tr>
-						<td><?php echo htmlspecialchars($when, ENT_QUOTES, 'UTF-8'); ?></td>
-						<td><?php echo $amtHtml; ?></td>
-						<td><?php echo choosology_datascrip_format_html((int) $e['balance_after']); ?></td>
-						<td><?php echo htmlspecialchars((string) $e['label'], ENT_QUOTES, 'UTF-8'); ?></td>
+						<td><?php echo htmlspecialchars(nicedatetime($e['created_at']), ENT_QUOTES, 'UTF-8'); ?></td>
+						<td><?php echo choosology_datascrip_movement_html($e['amount']); ?></td>
+						<td><?php echo choosology_datascrip_format_html($e['balance_after']); ?></td>
+						<td><?php echo htmlspecialchars($e['label'], ENT_QUOTES, 'UTF-8'); ?></td>
 					</tr>
 				<?php } ?>
 			</tbody>
@@ -64,7 +53,7 @@ choosology_lite_guide_panel('ledger', 'ledger.php' . ($page > 1 ? ('?page=' . $p
 				<?php if ($page > 1) { ?>
 					<a class="lite-btn" href="<?php echo htmlspecialchars($mk($page - 1), ENT_QUOTES, 'UTF-8'); ?>"><?php echo th('office.ledger.newer'); ?></a>
 				<?php } ?>
-				<span class="lite-muted"><?php echo th('office.ledger.page', array('page' => (int) $page, 'pages' => (int) $totalPages)); ?></span>
+				<span class="lite-muted"><?php echo th('office.ledger.page', array('page' => $page, 'pages' => $totalPages)); ?></span>
 				<?php if ($page < $totalPages) { ?>
 					<a class="lite-btn" href="<?php echo htmlspecialchars($mk($page + 1), ENT_QUOTES, 'UTF-8'); ?>"><?php echo th('office.ledger.older'); ?></a>
 				<?php } ?>

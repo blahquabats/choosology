@@ -947,21 +947,17 @@
 		"message": "Please sign in to view your DataScrip ledger.",
 		"context": "Classic ledger opened while signed out"
 	},
-	"office.ledger.eyebrow": {
-		"message": "DataScrip",
-		"context": "Ledger page: small label above the title. DataScrip is the site's play money"
-	},
 	"office.ledger.title": {
 		"message": "Ledger",
-		"context": "Ledger page title"
+		"context": "Lite ledger page title"
 	},
 	"office.ledger.balance": {
 		"message": "Balance: <strong>{amount}</strong>",
 		"context": "Ledger: DataScrip balance. amount is formatted markup"
 	},
-	"office.ledger.note": {
-		"message": "Full historical transparency for DataScrip movements ({sign}). Showing the {shown} most recent of {total, plural, one {# entry} other {# entries}}.",
-		"context": "Classic ledger intro. sign = the DataScrip symbol"
+	"office.ledger.summary": {
+		"message": "Full historical transparency: {total, plural, one {# entry} other {# entries}} on record.",
+		"context": "Classic ledger, beside the balance"
 	},
 	"office.ledger.empty": {
 		"message": "No ledger entries yet. Check in daily, earn Degrees, and play experiments to collect DataScrip.",
@@ -969,7 +965,11 @@
 	},
 	"office.ledger.col_when": {
 		"message": "When",
-		"context": "Ledger column"
+		"context": "Lite ledger column: date and time"
+	},
+	"office.ledger.col_time": {
+		"message": "Time",
+		"context": "Classic ledger column: time of day (entries are grouped under their date)"
 	},
 	"office.ledger.col_amount": {
 		"message": "Amount",
@@ -1009,15 +1009,15 @@
 	},
 	"office.ledger.newer": {
 		"message": "← Newer",
-		"context": "Lite ledger pager"
+		"context": "Ledger pager (Classic and Lite)"
 	},
 	"office.ledger.older": {
 		"message": "Older →",
-		"context": "Lite ledger pager"
+		"context": "Ledger pager (Classic and Lite)"
 	},
 	"office.ledger.page": {
 		"message": "Page {page} / {pages}",
-		"context": "Lite ledger pager"
+		"context": "Ledger pager (Classic and Lite)"
 	},
 	"office.reason.daily_login": {
 		"message": "Daily lab check-in",

@@ -88,12 +88,22 @@ function choosology_date_format_anonymous(): string
 	return $cookie !== '' ? $cookie : CHOOSOLOGY_DATE_FMT_MDY;
 }
 
+/** Forget the settings read so far in this request (after one is saved). */
+function choosology_date_format_forget(): void
+{
+	unset($GLOBALS['CHOOSOLOGY_DATE_FORMATS']);
+}
+
 /**
  * Date format for a named account (falls back to cookie/default — never re-enters preferred).
+ * Read once per account per request: a page asks again for every date it prints.
  */
 function choosology_date_format_for_user(?mysqli $db, string $uname): string
 {
 	$uname = trim($uname);
+	if ($uname !== '' && isset($GLOBALS['CHOOSOLOGY_DATE_FORMATS'][$uname])) {
+		return $GLOBALS['CHOOSOLOGY_DATE_FORMATS'][$uname];
+	}
 	if ($db instanceof mysqli && $uname !== '') {
 		choosology_date_format_ensure_schema($db);
 		if (choosology_date_format_column_exists($db)) {
@@ -101,7 +111,9 @@ function choosology_date_format_for_user(?mysqli $db, string $uname): string
 				$esc = mysqli_real_escape_string($db, $uname);
 				$r = mysqli_query($db, "SELECT date_format FROM users WHERE name='$esc' LIMIT 1");
 				if ($r && ($row = mysqli_fetch_assoc($r)) && isset($row['date_format']) && (string) $row['date_format'] !== '') {
-					return choosology_date_format_normalize((string) $row['date_format']);
+					$fmt = choosology_date_format_normalize((string) $row['date_format']);
+					$GLOBALS['CHOOSOLOGY_DATE_FORMATS'][$uname] = $fmt;
+					return $fmt;
 				}
 			} catch (Throwable $e) {
 				/* Fall through to cookie/default. */
@@ -128,6 +140,7 @@ function choosology_date_format_preferred(?mysqli $db = null): string
 function choosology_date_format_save(?mysqli $db, string $fmt): void
 {
 	$fmt = choosology_date_format_normalize($fmt);
+	choosology_date_format_forget();
 	choosology_date_format_cookie_set($fmt);
 	if (!($db instanceof mysqli)) {
 		if (isset($GLOBALS['db']) && $GLOBALS['db'] instanceof mysqli) {
