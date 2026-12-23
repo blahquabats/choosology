@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/lib/errors.php';
 require_once __DIR__ . '/db-config.php';
 require_once __DIR__ . '/lib/request-helpers.php';
 require_once __DIR__ . '/lib/db-helpers.php';
@@ -8,25 +9,15 @@ choosology_enforce_same_origin();
 
 $s = choosology_db_settings('choosology');
 
-/** Stop with a 503; details only outside production. */
+/** Stop with a 503 (lib/errors.php); details only outside production. */
 function choosology_db_bootstrap_fail(string $detail): void
 {
-	if (PHP_SAPI === 'cli') {
-		/* A failing exit code, so a script (the deploy's database upgrade) can't pass for done. */
-		fwrite(STDERR, "Could not connect to the database: $detail\n");
-		exit(1);
-	}
-	if (choosology_wants_json_error_response()) {
-		choosology_exit_json_error(503, 'database_connection', 'Could not connect to the database.');
-	}
-	http_response_code(503);
-	if (choosology_is_production()) {
-		die('<p><strong>The lab is temporarily unavailable.</strong> Please try again shortly.</p>');
-	}
-	die(
-		'<p><strong>Could not connect to the database.</strong></p>'
-		. '<p><code>' . htmlspecialchars($detail, ENT_QUOTES, 'UTF-8') . '</code></p>'
-		. '<p>Database settings come from the site config file outside the web root, the optional git-ignored <code>connect.local.php</code> in this folder, or <code>CHOOSOLOGY_DB_*</code> environment variables (see <code>lib/site-config.php</code>). For local dev, copy <code>connect.local.php.example</code> to <code>connect.local.php</code>.</p>'
+	choosology_error_respond(
+		503,
+		choosology_error_text('common.error.closed_title', 'The lab is closed for a moment'),
+		choosology_error_text('common.error.closed_body', "We can't reach our records right now. Please try again shortly."),
+		'',
+		"Could not connect to the database: $detail\nDatabase settings come from the site config file outside the web root, the optional git-ignored connect.local.php in this folder, or CHOOSOLOGY_DB_* environment variables (see lib/site-config.php). For local dev, copy connect.local.php.example to connect.local.php."
 	);
 }
 
@@ -44,10 +35,9 @@ if (!$db) {
 	choosology_db_bootstrap_fail('mysqli_connect returned no connection (host: ' . $s['host'] . ')');
 }
 
-mysqli_set_charset($db, 'utf8mb4');
 /* PHP and MySQL share one clock: Pacific time, following daylight saving. */
 date_default_timezone_set('America/Los_Angeles');
-mysqli_query($db, "SET time_zone='" . date('P') . "'");
+choosology_db_setup_connection($db);
 
 /* Columns and tables this version needs (one small query when nothing is due). */
 if (!defined('CHOOSOLOGY_SKIP_SCHEMA_CHECK')) {

@@ -14,6 +14,7 @@ $root = dirname(__DIR__, 2);
 require_once $root . '/db-config.php';
 require_once $root . '/paths-config.php';
 require_once $root . '/lib/choosology-core.php';
+require_once $root . '/lib/db-helpers.php';
 require_once $root . '/tests/Support/ChoosologyWorkflows.php';
 
 $base = 'http://127.0.0.1:8000';
@@ -40,7 +41,7 @@ if (!$db) {
 	fwrite(STDERR, "Cannot connect to app DB\n");
 	exit(2);
 }
-mysqli_set_charset($db, 'utf8mb4');
+choosology_db_setup_connection($db);
 $fixture = ChoosologyWorkflows::resolvePlayFixture($db);
 if ($fixture === null) {
 	fwrite(STDERR, "No public branching adventure fixture found (seed Midnight Beaker)\n");

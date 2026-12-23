@@ -778,8 +778,12 @@ function showMenuOption(which, param)
                         {
                             var url = conf.load;
                             if(param) url = url+"?"+param;
-                            toshow.load(url, function () {
+                            toshow.load(url, function (response, status, xhr) {
                                 if (gen !== menuNavGen) return;
+                                if (status === "error") {
+                                    toshow.html(loadErrorHtml(xhr));
+                                    return;
+                                }
                                 if (which === "news") {
                                     initNewsComments(toshow);
                                 }

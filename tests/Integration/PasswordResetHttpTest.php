@@ -5,15 +5,11 @@ use PHPUnit\Framework\TestCase;
 
 final class PasswordResetHttpTest extends TestCase
 {
-	private string $base = 'http://127.0.0.1:8000';
+	private string $base;
 
 	protected function setUp(): void
 	{
-		$fp = @fsockopen('127.0.0.1', 8000, $errno, $errstr, 0.5);
-		if (!$fp) {
-			$this->markTestSkipped('PHP dev server not listening on :8000');
-		}
-		fclose($fp);
+		$this->base = ChoosologyTestServer::base();
 	}
 
 	public function testIndexExposesForgotCredentials(): void

@@ -16,6 +16,7 @@
 /deploy/ export-ignore
 /sql/ export-ignore
 /.claude/ export-ignore
+/.github/ export-ignore
 /CLAUDE.md export-ignore
 /AGENTS.md export-ignore
 /router.php export-ignore

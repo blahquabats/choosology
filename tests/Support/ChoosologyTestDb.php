@@ -30,7 +30,7 @@ final class ChoosologyTestDb
 		if (!$db) {
 			throw new RuntimeException('Cannot connect to choosology_test: ' . mysqli_connect_error());
 		}
-		mysqli_set_charset($db, 'utf8mb4');
+		choosology_db_setup_connection($db);
 		require_once CHOOSOLOGY_ROOT . '/lib/schema.php';
 		choosology_schema_check($db);
 		self::$db = $db;

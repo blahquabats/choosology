@@ -168,7 +168,10 @@ function sendRating(stid,id,sid)
             rr.html(i18n.th("reader.rating.failed"));
             ry.html("");
         } 
-    });   
+    }).fail(function() {
+        $(".starsloading"+id).hide();
+        $(".rateresponse"+id).html(i18n.th("reader.rating.failed"));
+    });
 	}
 	else showAlert(i18n.t("reader.rating.send_error"), "error");
 
@@ -196,10 +199,24 @@ function submitCAComment(name, screen)
             screen: screen,
             text: desc
             }
-    }).done(loadCommentsResponse);
+    }).done(loadCommentsResponse).fail(function(xhr) { showAlert(requestErrorText(xhr), "error"); });
    
 }
 
+
+/* What to show where a page was to go when it failed: the server's own words (lib/errors.php), else ours. */
+function loadErrorHtml(xhr)
+{
+    var sent = xhr && xhr.responseText ? $("<div>").append($.parseHTML(xhr.responseText)).find(".site-error")[0] : null;
+    return sent ? sent.outerHTML : "<div class='site-error' role='alert'><p>" + window.i18n.th('common.error.window') + "</p></div>";
+}
+
+/* The reason a save failed, when the server gave one. */
+function requestErrorText(xhr)
+{
+    var said = xhr && xhr.responseJSON && xhr.responseJSON.error;
+    return typeof said === "string" && said !== "" ? said : window.i18n.t('common.network_error');
+}
 
 /* The screen a comments box belongs to (0 = the whole experiment). */
 function commentsScreen(board)
@@ -222,7 +239,10 @@ function deleteCAComment(cid, which)
             screen: commentsScreen(which),
             cid: cid
             }
-    }).done(loadCommentsResponse);
+    }).done(loadCommentsResponse).fail(function(xhr) {
+        document.getElementById('CAloader'+which).style.display='none';
+        showAlert(requestErrorText(xhr), "error");
+    });
 }
 
 function loadCommentsResponse(response)
@@ -345,7 +365,9 @@ function loadComments(name, page, screen)
         page: page,
         screen: screen
         }
-}).done(loadCommentsResponse);
+}).done(loadCommentsResponse).fail(function() {
+    $("#CAcommentsholder"+name).text(window.i18n.t('messages.comments.load_failed'));
+});
 
 }
 

@@ -6,30 +6,24 @@ use PHPUnit\Framework\TestCase;
 /**
  * Multi-step Classic/Lite workflow integration tests with experiential metrics.
  *
- * Requires: PHP built-in server on :8000 and seeded public adventure (e.g. Midnight Beaker).
+ * Runs against a copy of the site on the test database, with its own small story.
  * Metrics (clicks / elapsed_ms / steps) are attached to each result and printed on failure.
  */
 final class WorkflowPathsTest extends TestCase
 {
-	private string $base = 'http://127.0.0.1:8000';
-	private ?mysqli $db = null;
+	private string $base;
+	private mysqli $db;
 	/** @var array{id:int,begin:int,middle:int,ending:int,title:string}|null */
 	private ?array $fixture = null;
 
 	protected function setUp(): void
 	{
-		require_once CHOOSOLOGY_ROOT . '/tests/Support/ChoosologyWorkflows.php';
-		if (!ChoosologyWorkflows::serverAvailable($this->base)) {
-			$this->markTestSkipped('PHP dev server not listening on :8000');
-		}
-		$this->db = $this->openAppDb();
-		if (!$this->db) {
-			$this->markTestSkipped('Cannot connect to app database for workflow fixtures');
-		}
+		$this->base = ChoosologyTestServer::base();
+		$this->db = ChoosologyTestDb::mysqli();
+		ChoosologyTestDb::resetFixtures();
+		$this->seedStory();
 		$this->fixture = ChoosologyWorkflows::resolvePlayFixture($this->db);
-		if ($this->fixture === null) {
-			$this->markTestSkipped('No public branching adventure available (seed Midnight Beaker)');
-		}
+		$this->assertNotNull($this->fixture);
 		$this->ensureWorkflowUser($this->db, 'labtester', 'labpass');
 	}
 
@@ -131,18 +125,25 @@ final class WorkflowPathsTest extends TestCase
 		$this->assertTrue(true);
 	}
 
-	private function openAppDb(): ?mysqli
+	/** A public story of three screens in a row, with a side exit from the first. */
+	private function seedStory(): void
 	{
-		try {
-			$cfg = choosology_db_settings('choosology');
-			$db = @mysqli_connect($cfg['host'], $cfg['user'], $cfg['password'], $cfg['database']);
-			if (!$db) {
-				return null;
-			}
-			mysqli_set_charset($db, 'utf8mb4');
-			return $db;
-		} catch (Throwable $e) {
-			return null;
+		choosology_db_exec($this->db, "INSERT INTO advs (user, created, title, status, edited, avail, pass, totalwordcount, review_status) VALUES ('testuser', NOW(), 'Midnight Beaker', '0', NOW(), 'public', '', 0, 'cleared')");
+		$adv = choosology_db_insert_id();
+		$ids = array();
+		foreach (array('Start', 'Middle', 'Ending') as $name) {
+			choosology_db_exec($this->db, 'INSERT INTO advscreens (user, name, text, advused) VALUES (?, ?, ?, ?)', array('testuser', $name, "<p>$name of the story.</p>", (string) $adv));
+			$ids[] = choosology_db_insert_id();
+		}
+		choosology_db_exec($this->db, 'UPDATE advscreens SET choice1 = ?, choice2 = ? WHERE id = ?', array("Go on|Q-D-|$ids[1]", "Leave|Q-D-|$ids[2]", $ids[0]));
+		choosology_db_exec($this->db, 'UPDATE advscreens SET choice1 = ? WHERE id = ?', array("Finish|Q-D-|$ids[2]", $ids[1]));
+		choosology_db_exec($this->db, 'UPDATE advs SET `begin` = ? WHERE id = ?', array($ids[0], $adv));
+	}
+
+	protected function tearDown(): void
+	{
+		if (isset($this->db)) {
+			ChoosologyTestDb::resetFixtures();
 		}
 	}
 

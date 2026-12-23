@@ -17,11 +17,6 @@ final class BulletinStopHttpTest extends TestCase
 		if (!ChoosologyTestDb::available()) {
 			$this->markTestSkipped('choosology_test database unavailable');
 		}
-		$fp = @fsockopen('127.0.0.1', 8000, $errno, $errstr, 0.5);
-		if (!$fp) {
-			$this->markTestSkipped('PHP dev server not listening on :8000');
-		}
-		fclose($fp);
 		ChoosologyTestDb::resetFixtures();
 		$this->db = ChoosologyTestDb::mysqli();
 		require_once dirname(__DIR__, 2) . '/lib/bulletin-helpers.php';
@@ -49,7 +44,7 @@ final class BulletinStopHttpTest extends TestCase
 			$opts['http']['header'] = "Content-Type: application/x-www-form-urlencoded\r\n";
 			$opts['http']['content'] = http_build_query($form);
 		}
-		return (string) @file_get_contents('http://127.0.0.1:8000/lite/bulletin.php' . $query, false, stream_context_create($opts));
+		return (string) @file_get_contents(ChoosologyTestServer::base() . '/lite/bulletin.php' . $query, false, stream_context_create($opts));
 	}
 
 	public function testOpeningTheLinkOnlyAsks(): void

@@ -390,6 +390,10 @@
     "message": "Loading comments...",
     "context": "While comments load"
   },
+  "messages.comments.load_failed": {
+    "message": "The comments didn't load.",
+    "context": "In place of the comments when they can't be fetched"
+  },
   "messages.comments.none": {
     "message": "No comments yet",
     "context": "No comments"

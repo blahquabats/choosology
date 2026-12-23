@@ -19,6 +19,34 @@
     "message": "Sending…",
     "context": "Status while a form is being sent"
   },
+  "common.error.title": {
+    "message": "Something went wrong",
+    "context": "Heading when a page fails because of a fault in the site"
+  },
+  "common.error.body": {
+    "message": "That was our fault, not yours. It has been noted. Please try again in a moment.",
+    "context": "Under 'Something went wrong', and in the message when saving something fails that way"
+  },
+  "common.error.reference": {
+    "message": "Reference: {ref}",
+    "context": "Six letters and digits that find this failure in the error log"
+  },
+  "common.error.home": {
+    "message": "Back to Choosology",
+    "context": "Link on the full-page error"
+  },
+  "common.error.closed_title": {
+    "message": "The lab is closed for a moment",
+    "context": "Heading when the site can't reach its database"
+  },
+  "common.error.closed_body": {
+    "message": "We can't reach our records right now. Please try again shortly.",
+    "context": "Under 'The lab is closed for a moment'"
+  },
+  "common.error.window": {
+    "message": "This page didn't load. Please try again in a moment.",
+    "context": "Classic: a window couldn't be loaded and the server gave no reason"
+  },
   "common.network_error": {
     "message": "Network error",
     "context": "Shown when a request fails and the server gave no reason"

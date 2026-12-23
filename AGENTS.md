@@ -17,7 +17,7 @@ Choosology is a legacy flat-file PHP web application (interactive "choose your o
 
 `router.php` makes PHP's built-in server (local and cloud) behave like DreamHost's `.htaccess` rules (site root and unknown paths → `/index.php#/home`); Apache ignores it. PHP fatal errors/warnings from `php -S` go to its stderr/log, not a file in the repo.
 
-HTTP-level tests (Integration smoke, Workflow) expect the app at `http://127.0.0.1:8000`, which is where both the local and cloud servers listen.
+HTTP-level tests start their own copy of the site on a free port with the test database (`tests/Support/ChoosologyTestServer.php`), so they never touch the copy on `http://127.0.0.1:8000`.
 
 Line endings: the repo stores LF (`.gitattributes`); Windows checkouts may be CRLF. Keep `*.sh` files LF.
 
@@ -39,13 +39,19 @@ No credentials live in the repository. `lib/site-config.php` merges a per-site c
 ### Database
 
 - Connection config resolves in `db-config.php` as: defaults → `connect.local.php` (git-ignored) → `CHOOSOLOGY_DB_*` env vars. Cloud sessions use `connect.local.php` pointing at `127.0.0.1` with user/password `choosology`/`choosology`. If `connect.local.php` is missing, recreate it from `connect.local.php.example` (host `127.0.0.1`, user/pass `choosology`).
-- `connect.php` dies with HTTP 503 if the DB is unreachable — if pages 503, MariaDB is not running.
+- `connect.php` answers HTTP 503 ("The lab is closed for a moment") if the DB is unreachable — if pages 503, MariaDB is not running.
+- **MySQL 8 is stricter than MariaDB** and is what production runs. `choosology_db_setup_connection()` (`lib/db-helpers.php`) names the connection's collation, because text made in a query (`CONCAT`, `CAST(… AS CHAR)`) otherwise can't be compared with our columns there; every connection must go through it. The tests on GitHub run on both.
 - **Character set:** every table is utf8mb4 with collation `utf8mb4_general_ci` (`CHOOSOLOGY_DB_COLLATION` in `lib/charset-helpers.php`). New `CREATE TABLE` statements must say `DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci` explicitly (MySQL 8 would otherwise pick `utf8mb4_0900_ai_ci`, and mixed collations fail to compare); a unit test checks `lib/` and `sql/`. Older databases were latin1: `php scripts/convert_utf8mb4.php` reports, and with `--convert` converts every table, restoring old double-encoded text. Run it once on staging, then production, after a backup.
 - **Changing the database** (a table, column, index, or existing rows) happens only in `lib/schema-upgrade.php`: add a line to `choosology_schema_tables()` (missing things are added, never removed; a new column needs a default or NULL, because the live code runs while the upgrade does), and put changes to existing columns or rows in `choosology_schema_changes()`, written to do nothing the second time. There is no version number to raise: `connect.php` calls `choosology_schema_check()` (`lib/schema.php`), which compares a fingerprint of that file (and of `lib/office-helpers.php` / `lib/guide-helpers.php`, whose built-in rows it writes) with `site_state` and runs the upgrade once, under a lock, when they differ. Deploys run it before the new code goes live (`scripts/upgrade_database.php`; `--force` after importing an older copy of the data). Page code never creates, alters or inspects tables; a unit test checks. If a check at run time is unavoidable, use `choosology_db_columns()` (`lib/db-helpers.php`), never `SHOW COLUMNS` / `information_schema`, which MariaDB answers through a slow temporary table on disk.
 - `users.name` is unique (`users_name`), so saving a taken name throws error 1062: catch it. `users.lastlogin` is NULL until a first sign-in and changes only in `choosology_record_visit()` and sign-up.
 - Schema lives in `choosology-schema.sql` (plain UTF-8, no BOM; import with e.g. `sudo mariadb choosology < choosology-schema.sql` or HeidiSQL). If you regenerate it with `mysqldump` on Windows, redirecting in PowerShell writes UTF-16: use `--result-file=choosology-schema.sql` instead; a unit test checks the encoding. Optional seeds: `sql/news_setup.sql` (news articles) and `sql/updates_setup.sql` (one-line patch notes for the Home/News feeds).
 - `advscreens` columns other than the owner (`user`) and story (`advused`) have defaults, so a screen can be added by naming only what it needs.
 - Uploaded pictures/resources are written to the filesystem under `storage/pics` (configured via `pics_root` in `connect.local.php`); this dir is git-ignored.
+
+### When something fails
+
+- `lib/errors.php` (first thing `connect.php` loads) catches what nothing else did, which since PHP 8.1 includes every failed query: a query never returns false, it throws, and `@` doesn't stop that. It logs one line under a six-character reference and answers in the form of the request: a page, a `.site-error` box in a Classic window, or JSON `{ok: 0, error}` with status 500. Members can quote the reference; find it in the error log. Details show only outside production. Catch an exception yourself only when the page can do something better than say so.
+- In scripts, a page that didn't load shows `loadErrorHtml(xhr)`, and a save that failed says `requestErrorText(xhr)` (`scripts/choosology.js`). Every request needs a `.fail`: nothing may keep its spinner.
 
 ### App behavior gotchas
 
@@ -136,6 +142,7 @@ Shared reader/author logic belongs in `lib/` so Classic and Lite do not diverge.
 - **PHPUnit** (PHP) and **Jest** (JS) are configured. See `tests/README.md`.
   - Install: `composer install` and `npm install` (needs `php8.3-xml` / `ext-dom` for PHPUnit).
   - Unit: `./vendor/bin/phpunit --testsuite Unit` and `npm test`.
-  - Integration: `bash tests/bin/prepare-test-db.sh` then `./vendor/bin/phpunit --testsuite Integration` (uses DB `choosology_test`; `prepare-test-db.sh` uses `sudo mariadb`, so on Windows create/import `choosology_test` with your local MySQL client instead; HTTP smoke tests need the PHP server on `:8000`).
-  - Workflows (Classic + Lite multi-step, with click/time metrics): server on `:8000` + seeded public adventure, then `./vendor/bin/phpunit --testsuite Workflow` or `php tests/bin/run-workflows.php` (see `tests/README.md`).
+  - Integration: `bash tests/bin/prepare-test-db.sh` then `./vendor/bin/phpunit --testsuite Integration` (uses DB `choosology_test`; `prepare-test-db.sh` uses `sudo mariadb`, so on Windows create/import `choosology_test` with your local MySQL client instead; or set `CHOOSOLOGY_TEST_DB_ADMIN` to another client command).
+  - **Every push** runs everything on GitHub (`.github/workflows/tests.yml`), once on MariaDB 10.11 and once on MySQL 8.0.
+  - Workflows (Classic + Lite multi-step, with click/time metrics): `./vendor/bin/phpunit --testsuite Workflow`, or against the running site `php tests/bin/run-workflows.php` (see `tests/README.md`).
 - For a syntax "lint", run `php -l` over the PHP files (all files outside `oldstuff/` currently pass), e.g. `find . -name '*.php' -not -path './oldstuff/*' -exec php -l {} \;`.

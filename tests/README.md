@@ -11,7 +11,6 @@ Choosology did not historically ship a test suite. This tree adds:
 - Composer (`composer` on PATH, or `php /path/to/composer`)
 - Node.js 18+ and npm
 - For integration tests: MariaDB with a `choosology_test` database (see below)
-- For HTTP smoke tests: PHP built-in server on `0.0.0.0:8000`
 
 ## Install
 
@@ -34,20 +33,22 @@ bash tests/bin/prepare-test-db.sh
 ./vendor/bin/phpunit --testsuite Integration
 ```
 
-Integration tests use database `choosology_test` (credentials from `connect.local.php` / `CHOOSOLOGY_DB_*`). They skip automatically if the DB is unreachable. HTTP smoke tests skip if nothing listens on port 8000.
+Integration tests use database `choosology_test` (credentials from `connect.local.php` / `CHOOSOLOGY_DB_*`). They skip automatically if the DB is unreachable. Tests that make real requests start their own copy of the site on a free port, using `choosology_test` (`Support/ChoosologyTestServer.php`); its log is `choosology-test-server.log` in the temp folder.
+
+Every push runs all of this on GitHub (`.github/workflows/tests.yml`), on MariaDB 10.11 and on MySQL 8.0 (what DreamHost runs).
 
 ## Multi-step workflows (Classic + Lite)
 
-Workflow paths exercise end-to-end tasks over HTTP against the running app (same DB the PHP server uses). They record **experiential metrics** (`clicks`, `elapsed_ms`, per-step timings) and assert success for both modes.
+Workflow paths exercise end-to-end tasks over HTTP. They record **experiential metrics** (`clicks`, `elapsed_ms`, per-step timings) and assert success for both modes.
 
 ```bash
-# PHPUnit (skips if :8000 down or no public branching adventure)
+# PHPUnit (its own copy of the site, with its own small story)
 ./vendor/bin/phpunit --testsuite Workflow
 
 # Or via Integration suite (includes WorkflowPathsTest)
 ./vendor/bin/phpunit --testsuite Integration --filter WorkflowPaths
 
-# CLI metrics report (JSON)
+# CLI metrics report (JSON), against the running site on :8000
 php tests/bin/run-workflows.php
 php tests/bin/run-workflows.php --out=/tmp/workflow-metrics.json
 php tests/bin/run-workflows.php --only=lite_login_browse_play_ending,classic_login_play_ending
@@ -62,7 +63,7 @@ php tests/bin/run-workflows.php --only=lite_login_browse_play_ending,classic_log
 | `mode_switch_roundtrip` | Both | Lite login → Classic switch → Lite switch |
 | `lite_structure_inspect` | Lite | Login → play → ASCII structure (author only; refused for other readers) → back |
 
-Seed a public branching adventure first if needed (`php scripts/seed_demo_metrics.php`). Default credentials: `labtester` / `labpass`.
+For the CLI report, seed a public branching adventure first if needed (`php scripts/seed_demo_metrics.php`). Default credentials: `labtester` / `labpass`.
 
 ## Run JS tests
 

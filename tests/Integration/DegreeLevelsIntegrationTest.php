@@ -4,7 +4,7 @@ declare(strict_types=1);
 use PHPUnit\Framework\TestCase;
 
 /** Degrees in up to four levels: reached by counts, paid once each, shown by the trinket. */
-final class DegreeLevelsTest extends TestCase
+final class DegreeLevelsIntegrationTest extends TestCase
 {
 	private mysqli $db;
 

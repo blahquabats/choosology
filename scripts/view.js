@@ -224,7 +224,10 @@ function showComments(board, screen)
            
         }
     })
-    .done(loadCommentsResponse);
+    .done(loadCommentsResponse)
+    .fail(function() {
+        box.text(window.i18n.t('messages.comments.load_failed'));
+    });
 }
     
 function checkComments(immediate)

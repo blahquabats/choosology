@@ -285,7 +285,7 @@ $text.
 
 <button type='button' class='theater-exit' id='theater_exit' hidden title='".ta('reader.theater.exit_title')."'>".th('reader.theater.exit')."</button>
 
-    <script src='scripts/view.js?v=endaward1'></script>
+    <script src='scripts/view.js?v=errors1'></script>
 ";
 //<div style='$choicestyling;$box;$border' class='commentsholder'>See comments...</div>
 echo $out;

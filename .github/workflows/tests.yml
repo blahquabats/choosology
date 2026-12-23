@@ -1,0 +1,48 @@
+# Every push: the whole test suite, on the database the owner develops with (MariaDB)
+# and the one the site runs on at DreamHost (MySQL 8). GitHub emails whoever pushed when it fails.
+name: Tests
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: ${{ matrix.database }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        database: ["mariadb:10.11", "mysql:8.0"]
+    services:
+      database:
+        image: ${{ matrix.database }}
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MARIADB_ROOT_PASSWORD: root
+        ports: ["3306:3306"]
+    env:
+      CHOOSOLOGY_DB_HOST: 127.0.0.1
+      CHOOSOLOGY_DB_USER: root
+      CHOOSOLOGY_DB_PASSWORD: root
+      CHOOSOLOGY_TEST_DB_ADMIN: mysql -h127.0.0.1 -uroot -proot
+    steps:
+      - uses: actions/checkout@v4
+      - name: PHP and its extensions
+        run: php -v && php -m | grep -E "^(mysqli|gd|dom|mbstring)$" | sort && [ "$(php -m | grep -cE '^(mysqli|gd|dom|mbstring)$')" = 4 ]
+      - name: Syntax of every PHP file
+        run: |
+          git ls-files '*.php' | xargs -n 1 -P 4 php -l | grep -v "^No syntax errors" && exit 1 || true
+      - run: composer install --no-interaction --no-progress --prefer-dist
+      - run: npm ci --no-fund --no-audit
+      - name: Wait for the database
+        run: for i in $(seq 60); do $CHOOSOLOGY_TEST_DB_ADMIN -e "SELECT VERSION()" 2>/dev/null && exit 0; sleep 2; done; exit 1
+      - name: Test database
+        run: bash tests/bin/prepare-test-db.sh
+      - run: ./vendor/bin/phpunit --testsuite Unit
+      - run: ./vendor/bin/phpunit --testsuite Integration
+      - run: npm test

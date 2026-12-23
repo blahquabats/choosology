@@ -46,7 +46,7 @@
     <script src="scripts/lite-route.js?v=2"></script>
     <title>Choosology</title>
     <link rel="stylesheet" href="scripts/vendor/jquery-ui-1.14.2/themes/base/jquery-ui.min.css" />
-    <link rel="stylesheet" href="style/choosology.css?v=structure1" />
+    <link rel="stylesheet" href="style/choosology.css?v=errors1" />
     <link rel="stylesheet" href="style/shelf.css?v=color1" />
     <link rel="stylesheet" href="style/editor-panels.css?v=check2" />
     <link rel="stylesheet" href="scripts/vendor/minicolors-2.1.12/jquery.minicolors.css" />
@@ -84,11 +84,11 @@
     <script src="scripts/i18n.js?v=1"></script>
     <script src="scripts/lib/choosology-utils.js?v=i18n1"></script>
     <script src="scripts/toasts.js?v=1"></script>
-    <script src="scripts/choosology.js?v=comments1"></script>
+    <script src="scripts/choosology.js?v=errors1"></script>
     <script src="scripts/vendor/konva-10.3.0/konva.min.js"></script>
     <script src="scripts/vendor/sammy-0.7.5/sammy.min.js"></script>
     
-    <script src='scripts/index.js?v=graph1'></script>
+    <script src='scripts/index.js?v=errors1'></script>
     <script src='scripts/messages.js?v=follow1'></script>
     <script src='scripts/browse.js?v=1'></script>
     <script src='scripts/clipboard.js?v=todos2'></script>

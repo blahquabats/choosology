@@ -64,6 +64,7 @@ final class SchemaUpgradeTest extends TestCase
 
 	public function testLastLoginChangesOnlyAtSignIn(): void
 	{
+		choosology_db_exec($this->db, 'UPDATE users SET lastlogin = NOW()');
 		mysqli_query($this->db, "ALTER TABLE users MODIFY lastlogin TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP");
 		choosology_schema_upgrade($this->db, 'x', true);
 		choosology_db_exec($this->db, "UPDATE users SET lastlogin = '2020-05-05 05:05:05' WHERE name = 'testuser'");

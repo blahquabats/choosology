@@ -6,7 +6,6 @@ use PHPUnit\Framework\TestCase;
 /** lib/db-helpers.php against the test DB, and connect.php's cross-site check over HTTP. */
 final class RequestHandlingIntegrationTest extends TestCase
 {
-	private string $base = 'http://127.0.0.1:8000';
 
 	public function testPreparedHelpers(): void
 	{
@@ -42,9 +41,9 @@ final class RequestHandlingIntegrationTest extends TestCase
 			'method' => 'POST', 'header' => $headers, 'content' => 'loginsubmit=1&logname=nobody&logpass=x',
 			'ignore_errors' => true, 'timeout' => 5,
 		)));
-		@file_get_contents($this->base . $path, false, $ctx);
+		@file_get_contents(ChoosologyTestServer::base() . $path, false, $ctx);
 		if (!isset($http_response_header[0])) {
-			$this->markTestSkipped('PHP server on :8000 not running');
+			$this->markTestSkipped('no answer from the test copy of the site');
 		}
 		preg_match('/\s(\d{3})\s/', $http_response_header[0], $m);
 		return (int) $m[1];
@@ -54,7 +53,7 @@ final class RequestHandlingIntegrationTest extends TestCase
 	{
 		$this->assertSame(403, $this->post('/ajax/authentajax.php', 'https://evil.example'));
 		$this->assertSame(403, $this->post('/lite/login.php', 'null'));
-		$this->assertSame(200, $this->post('/ajax/authentajax.php', 'http://127.0.0.1:8000'));
+		$this->assertSame(200, $this->post('/ajax/authentajax.php', ChoosologyTestServer::base()));
 		$this->assertSame(200, $this->post('/ajax/authentajax.php', null));
 	}
 }

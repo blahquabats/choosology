@@ -209,7 +209,7 @@ final class ChoosologyWorkflows
 			'lite_choice_continue',
 			'Choose Continue → middle'
 		);
-		$assertions['view_middle'] = $mid['code'] === 200 && (str_contains($mid['body'], 'glowing') || str_contains($mid['body'], 'dark') || str_contains($mid['body'], 'Take the'));
+		$assertions['view_middle'] = $mid['code'] === 200 && str_contains($mid['body'], 'screen=' . (int) $fixture['ending']);
 
 		$end = $client->request(
 			'GET',
@@ -349,7 +349,7 @@ final class ChoosologyWorkflows
 		$assertions['login_ok'] = $login['code'] === 200 && trim($login['body']) === $user;
 
 		$ledger = $client->request('GET', '/mystuff/ledger.php', null, array(), 1, 'classic_ledger_open', 'Open My Office Ledger fragment');
-		$assertions['ledger_ok'] = $ledger['code'] === 200 && str_contains($ledger['body'], 'DataScrip');
+		$assertions['ledger_ok'] = $ledger['code'] === 200 && str_contains($ledger['body'], 'ms-ledger-table');
 		$assertions['glyph_img'] = str_contains($ledger['body'], 'datascrip.png');
 
 		return array(

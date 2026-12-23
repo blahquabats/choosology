@@ -31,6 +31,7 @@ require_once CHOOSOLOGY_ROOT . '/lib/news-admin-helpers.php';
 require_once CHOOSOLOGY_ROOT . '/lib/adventure-review-helpers.php';
 require_once CHOOSOLOGY_ROOT . '/icondefs.php';
 require_once CHOOSOLOGY_ROOT . '/tests/Support/ChoosologyTestDb.php';
+require_once CHOOSOLOGY_ROOT . '/tests/Support/ChoosologyTestServer.php';
 require_once CHOOSOLOGY_ROOT . '/tests/Support/WorkflowHttpClient.php';
 require_once CHOOSOLOGY_ROOT . '/tests/Support/ChoosologyWorkflows.php';
 require_once CHOOSOLOGY_ROOT . '/messagesfunc.php';

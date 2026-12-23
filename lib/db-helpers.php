@@ -11,6 +11,18 @@
  * as doubles, null as NULL, everything else as strings (so LIMIT ? takes an int).
  */
 
+/**
+ * Settings every connection needs. The collation is named because MySQL 8 (production) would
+ * otherwise use utf8mb4_0900_ai_ci for text made in a query (CONCAT, CAST), which can't be
+ * compared with our utf8mb4_general_ci columns: "Illegal mix of collations". MariaDB's default
+ * happens to match, so only MySQL 8 shows it.
+ */
+function choosology_db_setup_connection(mysqli $db): void
+{
+	mysqli_set_charset($db, 'utf8mb4');
+	mysqli_query($db, "SET NAMES utf8mb4 COLLATE utf8mb4_general_ci, time_zone = '" . date('P') . "'");
+}
+
 /** Pure: mysqli bind types for a parameter list. */
 function choosology_db_param_types(array $params): string
 {

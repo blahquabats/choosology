@@ -10897,3 +10897,31 @@ label.restricted-check input
 .awards-toast-item .awards-toast-seal--2 { background: #b8693c; }
 .awards-toast-item .awards-toast-seal--3 { background: #7f8d9c; }
 .awards-toast-item .awards-toast-seal--4 { background: #c9921a; }
+
+/* A page or panel that failed (lib/errors.php, loadErrorHtml()). */
+.site-error
+{
+  max-width: 440px;
+  margin: 40px auto;
+  padding: 14px 20px;
+  background: #fffef6;
+  border: 2px solid #333;
+  color: #222;
+  text-align: left;
+}
+.site-error h2
+{
+  margin: 0 0 6px;
+  font-size: 18px;
+}
+.site-error-ref
+{
+  color: #555;
+  font-size: 12px;
+}
+.site-error-detail
+{
+  overflow: auto;
+  font-size: 12px;
+  white-space: pre-wrap;
+}
