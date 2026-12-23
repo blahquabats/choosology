@@ -4,6 +4,7 @@
  * and graduate / restrict / reject from the Classic Admin hub.
  */
 
+require_once __DIR__ . '/db-helpers.php';
 require_once __DIR__ . '/choosology-core.php';
 
 /** Content flags that force a discovery hold until review. */
@@ -21,13 +22,7 @@ function choosology_adventure_review_ensure_schema(mysqli $db): void
 	$done = true;
 
 	try {
-		$advsCols = array();
-		$r = mysqli_query($db, 'SHOW COLUMNS FROM advs');
-		if ($r) {
-			while ($row = mysqli_fetch_assoc($r)) {
-				$advsCols[(string) ($row['Field'] ?? '')] = true;
-			}
-		}
+		$advsCols = choosology_db_columns($db, 'advs') ?? array();
 		if (empty($advsCols['review_status'])) {
 			mysqli_query(
 				$db,
@@ -69,13 +64,7 @@ function choosology_adventure_review_ensure_schema(mysqli $db): void
 			mysqli_query($db, 'ALTER TABLE advs ADD INDEX idx_advs_featured (featured, featured_at)');
 		}
 
-		$userCols = array();
-		$ur = mysqli_query($db, 'SHOW COLUMNS FROM users');
-		if ($ur) {
-			while ($row = mysqli_fetch_assoc($ur)) {
-				$userCols[(string) ($row['Field'] ?? '')] = true;
-			}
-		}
+		$userCols = choosology_db_columns($db, 'users') ?? array();
 		if (empty($userCols['probation'])) {
 			/* MySQL 8: ALTER rebuild can fail on legacy users.lastlogin DEFAULT '0000-00-00'. */
 			if (!function_exists('choosology_users_alter_with_relaxed_sql_mode')) {

@@ -48,13 +48,7 @@ function choosology_clipboard_ensure_schema(mysqli $db): void
 	);
 
 	/* Per-experiment to-dos (adv_id 0 = the general list); tables made before that gain the column. */
-	$todoCols = array();
-	$tr = @mysqli_query($db, 'SHOW COLUMNS FROM clipboard_todos');
-	if ($tr) {
-		while ($row = mysqli_fetch_assoc($tr)) {
-			$todoCols[(string) ($row['Field'] ?? '')] = true;
-		}
-	}
+	$todoCols = choosology_db_columns($db, 'clipboard_todos') ?? array();
 	if ($todoCols && empty($todoCols['adv_id'])) {
 		@mysqli_query($db, 'ALTER TABLE clipboard_todos ADD COLUMN adv_id int unsigned NOT NULL DEFAULT 0 AFTER uname');
 		@mysqli_query($db, 'ALTER TABLE clipboard_todos ADD KEY clipboard_todos_user_adv (uname, adv_id, done)');
@@ -89,13 +83,7 @@ function choosology_clipboard_ensure_schema(mysqli $db): void
 		) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci'
 	);
 
-	$cols = array();
-	$r = @mysqli_query($db, 'SHOW COLUMNS FROM advs');
-	if ($r) {
-		while ($row = mysqli_fetch_assoc($r)) {
-			$cols[(string) ($row['Field'] ?? '')] = true;
-		}
-	}
+	$cols = choosology_db_columns($db, 'advs') ?? array();
 	if (empty($cols['play_starts'])) {
 		@mysqli_query($db, 'ALTER TABLE advs ADD COLUMN play_starts int unsigned NOT NULL DEFAULT 0');
 	}

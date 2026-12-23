@@ -253,13 +253,82 @@
     });
   }
 
+  function isEquipped(item) {
+    var layer = item.kind === "decor" && state.layers && state.layers[item.slot];
+    return !!layer && layer.item_key === item.item_key;
+  }
+
+  /* Bring every tile's Equip / Equipped up to date in place (no redraw, so no flicker). */
+  function paintEquipped() {
+    var on = {};
+    ((state && state.catalog) || []).forEach(function (item) { on[item.item_key] = isEquipped(item); });
+    $root.find("[data-equip-key]").each(function () {
+      var equipped = !!on[$(this).attr("data-equip-key")];
+      $(this)
+        .toggleClass("ms-room-btn--on", equipped)
+        .attr("aria-disabled", equipped ? "true" : null)
+        .text(T(equipped ? "office.shop.equipped" : "office.shop.equip"))
+        .closest(".ms-room-tile").toggleClass("is-equipped", equipped);
+    });
+  }
+
+  /*
+   * Equipping shows at once and saves behind it. One save per slot at a time; if the member
+   * picks something else meanwhile, the last pick is sent next. A refused save puts back
+   * what the server last confirmed.
+   */
+  var saving = {};
+
+  function showLayer(slot, layer) {
+    state.layers = state.layers || {};
+    state.layers[slot] = layer;
+    applyLayers(state.layers);
+    paintEquipped();
+  }
+
+  function equip(key, slot) {
+    var item = ((state && state.catalog) || []).filter(function (c) { return c.item_key === key; })[0];
+    if (!item || isEquipped(item)) return;
+    var before = (state.layers && state.layers[slot]) || null;
+    showLayer(slot, { item_key: key, label: item.label, asset_url: item.asset_url });
+    if (saving[slot]) {
+      saving[slot].want = key;
+      return;
+    }
+    saving[slot] = { want: key, confirmed: before };
+    saveEquip(slot);
+  }
+
+  function saveEquip(slot) {
+    var job = saving[slot];
+    var sent = job.want;
+    function refused(res) {
+      delete saving[slot];
+      showLayer(slot, job.confirmed);
+      window.showAlert((res && res.error) || T("office.room.equip_failed"), "error");
+    }
+    post("equip_decor", { item_key: sent, slot: slot }).fail(function () { refused(null); }).done(function (res) {
+      if (!res || !res.ok) {
+        refused(res);
+        return;
+      }
+      if (job.want !== sent) {
+        job.confirmed = (res.state && res.state.layers && res.state.layers[slot]) || job.confirmed;
+        saveEquip(slot);
+        return;
+      }
+      delete saving[slot];
+      /* Other slots may still be saving: their answers will bring the full state. */
+      if (!Object.keys(saving).length) {
+        applyState(res.state);
+        paintEquipped();
+      }
+    });
+  }
+
   function tileHtml(item) {
     var owned = !!item.owned;
-    var equipped =
-      item.kind === "decor" &&
-      state.layers &&
-      state.layers[item.slot] &&
-      state.layers[item.slot].item_key === item.item_key;
+    var equipped = isEquipped(item);
     var key = esc(item.item_key);
     var html = '<div class="ms-room-tile' + (equipped ? " is-equipped" : "") + '" data-tab="' + esc(itemTab(item)) + '" data-item="' + key + '">';
     html +=
@@ -283,7 +352,8 @@
       html += '<button type="button" class="ms-room-btn" data-display-key="' + key + '">' + window.i18n.th("office.shop.display") + "</button>";
     } else if (owned) {
       html +=
-        '<button type="button" class="ms-room-btn" data-equip-key="' + key + '" data-equip-slot="' + esc(item.slot) + '">' +
+        '<button type="button" class="ms-room-btn' + (equipped ? ' ms-room-btn--on" aria-disabled="true' : "") +
+        '" data-equip-key="' + key + '" data-equip-slot="' + esc(item.slot) + '">' +
         window.i18n.th(equipped ? "office.shop.equipped" : "office.shop.equip") + "</button>";
     } else if (item.buyable) {
       html +=
@@ -337,7 +407,7 @@
     $root.find("#ms_room_panel_body").scrollTop(scroll);
   }
 
-  /* Redraw after equipping, keeping the keyboard on the same item. */
+  /* Redraw after placing a trinket, keeping the keyboard on the same item. */
   function redrawFurnishings(key) {
     if (!furnishingsOpen()) return;
     renderFurnishings();
@@ -559,16 +629,7 @@
       })
       .on("click.choosologyOffice", "[data-equip-key]", function (e) {
         e.preventDefault();
-        var key = $(this).attr("data-equip-key");
-        var slot = $(this).attr("data-equip-slot");
-        post("equip_decor", { item_key: key, slot: slot }).done(function (res) {
-          if (!res || !res.ok) {
-            window.showAlert((res && res.error) || T("office.room.equip_failed"), "error");
-            return;
-          }
-          applyState(res.state);
-          redrawFurnishings(key);
-        });
+        equip($(this).attr("data-equip-key"), $(this).attr("data-equip-slot"));
       })
       .on("click.choosologyOffice", "[data-display-key]", function (e) {
         e.preventDefault();

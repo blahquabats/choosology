@@ -3,6 +3,7 @@
  * My Office — décor catalog, inventory, loadout, trinket pedestals, shop.
  */
 
+require_once __DIR__ . '/db-helpers.php';
 require_once __DIR__ . '/i18n.php';
 
 require_once __DIR__ . '/datascrip-helpers.php';
@@ -231,13 +232,7 @@ function choosology_office_ensure_schema(mysqli $db): void
  */
 function choosology_office_ensure_catalog_columns(mysqli $db): void
 {
-	$have = array();
-	$r = mysqli_query($db, 'SHOW COLUMNS FROM office_catalog');
-	if ($r) {
-		while ($row = mysqli_fetch_assoc($r)) {
-			$have[(string) $row['Field']] = true;
-		}
-	}
+	$have = choosology_db_columns($db, 'office_catalog') ?? array();
 	$adds = array();
 	if (empty($have['req_type'])) {
 		$adds[] = "ADD COLUMN req_type VARCHAR(32) NOT NULL DEFAULT ''";
@@ -261,7 +256,16 @@ function choosology_office_ensure_catalog_columns(mysqli $db): void
 
 function choosology_office_seed_catalog(mysqli $db): void
 {
+	/* Runs on every office request, so write only the rows that are missing or out of date. */
+	$stored = array();
+	$r = mysqli_query($db, 'SELECT item_key, kind, slot, label, blurb, price, asset_path, sort, unlock_rule, admin_edited FROM office_catalog');
+	while ($r && ($have = mysqli_fetch_assoc($r))) {
+		$stored[(string) $have['item_key']] = $have;
+	}
 	foreach (choosology_office_catalog_defs() as $row) {
+		if (choosology_office_seed_row_current($row, $stored[$row['item_key']] ?? null)) {
+			continue;
+		}
 		$k = mysqli_real_escape_string($db, $row['item_key']);
 		$kind = mysqli_real_escape_string($db, $row['kind']);
 		$slot = $row['slot'] === null ? 'NULL' : ("'" . mysqli_real_escape_string($db, $row['slot']) . "'");
@@ -286,6 +290,23 @@ function choosology_office_seed_catalog(mysqli $db): void
 				unlock_rule = IF(admin_edited = 1, unlock_rule, VALUES(unlock_rule))"
 		);
 	}
+}
+
+/** Pure: whether a built-in item's stored row needs no write (an admin-edited row never does). */
+function choosology_office_seed_row_current(array $def, ?array $stored): bool
+{
+	if ($stored === null) {
+		return false;
+	}
+	if ((int) ($stored['admin_edited'] ?? 0) === 1) {
+		return true;
+	}
+	foreach (array('kind', 'slot', 'label', 'blurb', 'price', 'asset_path', 'sort', 'unlock_rule') as $f) {
+		if ((string) ($def[$f] ?? '') !== (string) ($stored[$f] ?? '')) {
+			return false;
+		}
+	}
+	return true;
 }
 
 /**
@@ -411,8 +432,9 @@ function choosology_office_ensure_starter(mysqli $db, string $uname): void
 	}
 	choosology_office_ensure_schema($db);
 	$catalog = choosology_office_catalog_map($db);
+	$owned = array_fill_keys(choosology_office_owned_keys($db, $uname), true);
 	foreach ($catalog as $item) {
-		if (($item['kind'] ?? '') === 'decor' && ($item['unlock_rule'] ?? '') === 'starter') {
+		if (($item['kind'] ?? '') === 'decor' && ($item['unlock_rule'] ?? '') === 'starter' && !isset($owned[$item['item_key']])) {
 			choosology_office_grant_item($db, $uname, $item['item_key'], 'starter');
 		}
 	}
@@ -451,7 +473,15 @@ function choosology_office_ensure_starter(mysqli $db, string $uname): void
 	}
 
 	$n = choosology_office_pedestal_count();
+	$pedestals = array();
+	$r = mysqli_query($db, "SELECT pedestal_index FROM office_trinket_slots WHERE uname = '$escU'");
+	while ($r && ($row = mysqli_fetch_assoc($r))) {
+		$pedestals[(int) $row['pedestal_index']] = true;
+	}
 	for ($i = 0; $i < $n; $i++) {
+		if (isset($pedestals[$i])) {
+			continue;
+		}
 		mysqli_query(
 			$db,
 			"INSERT IGNORE INTO office_trinket_slots (uname, pedestal_index, item_key)
@@ -485,8 +515,9 @@ function choosology_office_sync_milestone_trinkets(mysqli $db, string $uname): v
 		}
 	}
 
+	$owned = array_fill_keys(choosology_office_owned_keys($db, $uname), true);
 	foreach ($catalog as $item) {
-		if (($item['kind'] ?? '') !== 'trinket') {
+		if (($item['kind'] ?? '') !== 'trinket' || isset($owned[$item['item_key']])) {
 			continue;
 		}
 		$rule = (string) ($item['unlock_rule'] ?? '');
@@ -499,6 +530,9 @@ function choosology_office_sync_milestone_trinkets(mysqli $db, string $uname): v
 	}
 
 	/* Ending-find specimen: any row in ending_finds */
+	if (isset($owned['trinket__terminal_specimen'])) {
+		return;
+	}
 	if (!function_exists('choosology_ensure_ending_finds_table')) {
 		require_once __DIR__ . '/ending-helpers.php';
 	}

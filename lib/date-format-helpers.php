@@ -4,6 +4,8 @@
  * Preference: account column > cookie > mdy.
  */
 
+require_once __DIR__ . '/db-helpers.php';
+
 const CHOOSOLOGY_DATE_FMT_COOKIE = 'choosology_date_fmt';
 const CHOOSOLOGY_DATE_FMT_MDY = 'mdy';
 const CHOOSOLOGY_DATE_FMT_DMY = 'dmy';
@@ -23,12 +25,7 @@ function choosology_date_format_column_exists(mysqli $db, bool $refresh = false)
 	if (!$refresh && $exists !== null) {
 		return $exists;
 	}
-	try {
-		$chk = mysqli_query($db, "SHOW COLUMNS FROM users LIKE 'date_format'");
-		$exists = ($chk && mysqli_num_rows($chk) > 0);
-	} catch (Throwable $e) {
-		$exists = false;
-	}
+	$exists = isset(choosology_db_columns($db, 'users')['date_format']);
 	return $exists;
 }
 

@@ -5,6 +5,7 @@
  * Expects connect.php / $db already available.
  */
 
+require_once __DIR__ . '/lib/db-helpers.php';
 require_once __DIR__ . '/lib/choosology-core.php';
 
 /**
@@ -372,13 +373,7 @@ function choosology_ensure_digest_columns(): void
 		return;
 	}
 	$done = true;
-	$cols = array();
-	$res = mysqli_query($db, 'SHOW COLUMNS FROM advs');
-	if ($res) {
-		while ($row = mysqli_fetch_assoc($res)) {
-			$cols[strtolower((string) $row['Field'])] = true;
-		}
-	}
+	$cols = choosology_db_columns($db, 'advs') ?? array();
 	if (!isset($cols['digest_notify'])) {
 		@mysqli_query($db, "ALTER TABLE advs ADD COLUMN digest_notify VARCHAR(16) NOT NULL DEFAULT 'off' AFTER tags");
 	}

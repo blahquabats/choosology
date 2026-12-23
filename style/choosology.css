@@ -9318,6 +9318,15 @@ body.clipboard-modal-open
 {
     font: 700 0.8rem/1.2 "Trebuchet MS", Verdana, sans-serif;
 }
+/* Already in the room: a grey label, not something to press. */
+.ms-room-tile-actions .ms-room-btn--on,
+.ms-room-tile-actions .ms-room-btn--on:hover
+{
+    border-color: #cbc5b6;
+    background: #dedacd;
+    color: #66635b;
+    cursor: default;
+}
 .ms-room-section + .ms-room-section
 {
     margin-top: 1rem;

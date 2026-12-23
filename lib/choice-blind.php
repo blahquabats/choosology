@@ -6,6 +6,8 @@
  * Schema: sql/choice_blind_setup.sql.
  */
 
+require_once __DIR__ . '/db-helpers.php';
+
 function choosology_choice_blind_ensure_schema(mysqli $db): void
 {
 	static $done = false;
@@ -13,8 +15,7 @@ function choosology_choice_blind_ensure_schema(mysqli $db): void
 		return;
 	}
 	$done = true;
-	$res = @mysqli_query($db, "SHOW COLUMNS FROM advs LIKE 'choice_blind'");
-	if ($res && mysqli_num_rows($res) > 0) {
+	if (isset(choosology_db_columns($db, 'advs')['choice_blind'])) {
 		return;
 	}
 	@mysqli_query($db, "ALTER TABLE advs ADD COLUMN choice_blind TINYINT(1) NOT NULL DEFAULT 1");

@@ -9,6 +9,8 @@
  * through the Classic Admin hub using lib/guide-admin-helpers.php.
  */
 
+require_once __DIR__ . '/db-helpers.php';
+
 const CHOOSOLOGY_GUIDE_COOKIE = 'choosology_guide';
 
 /**
@@ -368,8 +370,8 @@ function choosology_guide_ensure_schema(mysqli $db): void
 	);
 
 	try {
-		$chk = mysqli_query($db, "SHOW COLUMNS FROM users LIKE 'guide_enabled'");
-		if ($chk && mysqli_num_rows($chk) === 0) {
+		$userCols = choosology_db_columns($db, 'users');
+		if ($userCols !== null && !isset($userCols['guide_enabled'])) {
 			if (!function_exists('choosology_users_alter_with_relaxed_sql_mode')) {
 				require_once __DIR__ . '/choosology-core.php';
 			}
@@ -381,8 +383,8 @@ function choosology_guide_ensure_schema(mysqli $db): void
 	} catch (Throwable $e) {
 		/* users table may be absent in a partial install */
 	}
-	$availability = mysqli_query($db, "SHOW COLUMNS FROM guide_mascots LIKE 'availability'");
-	if ($availability && mysqli_num_rows($availability) === 0) {
+	$mascotCols = choosology_db_columns($db, 'guide_mascots');
+	if ($mascotCols !== null && !isset($mascotCols['availability'])) {
 		mysqli_query(
 			$db,
 			"ALTER TABLE guide_mascots ADD COLUMN availability varchar(16) NOT NULL DEFAULT 'global' AFTER is_default"

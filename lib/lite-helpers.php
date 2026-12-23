@@ -3,6 +3,7 @@
  * Choosology Lite: preference plumbing, URLs, ASCII structure, light ending panel.
  */
 
+require_once __DIR__ . '/db-helpers.php';
 require_once __DIR__ . '/choosology-core.php';
 
 const CHOOSOLOGY_UI_COOKIE = 'choosology_ui';
@@ -17,8 +18,7 @@ function choosology_ui_mode_ensure_schema(mysqli $db): void
 	}
 	$done = true;
 	try {
-		$chk = mysqli_query($db, "SHOW COLUMNS FROM users LIKE 'ui_mode'");
-		if ($chk && mysqli_num_rows($chk) > 0) {
+		if (isset(choosology_db_columns($db, 'users')['ui_mode'])) {
 			return;
 		}
 		if (!function_exists('choosology_users_alter_with_relaxed_sql_mode')) {

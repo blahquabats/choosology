@@ -3,6 +3,7 @@
  * Email password-reset helpers (request token + confirm new password).
  */
 
+require_once __DIR__ . '/db-helpers.php';
 require_once __DIR__ . '/choosology-core.php';
 require_once __DIR__ . '/password-helpers.php';
 if (!function_exists('choosology_site_url')) {
@@ -23,13 +24,7 @@ function choosology_password_reset_ensure_schema(mysqli $db): void
 		return;
 	}
 	$done = true;
-	$cols = array();
-	$r = @mysqli_query($db, 'SHOW COLUMNS FROM users');
-	if ($r) {
-		while ($row = mysqli_fetch_assoc($r)) {
-			$cols[(string) ($row['Field'] ?? '')] = true;
-		}
-	}
+	$cols = choosology_db_columns($db, 'users') ?? array();
 	if (empty($cols['reset_token'])) {
 		@mysqli_query(
 			$db,

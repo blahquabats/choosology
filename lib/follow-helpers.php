@@ -41,8 +41,8 @@ function choosology_follow_ensure_schema(mysqli $db): void
 				KEY followed (followed)
 			) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci"
 		);
-		$res = mysqli_query($db, "SHOW COLUMNS FROM advs LIKE 'followers_notified'");
-		if ($res && mysqli_num_rows($res) === 0) {
+		$cols = choosology_db_columns($db, 'advs');
+		if ($cols !== null && !isset($cols['followers_notified'])) {
 			require_once __DIR__ . '/adventure-review-helpers.php';
 			choosology_adventure_review_ensure_schema($db); /* review_hold, read below */
 			mysqli_query($db, 'ALTER TABLE advs ADD COLUMN followers_notified DATETIME NULL DEFAULT NULL');

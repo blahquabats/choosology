@@ -8,6 +8,7 @@
  * (which signs a member back in without the form).
  */
 
+require_once __DIR__ . '/db-helpers.php';
 require_once __DIR__ . '/choosology-core.php';
 
 /** Days away after which the Clipboard opens by itself and shows "Since your last visit". */
@@ -20,11 +21,7 @@ function choosology_visit_ensure_schema(mysqli $db): void
 		return;
 	}
 	$done = true;
-	$have = array();
-	$res = @mysqli_query($db, "SHOW COLUMNS FROM users WHERE Field IN ('prev_login', 'clipboard_auto')");
-	while ($res && ($row = mysqli_fetch_assoc($res))) {
-		$have[(string) $row['Field']] = true;
-	}
+	$have = choosology_db_columns($db, 'users') ?? array();
 	$adds = array();
 	if (empty($have['prev_login'])) {
 		$adds[] = 'ADD COLUMN prev_login DATETIME NULL DEFAULT NULL';

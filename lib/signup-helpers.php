@@ -3,6 +3,7 @@
  * Shared signup rules. Age is never written to the database.
  */
 
+require_once __DIR__ . '/db-helpers.php';
 require_once __DIR__ . '/i18n.php';
 
 function choosology_signup_under13_refusal(): string
@@ -60,13 +61,7 @@ function choosology_users_ensure_signup_columns(mysqli $db): void
 		return;
 	}
 	$done = true;
-	$have = array();
-	$r = @mysqli_query($db, 'SHOW COLUMNS FROM users');
-	if ($r) {
-		while ($row = mysqli_fetch_assoc($r)) {
-			$have[(string) ($row['Field'] ?? '')] = true;
-		}
-	}
+	$have = choosology_db_columns($db, 'users') ?? array();
 	if (empty($have['newsletter'])) {
 		@mysqli_query($db, 'ALTER TABLE users ADD COLUMN newsletter tinyint(1) NOT NULL DEFAULT 0');
 	}
@@ -128,11 +123,7 @@ function choosology_signup_create_account(
 	$newsletter = $wantNewsletter ? 1 : 0;
 	$welcomePending = $wantWelcome ? 1 : 0;
 
-	$colOk = false;
-	$colCheck = @mysqli_query($db, "SHOW COLUMNS FROM users LIKE 'newsletter'");
-	if ($colCheck && mysqli_num_rows($colCheck) > 0) {
-		$colOk = true;
-	}
+	$colOk = isset(choosology_db_columns($db, 'users')['newsletter']);
 
 	if ($colOk) {
 		$stmt = mysqli_prepare(

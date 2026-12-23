@@ -11,6 +11,7 @@
  *   neither (admin)     a gift: every member receives it
  */
 
+require_once __DIR__ . '/db-helpers.php';
 require_once __DIR__ . '/office-helpers.php';
 
 /** Item kinds the shop can sell. */
@@ -683,8 +684,8 @@ function choosology_awards_ensure_schema(mysqli $db): void
 		return;
 	}
 	$done = true;
-	$r = @mysqli_query($db, "SHOW COLUMNS FROM users LIKE 'awards_seen_at'");
-	if ($r && mysqli_num_rows($r) === 0) {
+	$cols = choosology_db_columns($db, 'users');
+	if ($cols !== null && !isset($cols['awards_seen_at'])) {
 		if (!function_exists('choosology_users_alter_with_relaxed_sql_mode')) {
 			require_once __DIR__ . '/choosology-core.php';
 		}

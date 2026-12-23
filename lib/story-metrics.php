@@ -23,6 +23,7 @@
  * Schema: sql/story_metrics_setup.sql / choosology_story_metrics_ensure_schema().
  */
 
+require_once __DIR__ . '/db-helpers.php';
 require_once __DIR__ . '/choosology-core.php';
 
 const CHOOSOLOGY_READ_WPM = 230;
@@ -273,8 +274,7 @@ function choosology_story_metrics_ensure_schema(mysqli $db): void
 		return;
 	}
 	$done = true;
-	$res = @mysqli_query($db, "SHOW COLUMNS FROM advs LIKE 'read_words_total'");
-	if ($res && mysqli_num_rows($res) > 0) {
+	if (isset(choosology_db_columns($db, 'advs')['read_words_total'])) {
 		return;
 	}
 	@mysqli_query($db, "ALTER TABLE advs

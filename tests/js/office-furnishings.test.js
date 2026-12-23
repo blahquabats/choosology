@@ -101,6 +101,66 @@ describe("Furnishings", () => {
     expect(document.getElementById("ms_room_overlay").className).toContain("ms-room-overlay--hidden");
   });
 
+  describe("equipping", () => {
+    let calls;
+    const btn = (key) => document.querySelector("[data-equip-key='" + key + "']");
+    const worn = () => Array.from(document.querySelectorAll(".ms-room-btn--on")).map((b) => b.dataset.equipKey);
+    beforeEach(() => {
+      state.catalog.push(decor("desk", "Old", { owned: true, asset_url: "/old.png" }), decor("desk", "New", { owned: true, asset_url: "/new.png" }));
+      state.layers = { desk: { item_key: "desk__Old", label: "Old", asset_url: "/old.png" } };
+      window.ChoosologyOffice.refresh();
+      window.ChoosologyOffice.openHotspot("furnishings");
+      calls = [];
+      window.$.ajax = jest.fn((o) => {
+        const d = window.$.Deferred();
+        calls.push({ key: JSON.parse(o.data).item_key, d });
+        return d;
+      });
+    });
+    const saved = (key) => ({ ok: 1, state: Object.assign({}, state, { layers: { desk: { item_key: key, label: key, asset_url: "/x.png" } } }) });
+
+    test("Equipped is greyed out, named as such and does nothing", () => {
+      expect(worn()).toEqual(["desk__Old"]);
+      expect(btn("desk__Old").getAttribute("aria-disabled")).toBe("true");
+      expect(btn("desk__Old").textContent).toBe(text("shop.equipped"));
+      expect(btn("desk__New").hasAttribute("aria-disabled")).toBe(false);
+      btn("desk__Old").click();
+      expect(calls).toHaveLength(0);
+    });
+
+    test("shows before the server answers, in the same tile", () => {
+      const before = btn("desk__New");
+      before.click();
+      expect(worn()).toEqual(["desk__New"]);
+      expect(btn("desk__New")).toBe(before);
+      expect(btn("desk__Old").textContent).toBe(text("shop.equip"));
+      calls[0].d.resolve(saved("desk__New"));
+      expect(worn()).toEqual(["desk__New"]);
+    });
+
+    test("a refused or failed save puts the old item back", () => {
+      btn("desk__New").click();
+      calls[0].d.resolve({ ok: 0, error: "Nope" });
+      expect(worn()).toEqual(["desk__Old"]);
+      expect(window.showAlert).toHaveBeenCalledWith("Nope", "error");
+      btn("desk__New").click();
+      calls[1].d.reject();
+      expect(worn()).toEqual(["desk__Old"]);
+      expect(window.showAlert).toHaveBeenCalledWith(text("room.equip_failed"), "error");
+    });
+
+    test("changing your mind while it saves ends on the last pick", () => {
+      btn("desk__New").click();
+      btn("desk__Old").click();
+      expect(calls.map((c) => c.key)).toEqual(["desk__New"]);
+      calls[0].d.resolve(saved("desk__New"));
+      expect(calls.map((c) => c.key)).toEqual(["desk__New", "desk__Old"]);
+      expect(worn()).toEqual(["desk__Old"]);
+      calls[1].d.resolve({ ok: 0, error: "Nope" });
+      expect(worn()).toEqual(["desk__New"]);
+    });
+  });
+
   test("a refused purchase stays put and can be tried again", () => {
     answer = () => ({ ok: 0, error: "Not enough" });
     buy("desk__Oak");

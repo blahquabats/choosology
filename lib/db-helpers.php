@@ -112,6 +112,35 @@ function choosology_db_exec(mysqli $db, string $sql, array $params = array()): i
 	return (int) $GLOBALS['CHOOSOLOGY_DB_LAST']['affected'];
 }
 
+/**
+ * A table's column names as name => true, or null when it can't be read. Use this, not
+ * SHOW COLUMNS, for "is this column there yet?" checks: MariaDB answers SHOW COLUMNS through
+ * a temporary table on disk, which on a busy disk takes seconds, and these checks run on
+ * nearly every request.
+ *
+ * @return array<string,true>|null
+ */
+function choosology_db_columns(mysqli $db, string $table): ?array
+{
+	if (!preg_match('/^[A-Za-z0-9_]+$/', $table)) {
+		return null;
+	}
+	try {
+		$res = @mysqli_query($db, "SELECT * FROM `$table` LIMIT 0");
+	} catch (mysqli_sql_exception $e) {
+		return null;
+	}
+	if (!$res instanceof mysqli_result) {
+		return null;
+	}
+	$names = array();
+	foreach (mysqli_fetch_fields($res) as $f) {
+		$names[(string) $f->name] = true;
+	}
+	mysqli_free_result($res);
+	return $names;
+}
+
 /** The AUTO_INCREMENT id from the last choosology_db_exec() INSERT. */
 function choosology_db_insert_id(): int
 {

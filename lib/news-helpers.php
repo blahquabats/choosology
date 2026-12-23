@@ -4,6 +4,7 @@
  * Schema probes need mysqli when called.
  */
 
+require_once __DIR__ . '/db-helpers.php';
 require_once __DIR__ . '/i18n.php';
 
 /**
@@ -30,12 +31,7 @@ function choosology_news_schema(mysqli $db): array
 		'has_whenposted' => false,
 		'has_by' => false,
 	);
-	$r = mysqli_query($db, 'SHOW COLUMNS FROM news');
-	if (!$r) {
-		return $cache;
-	}
-	while ($row = mysqli_fetch_assoc($r)) {
-		$f = isset($row['Field']) ? (string) $row['Field'] : '';
+	foreach (array_keys(choosology_db_columns($db, 'news') ?? array()) as $f) {
 		if ($f === 'body') {
 			$cache['has_body'] = true;
 		}

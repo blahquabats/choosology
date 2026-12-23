@@ -10,6 +10,7 @@
  * Schema: sql/anon_ratings_setup.sql.
  */
 
+require_once __DIR__ . '/db-helpers.php';
 require_once __DIR__ . '/choosology-core.php';
 
 function choosology_rating_ensure_schema(mysqli $db): void
@@ -19,11 +20,7 @@ function choosology_rating_ensure_schema(mysqli $db): void
 		return;
 	}
 	$done = true;
-	$have = array();
-	$res = @mysqli_query($db, "SHOW COLUMNS FROM ratings WHERE Field IN ('anon_key', 'rated_at')");
-	while ($res && ($row = mysqli_fetch_assoc($res))) {
-		$have[(string) $row['Field']] = true;
-	}
+	$have = choosology_db_columns($db, 'ratings') ?? array();
 	if (empty($have['anon_key'])) {
 		@mysqli_query($db, 'ALTER TABLE ratings ADD COLUMN anon_key CHAR(32) NULL DEFAULT NULL, ADD KEY ratings_adv_anon (adv, anon_key)');
 	}

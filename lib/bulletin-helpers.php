@@ -12,6 +12,7 @@
  * Schema: sql/bulletin_setup.sql (also applied by choosology_bulletin_ensure_schema()).
  */
 
+require_once __DIR__ . '/db-helpers.php';
 require_once __DIR__ . '/choosology-core.php';
 
 /** @return array<string,string> section key => label, in bulletin order */
@@ -44,11 +45,7 @@ function choosology_bulletin_ensure_schema(mysqli $db): void
 		return;
 	}
 	$done = true;
-	$have = array();
-	$res = @mysqli_query($db, "SHOW COLUMNS FROM users WHERE Field IN ('newsletter', 'bulletin_prefs', 'bulletin_freq', 'bulletin_last_sent', 'bulletin_token')");
-	while ($res && ($row = mysqli_fetch_assoc($res))) {
-		$have[(string) $row['Field']] = true;
-	}
+	$have = choosology_db_columns($db, 'users') ?? array();
 	$adds = array();
 	if (empty($have['newsletter'])) {
 		$adds[] = 'ADD COLUMN newsletter TINYINT(1) NOT NULL DEFAULT 0';
