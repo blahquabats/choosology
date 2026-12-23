@@ -739,6 +739,7 @@ function showMenuOption(which, param)
                     if (gen !== menuNavGen) return;
                     if(hideconf.id != "mystuff") 
                     {
+                        if (hideconf.show === "#editadvwindow" && typeof window.visedTeardown === "function") window.visedTeardown();
                         tohide.empty();                
                         tohide.html("<div class='ajaxloader'></div>");
                     }

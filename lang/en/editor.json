@@ -583,6 +583,10 @@
     "message": "Could not save the graph.",
     "context": "Saving screen positions or connections failed"
   },
+  "editor.graph.save_signed_out": {
+    "message": "You're signed out, so that change wasn't saved. Sign in again, then make it once more.",
+    "context": "Graph editor: a change couldn't be saved because the member's sign-in has ended"
+  },
   "editor.graph.draft_update_failed": {
     "message": "Could not update the draft.",
     "context": "Try-it-yourself: saving the draft failed"
@@ -782,6 +786,10 @@
   "editor.screen.error_screen_missing": {
     "message": "Screen not found.",
     "context": "Server error"
+  },
+  "editor.screen.error_signed_out": {
+    "message": "you're signed out. Sign in again in another tab, then save",
+    "context": "Saving a screen after the member's sign-in has ended. Shown after 'Not saved:'"
   },
   "editor.screen.error_not_allowed": {
     "message": "not allowed",

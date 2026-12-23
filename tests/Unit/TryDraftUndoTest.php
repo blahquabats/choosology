@@ -7,7 +7,7 @@ require_once CHOOSOLOGY_ROOT . '/lib/try-draft.php';
 
 /**
  * The editor's Undo brings a deleted screen back by posting it again without
- * the deleted flag. The real save (vised/saveadv.php) and the try-out draft
+ * the deleted flag. The real save (lib/graph-save.php, tests/Integration/GraphSaveTest.php) and the try-out draft
  * must both treat that as "live again".
  */
 final class TryDraftUndoTest extends TestCase
@@ -32,12 +32,5 @@ final class TryDraftUndoTest extends TestCase
 		$this->assertSame('0', $restored['draft']['screens']['2']['deleted']);
 		$this->assertSame('Dark.', $restored['draft']['screens']['2']['text']);
 		$this->assertSame('Enter|Q-D-|2', $restored['draft']['screens']['1']['choice1']);
-	}
-
-	public function testRealSaveClearsTheDeletedFlagForLiveScreens(): void
-	{
-		$src = file_get_contents(CHOOSOLOGY_ROOT . '/vised/saveadv.php');
-		$this->assertIsString($src);
-		$this->assertStringContainsString("deleted = '\" . (!empty(\$p['deleted']) ? 1 : 0)", $src);
 	}
 }

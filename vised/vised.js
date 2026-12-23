@@ -75,6 +75,23 @@
         return temparray;
     }
 
+    /* JSON: PHP drops form fields past the first 1,000, which a large graph has. */
+    function postGraph()
+    {
+        return $.ajax({
+            type: "POST",
+            url: choosologyUrl("vised/saveadv.php"),
+            contentType: "application/json; charset=UTF-8",
+            dataType: "json",
+            data: JSON.stringify({ advid: advid, boxes: adventureBoxPayload() })
+        }).fail(function (xhr) {
+            var answer = xhr.responseJSON;
+            if (typeof showAlert === "function") {
+                showAlert((answer && answer.error) || i18n.t("editor.graph.save_failed"), "error");
+            }
+        });
+    }
+
     function postTryDraft(reload, done)
     {
         $.ajax({
@@ -486,6 +503,7 @@
             }
         }
         var newtitle = prompt(i18n.t("editor.graph.new_screen_prompt"));
+        if (newtitle === null) return false; /* Cancel */
         var newname = "new"+existing+"_"+box1;
         var box2 = newname;
         var linktext = newtitle;
@@ -1823,23 +1841,44 @@ function drawPath(box1, box2)
     function visedSaveQuietly(delay)
     {
         window.clearTimeout(visedQuietTimer);
-        visedQuietTimer = window.setTimeout(function () {
-            for (var k in boxgroups) {
-                if (Object.prototype.hasOwnProperty.call(boxgroups, k) && k.substr(0, 3) === "new") return;
-            }
-            if (window.choosologyTryDraft) {
-                postTryDraft(false);
-                return;
-            }
-            $.ajax({
-                type: "POST",
-                url: choosologyUrl("vised/saveadv.php"),
-                data: adventureBoxPayload()
-            }).fail(function () {
-                if (typeof showAlert === "function") showAlert(i18n.t("editor.graph.save_failed"), "error");
-            });
-        }, delay || 0);
+        visedQuietTimer = window.setTimeout(visedSaveNow, delay || 0);
     }
+
+    function visedSaveNow()
+    {
+        visedQuietTimer = null;
+        for (var k in boxgroups) {
+            if (Object.prototype.hasOwnProperty.call(boxgroups, k) && k.substr(0, 3) === "new") return;
+        }
+        if (window.choosologyTryDraft) {
+            postTryDraft(false);
+            return;
+        }
+        postGraph();
+    }
+
+    /* Leaving within the short wait after a drag: save now, while this graph is still the one loaded. */
+    $(window).off("hashchange.visedquiet").on("hashchange.visedquiet", function () {
+        if (!visedQuietTimer) return;
+        window.clearTimeout(visedQuietTimer);
+        visedSaveNow();
+    });
+
+    /*
+     * Everything this visit left outside its own window: handlers on the document and the
+     * drawing surface (Konva keeps every stage it isn't told to destroy). Called by
+     * scripts/index.js when the editor's window is emptied, and by setup.js before a new stage.
+     */
+    window.visedTeardown = function ()
+    {
+        window.clearTimeout(visedQuietTimer);
+        visedQuietTimer = null;
+        visedCloseUndoSlip();
+        $(window).off("hashchange.visedquiet hashchange.visedundoslip");
+        $(document).off("keydown.visedmode change.visedstructure click.visedstructure click.visedundo keydown.visedundo click.visedbar keydown.advsettings .visedTodos");
+        if (typeof stage !== "undefined" && stage) stage.destroy();
+        window.visedTeardown = null;
+    };
 
     /* ---- Snap to grid (toolbar checkbox; remembered in this browser) ---- */
     var VISED_SNAP_KEY = "choosology_vised_snap";
@@ -2019,35 +2058,12 @@ function drawPath(box1, box2)
             postTryDraft(true);
             return;
         }
-       // return;
-        // get positions
-        var temparray = adventureBoxPayload();
-        var jsonarray = JSON.stringify(temparray)
-       // alert(jsonarray);
-        $.ajax({
-            type: "POST",
-            url: choosologyUrl("vised/saveadv.php"),
-            data: temparray,
-            }).fail(function(){
-                showAlert(i18n.t("editor.graph.save_failed"), "error");
-                $("#visedloader").hide();
-            }).done(function(response){
-                
-                //anim.start();
-                
-                
-                // play tween removed with the unlabeled save rectangle
-
-                loadAdv(advid);
-                
-                //tween.reverse();
-
-            //    save.fill("red");
-                //save.draw();
-                //alert(response);
-            });
-        // get nodes/connections
-        // don't worry about text here?
+        postGraph().done(function () {
+            /* Not when the author has left the editor meanwhile. */
+            if ($("#visedcontainer").length) loadAdv(advid);
+        }).fail(function () {
+            $("#visedloader").hide();
+        });
     }
 
 
@@ -2060,7 +2076,7 @@ function drawPath(box1, box2)
         };
         $('#newswindow').css('background-image', 'url("' + texWhiteCssUrl + '")');
 
-        $(document).on("keydown.visedmode", function (e) {
+        $(document).off("keydown.visedmode").on("keydown.visedmode", function (e) {
             if (e.key !== "Escape" && e.keyCode !== 27) return;
             var tag = e.target && e.target.tagName;
             if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
@@ -2107,13 +2123,13 @@ function drawPath(box1, box2)
         visedUndo();
     });
 
-    $(document).on("click", "#vised_opensettings", function () {
+    $(document).off("click.visedbar").on("click.visedbar", "#vised_opensettings", function () {
         openAdvSettings();
     });
-    $(document).on("click", "#vised_try_save", function () {
+    $(document).on("click.visedbar", "#vised_try_save", function () {
         if (typeof showAlert === "function") showAlert(choosologyTryAccountMessage(), "info");
     });
-    $(document).on("click", "#vised_try_preview", function (e) {
+    $(document).on("click.visedbar", "#vised_try_preview", function (e) {
         e.preventDefault();
         $("#visedloader").show();
         postTryDraft(false, function () {

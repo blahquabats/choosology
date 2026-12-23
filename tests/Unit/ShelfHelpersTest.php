@@ -82,7 +82,7 @@ final class ShelfHelpersTest extends TestCase
 	public function testWordCountIsKeptWhereExperimentsAreSaved(): void
 	{
 		$src = static function (string $f): string { return (string) file_get_contents(CHOOSOLOGY_ROOT . '/' . $f); };
-		foreach (array('vised/saveadv.php', 'vised/saveadvscreen.php', 'lib/structure-templates.php', 'lib/screen-choice-add.php') as $f) {
+		foreach (array('lib/graph-save.php', 'vised/saveadvscreen.php', 'lib/structure-templates.php', 'lib/screen-choice-add.php') as $f) {
 			$this->assertStringContainsString('choosology_adv_touch_edited($db', $src($f), $f);
 		}
 		foreach (array('lib/clipboard-helpers.php', 'ajax/saveadvmeta.php', 'lib/try-draft-save.php') as $f) {

@@ -91,7 +91,7 @@
     <script src="scripts/vendor/konva-10.3.0/konva.min.js"></script>
     <script src="scripts/vendor/sammy-0.7.5/sammy.min.js"></script>
     
-    <script src='scripts/index.js?v=i18n2'></script>
+    <script src='scripts/index.js?v=graph1'></script>
     <script src='scripts/messages.js?v=follow1'></script>
     <script src='scripts/browse.js?v=1'></script>
     <script src='scripts/clipboard.js?v=todos2'></script>

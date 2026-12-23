@@ -54,3 +54,26 @@ describe("Visual editor grid", () => {
     expect(vised).toMatch(/var newcoords = nextSlot\(box1\);\n\s*if \(visedSnapOn\)/);
   });
 });
+
+describe("Leaving the editor", () => {
+  test("every handler and drawing surface it adds outside its window is cleared", () => {
+    // Anything on the document or window needs a name, so the next visit (or leaving) can clear it.
+    expect(vised).not.toMatch(/\$\((document|window)\)\.on\("[a-z]+"/);
+    const names = [...vised.matchAll(/\$\((?:document|window)\)(?:\.off\("[^"]*"\))?\.on\("([a-z]+\.\w+)"/g)].map((m) => m[1]);
+    expect(names.length).toBeGreaterThan(8);
+    const from = vised.indexOf("window.visedTeardown = function");
+    const teardown = vised.slice(from, vised.indexOf("\n    };\n", from));
+    names.forEach((n) => expect(teardown).toContain(n));
+    expect(teardown).toContain("stage.destroy()");
+    expect(setup.indexOf("window.visedTeardown()")).toBeLessThan(setup.indexOf("new Konva.Stage("));
+    expect(read("scripts/index.js")).toMatch(/window\.visedTeardown\(\);\s*tohide\.empty\(\);/);
+  });
+
+  test("the graph is sent as JSON, which has no limit on the number of fields", () => {
+    const from = vised.indexOf("function postGraph(");
+    const post = vised.slice(from, vised.indexOf("\n    }\n", from));
+    expect(post).toContain('contentType: "application/json');
+    expect(post).toContain("JSON.stringify({ advid: advid, boxes: adventureBoxPayload() })");
+    expect(vised.match(/vised\/saveadv\.php/g)).toHaveLength(1);
+  });
+});

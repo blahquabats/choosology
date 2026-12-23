@@ -279,6 +279,8 @@ function visedNearestRingAction(deg) {
 
 var visedRingActions = [];
 
+    /* The last visit's drawing surface and handlers, if its window wasn't emptied. */
+    if (typeof window.visedTeardown === "function") window.visedTeardown();
     var stage = new Konva.Stage({
         container: 'visedcontainer',
         name: "allstage",

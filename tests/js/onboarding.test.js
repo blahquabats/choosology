@@ -29,15 +29,15 @@ describe("Onboarding surfaces", () => {
   test("Try draft uses the session editor path and does not post a real save", () => {
     const vised = fs.readFileSync(path.join(__dirname, "../../vised/vised.js"), "utf8");
     const ajax = fs.readFileSync(path.join(__dirname, "../../ajax/trydraft.php"), "utf8");
-    const save = fs.readFileSync(path.join(__dirname, "../../vised/saveadv.php"), "utf8");
+    const save = fs.readFileSync(path.join(__dirname, "../../lib/graph-save.php"), "utf8");
     expect(vised).toContain("ajax/trydraft.php");
     expect(vised).toContain("choosologyTryDraft");
     expect(vised).toContain('i18n.t("editor.try.account_message")');
     const trySave = vised.slice(vised.indexOf("function saveAdventure"), vised.indexOf("function saveAdventure") + 700);
     expect(trySave.indexOf("postTryDraft")).toBeGreaterThan(-1);
-    expect(trySave.indexOf("vised/saveadv.php")).toBeGreaterThan(trySave.indexOf("postTryDraft"));
+    expect(trySave.indexOf("postGraph()")).toBeGreaterThan(trySave.indexOf("postTryDraft"));
     expect(ajax).not.toContain("INSERT");
-    expect(save).toContain("AND user =");
+    expect(save).toContain("id = ? AND user = ?");
   });
 
   test("Play view keeps the draft on the try flag", () => {

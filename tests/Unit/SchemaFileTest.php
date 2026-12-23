@@ -51,13 +51,11 @@ final class SchemaFileTest extends TestCase
 
 	public function testGraphEditorAddScreenFillsColumns(): void
 	{
-		$src = (string) file_get_contents(CHOOSOLOGY_ROOT . '/vised/saveadv.php');
-		$this->assertStringContainsString('choosology_screen_defaults_ensure_schema($db)', $src);
+		$src = (string) file_get_contents(CHOOSOLOGY_ROOT . '/lib/graph-save.php');
 		foreach (array('screenbgcolor', 'screenboxcolor', 'screenbordercolor', 'created', 'wordcount') as $col) {
-			$this->assertStringContainsString('"' . $col . '"', $src, $col);
+			$this->assertMatchesRegularExpression('/INSERT INTO advscreens \([^)]*\b' . $col . '\b/', $src, $col);
 		}
-		$this->assertDoesNotMatchRegularExpression('/echo\s+\$q/', $src, 'no SQL echoed back');
-		$this->assertStringNotContainsString("count(\$v['connections'])", $src, 'a new card has no connections (PHP 8 fatal)');
+		$this->assertDoesNotMatchRegularExpression('/echo\s+\$q/', (string) file_get_contents(CHOOSOLOGY_ROOT . '/vised/saveadvscreen.php'), 'no SQL echoed back');
 	}
 
 	public function testLeftoversStayGone(): void
