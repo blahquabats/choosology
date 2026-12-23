@@ -5,6 +5,8 @@ use PHPUnit\Framework\TestCase;
 
 final class SiteConfigTest extends TestCase
 {
+	use RestoresEnvironment;
+
 	protected function tearDown(): void
 	{
 		putenv('CHOOSOLOGY_ENV');

@@ -35,7 +35,7 @@ bash tests/bin/prepare-test-db.sh
 
 Integration tests use database `choosology_test` (credentials from `connect.local.php` / `CHOOSOLOGY_DB_*`). They skip automatically if the DB is unreachable. Tests that make real requests start their own copy of the site on a free port, using `choosology_test` (`Support/ChoosologyTestServer.php`); its log is `choosology-test-server.log` in the temp folder.
 
-Every push runs all of this on GitHub (`.github/workflows/tests.yml`), on MariaDB 10.11 and on MySQL 8.0 (what DreamHost runs).
+Every push runs all of this on GitHub (`.github/workflows/tests.yml`), on MariaDB 10.11 and on MySQL 8.0 (what DreamHost runs). A skipped test counts as a failure there. Pictures the tests upload go to `choosology-test-pics` in the temp folder. A test that changes a `CHOOSOLOGY_*` setting uses the `RestoresEnvironment` trait, so later tests keep theirs.
 
 ## Multi-step workflows (Classic + Lite)
 

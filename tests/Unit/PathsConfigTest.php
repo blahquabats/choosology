@@ -5,6 +5,8 @@ use PHPUnit\Framework\TestCase;
 
 final class PathsConfigTest extends TestCase
 {
+	use RestoresEnvironment;
+
 	protected function tearDown(): void
 	{
 		putenv('CHOOSOLOGY_PICS_ROOT');

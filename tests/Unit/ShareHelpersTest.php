@@ -5,6 +5,8 @@ use PHPUnit\Framework\TestCase;
 
 final class ShareHelpersTest extends TestCase
 {
+	use RestoresEnvironment;
+
 	protected function setUp(): void
 	{
 		require_once dirname(__DIR__, 2) . '/lib/share-helpers.php';

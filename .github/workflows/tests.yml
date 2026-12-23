@@ -31,7 +31,7 @@ jobs:
       CHOOSOLOGY_DB_PASSWORD: root
       CHOOSOLOGY_TEST_DB_ADMIN: mysql -h127.0.0.1 -uroot -proot
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: PHP and its extensions
         run: php -v && php -m | grep -E "^(mysqli|gd|dom|mbstring)$" | sort && [ "$(php -m | grep -cE '^(mysqli|gd|dom|mbstring)$')" = 4 ]
       - name: Syntax of every PHP file
@@ -43,6 +43,5 @@ jobs:
         run: for i in $(seq 60); do $CHOOSOLOGY_TEST_DB_ADMIN -e "SELECT VERSION()" 2>/dev/null && exit 0; sleep 2; done; exit 1
       - name: Test database
         run: bash tests/bin/prepare-test-db.sh
-      - run: ./vendor/bin/phpunit --testsuite Unit
-      - run: ./vendor/bin/phpunit --testsuite Integration
+      - run: ./vendor/bin/phpunit --fail-on-skipped --display-skipped
       - run: npm test

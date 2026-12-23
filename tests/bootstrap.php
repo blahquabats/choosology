@@ -6,6 +6,9 @@ declare(strict_types=1);
 
 define('CHOOSOLOGY_ROOT', dirname(__DIR__));
 
+/* Pictures the tests upload go to a folder of their own, never to the site's. */
+putenv('CHOOSOLOGY_PICS_ROOT=' . sys_get_temp_dir() . '/choosology-test-pics');
+
 require_once CHOOSOLOGY_ROOT . '/vendor/autoload.php';
 require_once CHOOSOLOGY_ROOT . '/db-config.php';
 require_once CHOOSOLOGY_ROOT . '/paths-config.php';
@@ -30,6 +33,7 @@ require_once CHOOSOLOGY_ROOT . '/lib/restricted-helpers.php';
 require_once CHOOSOLOGY_ROOT . '/lib/news-admin-helpers.php';
 require_once CHOOSOLOGY_ROOT . '/lib/adventure-review-helpers.php';
 require_once CHOOSOLOGY_ROOT . '/icondefs.php';
+require_once CHOOSOLOGY_ROOT . '/tests/Support/RestoresEnvironment.php';
 require_once CHOOSOLOGY_ROOT . '/tests/Support/ChoosologyTestDb.php';
 require_once CHOOSOLOGY_ROOT . '/tests/Support/ChoosologyTestServer.php';
 require_once CHOOSOLOGY_ROOT . '/tests/Support/WorkflowHttpClient.php';
