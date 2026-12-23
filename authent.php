@@ -23,11 +23,10 @@ function makeCookies($name, $c1 = "", $c2 = "")
 	}
 	$code1 = bin2hex(random_bytes(20));
 	$code2 = bin2hex(random_bytes(20));
-	$escName = mysqli_real_escape_string($db, (string) $name);
 
 	$days = (int) CHOOSOLOGY_REMEMBER_DAYS;
-	mysqli_query($db, "DELETE FROM oven WHERE assigned < NOW() - INTERVAL $days DAY");
-	mysqli_query($db, "INSERT INTO oven (user, code1, code2, assigned) VALUES ('$escName', '$code1', '$code2', NOW())");
+	choosology_db_exec($db, 'DELETE FROM oven WHERE assigned < NOW() - INTERVAL ? DAY', array($days));
+	choosology_db_exec($db, 'INSERT INTO oven (user, code1, code2, assigned) VALUES (?, ?, ?, NOW())', array((string) $name, $code1, $code2));
 	$cookie = serialize(array((string) $name, $code1, $code2));
 	$secure = choosology_request_is_https();
 	$exp = time() + 60 * 60 * 24 * CHOOSOLOGY_REMEMBER_DAYS;
@@ -40,19 +39,15 @@ function makeCookies($name, $c1 = "", $c2 = "")
 	));
 }
 
+/** Forget this device's Remember-me codes, or (without codes) every device's. */
 function eatCookies($user, $c1 = "", $c2 = "")
 {
 	global $db;
-	$escUser = mysqli_real_escape_string($db, (string) $user);
-	if ($c1 && $c2)
-	{
-		$esc1 = mysqli_real_escape_string($db, (string) $c1);
-		$esc2 = mysqli_real_escape_string($db, (string) $c2);
-		$q = "DELETE FROM oven WHERE user = '$escUser' AND code1 = '$esc1' AND code2 = '$esc2'";
+	if ($c1 && $c2) {
+		choosology_db_exec($db, 'DELETE FROM oven WHERE user = ? AND code1 = ? AND code2 = ?', array((string) $user, (string) $c1, (string) $c2));
+	} else {
+		choosology_db_exec($db, 'DELETE FROM oven WHERE user = ?', array((string) $user));
 	}
-	else
-		$q = "DELETE FROM oven WHERE user = '$escUser'";
-	mysqli_query($db, $q);
 }
 
 
@@ -67,13 +62,12 @@ if (empty($_SESSION['user']) && array_key_exists('choosologyLogin', $_COOKIE))
 	if ($cuser !== null && is_string($cuser[0]) && $cuser[0] !== ''
 		&& choosology_remember_code_ok($cuser[1]) && choosology_remember_code_ok($cuser[2]))
 	{
-		$escCuser = mysqli_real_escape_string($db, $cuser[0]);
-		$days = (int) CHOOSOLOGY_REMEMBER_DAYS;
-		$q = "SELECT users.* FROM oven JOIN users ON oven.user = users.name"
-			. " WHERE oven.user = '$escCuser' AND oven.code1 = '{$cuser[1]}' AND oven.code2 = '{$cuser[2]}'"
-			. " AND oven.assigned > NOW() - INTERVAL $days DAY LIMIT 1";
-		$cres = mysqli_query($db, $q);
-		$cresult = $cres ? mysqli_fetch_array($cres) : null;
+		$cresult = choosology_db_one(
+			$db,
+			'SELECT users.* FROM oven JOIN users ON oven.user = users.name
+			 WHERE oven.user = ? AND oven.code1 = ? AND oven.code2 = ? AND oven.assigned > NOW() - INTERVAL ? DAY LIMIT 1',
+			array($cuser[0], $cuser[1], $cuser[2], CHOOSOLOGY_REMEMBER_DAYS)
+		);
 		if ($cresult)
 		{
 			/* Signing back in with the Remember-me cookie is a sign-in like any other. */
@@ -83,26 +77,13 @@ if (empty($_SESSION['user']) && array_key_exists('choosologyLogin', $_COOKIE))
 	}
 }
 
-//else echo "no submit";
-
-if (($_GET['logout'] ?? null) == 1 && !isset($_POST['loginsubmit']))
-{
-	if (!empty($_SESSION['user'])) {
-		eatCookies($_SESSION['user']);
-	}
-	$_SESSION['user'] = false;
-	$_SESSION['usertype'] = false;
-	session_destroy();
-}
 if (!isset($error))
 	$error = "";
 
 $result2 = null;
 if (!empty($_SESSION['user']))
 {
-	$escSessionUser = mysqli_real_escape_string($db, (string) $_SESSION['user']);
-	$result = mysqli_query($db, "SELECT * FROM users WHERE name = '$escSessionUser' LIMIT 1");
-	$result2 = $result ? mysqli_fetch_array($result) : null;
+	$result2 = choosology_db_one($db, 'SELECT * FROM users WHERE name = ?', array((string) $_SESSION['user']));
 }
 if ($result2)
 {

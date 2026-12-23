@@ -490,7 +490,7 @@ $uiMode = choosology_ui_normalize((string) ($account['ui_mode'] ?? 'classic'));
 			data: JSON.stringify({ password: password, confirm: 1 })
 		}).done(function (res) {
 			if (res && res.ok) {
-				window.location.href = acctUrl("index.php?logout=1");
+				window.location.href = acctUrl("index.php");
 				return;
 			}
 			$status.addClass("ms-account-status--error").text((res && res.error) ? res.error : i18n.t("account.remove.nothing_removed"));

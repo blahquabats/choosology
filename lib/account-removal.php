@@ -5,6 +5,7 @@
  */
 
 require_once __DIR__ . '/i18n.php';
+require_once __DIR__ . '/db-helpers.php';
 
 function choosology_account_password_matches(string $storedHash, string $password): bool
 {
@@ -21,10 +22,8 @@ function choosology_account_remove(mysqli $db, string $username, string $passwor
 	if ($username === '' || $username === '[deleted user]') {
 		return array('ok' => 0, 'error' => t('common.not_signed_in'));
 	}
-	$esc = mysqli_real_escape_string($db, $username);
-	$rowRes = mysqli_query($db, "SELECT name, pass FROM users WHERE name='$esc' LIMIT 1");
-	$row = $rowRes ? mysqli_fetch_assoc($rowRes) : null;
-	if (!is_array($row)) {
+	$row = choosology_db_one($db, 'SELECT name, pass FROM users WHERE name = ?', array($username));
+	if ($row === null) {
 		return array('ok' => 0, 'error' => t('account.error.not_found'));
 	}
 	if (!choosology_account_password_matches((string) ($row['pass'] ?? ''), $password)) {
@@ -34,33 +33,31 @@ function choosology_account_remove(mysqli $db, string $username, string $passwor
 	require_once __DIR__ . '/adventure-review-helpers.php';
 	require_once __DIR__ . '/follow-helpers.php';
 
-	mysqli_begin_transaction($db);
 	try {
-		choosology_account_remove_pics($db, $username);
-		if (!mysqli_query(
-			$db,
-			"UPDATE comments SET text='[deleted]', author='[deleted user]' WHERE author='$esc'"
-		)) {
-			throw new RuntimeException(mysqli_error($db));
-		}
-		if (!mysqli_query($db, "DELETE FROM ratings WHERE who='$esc'")) {
-			throw new RuntimeException(mysqli_error($db));
-		}
-		choosology_follow_remove_account($db, $username);
-		choosology_account_remove_experiments($db, $username);
-		/* Not a hash of anything: no password can match it (choosology_password_verify()). */
-		$deadPass = '!removed-' . bin2hex(random_bytes(16));
-		if (!mysqli_query(
-			$db,
-			"UPDATE users SET pass='$deadPass', email='', about='', pic=0, hint='', authent='' WHERE name='$esc' LIMIT 1"
-		)) {
-			throw new RuntimeException(mysqli_error($db));
-		}
-		mysqli_query($db, "DELETE FROM oven WHERE user='$esc'");
-		mysqli_commit($db);
+		$files = choosology_db_transaction($db, static function () use ($db, $username): array {
+			$files = choosology_account_remove_pics($db, $username);
+			choosology_db_must($db, "UPDATE comments SET text = '[deleted]', author = '[deleted user]' WHERE author = ?", array($username));
+			choosology_db_must($db, 'DELETE FROM ratings WHERE who = ?', array($username));
+			choosology_follow_remove_account($db, $username);
+			choosology_account_remove_experiments($db, $username);
+			/* Not a hash of anything: no password can match it (choosology_password_verify()). */
+			choosology_db_must(
+				$db,
+				"UPDATE users SET pass = ?, email = '', about = '', pic = 0, hint = '', authent = '' WHERE name = ?",
+				array('!removed-' . bin2hex(random_bytes(16)), $username)
+			);
+			choosology_db_must($db, 'DELETE FROM oven WHERE user = ?', array($username));
+			return $files;
+		});
 	} catch (Throwable $e) {
-		mysqli_rollback($db);
+		error_log('[choosology] removing an account failed, nothing was changed: ' . $e->getMessage());
 		return array('ok' => 0, 'error' => t('account.remove.error_failed'));
+	}
+	/* Only now: a removal that fails must not have lost the pictures. */
+	foreach ($files as $file) {
+		if (is_file($file)) {
+			@unlink($file);
+		}
 	}
 
 	if (function_exists('eatCookies')) {
@@ -72,54 +69,29 @@ function choosology_account_remove(mysqli $db, string $username, string $passwor
 	return array('ok' => 1, 'error' => '');
 }
 
-function choosology_account_remove_pics(mysqli $db, string $username): void
+/** @return list<string> the files to delete once the removal is saved */
+function choosology_account_remove_pics(mysqli $db, string $username): array
 {
-	$esc = mysqli_real_escape_string($db, $username);
-	$res = mysqli_query($db, "SELECT id, user, filename FROM pics WHERE user='$esc'");
-	if ($res) {
-		while ($pic = mysqli_fetch_assoc($res)) {
-			if (!is_array($pic)) {
-				continue;
-			}
-			foreach (array(true, false) as $thumb) {
-				if (!function_exists('choosology_pic_filesystem_path')) {
-					break;
-				}
-				$path = choosology_pic_filesystem_path($pic, $thumb);
-				if (is_string($path) && $path !== '' && is_file($path)) {
-					@unlink($path);
-				}
-			}
+	$files = array();
+	foreach (choosology_db_all($db, 'SELECT id, user, filename FROM pics WHERE user = ?', array($username)) as $pic) {
+		/* "catalog:" pictures are the site's own files. */
+		if (strncmp((string) $pic['filename'], 'catalog:', 8) !== 0 && function_exists('choosology_pic_filesystem_path')) {
+			$files[] = (string) choosology_pic_filesystem_path($pic, true);
+			$files[] = (string) choosology_pic_filesystem_path($pic, false);
 		}
 	}
-	if (!mysqli_query($db, "DELETE FROM pics WHERE user='$esc'")) {
-		throw new RuntimeException(mysqli_error($db));
-	}
+	choosology_db_must($db, 'DELETE FROM pics WHERE user = ?', array($username));
+	return array_values(array_unique(array_filter($files)));
 }
 
 function choosology_account_remove_experiments(mysqli $db, string $username): void
 {
-	$esc = mysqli_real_escape_string($db, $username);
-	$res = mysqli_query($db, "SELECT id FROM advs WHERE user='$esc'");
-	if (!$res) {
-		throw new RuntimeException(mysqli_error($db));
-	}
-	while ($adv = mysqli_fetch_assoc($res)) {
-		$id = (int) ($adv['id'] ?? 0);
-		if ($id < 1) {
-			continue;
-		}
-		if (!mysqli_query(
+	foreach (choosology_db_all($db, 'SELECT id FROM advs WHERE user = ?', array($username)) as $adv) {
+		choosology_db_must(
 			$db,
-			"UPDATE advs SET title='[deleted]', description='', avail='removed', pic='', review_hold=1 WHERE id=$id AND user='$esc' LIMIT 1"
-		)) {
-			throw new RuntimeException(mysqli_error($db));
-		}
-		if (!mysqli_query(
-			$db,
-			"UPDATE advscreens SET name='[deleted]', title='', text='' WHERE advused='$id'"
-		)) {
-			throw new RuntimeException(mysqli_error($db));
-		}
+			"UPDATE advs SET title = '[deleted]', description = '', avail = 'removed', pic = '', review_hold = 1 WHERE id = ?",
+			array((int) $adv['id'])
+		);
+		choosology_db_must($db, "UPDATE advscreens SET name = '[deleted]', title = '', text = '' WHERE advused = ?", array((string) $adv['id']));
 	}
 }

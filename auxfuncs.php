@@ -103,21 +103,8 @@ function getNewMessages()
 	if (empty($_SESSION['user'])) {
 		return '0';
 	}
-	if (function_exists('choosology_unread_message_count')) {
-		return (string) choosology_unread_message_count((string) $_SESSION['user']);
-	}
-	$checkuser = mysqli_real_escape_string($GLOBALS['db'], (string) $_SESSION['user']);
-	$q = "select count(*) from messages where to_user = '$checkuser' and seen=0 and IFNULL(to_deleted,0)=0";
-	$res = runquery($q);
-	if (!$res) {
-		return '0';
-	}
-	$r = mysqli_fetch_array($res);
-	$number = $r[0];
-	if (!$number) {
-		$number = '0';
-	}
-	return $number;
+	require_once __DIR__ . '/messagesfunc.php';
+	return (string) choosology_unread_message_count((string) $_SESSION['user']);
 }
 
 function playerDir($who = "")
@@ -248,12 +235,11 @@ function choosology_sync_on_disk_picture_catalog($db): int
 		if (choosology_catalog_resolve_file('catalog:' . $key, choosology_pics_root(), __DIR__ . '/images/about') === null) {
 			continue;
 		}
-		$fn = mysqli_real_escape_string($db, 'catalog:' . $key);
-		$have = runquery_assoc("SELECT id FROM pics WHERE filename = '$fn' AND user = '&everyone' LIMIT 1");
-		if (is_array($have) && count($have) > 0) {
+		$fn = 'catalog:' . $key;
+		if (choosology_db_value($db, "SELECT id FROM pics WHERE filename = ? AND user = '&everyone' LIMIT 1", array($fn)) !== null) {
 			continue;
 		}
-		$name = mysqli_real_escape_string($db, substr((string) pathinfo($abs, PATHINFO_FILENAME), 0, 75));
+		$name = choosology_text_clip((string) pathinfo($abs, PATHINFO_FILENAME), 75);
 		$ext = strtolower((string) pathinfo($abs, PATHINFO_EXTENSION));
 		$mime = 'image/jpeg';
 		if ($ext === 'png') {
@@ -263,12 +249,11 @@ function choosology_sync_on_disk_picture_catalog($db): int
 		} elseif ($ext === 'webp') {
 			$mime = 'image/webp';
 		}
-		$now = date('Y-m-d H:i:s');
-		$ok = mysqli_query(
+		if (choosology_db_exec(
 			$db,
-			"INSERT INTO pics (filename, imagename, cat, size, uploaded, user, type) VALUES ('$fn', '$name', 'on disk', 'static', '$now', '&everyone', '$mime')"
-		);
-		if ($ok) {
+			"INSERT INTO pics (filename, imagename, cat, size, uploaded, user, type) VALUES (?, ?, 'on disk', 'static', NOW(), '&everyone', ?)",
+			array($fn, $name, $mime)
+		) > 0) {
 			$added++;
 		}
 	}
@@ -508,7 +493,7 @@ function assembleRating($which, $readonly=true, $smallrat = 0, ?array $card = nu
     $storedRating = (string) ($advRow['rating'] ?? '');
     $nextStored = choosology_rating_stored_value($sumRow);
     if ($storedRating !== $nextStored && !($nextStored === 'NA' && $storedRating === '')) {
-        mysqli_query($db, "update advs set rating='" . mysqli_real_escape_string($db, $nextStored) . "' where id=" . (int) $which . " limit 1");
+        choosology_db_exec($db, 'UPDATE advs SET rating = ? WHERE id = ?', array($nextStored, (int) $which));
     }
     if ($count > 0) {
         $rat = $sumRow['average'];

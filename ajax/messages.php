@@ -4,6 +4,7 @@
  * POST JSON or form: action = list|get|send|report|unread|mark_seen|recent
  */
 ob_start();
+define('CHOOSOLOGY_RAW_REQUEST', true); /* reads the request as sent (AGENTS.md "Request input") */
 require_once __DIR__ . '/../connect.php';
 require_once __DIR__ . '/../auxfuncs.php';
 require_once __DIR__ . '/../messagesfunc.php';
@@ -29,20 +30,11 @@ if (empty($_SESSION['user'])) {
 }
 
 $user = (string) $_SESSION['user'];
-$userEsc = mysqli_real_escape_string($db, $user);
 
 $raw = file_get_contents('php://input');
 $data = json_decode((string) $raw, true);
 if (!is_array($data)) {
 	$data = $_POST;
-}
-// Undo connect.php mutation on form POST scalars
-foreach ($data as $k => $v) {
-	if (is_string($v) && function_exists('choosology_undo_connect_string_mutation')) {
-		$data[$k] = choosology_undo_connect_string_mutation($v);
-	} elseif (is_string($v)) {
-		$data[$k] = stripslashes(htmlspecialchars_decode($v, ENT_QUOTES | ENT_HTML5));
-	}
 }
 
 $action = isset($data['action']) ? trim((string) $data['action']) : '';
@@ -86,42 +78,40 @@ if ($action === 'list') {
 	$offset = ($page - 1) * $per;
 
 	if ($folder === 'sent') {
-		$where = "from_user = '$userEsc' AND IFNULL(from_deleted,0) = 0";
+		$where = 'from_user = ? AND IFNULL(from_deleted,0) = 0';
 	} else {
-		$where = "to_user = '$userEsc' AND IFNULL(to_deleted,0) = 0";
+		$where = 'to_user = ? AND IFNULL(to_deleted,0) = 0';
 		$folder = 'inbox';
 	}
+	$with = array($user);
 	if ($q !== '') {
-		$like = mysqli_real_escape_string($db, '%' . $q . '%');
-		$where .= " AND (title LIKE '$like' OR body LIKE '$like' OR from_user LIKE '$like' OR to_user LIKE '$like')";
+		/* The words as typed: % and _ are not wildcards. Bodies (and older subjects) are stored escaped. */
+		$like = '%' . addcslashes($q, '\\%_') . '%';
+		$likeEscaped = '%' . addcslashes(htmlspecialchars($q, ENT_QUOTES, 'UTF-8'), '\\%_') . '%';
+		$where .= ' AND (title LIKE ? OR title LIKE ? OR body LIKE ? OR from_user LIKE ? OR to_user LIKE ?)';
+		array_push($with, $like, $likeEscaped, $likeEscaped, $like, $like);
 	}
-	$countRes = mysqli_query($db, "SELECT COUNT(*) AS c FROM messages WHERE $where");
-	$total = 0;
-	if ($countRes) {
-		$cr = mysqli_fetch_assoc($countRes);
-		$total = (int) ($cr['c'] ?? 0);
-	}
-	$res = mysqli_query(
+	$total = (int) choosology_db_value($db, "SELECT COUNT(*) FROM messages WHERE $where", $with);
+	$rows = choosology_db_all(
 		$db,
 		"SELECT id, to_user, from_user, title, body, sent_date, seen, message_type
 		 FROM messages WHERE $where
 		 ORDER BY sent_date DESC, id DESC
-		 LIMIT $per OFFSET $offset"
+		 LIMIT ? OFFSET ?",
+		array_merge($with, array($per, $offset))
 	);
 	$items = array();
-	if ($res) {
-		while ($row = mysqli_fetch_assoc($res)) {
-			$items[] = array(
-				'id' => (int) $row['id'],
-				'to' => (string) $row['to_user'],
-				'from' => (string) $row['from_user'],
-				'title' => (string) $row['title'],
-				'preview' => substr(trim(strip_tags(html_entity_decode((string) $row['body']))), 0, 140),
-				'sent' => (string) $row['sent_date'],
-				'seen' => (int) $row['seen'] === 1,
-				'type' => (string) $row['message_type'],
-			);
-		}
+	foreach ($rows as $row) {
+		$items[] = array(
+			'id' => (int) $row['id'],
+			'to' => (string) $row['to_user'],
+			'from' => (string) $row['from_user'],
+			'title' => choosology_message_subject_plain($row['title']),
+			'preview' => choosology_message_preview($row['body'], 140),
+			'sent' => (string) $row['sent_date'],
+			'seen' => (int) $row['seen'] === 1,
+			'type' => (string) $row['message_type'],
+		);
 	}
 	choosology_messages_json(array(
 		'ok' => 1,
@@ -138,19 +128,17 @@ if ($action === 'get') {
 	if ($id < 1) {
 		choosology_messages_json(array('ok' => 0, 'error' => t('messages.error.invalid_id')), $jsonFlags);
 	}
-	$res = mysqli_query(
+	$row = choosology_db_one(
 		$db,
-		"SELECT * FROM messages WHERE id = $id
-		 AND ((to_user = '$userEsc' AND IFNULL(to_deleted,0) = 0)
-		   OR (from_user = '$userEsc' AND IFNULL(from_deleted,0) = 0))
-		 LIMIT 1"
+		'SELECT * FROM messages WHERE id = ?
+		 AND ((to_user = ? AND IFNULL(to_deleted,0) = 0) OR (from_user = ? AND IFNULL(from_deleted,0) = 0))',
+		array($id, $user, $user)
 	);
-	if (!$res || mysqli_num_rows($res) < 1) {
+	if ($row === null) {
 		choosology_messages_json(array('ok' => 0, 'error' => t('messages.error.not_found')), $jsonFlags);
 	}
-	$row = mysqli_fetch_assoc($res);
 	if ((string) $row['to_user'] === $user && (int) $row['seen'] === 0) {
-		mysqli_query($db, "UPDATE messages SET seen = 1 WHERE id = $id AND to_user = '$userEsc' LIMIT 1");
+		choosology_mark_message_seen($user, $id);
 		$row['seen'] = 1;
 	}
 	choosology_messages_json(array(
@@ -160,7 +148,7 @@ if ($action === 'get') {
 			'id' => (int) $row['id'],
 			'to' => (string) $row['to_user'],
 			'from' => (string) $row['from_user'],
-			'title' => (string) $row['title'],
+			'title' => choosology_message_subject_plain($row['title']),
 			'body' => (string) $row['body'],
 			'sent' => (string) $row['sent_date'],
 			'seen' => (int) $row['seen'] === 1,
@@ -192,23 +180,17 @@ if ($action === 'send') {
 	/* No subject is stored as '' and shown as "(no subject)" in the reader's language. */
 	// Strip tags from user-composed body for safety; allow simple newlines
 	$bodySafe = nl2br(htmlspecialchars($body, ENT_QUOTES, 'UTF-8'));
-	$titleSafe = htmlspecialchars($title, ENT_QUOTES, 'UTF-8');
 	if ($replyTo > 0) {
-		$chk = mysqli_query(
-			$db,
-			"SELECT id, from_user, to_user, title FROM messages WHERE id = $replyTo
-			 AND to_user = '$userEsc' LIMIT 1"
-		);
-		if ($chk && mysqli_num_rows($chk) === 1) {
-			$orig = mysqli_fetch_assoc($chk);
+		$orig = choosology_db_one($db, 'SELECT from_user, title FROM messages WHERE id = ? AND to_user = ?', array($replyTo, $user));
+		if ($orig !== null) {
 			$to = (string) $orig['from_user'];
-			$ot = (string) ($orig['title'] ?? '');
-			if ($title === '') {
-				$titleSafe = $ot !== '' ? choosology_message_reply_subject($ot) : '';
+			$ot = choosology_message_subject_plain($orig['title']);
+			if ($title === '' && $ot !== '') {
+				$title = choosology_message_reply_subject($ot);
 			}
 		}
 	}
-	$id = choosology_send_message($to, $user, $titleSafe, $bodySafe, 'normal');
+	$id = choosology_send_message($to, $user, $title, $bodySafe, 'normal');
 	if ($id < 1) {
 		choosology_messages_json(array('ok' => 0, 'error' => t('messages.error.unknown_recipient')), $jsonFlags);
 	}
@@ -221,11 +203,7 @@ if ($action === 'report') {
 	if ($id < 1) {
 		choosology_messages_json(array('ok' => 0, 'error' => t('messages.error.invalid_id')), $jsonFlags);
 	}
-	$chk = mysqli_query(
-		$db,
-		"SELECT id FROM messages WHERE id = $id AND to_user = '$userEsc' LIMIT 1"
-	);
-	if (!$chk || mysqli_num_rows($chk) < 1) {
+	if (choosology_db_value($db, 'SELECT id FROM messages WHERE id = ? AND to_user = ?', array($id, $user)) === null) {
 		choosology_messages_json(array('ok' => 0, 'error' => t('messages.error.not_found')), $jsonFlags);
 	}
 	$n = choosology_report_message($id, $user, $note);

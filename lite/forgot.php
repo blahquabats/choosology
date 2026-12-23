@@ -22,7 +22,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 	if (trim((string) ($_POST['lab_fax'] ?? '')) !== '') {
 		$info = choosology_password_reset_generic_ok();
 	} else {
-		$identity = trim(choosology_undo_connect_string_mutation((string) ($_POST['identity'] ?? '')));
+		$identity = trim(choosology_post('identity'));
 		$result = choosology_password_reset_request($db, $identity);
 		if (empty($result['ok']) && !empty($result['error'])) {
 			$error = (string) $result['error'];

@@ -124,6 +124,35 @@ function choosology_db_exec(mysqli $db, string $sql, array $params = array()): i
 	return (int) $GLOBALS['CHOOSOLOGY_DB_LAST']['affected'];
 }
 
+/** choosology_db_exec() for a step the rest depends on: a failure throws instead of returning -1. */
+function choosology_db_must(mysqli $db, string $sql, array $params = array()): int
+{
+	$n = choosology_db_exec($db, $sql, $params);
+	if ($n < 0) {
+		throw new RuntimeException('A change to the database failed (the line above in the log says why).');
+	}
+	return $n;
+}
+
+/**
+ * Run $work as one change: all of it is saved, or none of it when it throws (which is passed on).
+ * Use choosology_db_must() inside, so that a failed step throws.
+ *
+ * @return mixed what $work returns
+ */
+function choosology_db_transaction(mysqli $db, callable $work)
+{
+	mysqli_begin_transaction($db);
+	try {
+		$result = $work();
+		mysqli_commit($db);
+		return $result;
+	} catch (Throwable $e) {
+		mysqli_rollback($db);
+		throw $e;
+	}
+}
+
 /**
  * A table's column names as name => true, or null when it can't be read. Use this, not
  * SHOW COLUMNS, for "is this column there yet?" checks: MariaDB answers SHOW COLUMNS through

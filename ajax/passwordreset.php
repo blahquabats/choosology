@@ -4,6 +4,7 @@
  * when the identity looks valid, so account existence is not leaked.
  */
 ob_start();
+define('CHOOSOLOGY_RAW_REQUEST', true); /* reads the request as sent (AGENTS.md "Request input") */
 require_once __DIR__ . '/../connect.php';
 require_once __DIR__ . '/../auxfuncs.php';
 require_once __DIR__ . '/../lib/password-reset-helpers.php';
@@ -48,10 +49,6 @@ if (trim((string) ($data['lab_fax'] ?? '')) !== '') {
 }
 
 $identity = trim((string) ($data['identity'] ?? $data['email'] ?? $data['name'] ?? ''));
-/* connect.php may HTML-escape POST; undo for lookup. */
-if (function_exists('choosology_undo_connect_string_mutation')) {
-	$identity = choosology_undo_connect_string_mutation($identity);
-}
 
 $result = choosology_password_reset_request($db, $identity);
 if (empty($result['ok']) && !empty($result['error'])) {

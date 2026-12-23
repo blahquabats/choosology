@@ -23,6 +23,17 @@ final class MessagesIntegrationTest extends TestCase
 		$this->assertNull(choosology_resolve_username('missing-user-xyz'));
 	}
 
+	/** A name made of digits is a name, never someone else's account number. */
+	public function testANumericNameIsNotAnAccountNumber(): void
+	{
+		$db = ChoosologyTestDb::mysqli();
+		$id = (string) choosology_db_value($db, "SELECT id FROM users WHERE name = 'adminuser'");
+		$this->assertNull(choosology_resolve_username($id));
+		$this->assertSame(0, choosology_send_message($id, 'testuser', 'Private', 'For nobody', 'normal'));
+		choosology_db_exec($db, "INSERT INTO users (name, pass, email, authent, usertype, joined) VALUES (?, 'x', 'n@example.com', '', 0, NOW())", array($id));
+		$this->assertSame($id, choosology_resolve_username($id));
+	}
+
 	public function testSendAndUnreadCount(): void
 	{
 		$id = choosology_send_message('testuser', 'adminuser', 'Hello', 'Body text', 'normal');
@@ -111,9 +122,8 @@ final class MessagesIntegrationTest extends TestCase
 
 	public function testSubjectsAreCutWithoutBreakingCharacters(): void
 	{
-		$long = str_repeat('é', 40);
-		$cut = choosology_message_subject($long);
-		$this->assertLessThanOrEqual(55, strlen($cut));
+		$cut = choosology_message_subject(str_repeat('é', 80));
+		$this->assertSame(55, mb_strlen($cut), 'as many characters as the column holds');
 		$this->assertSame(1, preg_match('//u', $cut), 'still valid UTF-8');
 		$this->assertSame('Re: Hello', choosology_message_reply_subject('Hello'));
 		$this->assertSame('Re: Hello', choosology_message_reply_subject('Re: Hello'));

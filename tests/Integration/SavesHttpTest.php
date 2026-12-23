@@ -1,0 +1,262 @@
+<?php
+declare(strict_types=1);
+
+use PHPUnit\Framework\TestCase;
+
+/** What members save and delete, through the site itself: kept exactly as typed, and only their own. */
+final class SavesHttpTest extends TestCase
+{
+	private const TRICKY = "Zoë's \"C:\\new\" <notes> & 50% o'clock -- '); DROP";
+
+	/** @var array<string,array<string,string>> cookies per visitor */
+	private array $cookies = array();
+	private mysqli $db;
+
+	protected function setUp(): void
+	{
+		ChoosologyTestServer::base();
+		ChoosologyTestDb::resetFixtures();
+		$this->db = ChoosologyTestDb::mysqli();
+		choosology_db_exec($this->db, 'DELETE FROM pics');
+		choosology_db_exec($this->db, 'DELETE FROM oven');
+		choosology_db_exec($this->db, 'DELETE FROM signin_failures');
+		$this->signIn('testuser');
+	}
+
+	protected function tearDown(): void
+	{
+		choosology_db_exec($this->db, 'DELETE FROM pics');
+		choosology_db_exec($this->db, 'DELETE FROM oven');
+		ChoosologyTestDb::resetFixtures();
+	}
+
+	/** @return array{int,string} */
+	private function send(string $path, ?string $body, string $type, string $who = 'testuser'): array
+	{
+		$headers = array('Content-Type: ' . $type);
+		if (!empty($this->cookies[$who])) {
+			$headers[] = 'Cookie: ' . implode('; ', array_map(static fn($k, $v) => "$k=$v", array_keys($this->cookies[$who]), $this->cookies[$who]));
+		}
+		$ctx = stream_context_create(array('http' => array(
+			'method' => $body === null ? 'GET' : 'POST', 'header' => $headers, 'content' => (string) $body,
+			'ignore_errors' => true, 'follow_location' => 0, 'timeout' => 20,
+		)));
+		$out = (string) file_get_contents(ChoosologyTestServer::base() . $path, false, $ctx);
+		foreach ($http_response_header as $h) {
+			if (preg_match('/^Set-Cookie: ([^=]+)=([^;]*)/i', $h, $m)) {
+				$this->cookies[$who][$m[1]] = $m[2];
+			}
+		}
+		preg_match('/ (\d{3})/', $http_response_header[0], $m);
+		return array((int) $m[1], $out);
+	}
+
+	private function form(string $path, array $fields, string $who = 'testuser'): string
+	{
+		return $this->send($path, http_build_query($fields), 'application/x-www-form-urlencoded', $who)[1];
+	}
+
+	/** @return array<string,mixed> */
+	private function json(string $path, array $data, string $who = 'testuser'): array
+	{
+		[$code, $body] = $this->send($path, (string) json_encode($data), 'application/json', $who);
+		$this->assertSame(200, $code, "$path: $body");
+		return (array) json_decode($body, true);
+	}
+
+	private function signIn(string $who, array $extra = array()): void
+	{
+		$this->form('/lite/login.php', array('logname' => $who, 'logpass' => 'testpass') + $extra, $who);
+	}
+
+	private function row(string $sql, array $with = array()): ?array
+	{
+		return choosology_db_one($this->db, $sql, $with);
+	}
+
+	/** @return array{int,int} experiment and its first screen */
+	private function experiment(string $title = 'Probe', string $who = 'testuser'): array
+	{
+		$new = $this->json('/ajax/newadventure.php', array('title' => $title), $who);
+		$this->assertSame(1, $new['ok']);
+		return array((int) $new['id'], (int) choosology_db_value($this->db, 'SELECT `begin` FROM advs WHERE id = ?', array((int) $new['id'])));
+	}
+
+	public function testANewExperimentKeepsALongAccentedTitle(): void
+	{
+		[$adv, $screen] = $this->experiment(str_repeat('é', 300));
+		$this->assertSame(str_repeat('é', 255), $this->row('SELECT title FROM advs WHERE id = ?', array($adv))['title']);
+		$this->assertSame(array('name' => str_repeat('é', 60), 'advused' => (string) $adv, 'user' => 'testuser'), $this->row('SELECT name, advused, user FROM advscreens WHERE id = ?', array($screen)));
+	}
+
+	public function testSettingsAreSavedAsTyped(): void
+	{
+		[$adv, $screen] = $this->experiment();
+		[$other, $otherScreen] = $this->experiment('Other');
+		$form = array('advid' => $adv, 'title' => 'Zoë\'s "C:\\new" & 50%', 'description' => str_repeat('ñ', 270), 'tags' => str_repeat('é', 45) . ', it\'s ,,b',
+			'avail' => 'none', 'begin' => (string) $screen, 'bg' => '#123456', 'box' => '#abcdef', 'border' => '#010203', 'borderwidth' => 4,
+			'textcolor' => '', 'linkcolor' => '#112233', 'choice_blind' => 0, 'digest_notify' => 'weekly', 'pic' => '', 'bgpic' => 0);
+		$this->assertSame(1, $this->json('/ajax/saveadvmeta.php', $form)['ok']);
+		$this->assertEquals(array(
+			'title' => $form['title'], 'description' => $form['description'], 'tags' => str_repeat('é', 45) . ",it's,b", 'avail' => 'none', 'begin' => (string) $screen,
+			'bg' => '#123456', 'box' => '#abcdef', 'border' => '#010203', 'borderwidth' => 4, 'textcolor' => null, 'linkcolor' => '#112233',
+			'choice_blind' => 0, 'digest_notify' => 'weekly', 'pic' => null, 'bgpic' => 0, 'published' => null,
+		), $this->row('SELECT title, description, tags, avail, `begin`, bg, box, border, borderwidth, textcolor, linkcolor, choice_blind, digest_notify, pic, bgpic, published FROM advs WHERE id = ?', array($adv)));
+
+		$this->assertSame('begin', $this->json('/ajax/saveadvmeta.php', array('begin' => (string) $otherScreen) + $form)['field'], "another experiment's screen");
+		$this->signIn('adminuser');
+		$this->assertSame(0, $this->json('/ajax/saveadvmeta.php', array('title' => 'Taken') + $form, 'adminuser')['ok']);
+		$this->assertSame($form['title'], $this->row('SELECT title FROM advs WHERE id = ?', array($adv))['title']);
+		$this->assertSame('Other', $this->row('SELECT title FROM advs WHERE id = ?', array($other))['title']);
+
+		/* The publishing date is set once, when it is first listed. */
+		choosology_db_exec($this->db, "UPDATE advscreens SET text = 'Words' WHERE id = ?", array($screen));
+		$this->assertSame(1, $this->json('/ajax/saveadvmeta.php', array('avail' => 'public') + $form)['ok']);
+		$this->assertNotNull($this->row('SELECT published FROM advs WHERE id = ?', array($adv))['published']);
+	}
+
+	public function testAScreenIsSavedAsTyped(): void
+	{
+		[$adv, $screen] = $this->experiment();
+		$fields = array('sid' => $screen, 'content' => "<p>C:\\new \"folder\"</p>\n<p>It's ¯\\_(ツ)_/¯</p>", 'screenlabel' => 'C:\\new ' . str_repeat('é', 70),
+			'choice1' => 'Open "C:\\notes" & <b>go</b>', 'choice1id' => (string) $screen, 'choice2' => '', 'choice2id' => '');
+		choosology_db_exec($this->db, "UPDATE advscreens SET choice2 = 'Stay|Q-D-|9' WHERE id = ?", array($screen));
+		$this->assertSame('ok', $this->form('/vised/saveadvscreen.php', $fields));
+		$row = $this->row('SELECT text, name, choice1, choice2 FROM advscreens WHERE id = ?', array($screen));
+		$this->assertSame('<p>C:\\new "folder"</p><p>It\'s ¯\\_(ツ)_/¯</p>', $row['text']);
+		$this->assertSame('C:\\new ' . str_repeat('é', 53), $row['name']);
+		$this->assertSame('Open "C:\\notes" &amp; <b>go</b>|Q-D-|' . $screen, $row['choice1']);
+		$this->assertSame('Stay|Q-D-|9', $row['choice2'], 'an empty choice is left as it was');
+
+		$this->signIn('adminuser');
+		$this->assertStringStartsWith('Error', $this->form('/vised/saveadvscreen.php', array('content' => 'mine now') + $fields, 'adminuser'));
+		$this->assertStringStartsWith('Error', $this->form('/vised/saveadvscreen.php', $fields, 'visitor'));
+		$this->assertSame($row['text'], $this->row('SELECT text FROM advscreens WHERE id = ?', array($screen))['text']);
+	}
+
+	public function testDeletingAnExperimentTakesItsOwnThingsAndNothingElse(): void
+	{
+		[$adv, $screen] = $this->experiment('Going');
+		[$keep] = $this->experiment('Staying');
+		foreach (array($adv, $keep) as $id) {
+			choosology_db_exec($this->db, "INSERT INTO ratings (adv, who, rating, screen, owner) VALUES (?, 'adminuser', 4, 1, 'testuser')", array($id));
+			choosology_db_exec($this->db, "INSERT INTO comments (whichboard, author, text, date) VALUES (?, 'adminuser', 'hi', NOW())", array('adv' . $id));
+			choosology_db_exec($this->db, 'INSERT INTO ending_finds (uname, adv, screen, found_at) VALUES (?, ?, 1, NOW())', array('adminuser', $id));
+		}
+		$left = fn(int $id): array => array_map('intval', array(
+			choosology_db_value($this->db, 'SELECT COUNT(*) FROM advs WHERE id = ?', array($id)),
+			choosology_db_value($this->db, 'SELECT COUNT(*) FROM advscreens WHERE advused = ?', array((string) $id)),
+			choosology_db_value($this->db, 'SELECT COUNT(*) FROM ratings WHERE adv = ?', array($id)),
+			choosology_db_value($this->db, 'SELECT COUNT(*) FROM comments WHERE whichboard = ?', array('adv' . $id)),
+			choosology_db_value($this->db, 'SELECT COUNT(*) FROM ending_finds WHERE adv = ?', array($id)),
+		));
+		$this->signIn('adminuser');
+		$this->assertSame(0, $this->json('/ajax/deleteadventure.php', array('advid' => $adv), 'adminuser')['ok']);
+		$this->assertSame(array(1, 1, 1, 1, 1), $left($adv));
+		$this->assertSame(1, $this->json('/ajax/deleteadventure.php', array('advid' => $adv))['ok']);
+		$this->assertSame(array(0, 0, 0, 0, 1), $left($adv), "readers' finds still count towards their Degrees");
+		$this->assertSame(array(1, 1, 1, 1, 1), $left($keep));
+
+		/* Something goes wrong at the last step: nothing is deleted. */
+		require_once CHOOSOLOGY_ROOT . '/lib/experiment-delete.php';
+		try {
+			choosology_experiment_delete($this->db, $keep, 'someone else');
+			$this->fail('it should have thrown');
+		} catch (RuntimeException $e) {
+			$this->assertSame(array(1, 1, 1, 1, 1), $left($keep));
+		}
+	}
+
+	public function testPicturesKeepTheirNamesAndGoCleanly(): void
+	{
+		$png = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==');
+		$b = 'probe-boundary';
+		$part = static fn(string $head, string $body): string => "--$b\r\nContent-Disposition: form-data; $head\r\n\r\n$body\r\n";
+		$body = $part("name=\"image\"; filename=\"a.png\"\r\nContent-Type: image/png", $png) . $part('name="imagename"', self::TRICKY) . $part('name="cat"', str_repeat('é', 90)) . "--$b--\r\n";
+		$up = json_decode($this->send('/ajax/uploadresource.php', $body, "multipart/form-data; boundary=$b")[1], true);
+		$this->assertSame(1, $up['ok'], (string) json_encode($up));
+		$id = (int) $up['id'];
+		$pic = $this->row('SELECT * FROM pics WHERE id = ?', array($id));
+		$this->assertSame(array(self::TRICKY, str_repeat('é', 75), 'testuser'), array($pic['imagename'], $pic['cat'], $pic['user']));
+
+		$this->assertSame(1, $this->json('/ajax/saveresource.php', array('id' => $id, 'imagename' => 'x' . str_repeat('ü', 90), 'cat' => "it's"))['ok']);
+		$this->assertEquals(array('imagename' => 'x' . str_repeat('ü', 74), 'cat' => "it's"), $this->row('SELECT imagename, cat FROM pics WHERE id = ?', array($id)));
+
+		[$adv] = $this->experiment();
+		choosology_db_exec($this->db, 'UPDATE advs SET pic = ?, bgpic = ? WHERE id = ?', array((string) $id, $id, $adv));
+		choosology_db_exec($this->db, "UPDATE users SET pic = ? WHERE name = 'testuser'", array($id));
+		$there = fn(int $which): int => $this->send("/ajax/pic.php?id=$which", null, 'text/plain')[0];
+		choosology_db_exec($this->db, "INSERT INTO pics (filename, imagename, cat, size, uploaded, user, type) VALUES (?, 'same file', '', '', NOW(), 'testuser', 'image/png')", array($pic['filename']));
+		$twin = choosology_db_insert_id();
+
+		$this->signIn('adminuser');
+		$this->assertSame(0, $this->json('/ajax/deleteresource.php', array('id' => $id), 'adminuser')['ok']);
+		$this->assertSame(200, $there($id));
+		$this->assertSame(1, $this->json('/ajax/deleteresource.php', array('id' => $id))['ok']);
+		$this->assertEquals(array('pic' => null, 'bgpic' => 0), $this->row('SELECT pic, bgpic FROM advs WHERE id = ?', array($adv)));
+		$this->assertSame(0, (int) $this->row("SELECT pic FROM users WHERE name = 'testuser'")['pic']);
+		$this->assertSame(array(404, 200), array($there($id), $there($twin)), 'a file another picture uses stays');
+		$file = $this->row('SELECT filename FROM pics WHERE id = ?', array($twin))['filename'];
+		$this->assertSame(1, $this->json('/ajax/deleteresource.php', array('id' => $twin))['ok']);
+		$this->assertNull($this->row('SELECT id FROM pics WHERE filename = ?', array($file)));
+	}
+
+	public function testRemovingAnAccountBlanksItsOwnThingsOnly(): void
+	{
+		[$adv, $screen] = $this->experiment('Mine');
+		choosology_db_exec($this->db, "UPDATE advscreens SET text = 'secret' WHERE id = ?", array($screen));
+		$this->signIn('adminuser');
+		[$other] = $this->experiment('Theirs', 'adminuser');
+		choosology_db_exec($this->db, "INSERT INTO comments (whichboard, author, text, date) VALUES ('news1', 'testuser', 'mine', NOW()), ('news1', 'adminuser', 'theirs', NOW())");
+		choosology_db_exec($this->db, "INSERT INTO pics (filename, imagename, cat, size, uploaded, user, type) VALUES ('a.png', 'a', '', '', NOW(), 'testuser', 'image/png'), ('b.png', 'b', '', '', NOW(), 'adminuser', 'image/png')");
+		$this->assertSame(0, $this->json('/ajax/removeaccount.php', array('password' => 'wrong', 'confirm' => 1))['ok']);
+		$this->assertSame('Mine', $this->row('SELECT title FROM advs WHERE id = ?', array($adv))['title']);
+		$this->assertSame(1, $this->json('/ajax/removeaccount.php', array('password' => 'testpass', 'confirm' => 1))['ok']);
+		$this->assertSame(array('title' => '[deleted]', 'avail' => 'removed'), $this->row('SELECT title, avail FROM advs WHERE id = ?', array($adv)));
+		$this->assertSame('', $this->row('SELECT text FROM advscreens WHERE id = ?', array($screen))['text']);
+		$this->assertSame('Theirs', $this->row('SELECT title FROM advs WHERE id = ?', array($other))['title']);
+		$this->assertSame(array('[deleted]', 'theirs'), array_column(choosology_db_all($this->db, "SELECT text FROM comments WHERE whichboard = 'news1' ORDER BY id"), 'text'));
+		$this->assertSame(array('b.png'), array_column(choosology_db_all($this->db, 'SELECT filename FROM pics'), 'filename'));
+		$this->assertSame('', $this->row("SELECT email FROM users WHERE name = 'testuser'")['email']);
+		$this->cookies['testuser'] = array();
+		$this->signIn('testuser');
+		$this->assertStringNotContainsString("id='logoutsubmit'", $this->send('/index.php?stay=1', null, 'text/plain')[1], 'the old password no longer works');
+	}
+
+	public function testMessagesArriveAsTyped(): void
+	{
+		$subject = 'Tom & "Jerry" C:\\new 100%';
+		$this->assertSame(1, $this->json('/ajax/messages.php', array('action' => 'send', 'to' => 'adminuser', 'title' => $subject, 'body' => 'shrug ¯\\_(ツ)_/¯ <b>&lt;'))['ok']);
+		$this->signIn('adminuser');
+		$list = $this->json('/ajax/messages.php', array('action' => 'list'), 'adminuser');
+		$this->assertSame(array($subject, 'shrug ¯\\_(ツ)_/¯ <b>&lt;'), array($list['items'][0]['title'], $list['items'][0]['preview']));
+		$got = $this->json('/ajax/messages.php', array('action' => 'get', 'id' => $list['items'][0]['id']), 'adminuser');
+		$this->assertSame($subject, $got['message']['title']);
+		$this->assertSame('shrug ¯\\_(ツ)_/¯ &lt;b&gt;&amp;lt;', $got['message']['body'], 'shown as HTML, so it is escaped');
+		$this->assertSame(0, $got['unread']);
+
+		$found = fn(string $q): int => $this->json('/ajax/messages.php', array('action' => 'list', 'q' => $q), 'adminuser')['total'];
+		$this->assertSame(array(1, 1, 1, 1, 0, 0), array_map($found, array('100%', 'tom & "j', '<b>', 'C:\\new', '%z%', 'T_m')), 'searched as typed');
+
+		/* A subject stored before, with HTML escaping, reads right and so does the reply to it. */
+		choosology_db_exec($this->db, "UPDATE messages SET title = 'Q &amp; A' WHERE to_user = 'adminuser'");
+		$this->assertSame('Q & A', $this->json('/ajax/messages.php', array('action' => 'list'), 'adminuser')['items'][0]['title']);
+		$this->json('/ajax/messages.php', array('action' => 'send', 'reply_to' => $list['items'][0]['id'], 'to' => 'x', 'title' => '', 'body' => 'yes'), 'adminuser');
+		$this->assertSame('Re: Q & A', $this->row("SELECT title FROM messages WHERE to_user = 'testuser' ORDER BY id DESC LIMIT 1")['title']);
+	}
+
+	public function testRememberMeLastsUntilSigningOutAndALinkCannotSignAnyoneOut(): void
+	{
+		$in = fn(string $who): bool => str_contains($this->send('/index.php?stay=1', null, 'text/plain', $who)[1], "id='logoutsubmit'");
+		$this->form('/ajax/authentajax.php', array('logname' => 'testuser', 'logpass' => 'testpass', 'rememberlogin' => '1', 'loginsubmit' => '1'), 'home');
+		$this->assertArrayHasKey('choosologyLogin', $this->cookies['home'], (string) json_encode(array_keys($this->cookies['home'] ?? array())));
+		$this->cookies['later'] = array('choosologyLogin' => $this->cookies['home']['choosologyLogin']);
+		$this->assertTrue($in('later'), 'back on another day, with only the cookie');
+		$this->send('/index.php?logout=1', null, 'text/plain', 'later');
+		$this->assertTrue($in('later'), 'a link signs nobody out');
+
+		$this->assertSame('1', trim($this->form('/ajax/authentajax.php', array('logoutsubmit' => '1'), 'later')));
+		$this->cookies['after'] = array('choosologyLogin' => $this->cookies['home']['choosologyLogin']);
+		$this->assertFalse($in('after'), 'signing out ends it');
+	}
+}

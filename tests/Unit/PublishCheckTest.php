@@ -144,7 +144,7 @@ final class PublishCheckTest extends TestCase
 		$save = self::src('ajax/saveadvmeta.php');
 		$ask = strpos($save, 'choosology_publish_check_acknowledged(');
 		$this->assertNotFalse($ask);
-		$this->assertLessThan(strpos($save, '$q = "UPDATE advs SET'), $ask);
+		$this->assertLessThan(strpos($save, 'UPDATE advs SET'), $ask);
 		$this->assertStringContainsString('if ($listingNow && !$wasListing) {', $save);
 		$this->assertStringContainsString('choosology_publish_check_store($db, $advid, $checkFindings ?: null);', $save);
 		$review = self::src('lib/adventure-review-helpers.php');

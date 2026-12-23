@@ -118,15 +118,12 @@ function choosology_safe_lite_page(string $next, string $default = 'index.php'):
 }
 
 /**
- * Undo connect.php's htmlspecialchars(mysqli_real_escape_string(...)) mutation of POST/GET strings.
+ * Text cut to what a column holds. Columns count characters, so cutting bytes (substr) loses the
+ * end of accented text, or splits a letter, which the database refuses.
  */
-function choosology_undo_connect_string_mutation(string $value): string
+function choosology_text_clip(string $text, int $chars): string
 {
-	/* Pages that opted out of the escaping (CHOOSOLOGY_RAW_REQUEST) already hold the value as sent. */
-	if (function_exists('choosology_request_is_raw') && choosology_request_is_raw()) {
-		return $value;
-	}
-	return stripslashes(htmlspecialchars_decode($value, ENT_QUOTES | ENT_HTML5));
+	return mb_substr(mb_scrub($text, 'UTF-8'), 0, $chars, 'UTF-8');
 }
 
 /**

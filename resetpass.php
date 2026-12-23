@@ -9,23 +9,14 @@ require_once __DIR__ . '/lib/password-reset-helpers.php';
 require_once __DIR__ . '/lib/lite-helpers.php';
 
 
-$token = trim((string) ($_GET['token'] ?? $_POST['token'] ?? ''));
-if (function_exists('choosology_undo_connect_string_mutation')) {
-	$token = choosology_undo_connect_string_mutation($token);
-}
+$token = trim(choosology_get('token', choosology_post('token')));
 
 $error = '';
 $done = false;
 $name = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-	$pass1 = (string) ($_POST['pass1'] ?? '');
-	$pass2 = (string) ($_POST['pass2'] ?? '');
-	if (function_exists('choosology_undo_connect_string_mutation')) {
-		$pass1 = choosology_undo_connect_string_mutation($pass1);
-		$pass2 = choosology_undo_connect_string_mutation($pass2);
-	}
-	$result = choosology_password_reset_confirm($db, $token, $pass1, $pass2);
+	$result = choosology_password_reset_confirm($db, $token, choosology_post('pass1'), choosology_post('pass2'));
 	if (!empty($result['ok'])) {
 		$done = true;
 		$name = (string) ($result['name'] ?? '');

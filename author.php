@@ -7,7 +7,7 @@ require_once __DIR__ . '/auxfuncs.php';
 require_once __DIR__ . '/lib/play-surface.php';
 require_once __DIR__ . '/lib/follow-helpers.php';
 
-$name = choosology_undo_connect_string_mutation((string) ($_GET['user'] ?? ''));
+$name = choosology_get('user');
 $profile = choosology_author_public_profile($db, $name);
 if ($profile === null) {
 	echo '<div class="author-page"><article class="home-copy-card"><h2 class="home-copy-heading">' . th('browse.author.profile') . '</h2><p>' . th('browse.author.unknown') . '</p></article></div>';

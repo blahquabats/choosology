@@ -115,9 +115,7 @@ function choosology_datascrip_apply(
 	if ($uname === '' || $reasonKey === '' || $amount === 0) {
 		return array('ok' => false, 'applied' => false, 'balance' => 0, 'amount' => 0, 'error' => t('office.scrip.error_grant'));
 	}
-	if (strlen($memo) > 255) {
-		$memo = substr($memo, 0, 255);
-	}
+	$memo = choosology_text_clip($memo, 255);
 	if (strlen($reasonKey) > 64) {
 		$reasonKey = substr($reasonKey, 0, 64);
 	}

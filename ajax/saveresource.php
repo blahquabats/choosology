@@ -1,5 +1,6 @@
 <?php
 ob_start();
+define('CHOOSOLOGY_RAW_REQUEST', true); /* reads the request as sent (AGENTS.md "Request input") */
 require_once __DIR__ . '/../connect.php';
 require_once __DIR__ . '/../auxfuncs.php';
 ob_end_clean();
@@ -40,25 +41,14 @@ $cat = isset($data['cat']) ? trim((string) $data['cat']) : '';
 if ($name === '') {
 	choosology_resource_save_json(array('ok' => 0, 'error' => t('resources.error.name_required')));
 }
-if (strlen($name) > 75) {
-	$name = substr($name, 0, 75);
-}
-if (strlen($cat) > 75) {
-	$cat = substr($cat, 0, 75);
-}
+$name = choosology_text_clip($name, 75);
+$cat = choosology_text_clip($cat, 75);
 
 $user = (string) $_SESSION['user'];
-$escUser = mysqli_real_escape_string($db, $user);
-$escName = mysqli_real_escape_string($db, $name);
-$escCat = mysqli_real_escape_string($db, $cat);
-
-$own = runquery_assoc("SELECT id FROM pics WHERE id = '$id' AND user = '$escUser' LIMIT 1");
-if (!$own || empty($own[0]['id'])) {
+if (choosology_db_value($db, 'SELECT id FROM pics WHERE id = ? AND user = ?', array($id, $user)) === null) {
 	choosology_resource_save_json(array('ok' => 0, 'error' => t('resources.error.not_found')));
 }
-
-$q = "UPDATE pics SET imagename = '$escName', cat = '$escCat' WHERE id = '$id' AND user = '$escUser' LIMIT 1";
-if (!mysqli_query($db, $q)) {
+if (choosology_db_exec($db, 'UPDATE pics SET imagename = ?, cat = ? WHERE id = ? AND user = ?', array($name, $cat, $id, $user)) < 0) {
 	choosology_resource_save_json(array('ok' => 0, 'error' => t('resources.error.save_info')));
 }
 

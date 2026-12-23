@@ -9,7 +9,7 @@ require_once dirname(__DIR__) . '/lib/follow-helpers.php';
 
 global $db;
 
-$name = choosology_undo_connect_string_mutation((string) ($_GET['user'] ?? ''));
+$name = choosology_get('user');
 $profile = choosology_author_public_profile($db, $name);
 
 if ($profile === null) {

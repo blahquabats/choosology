@@ -126,12 +126,17 @@ final class RequestSafetyTest extends TestCase
 			if (preg_match('#require(_once)?\s*\(?\s*(__DIR__\s*\.\s*)?["\'][^"\']*(connect|auxfuncs|_bootstrap)\.php#', $src, $m, PREG_OFFSET_CAPTURE)) {
 				$this->assertLessThan($m[0][1], $def, "$rel defines CHOOSOLOGY_RAW_REQUEST after loading connect.php");
 			}
-			$this->assertStringNotContainsString('choosology_undo_connect_string_mutation(', $src, "$rel reads raw values already");
+			$this->assertStringNotContainsString('stripslashes(', $src, "$rel reads raw values already: nothing to undo");
 			$this->assertSame(0, preg_match('/(SELECT|INSERT|UPDATE|DELETE)[^;]*\{?\$_(GET|POST)\[/i', $src), "$rel puts request values into SQL");
+		}
+		/* No page writes to the database with a hand-built query (lib/ has its own rows to move). */
+		foreach (array_merge(glob(CHOOSOLOGY_ROOT . '/*.php'), glob(CHOOSOLOGY_ROOT . '/{ajax,lite,mystuff,vised}/*.php', GLOB_BRACE)) as $f) {
+			$this->assertDoesNotMatchRegularExpression('/(mysqli_query|runquery\w*)\([^;]*?["\'\s](INSERT\s+INTO|UPDATE\s+\S+\s+SET|DELETE\s+FROM)\b/i', (string) file_get_contents($f), basename($f));
 		}
 		sort($raw);
 		/* Pages moved so far; the list only grows. */
-		foreach (array('ajax/authentajax.php', 'ajax/screenajax.php', 'lite/guide.php', 'lite/login.php', 'lite/prefs.php', 'lite/switch.php', 'searchadv.php', 'vised/advsettings.php', 'vised/screeneditor.php', 'ajax/addchoicescreen.php', 'lite/bulletin.php', 'lite/structure.php', 'mystuff/ledger.php', 'mystuff/experiments.php', 'ajax/shelf.php', 'vised/saveadv.php', 'ajax/fetchcomments.php', 'ratjax.php') as $page) {
+		foreach (array('ajax/authentajax.php', 'ajax/screenajax.php', 'lite/guide.php', 'lite/login.php', 'lite/prefs.php', 'lite/switch.php', 'searchadv.php', 'vised/advsettings.php', 'vised/screeneditor.php', 'ajax/addchoicescreen.php', 'lite/bulletin.php', 'lite/structure.php', 'mystuff/ledger.php', 'mystuff/experiments.php', 'ajax/shelf.php', 'vised/saveadv.php', 'ajax/fetchcomments.php', 'ratjax.php',
+			'ajax/deleteadventure.php', 'ajax/deleteresource.php', 'ajax/messages.php', 'ajax/newadventure.php', 'ajax/passwordreset.php', 'ajax/saveadvmeta.php', 'ajax/saveresource.php', 'ajax/uploadresource.php', 'vised/saveadvscreen.php') as $page) {
 			$this->assertContains($page, $raw);
 		}
 	}

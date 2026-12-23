@@ -1,5 +1,6 @@
 <?php
 ob_start();
+define('CHOOSOLOGY_RAW_REQUEST', true); /* reads the request as sent (AGENTS.md "Request input") */
 require_once __DIR__ . '/../connect.php';
 require_once __DIR__ . '/../auxfuncs.php';
 ob_end_clean();
@@ -63,7 +64,6 @@ if (count($files) === 0) {
 $names = isset($_POST['imagename']) && is_array($_POST['imagename']) ? $_POST['imagename'] : array($_POST['imagename'] ?? '');
 $cats = isset($_POST['cat']) && is_array($_POST['cat']) ? $_POST['cat'] : array($_POST['cat'] ?? '');
 $ids = array();
-$escUser = mysqli_real_escape_string($db, $user);
 
 foreach ($files as $idx => $file) {
 	if (!empty($file['error'])) {
@@ -119,26 +119,17 @@ foreach ($files as $idx => $file) {
 		$name = pathinfo((string) ($file['name'] ?? $filename), PATHINFO_FILENAME);
 	}
 	$cat = isset($cats[$idx]) ? trim((string) $cats[$idx]) : '';
-	if (strlen($name) > 75) {
-		$name = substr($name, 0, 75);
-	}
-	if (strlen($cat) > 75) {
-		$cat = substr($cat, 0, 75);
-	}
 
-	$escFilename = mysqli_real_escape_string($db, $filename);
-	$escName = mysqli_real_escape_string($db, $name);
-	$escCat = mysqli_real_escape_string($db, $cat);
-	$escSize = mysqli_real_escape_string($db, choosology_resource_format_size($size));
-	$escType = mysqli_real_escape_string($db, $mime);
-	$q = "INSERT INTO pics (filename, imagename, cat, size, uploaded, user, type)
-		VALUES ('$escFilename', '$escName', '$escCat', '$escSize', NOW(), '$escUser', '$escType')";
-	if (!mysqli_query($db, $q)) {
+	if (choosology_db_exec(
+		$db,
+		'INSERT INTO pics (filename, imagename, cat, size, uploaded, user, type) VALUES (?, ?, ?, ?, NOW(), ?, ?)',
+		array($filename, choosology_text_clip($name, 75), choosology_text_clip($cat, 75), choosology_resource_format_size($size), $user, $mime)
+	) < 1) {
 		@unlink($dest);
 		@unlink($thumbDest);
 		choosology_resource_upload_json(array('ok' => 0, 'error' => t('resources.error.save_record')));
 	}
-	$ids[] = (int) mysqli_insert_id($db);
+	$ids[] = choosology_db_insert_id();
 }
 
 choosology_resource_upload_json(array('ok' => 1, 'id' => $ids[0] ?? 0, 'ids' => $ids));

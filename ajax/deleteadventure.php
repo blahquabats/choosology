@@ -3,8 +3,10 @@
  * Permanently delete an experiment owned by the signed-in user.
  */
 ob_start();
+define('CHOOSOLOGY_RAW_REQUEST', true); /* reads the request as sent (AGENTS.md "Request input") */
 require_once __DIR__ . '/../connect.php';
 require_once __DIR__ . '/../auxfuncs.php';
+require_once __DIR__ . '/../lib/experiment-delete.php';
 ob_end_clean();
 
 header('Content-Type: application/json; charset=utf-8');
@@ -39,44 +41,14 @@ if ($advid < 1) {
 }
 
 $user = (string) $_SESSION['user'];
-$escUser = mysqli_real_escape_string($db, $user);
-$escAdvid = mysqli_real_escape_string($db, (string) $advid);
-
-$own = runquery_assoc("SELECT id, title FROM advs WHERE id = '$escAdvid' AND user = '$escUser' LIMIT 1");
-$legacyEscAdvid = mysqli_real_escape_string($db, ':' . (string) $advid . ':');
-
-if (!is_array($own) || count($own) === 0) {
+if (choosology_db_value($db, 'SELECT id FROM advs WHERE id = ? AND user = ?', array($advid, $user)) === null) {
 	choosology_delete_adventure_json(array('ok' => 0, 'error' => t('editor.error.experiment_not_yours')));
 }
 
-mysqli_begin_transaction($db);
 try {
-	if (!mysqli_query($db, "DELETE FROM ratings WHERE adv = '$escAdvid'")) {
-		throw new RuntimeException(mysqli_error($db));
-	}
-	if (!mysqli_query($db, "DELETE FROM comments WHERE whichboard = 'adv$escAdvid'")) {
-		throw new RuntimeException(mysqli_error($db));
-	}
-	if (!mysqli_query($db, "DELETE FROM paths WHERE adv = '$escAdvid'")) {
-		throw new RuntimeException(mysqli_error($db));
-	}
-	if (!mysqli_query($db, "DELETE FROM advscreens WHERE advused IN ('$escAdvid', '$legacyEscAdvid') AND user = '$escUser'")) {
-		throw new RuntimeException(mysqli_error($db));
-	}
-	if (!mysqli_query($db, "DELETE FROM advs WHERE id = '$escAdvid' AND user = '$escUser' LIMIT 1")) {
-		throw new RuntimeException(mysqli_error($db));
-	}
-	if (mysqli_affected_rows($db) < 1) {
-		throw new RuntimeException('No experiment row deleted.');
-	}
-
-	mysqli_commit($db);
-	choosology_delete_adventure_json(array('ok' => 1, 'id' => $advid));
+	choosology_experiment_delete($db, $advid, $user);
 } catch (Throwable $e) {
-	mysqli_rollback($db);
-	$error = t('editor.experiments.delete_failed');
-	if (getenv('CHOOSOLOGY_DEBUG') === '1') {
-		$error .= ' ' . $e->getMessage();
-	}
-	choosology_delete_adventure_json(array('ok' => 0, 'error' => $error));
+	error_log('[choosology] deleting experiment ' . $advid . ' failed: ' . $e->getMessage());
+	choosology_delete_adventure_json(array('ok' => 0, 'error' => t('editor.experiments.delete_failed')));
 }
+choosology_delete_adventure_json(array('ok' => 1, 'id' => $advid));

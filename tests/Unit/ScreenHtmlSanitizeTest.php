@@ -28,10 +28,12 @@ final class ScreenHtmlSanitizeTest extends TestCase
 		$this->assertStringContainsString('ajax/pic.php?id=3', $out);
 	}
 
-	public function testUndoConnectMutation(): void
+	public function testTextIsCutByCharactersNotBytes(): void
 	{
-		$mutated = htmlspecialchars("O'Reilly", ENT_QUOTES | ENT_HTML5);
-		$this->assertSame("O'Reilly", choosology_undo_connect_string_mutation($mutated));
+		$this->assertSame(str_repeat('é', 5), choosology_text_clip(str_repeat('é', 9), 5));
+		$this->assertSame('🧪ab', choosology_text_clip('🧪abc', 3));
+		$this->assertSame('short', choosology_text_clip('short', 75));
+		$this->assertSame(1, preg_match('//u', choosology_text_clip("broken \xC3", 75)), 'always valid for the database');
 	}
 
 	public function testDecode(): void

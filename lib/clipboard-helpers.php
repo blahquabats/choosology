@@ -364,9 +364,7 @@ function choosology_clipboard_get_pad(mysqli $db, string $uname): array
 
 function choosology_clipboard_save_pad(mysqli $db, string $uname, string $body): bool
 {
-	if (strlen($body) > 50000) {
-		$body = substr($body, 0, 50000);
-	}
+	$body = choosology_text_clip($body, 50000);
 	$escU = mysqli_real_escape_string($db, $uname);
 	$escB = mysqli_real_escape_string($db, $body);
 	$ok = mysqli_query(

@@ -311,46 +311,18 @@ function choosology_adventure_review_delete(mysqli $db, int $advid): array
 	if ($advid < 1) {
 		return array('ok' => false, 'error' => 'Invalid experiment id.');
 	}
-	$idEsc = mysqli_real_escape_string($db, (string) $advid);
-	$legacyEsc = mysqli_real_escape_string($db, ':' . (string) $advid . ':');
-	$r = mysqli_query($db, "SELECT id, title, user FROM advs WHERE id='$idEsc' LIMIT 1");
-	$row = $r ? mysqli_fetch_assoc($r) : null;
-	if (!$row) {
+	require_once __DIR__ . '/experiment-delete.php';
+	$row = choosology_db_one($db, 'SELECT title, user FROM advs WHERE id = ?', array($advid));
+	if ($row === null) {
 		return array('ok' => false, 'error' => 'Experiment not found.');
 	}
-	$title = (string) ($row['title'] ?? '');
-	$owner = (string) ($row['user'] ?? '');
-	$ownerEsc = mysqli_real_escape_string($db, $owner);
-
-	mysqli_begin_transaction($db);
 	try {
-		if (!mysqli_query($db, "DELETE FROM ratings WHERE adv='$idEsc'")) {
-			throw new RuntimeException(mysqli_error($db));
-		}
-		if (!mysqli_query($db, "DELETE FROM comments WHERE whichboard='adv$idEsc'")) {
-			throw new RuntimeException(mysqli_error($db));
-		}
-		if (!mysqli_query($db, "DELETE FROM paths WHERE adv='$idEsc'")) {
-			throw new RuntimeException(mysqli_error($db));
-		}
-		if (!mysqli_query(
-			$db,
-			"DELETE FROM advscreens WHERE advused IN ('$idEsc', '$legacyEsc') AND user='$ownerEsc'"
-		)) {
-			throw new RuntimeException(mysqli_error($db));
-		}
-		if (!mysqli_query($db, "DELETE FROM advs WHERE id='$idEsc' LIMIT 1")) {
-			throw new RuntimeException(mysqli_error($db));
-		}
-		if (mysqli_affected_rows($db) < 1) {
-			throw new RuntimeException('No experiment row deleted.');
-		}
-		mysqli_commit($db);
-		return array('ok' => true, 'title' => $title, 'owner' => $owner);
+		choosology_experiment_delete($db, $advid, (string) $row['user']);
 	} catch (Throwable $e) {
-		mysqli_rollback($db);
+		error_log('[choosology] removing experiment ' . $advid . ' failed: ' . $e->getMessage());
 		return array('ok' => false, 'error' => 'Could not remove experiment.');
 	}
+	return array('ok' => true, 'title' => (string) $row['title'], 'owner' => (string) $row['user']);
 }
 
 /**
@@ -424,9 +396,7 @@ function choosology_adventure_review_moderate(
 	if ($note === '') {
 		return array('ok' => false, 'error' => 'A brief note for the creator is required when rejecting.');
 	}
-	if (strlen($note) > 500) {
-		$note = substr($note, 0, 500);
-	}
+	$note = choosology_text_clip($note, 500);
 	$deleted = choosology_adventure_review_delete($db, $advid);
 	if (empty($deleted['ok'])) {
 		return array('ok' => false, 'error' => $deleted['error'] ?? 'Could not remove experiment.');

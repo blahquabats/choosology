@@ -216,9 +216,9 @@ if ($action === 'preview_interaction') {
 	));
 }
 if ($action === 'reset_my_guide_progress') {
-	$subject = mysqli_real_escape_string($db, choosology_guide_subject_key());
-	mysqli_query($db, "DELETE FROM guide_progress WHERE subject_key='$subject'");
-	mysqli_query($db, "DELETE FROM guide_seen WHERE subject_key='$subject'");
+	$subject = choosology_guide_subject_key();
+	choosology_db_exec($db, 'DELETE FROM guide_progress WHERE subject_key = ?', array($subject));
+	choosology_db_exec($db, 'DELETE FROM guide_seen WHERE subject_key = ?', array($subject));
 	choosology_restricted_json(array('ok' => 1));
 }
 

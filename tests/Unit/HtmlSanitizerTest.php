@@ -141,7 +141,7 @@ final class HtmlSanitizerTest extends TestCase
 	public function testEveryAuthorWritePathCleans(): void
 	{
 		$checks = array(
-			'vised/saveadvscreen.php' => array("choosology_html_sanitize(\$content, 'block')", "choosology_html_sanitize(\$choicetext, 'inline')"),
+			'vised/saveadvscreen.php' => array("choosology_post('content')), 'block')", "choosology_post('choice' . \$c)), 'inline')"),
 			'lib/try-draft.php' => array("'block')", "'inline')"),
 			'lib/try-draft-save.php' => array("choosology_html_sanitize("),
 			'lib/account-helpers.php' => array("choosology_html_sanitize(\$html, 'bio')"),

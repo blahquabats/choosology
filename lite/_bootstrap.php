@@ -166,7 +166,7 @@ function choosology_lite_classic_equivalent(): string
 			$route = $id > 0 ? '#/news/' . $id : '#/news';
 			break;
 		case 'author.php':
-			$u = choosology_undo_connect_string_mutation((string) ($_GET['user'] ?? ''));
+			$u = choosology_get('user');
 			$route = $u !== '' ? '#/author/' . rawurlencode($u) : '#/home';
 			break;
 		case 'about.php':

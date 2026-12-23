@@ -4,6 +4,7 @@
  * JSON body: { "title": "..." } — avoids connect.php mutating POST strings.
  */
 ob_start();
+define('CHOOSOLOGY_RAW_REQUEST', true); /* reads the request as sent (AGENTS.md "Request input") */
 require_once __DIR__ . '/../connect.php';
 require_once __DIR__ . '/../auxfuncs.php';
 ob_end_clean();
@@ -36,80 +37,33 @@ if ($title === '') {
 	echo json_encode(array('ok' => 0, 'error' => t('editor.experiments.name_required')), $jsonFlags);
 	exit;
 }
-if (strlen($title) > 255) {
-	$title = substr($title, 0, 255);
-}
+$title = choosology_text_clip($title, 255);
 
-$escUser = mysqli_real_escape_string($db, $user);
-$escTitle = mysqli_real_escape_string($db, $title);
-$now = date('Y-m-d H:i:s');
-
-mysqli_begin_transaction($db);
 try {
-	$q1 = "INSERT INTO advs (`user`, `created`, `edited`, `title`, `totalwordcount`, `avail`)
-		VALUES ('$escUser', '$now', '$now', '$escTitle', 0, 'none')";
-	if (!mysqli_query($db, $q1)) {
-		throw new RuntimeException(mysqli_error($db));
-	}
-	$newAdvId = (int) mysqli_insert_id($db);
-	if ($newAdvId < 1) {
-		throw new RuntimeException('No adventure id returned.');
-	}
+	$newAdvId = choosology_db_transaction($db, static function () use ($db, $user, $title): int {
+		choosology_db_must(
+			$db,
+			"INSERT INTO advs (user, created, edited, title, totalwordcount, avail) VALUES (?, NOW(), NOW(), ?, 0, 'none')",
+			array($user, $title)
+		);
+		$advid = choosology_db_insert_id();
+		choosology_db_must(
+			$db,
+			"INSERT INTO advscreens (user, title, name, text, screenbgcolor, screenboxcolor, screenbordercolor, screenborderwidth,
+				use_defaults, created, advused, xpos, ypos, deleted, wordcount)
+			 VALUES (?, '', ?, '', '#ffffff', '#ccddff', '#9999cc', 2, 1, NOW(), ?, ?, ?, 0, 0)",
+			array($user, choosology_text_clip($title, 60), (string) $advid, CHOOSOLOGY_START_SCREEN_X, CHOOSOLOGY_START_SCREEN_Y)
+		);
+		choosology_db_must($db, 'UPDATE advs SET `begin` = ? WHERE id = ?', array((string) choosology_db_insert_id(), $advid));
+		return $advid;
+	});
 
-	$escAdv = mysqli_real_escape_string($db, (string) $newAdvId);
-	$screenName = function_exists('mb_substr')
-		? mb_substr($title, 0, 60, 'UTF-8')
-		: substr($title, 0, 60);
-	if ($screenName === '') {
-		$screenName = t('editor.try.start_name');
-	}
-	$escScreenName = mysqli_real_escape_string($db, $screenName);
-
-	$q2 = "INSERT INTO advscreens (
-			`user`, `title`, `name`, `text`,
-			`screenbgcolor`, `screenboxcolor`, `screenbordercolor`, `screenborderwidth`,
-			`use_defaults`, `created`, `advused`, `xpos`, `ypos`, `deleted`, `wordcount`
-		) VALUES (
-			'$escUser',
-			'',
-			'$escScreenName',
-			'',
-			'#ffffff',
-			'#ccddff',
-			'#9999cc',
-			2,
-			1,
-			'$now',
-			'$escAdv',
-			" . CHOOSOLOGY_START_SCREEN_X . ",
-			" . CHOOSOLOGY_START_SCREEN_Y . ",
-			0,
-			0
-		)";
-	if (!mysqli_query($db, $q2)) {
-		throw new RuntimeException(mysqli_error($db));
-	}
-	$newScreenId = (int) mysqli_insert_id($db);
-	if ($newScreenId < 1) {
-		throw new RuntimeException('No screen id returned.');
-	}
-
-	$q3 = "UPDATE advs SET `begin` = '" . $newScreenId . "' WHERE id = '$newAdvId' AND user = '$escUser' LIMIT 1";
-	if (!mysqli_query($db, $q3)) {
-		throw new RuntimeException(mysqli_error($db));
-	}
-
-	mysqli_commit($db);
 	require_once __DIR__ . '/../lib/clipboard-helpers.php';
 	choosology_award_achievement($db, $user, 'lab_initiate');
 	choosology_clipboard_set_checklist_flag($db, $user, 'create_experiment', 'completed', 1);
 	echo json_encode(array('ok' => 1, 'id' => $newAdvId), $jsonFlags);
 } catch (Throwable $e) {
-	mysqli_rollback($db);
-	$err = t('editor.experiments.create_failed');
-	if (getenv('CHOOSOLOGY_DEBUG') === '1') {
-		$err .= ' ' . $e->getMessage();
-	}
-	echo json_encode(array('ok' => 0, 'error' => $err), $jsonFlags);
+	error_log('[choosology] creating an experiment failed: ' . $e->getMessage());
+	echo json_encode(array('ok' => 0, 'error' => t('editor.experiments.create_failed')), $jsonFlags);
 }
 exit;

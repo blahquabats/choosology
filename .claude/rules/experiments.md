@@ -4,7 +4,8 @@ paths:
   - "scripts/shelf.js"
   - "style/shelf.css"
   - "lib/shelf-helpers.php"
-  - "ajax/shelf.php"
+  - "ajax/{shelf,deleteadventure}.php"
+  - "lib/experiment-delete.php"
 ---
 
 # My Experiments (the bookshelf)
