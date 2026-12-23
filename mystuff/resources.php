@@ -120,7 +120,7 @@ if (empty($_SESSION['user'])) {
 		document.removeEventListener("mousedown", window.__choosologyResourcesGuardCapture, true);
 	}
 	window.__choosologyResourcesGuardCapture = function (e) {
-		var target = e.target && e.target.closest ? e.target.closest("a[href], .tabsa, .navbutton, #contextlink") : null;
+		var target = e.target && e.target.closest ? e.target.closest("a[href], .navbutton, #contextlink") : null;
 		if (!target || target.closest(".ms-resources-page")) {
 			return;
 		}

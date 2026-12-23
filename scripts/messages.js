@@ -107,8 +107,6 @@
 			? window.ChoosologyUtils.formatUnreadBadge(unread)
 			: null;
 		var n = info ? info.count : (parseInt(unread, 10) || 0);
-		var label = info ? info.label : (n > 0 ? T("common.tab.clic_count", { count: n }) : T("common.tab.clic"));
-		$("#mystuff-messages").text(label);
 		var $badge = $("#msg_unread_badge");
 		if (!$badge.length) {
 			return;
@@ -645,8 +643,8 @@
 				if (targetHash && window.location.hash === targetHash) {
 					if (activeCenter && activeCenter.root && $.contains(document.documentElement, activeCenter.root)) {
 						activeCenter.openMessage(id, wantReport);
-					} else if (typeof window.loadTab === "function") {
-						window.loadTab("messages");
+					} else if (typeof window.openOffice === "function") {
+						window.openOffice("messages");
 					}
 				}
 			});

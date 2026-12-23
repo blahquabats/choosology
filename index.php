@@ -64,7 +64,6 @@
     <script>window.CHOOSOLOGY_UI = <?php echo json_encode($choosology_ui_route); ?>;</script>
     <script src="<?php echo choosology_asset('scripts/lite-route.js'); ?>"></script>
     <title>Choosology</title>
-    <link rel="stylesheet" href="scripts/vendor/jquery-ui-1.14.2/themes/base/jquery-ui.min.css" />
     <link rel="stylesheet" href="<?php echo choosology_asset('style/choosology.css'); ?>" />
 <?php if ($choosology_member) { ?>
     <link rel="stylesheet" href="<?php echo choosology_asset('style/shelf.css'); ?>" />
@@ -95,7 +94,6 @@
     window.CHOOSOLOGY_TINYMCE_BASE = choosologyUrl('scripts/vendor/tinymce-7.6.1');
     </script>
     <!-- Third-party libraries are vendored under scripts/vendor/ (versions and hashes: scripts/vendor/README.md). -->
-    <script src="scripts/vendor/jquery-ui-1.14.2/jquery-ui.min.js"></script>
     <script src="scripts/vendor/jquery.cycle-3.0.3/jquery.cycle.all.min.js"></script>
     <script src="scripts/vendor/jquery-dateformat-1.0.3/jquery-dateFormat.min.js"></script>
     <?php /* Messages for scripts (lang/<locale>/<namespace>.json); add namespaces as areas are converted. */ ?>
@@ -105,6 +103,7 @@
     <script src="<?php echo choosology_asset('scripts/i18n.js'); ?>"></script>
     <script src="<?php echo choosology_asset('scripts/lib/choosology-utils.js'); ?>"></script>
     <script src="<?php echo choosology_asset('scripts/toasts.js'); ?>"></script>
+    <script src="<?php echo choosology_asset('scripts/effects.js'); ?>"></script>
     <script src="<?php echo choosology_asset('scripts/choosology.js'); ?>"></script>
     <script src="scripts/vendor/sammy-0.7.5/sammy.min.js"></script>
     
@@ -232,21 +231,8 @@ $liteBtnDismissed = choosology_lite_btn_dismissed();
 </div>
 <div class='contentcontainer'>
 <?php if (!empty($_SESSION['user'])) { ?>
-<!-- ms-room-hub-mode from the start: the tab strip stays hidden while My Office slides in. -->
-<div id="tabswindow" class="ms-room-hub-mode">
-    <ul>
-        
-        <li><a href="mystuff/experiments.php" id='mystuff-experiments' class='tabsa' data-loc='experiments'><?php echo th('common.tab.experiments'); ?></a></li>
-        <li><a href="mystuff/office.php" id='mystuff-office' class='tabsa' data-loc='office'><?php echo th('common.nav.office_plain'); ?></a></li>
-        <li class="clic-tab"><a href="mystuff/messages.php" id='mystuff-messages' class='tabsa' data-loc='messages'><?php
-            $tabUnread = (int) getNewMessages();
-            echo $tabUnread > 0 ? th('common.tab.clic_count', array('count' => $tabUnread)) : th('common.tab.clic');
-        ?></a></li>
-        <li><a href="mystuff/resources.php" id='mystuff-resources' class='tabsa' data-loc='resources'><?php echo th('common.tab.resources'); ?></a></li>
-        <li><a href="mystuff/ledger.php" id='mystuff-ledger' class='tabsa' data-loc='ledger'><?php echo th('common.tab.ledger'); ?></a></li>
-        <li><a href="mystuff/degrees.php" id='mystuff-degrees' class='tabsa' data-loc='degrees'><?php echo th('common.tab.degrees'); ?></a></li>
-        <li><a href="mystuff/account.php" id='mystuff-account' class='tabsa' data-loc='account'><?php echo th('common.tab.account'); ?></a></li>
-    </ul>
+<div id="officewindow" class="office-window">
+    <div class="office-panel"></div>
 </div>
 <?php } ?>
 <div class='genericwindow' id="homewindow">

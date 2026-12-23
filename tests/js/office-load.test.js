@@ -1,32 +1,61 @@
 /**
- * My Office loads its room once, and signed-in pages don't preload the Experiments list.
+ * My Office: the room is fetched once per visit, with the panel that was asked for open in it.
  */
 const fs = require("fs");
 const path = require("path");
-
-const js = fs.readFileSync(path.join(__dirname, "../../scripts/index.js"), "utf8").replace(/\r\n/g, "\n");
+const read = (f) => fs.readFileSync(path.join(__dirname, "../..", f), "utf8").replace(/\r\n/g, "\n");
+const js = read("scripts/index.js");
 
 describe("My Office loading", () => {
-  test("the tabs start with no panel open, so Experiments isn't fetched on every page", () => {
-    const init = js.slice(js.indexOf('$( "#tabswindow" ).tabs({'), js.indexOf("beforeLoad"));
-    expect(init).toContain("collapsible: true");
-    expect(init).toContain("active: false");
+  let openOffice, sent, office;
+  beforeEach(() => {
+    window.eval(read("scripts/vendor/jquery-3.8.0/jquery.min.js"));
+    document.body.innerHTML = '<div id="officewindow"><div class="office-panel"></div></div>';
+    sent = [];
+    office = { mount: jest.fn(), openHotspot: jest.fn(), setPendingHotspot: jest.fn() };
+    window.$.ajax = (o) => { const d = window.$.Deferred(); d.url = o.url; sent.push(d); return d; };
+    const from = js.indexOf("var officeRequest = null;");
+    const code = js.slice(from, js.indexOf("\n}\n", from) + 3);
+    window.ChoosologyOffice = office;
+    openOffice = new Function("$", "window", "ChoosologyOffice", "loadErrorHtml", code + "return openOffice;")(window.$, window, office, () => "<b>failed</b>");
+  });
+  const panel = () => document.querySelector(".office-panel");
+  const room = "<div class='ms-room-page'></div>";
+
+  test("one request, however many places ask while it is on its way; the last one's panel opens", () => {
+    openOffice("office", true);
+    openOffice("ledger");
+    expect(sent.map((d) => d.url)).toEqual(["mystuff/office.php"]);
+    expect(office.setPendingHotspot.mock.calls).toEqual([[null], ["ledger"]]);
+    sent[0].resolve(room);
+    expect(office.mount).toHaveBeenCalledTimes(1);
+    expect(office.openHotspot).not.toHaveBeenCalled();
   });
 
-  test("opening the room either selects the tab or reloads it, never both", () => {
-    const loadTab = js.slice(js.indexOf("function loadTab("), js.indexOf("function choosologyOpenOfficePanel("));
-    const open = js.slice(js.indexOf("function choosologyOpenOfficePanel("), js.indexOf("function showMenuOption("));
-    expect(loadTab).not.toContain('tabs("load", which)');
-    expect(loadTab.match(/choosologyOpenOfficePanel\(tabs, which\)/g)).toHaveLength(2);
-    expect(open).toMatch(/if \(tabs\.tabs\("option", "active"\) === which\) \{\n\s*try \{ tabs\.tabs\("load", which\); \}[^\n]*\n\s*\} else \{\n\s*tabs\.tabs\("option", "active", which\);/);
+  test("a room that is there is used; coming back in fetches it again without emptying it first", () => {
+    openOffice("office", true);
+    sent[0].resolve(room);
+    openOffice("degrees");
+    expect(sent).toHaveLength(1);
+    expect(office.openHotspot).toHaveBeenCalledWith("degrees");
+    openOffice("office", true);
+    expect(sent).toHaveLength(2);
+    expect(panel().querySelector(".ms-room-page")).not.toBeNull();
   });
-  test("the tab strip is hidden from the start and the room loads as the window slides in", () => {
-    const index = fs.readFileSync(path.join(__dirname, "../../index.php"), "utf8");
-    expect(index).toContain('<div id="tabswindow" class="ms-room-hub-mode">');
+
+  test("a room that didn't load says so and can be asked for again", () => {
+    openOffice("office", true);
+    expect(panel().querySelector(".ajaxloader")).not.toBeNull();
+    sent[0].reject({});
+    expect(panel().textContent).toBe("failed");
+    openOffice("office");
+    expect(sent).toHaveLength(2);
+  });
+
+  test("the room is on its way while the window slides in, and nothing else mounts it", () => {
     const show = js.slice(js.indexOf("function showMenuOption("));
-    const loadAt = show.indexOf('loadTab(pendingMystuffTab || "office", true);');
-    expect(loadAt).toBeGreaterThan(-1);
-    expect(loadAt).toBeLessThan(show.indexOf("toshow.show({"));
-    expect(show).not.toContain('loadTab("office", true);');
+    expect(show.indexOf("openOffice(pendingMystuffTab, true);")).toBeGreaterThan(-1);
+    expect(show.indexOf("openOffice(pendingMystuffTab, true);")).toBeLessThan(show.indexOf("windowEffect(toshow, true"));
+    expect(read("mystuff/office.php")).not.toContain("ChoosologyOffice.mount");
   });
 });

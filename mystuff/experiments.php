@@ -2,7 +2,7 @@
 /**
  * My Experiments: a bookshelf with one binder per experiment, and the open binder on the desk
  * below it. Data and rules: lib/shelf-helpers.php; behaviour: scripts/shelf.js; look: style/shelf.css.
- * The page can be on screen twice (the hidden tab strip and the My Office room), so no ids.
+ * No ids: the page is put inside other pages (My Office), whose ids it must not repeat.
  */
 define('CHOOSOLOGY_RAW_REQUEST', true);
 require_once("../connect.php");

@@ -10,8 +10,7 @@ describe("DataScrip UI wiring", () => {
       path.join(__dirname, "../../scripts/index.js"),
       "utf8"
     );
-    expect(src).toContain("ms-room-hub-mode");
-    expect(src).toContain("mystuff/ledger.php");
+    expect(src).toContain("mystuff/office.php");
     expect(src).toContain("ChoosologyOffice");
   });
 

@@ -207,7 +207,6 @@ $out = "
     <meta charset='utf-8' />
 
         <link rel='stylesheet' href='".choosology_asset('style/view.css')."' />
-        <link rel='stylesheet' href='scripts/vendor/jquery-ui-1.14.2/themes/base/jquery-ui.min.css' />
       <style>
         .choice
         {

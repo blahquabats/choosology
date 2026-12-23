@@ -18,9 +18,7 @@ var configmenu = {
       bgcolor: "#d4ded4",
       direction: "up",
       bgcol: 0,
-      effect: "blind",
-      transfer: 1,
-      percent: 50
+      effect: "blind"
   },
   about: {
       show: "#aboutwindow",
@@ -32,9 +30,7 @@ var configmenu = {
       bgcolor: "#d4ded4",
       direction: "up",
       bgcol: 0,
-      effect: "blind",
-      transfer: 1,
-      percent: 50
+      effect: "blind"
   },
   terms: {
       show: "#termswindow",
@@ -46,9 +42,7 @@ var configmenu = {
       bgcolor: "#d4ded4",
       direction: "up",
       bgcol: 0,
-      effect: "blind",
-      transfer: 1,
-      percent: 50
+      effect: "blind"
   },
   privacy: {
       show: "#privacywindow",
@@ -60,9 +54,7 @@ var configmenu = {
       bgcolor: "#d4ded4",
       direction: "up",
       bgcol: 0,
-      effect: "blind",
-      transfer: 1,
-      percent: 50
+      effect: "blind"
   },
   author: {
       show: "#authorwindow",
@@ -74,9 +66,7 @@ var configmenu = {
       bgcolor: "#d4ded4",
       direction: "up",
       bgcol: 0,
-      effect: "blind",
-      transfer: 1,
-      percent: 50
+      effect: "blind"
   },
   tryedit: {
       show: "#editadvwindow",
@@ -117,7 +107,6 @@ var configmenu = {
       bgcolor: "#dce8dc",
       direction: "up",
       effect: "blind",
-      transfer: 1,
       bgcol: 1
   },
   browse : {
@@ -133,7 +122,7 @@ var configmenu = {
       bgcol: 2
   },
   mystuff : {
-      show: "#tabswindow",
+      show: "#officewindow",
       id: 'mystuff',
       name: window.i18n.t('common.nav.office_plain'),
       load: false,
@@ -155,7 +144,6 @@ var configmenu = {
       bgcolor: "#e8d8d8",
       direction: "up",
       effect: "blind",
-      transfer: 1,
       bgcol: 2
   },
   viewadv : {
@@ -191,9 +179,6 @@ var configmenu = {
     }
 
 };
-
-    // tabs setup
-        
 
 
 /* Lay background picture n (its place in #fakebackground) over the one showing, once it has arrived. */
@@ -258,41 +243,6 @@ function initNewsComments($root) {
 }
 
 $(function() {
-            if ($("#tabswindow").length) {
-            $( "#tabswindow" ).tabs({
-                /* Start with no panel open: otherwise jQuery UI opens the first tab
-                   (Experiments) on every signed-in page load, and that list flashes
-                   before the My Office room replaces it. loadTab() opens the room. */
-                collapsible: true,
-                active: false,
-                beforeLoad: function( event, ui ) {
-                    ui.jqXHR.fail(function() {
-                        ui.panel.html(
-                                window.i18n.t("common.tab.load_failed") );
-                    });
-                },
-                load: function( event, ui ) {
-                    /* jQuery UI AJAX strips <script> from fragments — mount Office hub from shell JS. */
-                    if (ui.panel && $(ui.panel).find(".ms-room-page").length && window.ChoosologyOffice) {
-                        ChoosologyOffice.mount($(ui.panel).find(".ms-room-page")[0]);
-                    }
-                }
-            });
-            // jQuery UI needs real panel URLs here; routing hash is updated separately below.
-            $("#tabswindow").tabs("option","event","mousedown");
-            
-            $("#mystuff-experiments").attr("href", 'mystuff/experiments.php');
-            $("#mystuff-office").attr("href", 'mystuff/office.php');
-            $("#mystuff-messages").attr("href", 'mystuff/messages.php');
-            $("#mystuff-resources").attr("href", 'mystuff/resources.php');
-            $("#mystuff-ledger").attr("href", 'mystuff/ledger.php');
-            $("#mystuff-degrees").attr("href", 'mystuff/degrees.php');
-            $("#mystuff-account").attr("href", 'mystuff/account.php');
-            $(".tabsa").on("mousedown", function(e){
-                var loc = $(this).attr("data-loc");
-                window.location.hash = "#/mystuff/" + loc;
-            });
-            }
             function choosologyShowLoginReloadSpinner(label) {
                 var pending = label || i18n.t("auth.signin.signing_in");
                 var box = $("#topbox");
@@ -576,16 +526,11 @@ $(function() {
                             $shake.append("<p class='wrongpass' role='alert'>" + i18n.th(response == 3
                                 ? "auth.signin.error_throttled"
                                 : "auth.signin.error_wrong") + "</p>");
-                            /* Vertical bump only: horizontal jQuery UI shake on the
-                               right-edge login chrome walks the box off-screen. */
-                            $shake.stop(true, true).effect("shake", {
-                                direction: "up",
-                                distance: 6,
-                                times: 2
-                            }, 350, function () {
-                                $shake.css({ left: "", top: "", position: "" });
-                            });
-                            $shake.find(".wrongpass").fadeOut(2000, "easeInExpo", function(){
+                            /* Up and down only: sideways would walk the box off the right edge. */
+                            $shake.removeClass("is-refused");
+                            $shake[0].offsetWidth;
+                            $shake.addClass("is-refused");
+                            $shake.find(".wrongpass").delay(1500).fadeOut(600, function(){
                                 this.remove();
                             });
                             $('#loginsubmit').prop('disabled', false);
@@ -660,67 +605,40 @@ $(function() {
 
         });
 
-function loadTab(loc, retryAfterShow)
+/*
+ * My Office: put the room in its window, with the panel `loc` ("experiments", "ledger", …) open;
+ * "office" is the bare room. `fresh` fetches the room again (on the way in); otherwise the one
+ * that is there is used.
+ */
+var officeRequest = null;
+function openOffice(loc, fresh)
 {
-    if (!$("#tabswindow").length) return;
-    /* Classic hub: always load the My Office room panel; other locs open as hotspot overlays. */
-    var hubLoc = loc || "office";
-    var which = 1; /* mystuff/office.php */
-    var tabs = $("#tabswindow");
-    tabs.addClass("ms-room-hub-mode");
-
-    if (hubLoc && hubLoc !== "office") {
-        if (window.ChoosologyOffice && typeof ChoosologyOffice.setPendingHotspot === "function") {
-            ChoosologyOffice.setPendingHotspot(hubLoc);
-        } else {
-            window.__choosologyOfficeHotspot = hubLoc;
-        }
-    } else {
-        window.__choosologyOfficeHotspot = null;
-        if (window.ChoosologyOffice && typeof ChoosologyOffice.setPendingHotspot === "function") {
-            ChoosologyOffice.setPendingHotspot(null);
-        }
-    }
-
-    try { tabs.tabs("refresh"); } catch (err) { /* ignore */ }
-    var $officePanel = tabs.find(".ui-tabs-panel").eq(which);
-    var officeLoaded = $officePanel.find(".ms-room-page").length > 0;
-    if (!retryAfterShow && tabs.tabs("option", "active") === which && officeLoaded) {
-        if (window.ChoosologyOffice && typeof ChoosologyOffice.mount === "function") {
-            ChoosologyOffice.mount($officePanel.find(".ms-room-page")[0]);
-        }
-        /* "office" closes any open panel, so #/mystuff returns to the bare room. */
-        if (window.ChoosologyOffice && typeof ChoosologyOffice.openHotspot === "function") {
-            ChoosologyOffice.openHotspot(hubLoc);
-            window.__choosologyOfficeHotspot = null;
-        }
+    var $panel = $("#officewindow .office-panel");
+    if (!$panel.length || !window.ChoosologyOffice) return;
+    var hotspot = loc || "office";
+    var room = $panel.find(".ms-room-page")[0];
+    if (room && !fresh && !officeRequest) {
+        ChoosologyOffice.openHotspot(hotspot);
         return;
     }
-    choosologyOpenOfficePanel(tabs, which);
-
-    /* Direct hash loads can select before the My Office window finishes showing; retry once after the show/refresh cycle. */
-    if (!retryAfterShow) return;
-    window.__choosologyLoadTabRetryToken = (window.__choosologyLoadTabRetryToken || 0) + 1;
-    var retryToken = window.__choosologyLoadTabRetryToken;
-    window.setTimeout(function () {
-        if (retryToken !== window.__choosologyLoadTabRetryToken) return;
-        if (!$("#tabswindow").length) return;
-        /* A room that already loaded may have a hotspot open; reloading would close it. */
-        if (tabs.find(".ui-tabs-panel").eq(which).find(".ms-room-page").length) return;
-        try { tabs.tabs("refresh"); } catch (err3) { /* ignore */ }
-        choosologyOpenOfficePanel(tabs, which);
-    }, configmenu.duration + 450);
+    /* Opened once the room is in place; a later call while it is on its way changes which. */
+    ChoosologyOffice.setPendingHotspot(hotspot === "office" ? null : hotspot);
+    if (officeRequest) return;
+    if (!room) $panel.html("<div class='ajaxloader'></div>");
+    officeRequest = $.ajax({ url: "mystuff/office.php", dataType: "html" }).done(function (html) {
+        officeRequest = null;
+        $panel.html(html);
+        ChoosologyOffice.mount($panel.find(".ms-room-page")[0]);
+    }).fail(function (xhr) {
+        officeRequest = null;
+        $panel.html(loadErrorHtml(xhr));
+    });
 }
 
-/* Open the room panel with exactly one request: selecting a tab already loads it,
-   so only reload when it is the open tab already. */
-function choosologyOpenOfficePanel(tabs, which)
+/* How a window comes and goes (scripts/effects.js). */
+function windowMotion(conf)
 {
-    if (tabs.tabs("option", "active") === which) {
-        try { tabs.tabs("load", which); } catch (err) { /* ignore */ }
-    } else {
-        tabs.tabs("option", "active", which);
-    }
+    return { effect: conf.effect, direction: conf.direction, duration: configmenu.duration, easing: "cubic-bezier(0, 0.55, 0.45, 1)" };
 }
 
 function showMenuOption(which, param)
@@ -739,7 +657,7 @@ function showMenuOption(which, param)
         var $mount = $("#newswindow #news-article-mount");
         var m = typeof param === "string" && param.match(/(?:^|[&?])id=(\d*)/);
         var rid = m ? m[1] : "";
-        $mount.stop(true, true).hide("blind", { direction: "up" }, 220, function () {
+        $mount.stop(true, true).slideUp(220, function () {
             if (gen !== menuNavGen) return;
             $mount.load(loadUrl, function (responseText, status) {
                 if (gen !== menuNavGen) return;
@@ -747,7 +665,7 @@ function showMenuOption(which, param)
                     $mount.html("<p class='news-empty'>" + window.i18n.th("browse.news.load_item_failed") + "</p>").show();
                     return;
                 }
-                $mount.show("blind", { direction: "down" }, 260);
+                $mount.slideDown(260);
                 initNewsComments($mount);
                 $("#newswindow .news-card").removeClass("news-card--active");
                 if (rid !== "") {
@@ -763,37 +681,27 @@ function showMenuOption(which, param)
     /* Asked for now, so it arrives while the window slides in. */
     var ready = needPart(conf.needs);
     var toshow = $(conf.show);
-    var toeffect = conf.effect ? conf.effect : "slide";
     var hideconf = null;
     mystuffOpening = which === "mystuff";
+
+    /* The window left behind starts empty next time; My Office keeps its room. */
+    function emptyHidden() {
+        if (hideconf.id === "mystuff") return;
+        if (hideconf.show === "#editadvwindow" && typeof window.visedTeardown === "function") window.visedTeardown();
+        $(hideconf.show).html("<div class='ajaxloader'></div>");
+    }
 
     if(activemenu)
     {
         hideconf = configmenu[activemenu];
         var tohide = $(hideconf.show);
-        var hideeffect = hideconf.effect ? hideconf.effect : "slide";
-            tohide.hide({
-                effect: hideeffect,
-                direction: hideconf.direction,
-                percent: hideconf.percent,
-                duration: configmenu.duration,
-                easing: "easeOutCirc",
-                queue: 0,
-                complete: function(){
-                    if (gen !== menuNavGen) return;
-                    if(hideconf.id != "mystuff") 
-                    {
-                        if (hideconf.show === "#editadvwindow" && typeof window.visedTeardown === "function") window.visedTeardown();
-                        tohide.empty();                
-                        tohide.html("<div class='ajaxloader'></div>");
-                    }
-                }
-            });
-    
+        windowEffect(tohide, false, windowMotion(hideconf), function () {
+            if (gen === menuNavGen) emptyHidden();
+        });
     }
 
-    $("#"+activemenu+"_nav").addClass("navdisabled").animate({ left: "-=22", easing:"easeInCirc", queue: 0}, 400);
-    $("#"+which+"_nav").removeClass("navdisabled").animate({ left: "+=22", easing:"easeInCirc", queue: 0}, 400);
+    $("#"+activemenu+"_nav").addClass("navdisabled").animate({ left: "-=22" }, 400);
+    $("#"+which+"_nav").removeClass("navdisabled").animate({ left: "+=22" }, 400);
     activemenu = which;
 
 
@@ -803,52 +711,42 @@ function showMenuOption(which, param)
             /* My Office: ask for the room as the window starts sliding in, so it
                arrives with the window instead of popping in after an empty slide. */
             if (which === "mystuff") {
-                $("#tabswindow").addClass("ms-room-hub-mode");
-                loadTab(pendingMystuffTab || "office", true);
+                openOffice(pendingMystuffTab, true);
                 pendingMystuffTab = null;
             }
 
-            toshow.show({
-                effect: toeffect,
-                percent: conf.percent,
-                direction: conf.direction,
-                duration: configmenu.duration,
-                easing: "easeOutCirc",
-                queue: 0,
-                complete: function()
-                {
-                    if (gen !== menuNavGen) return;
-                    if (conf.load) 
-                        {
-                            var url = conf.load;
-                            if(param) url = url+"?"+param;
-                            ready.done(function () {
-                                if (gen !== menuNavGen) return;
-                                toshow.load(url, function (response, status, xhr) {
-                                    if (gen !== menuNavGen) return;
-                                    if (status === "error") {
-                                        toshow.html(loadErrorHtml(xhr));
-                                        return;
-                                    }
-                                    if (which === "news") {
-                                        initNewsComments(toshow);
-                                    }
-                                });
-                            }).fail(function () {
-                                if (gen === menuNavGen) toshow.html(loadErrorHtml());
-                            });
-                        }
-                    if (which === "mystuff") {
-                        mystuffOpening = false;
-                        /* A hotspot route that arrived during the slide still opens. */
-                        if (pendingMystuffTab) {
-                            loadTab(pendingMystuffTab);
-                            pendingMystuffTab = null;
-                        }
+            /* The same window comes back with something else in it. */
+            if (hideconf && hideconf.show === conf.show) emptyHidden();
+            windowEffect(toshow, true, windowMotion(conf), function () {
+                if (gen !== menuNavGen) return;
+                if (conf.load) {
+                    var url = conf.load + (param ? "?" + param : "");
+                    ready.done(function () {
+                        if (gen !== menuNavGen) return;
+                        toshow.load(url, function (response, status, xhr) {
+                            if (gen !== menuNavGen) return;
+                            if (status === "error") {
+                                toshow.html(loadErrorHtml(xhr));
+                                return;
+                            }
+                            if (which === "news") {
+                                initNewsComments(toshow);
+                            }
+                        });
+                    }).fail(function () {
+                        if (gen === menuNavGen) toshow.html(loadErrorHtml());
+                    });
+                }
+                if (which === "mystuff") {
+                    mystuffOpening = false;
+                    /* A hotspot route that arrived during the slide still opens. */
+                    if (pendingMystuffTab) {
+                        openOffice(pendingMystuffTab);
+                        pendingMystuffTab = null;
                     }
                 }
             });
-        
+
         if(conf.showback) 
         {
             if (!hideconf || hideconf.name == conf.name)

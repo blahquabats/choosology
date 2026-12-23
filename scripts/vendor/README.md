@@ -13,16 +13,13 @@ hashes below stay valid on every checkout. Check them with:
 | --- | --- | --- |
 | `jquery-3.8.0/jquery.min.js` | npm `jquery@3.8.0` `dist/jquery.min.js` (latest 3.x) | `Qsm+tn0R947bY3ltDZv7B00PwaILR61y/Lf7Dz3Gpv4=` |
 | `jquery-migrate-3.6.0/jquery-migrate.min.js` | npm `jquery-migrate@3.6.0` `dist/jquery-migrate.min.js` (the production build: patches silently) | `b6QJwscsMNfiHEBzOcWkgCwzNGYNmx3F4+onUrtqS2I=` |
-| `jquery-ui-1.14.2/jquery-ui.min.js` | npm `jquery-ui@1.14.2` `dist/jquery-ui.min.js` | `mblSWfbYzaq/f+4akyMhE6XELCou4jbkgPv+JQPER2M=` |
-| `jquery-ui-1.14.2/themes/base/jquery-ui.min.css` | npm `jquery-ui@1.14.2` `dist/themes/base/jquery-ui.min.css` | `C7B7AU3MEY9emLq5TNqS5jCwucRksfw1oqzKdSp9r1c=` |
-| `jquery-ui-1.14.2/themes/base/images/*` | the six `ui-icons_*.png` that CSS references, from `dist/themes/base/images/` of the same package | see the package listing at data.jsdelivr.com |
 | `sammy-0.7.5/sammy.min.js` | Sammy.js 0.7.5 (github.com/quirkey/sammy), the minified build in the repo since the initial import; npm has only 0.7.6 | `s+djUAU0b+OJeNn2VrTXw087h7hw1wk9LZ50s7iM7vw=` |
 | `jquery-dateformat-1.0.3/jquery-dateFormat.min.js` | npm `jquery-dateformat@1.0.3` `dist/jquery-dateFormat.min.js` (byte-identical to 1.0.2's) | `bO4fLiry+5H5zovUWX0jZHWOR70cnOqh54/wTLo6u0E=` |
 | `konva-10.3.0/konva.min.js` | npm `konva@10.3.0` `konva.min.js` (via jsDelivr; matches its published hash) | `8X39mruMlZU/CYk8/vqvngm5IFAS9qLjl23JRsifbX0=` |
 | `jquery.cycle-3.0.3/jquery.cycle.all.min.js` | https://cdnjs.cloudflare.com/ajax/libs/jquery.cycle/3.0.3/jquery.cycle.all.min.js (the file the site used before vendoring) | `hoZ4IJEICzE5WkO5BNpeld27HjOZrSOuz0IWD8MoKdM=` |
 | `minicolors-2.1.12/jquery.minicolors.min.js`, `.css`, `.png` | MiniColors 2.1.12 (github.com/claviska/jquery-minicolors), in the repo since the initial import | — |
 
-Licenses: jQuery, jQuery Migrate, jQuery UI, Sammy, jquery-dateFormat, Konva and MiniColors are MIT; jQuery Cycle is dual MIT/GPL; TinyMCE is
+Licenses: jQuery, jQuery Migrate, Sammy, jquery-dateFormat, Konva and MiniColors are MIT; jQuery Cycle is dual MIT/GPL; TinyMCE is
 GPL-2.0-or-later. Each minified file keeps its license banner.
 
 ## jQuery 3 and Migrate

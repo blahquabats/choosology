@@ -49,7 +49,7 @@ describe("CLIC wording", () => {
   test("inbox list status and unread badge", () => {
     document.body.insertAdjacentHTML(
       "beforeend",
-      "<a id='mystuff-messages'></a><div id='msg_center'><button class='msg-folder' data-folder='inbox'></button>" +
+      "<button data-unread='0' class='msg-login-notify'><span id='msg_unread_badge' hidden></span></button><div id='msg_center'><button class='msg-folder' data-folder='inbox'></button>" +
         "<div id='msg_list_status'></div><ul id='msg_list'></ul><div id='msg_pager' hidden><span id='msg_page_label'></span>" +
         "<button id='msg_prev'></button><button id='msg_next'></button></div></div>"
     );
@@ -59,6 +59,6 @@ describe("CLIC wording", () => {
     window.ChoosologyMessages.initCenter(document.getElementById("msg_center"));
     expect(document.getElementById("msg_list_status").textContent).toBe("30 messages · 3 unread");
     expect(document.getElementById("msg_page_label").textContent).toBe("Page 1 / 2");
-    expect(document.getElementById("mystuff-messages").textContent).toBe("CLIC (3)");
+    expect(document.getElementById("msg_unread_badge").textContent).toBe("3");
   });
 });

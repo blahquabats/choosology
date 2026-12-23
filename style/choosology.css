@@ -72,6 +72,21 @@ table {
     src: url('webfonts/zxspectr.ttf') format('truetype');
 }
 
+/* Text, links and controls inside My Office, unless a page says otherwise. */
+.office-window,
+.office-window input,
+.office-window select,
+.office-window textarea,
+.office-window button
+{
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 1em;
+}
+.office-window a
+{
+    color: #333;
+}
+
 /** ELEMENTS **/
 body
 {
@@ -118,8 +133,8 @@ h6 { font-size: 0.9rem; }
 
 /* CLIC wordmark uses a styled p, not a heading level */
 .clic-wordmark,
-#tabswindow h2.msg-center-title,
-#tabswindow h2.msg-quick-title
+#officewindow h2.msg-center-title,
+#officewindow h2.msg-quick-title
 {
     margin: 0 !important;
 }
@@ -1593,18 +1608,7 @@ color:black;
   /* end fake buttons*/
 
 
-/*
-for jquery ui tabs
-ui-tabs: The outer container of the tabs. This element will additionally have a class of ui-tabs-collapsible when the collapsible option is set.
-        ui-tabs-nav: The list of tabs.
-            The active list item in the nav will have a ui-tabs-active class. Any list item whose associated content is loading via an Ajax call will have a ui-tabs-loading class.
-                ui-tabs-anchor: The anchors used to switch panels.
-        ui-tabs-panel: The panels associated with the tabs. Only the panel whose corresponding tab is active will be visible.
-
-*/
-
-
-#tabswindow
+#officewindow
 {
     position: absolute;
     top:55px;
@@ -1629,60 +1633,16 @@ ui-tabs: The outer container of the tabs. This element will additionally have a 
 
 }
 
-#tabswindow .ui-tabs-panel
+.office-panel
 {
-    position:relative;
-    background-color: #f1efd6;
-  
-
-    z-index:3;
-    padding: 0px 0px 10px 10px;
-    box-shadow: 2px 2px 4px 4px #333333;
-
-    height: -moz-calc(100% - 75px);
-    height: -webkit-calc(100% - 75px);
-    height: calc(100% - 75px);
-
-}
-
-
-#tabswindow .ui-tabs-nav
-{
-    background: none;
-    border: none;
-}
-
-
-#tabswindow .ui-tabs-nav .ui-state-default a
-{
-    color: #a0a0a0;
-}
-#tabswindow .ui-tabs-nav .ui-state-default img 
-{
-    opacity: .5;
-}
-#tabswindow .ui-tabs-nav .ui-state-active a
-{
-    color: #3d3d3d;
-}
-#tabswindow .ui-tabs-nav .ui-state-active img 
-{
-    opacity: 1;
-}
-#tabswindow .ui-tabs-nav .ui-state-default
-{
-    background: #e1dfc6;
-    border: none;
-    top: 0;
+    position: relative;
     z-index: 3;
-}
-#tabswindow .ui-tabs-nav .ui-state-active
-{
-    background: #f1efd6;
-    border: none;
-    top: 1px;
-    z-index: 15;
-    box-shadow: 3px -3px 4px -2px #333333;
+    height: calc(100% - 75px);
+    padding: 0.4rem 0.5rem 0.75rem;
+    border-radius: 0 0 3px 3px;
+    background-color: #f1efd6;
+    color: #333;
+    box-shadow: 2px 2px 4px 4px #333333;
 }
 
 .intabs
@@ -4384,7 +4344,7 @@ ui-tabs: The outer container of the tabs. This element will additionally have a 
       color: #6f4f25;
   }
 
-  #tabswindow .ms-account-title
+  #officewindow .ms-account-title
   {
       order: 1;
       width: auto;
@@ -5057,7 +5017,7 @@ ui-tabs: The outer container of the tabs. This element will additionally have a 
       color: #6f4f25;
   }
 
-  #tabswindow .ms-resources-title
+  #officewindow .ms-resources-title
   {
       width: auto;
       margin: 0;
@@ -6348,17 +6308,6 @@ h3.msg-read-title,
 .msg-quick[data-clic-theme="slate"] .msg-quick-mark-all:focus-visible {
     background: rgba(255, 255, 255, 0.14);
     color: #fff;
-}
-
-#tabswindow .ui-tabs-nav .ui-state-active a#mystuff-messages,
-#tabswindow .ui-tabs-nav li.clic-tab.ui-state-active a
-{
-    color: #b45309 !important;
-}
-#tabswindow .ui-tabs-nav li.clic-tab.ui-state-active
-{
-    background: #fffdf8 !important;
-    background-image: none !important;
 }
 
 /* ===== Messages center + quick modal + login badge ===== */
@@ -8045,14 +7994,6 @@ body.clipboard-modal-open
 }
 
 /* ===== Classic My Office graphical hub ===== */
-#tabswindow.ms-room-hub-mode > ul.ui-tabs-nav
-{
-    display: none !important;
-}
-#tabswindow.ms-room-hub-mode .ui-tabs-panel
-{
-    padding: 0.4rem 0.5rem 0.75rem;
-}
 .ms-room-page
 {
     --ms-room-slate: #3d5a73;
@@ -8542,7 +8483,7 @@ body.clipboard-modal-open
     background: #ddd7c8;
     box-shadow: 0 -12px 0 #ddd7c8;     /* no tile peeks above the strip while scrolling */
 }
-.ms-room-tabs .ms-room-tab            /* two classes: outranks jQuery UI's ".ui-widget button" font */
+.ms-room-tabs .ms-room-tab            /* two classes: outranks ".office-window button" */
 {
     margin: 0 0 -1px;
     padding: 0.35rem 0.55rem;
@@ -8668,7 +8609,7 @@ body.clipboard-modal-open
     text-overflow: ellipsis;
     white-space: nowrap;
 }
-.ms-room-tile-actions .ms-room-btn     /* two classes: outranks jQuery UI's ".ui-widget button" font */
+.ms-room-tile-actions .ms-room-btn     /* two classes: outranks ".office-window button" */
 {
     font: 700 0.8rem/1.2 "Trebuchet MS", Verdana, sans-serif;
 }
@@ -10915,6 +10856,18 @@ label.restricted-check input
 .awards-toast-item .awards-toast-seal--2 { background: #b8693c; }
 .awards-toast-item .awards-toast-seal--3 { background: #7f8d9c; }
 .awards-toast-item .awards-toast-seal--4 { background: #c9921a; }
+
+/* A refused sign-in: two short hops. */
+#loginbox-inner.is-refused,
+#topbox.is-refused
+{
+  animation: refused 0.35s ease-in-out;
+}
+@keyframes refused
+{
+  25%, 75% { transform: translateY(-6px); }
+  50% { transform: translateY(6px); }
+}
 
 /* A page or panel that failed (lib/errors.php, loadErrorHtml()). */
 .site-error

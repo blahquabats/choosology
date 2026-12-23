@@ -107,19 +107,14 @@ function abortScreenNav()
 
 function slideCurrentScreen(direction, complete)
 {
-    $(".text").toggle({
-        effect: "slide",
-        direction: direction,
-        complete: function () {
-            if (typeof complete === "function") complete();
-        }
-    });
+    var $text = $(".text");
+    windowEffect($text, !$text.is(":visible"), { effect: "slide", direction: direction }, complete);
 }
 
 function paintLoadedScreen(response, screenid, fromscreen)
 {
     clearSelectedChoicePending();
-    $("#lastscreen").off().show("fade");
+    $("#lastscreen").off().fadeIn(400);
     $("#lastscreen").on("click", function () {
         goToScreen(fromscreen, screenid, 1, this);
     });

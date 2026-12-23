@@ -288,7 +288,7 @@ $uiMode = choosology_ui_normalize((string) ($account['ui_mode'] ?? 'classic'));
 		document.removeEventListener("mousedown", window.__choosologyAccountGuardCapture, true);
 	}
 	window.__choosologyAccountGuardCapture = function (e) {
-		var target = e.target && e.target.closest ? e.target.closest("a[href], .tabsa, .navbutton, #contextlink") : null;
+		var target = e.target && e.target.closest ? e.target.closest("a[href], .navbutton, #contextlink") : null;
 		if (!target || target.closest(".ms-account-page")) {
 			return;
 		}

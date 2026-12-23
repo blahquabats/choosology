@@ -123,11 +123,3 @@ $officeDeskProps = choosology_office_asset_url('images/office/room__desk_props.p
 		</div>
 	</div>
 </div>
-
-<script>
-(function () {
-	if (window.ChoosologyOffice && typeof ChoosologyOffice.mount === "function") {
-		ChoosologyOffice.mount(document.getElementById("ms_room_page"));
-	}
-})();
-</script>

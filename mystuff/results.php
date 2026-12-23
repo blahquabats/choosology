@@ -142,9 +142,6 @@ foreach ($metrics as $m) {
 		if (q) url += "?q=" + encodeURIComponent(q);
 		if (avail) url += (q ? "&" : "?") + "avail=" + encodeURIComponent(avail);
 		var $host = $(".ms-office-page").closest(".ms-room-panel-body");
-		if (!$host.length) {
-			$host = $(".ms-office-page").closest(".ui-tabs-panel");
-		}
 		if ($host.length) {
 			$host.load(url);
 		} else if (window.ChoosologyOffice && typeof ChoosologyOffice.openHotspot === "function") {

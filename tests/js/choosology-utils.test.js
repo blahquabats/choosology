@@ -36,11 +36,9 @@ describe("ChoosologyUtils", () => {
   test("formatUnreadBadge", () => {
     expect(utils.formatUnreadBadge(0)).toEqual({
       count: 0,
-      label: "CLIC",
       badgeText: "0",
       showBadge: false
     });
-    expect(utils.formatUnreadBadge(3).label).toBe("CLIC (3)");
     expect(utils.formatUnreadBadge(120).badgeText).toBe("99+");
     expect(utils.formatUnreadBadge(120).showBadge).toBe(true);
   });

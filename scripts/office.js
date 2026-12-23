@@ -673,7 +673,7 @@
       $root = $("#ms_room_page");
     }
     if (!$root.length) return;
-    /* Allow remount after jQuery UI replaces panel HTML; drop prior handlers first. */
+    /* The room is fetched again on each visit; drop the last one's handlers first. */
     $root.off(".choosologyOffice").removeData("officeBound");
     $(document).off("keydown.choosologyOffice");
     bind();

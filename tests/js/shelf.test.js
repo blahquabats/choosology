@@ -32,7 +32,7 @@ describe("the bookshelf", () => {
     window.$.ajax = jest.fn(() => window.$.Deferred().resolve({ ok: 1 }));
     window.eval(read("scripts/shelf.js"));
     window.ChoosologyShelf.init();
-    window.ChoosologyShelf.init(); /* a second copy of the page must not double the handlers */
+    window.ChoosologyShelf.init(); /* opening the page again must not double the handlers */
   });
   afterEach(() => jest.useRealTimers());
 

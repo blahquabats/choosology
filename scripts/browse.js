@@ -66,7 +66,7 @@
 		closeSuggestions();
 		$("#viewselect").val(which);
 		if (which !== "as") $("#experimentsearch").val("");
-		$("#oecont").stop(true, true).hide("blind", 400);
+		$("#oecont").stop(true, true).slideUp(400);
 		$("#searchloading").show();
 		$.ajax({
 			type: "POST",
@@ -83,7 +83,7 @@
 		}).always(function () {
 			if (!state || mine !== state.loading) return;
 			$("#searchloading").hide();
-			$("#oecont").show("blind", 400);
+			$("#oecont").slideDown(400);
 		});
 	}
 

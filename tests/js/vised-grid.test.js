@@ -66,7 +66,7 @@ describe("Leaving the editor", () => {
     names.forEach((n) => expect(teardown).toContain(n));
     expect(teardown).toContain("stage.destroy()");
     expect(setup.indexOf("window.visedTeardown()")).toBeLessThan(setup.indexOf("new Konva.Stage("));
-    expect(read("scripts/index.js")).toMatch(/window\.visedTeardown\(\);\s*tohide\.empty\(\);/);
+    expect(read("scripts/index.js")).toMatch(/window\.visedTeardown\(\);\s*\$\(hideconf\.show\)\.html\(/);
   });
 
   test("the graph is sent as JSON, which has no limit on the number of fields", () => {

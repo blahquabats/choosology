@@ -95,38 +95,6 @@
     "message": "Choosology",
     "context": "Alt text of the header logo"
   },
-  "common.tab.experiments": {
-    "message": "Experiments",
-    "context": "Classic My Office tab"
-  },
-  "common.tab.clic": {
-    "message": "CLIC",
-    "context": "Classic My Office tab: messages"
-  },
-  "common.tab.clic_count": {
-    "message": "CLIC ({count})",
-    "context": "Classic My Office tab with unread messages"
-  },
-  "common.tab.resources": {
-    "message": "Resources",
-    "context": "Classic My Office tab"
-  },
-  "common.tab.ledger": {
-    "message": "Ledger",
-    "context": "Classic My Office tab"
-  },
-  "common.tab.degrees": {
-    "message": "Degrees",
-    "context": "Classic My Office tab"
-  },
-  "common.tab.account": {
-    "message": "My Information",
-    "context": "Classic My Office tab"
-  },
-  "common.tab.load_failed": {
-    "message": "Couldn't load this tab. We'll try to fix this as soon as possible.",
-    "context": "Classic: a tab failed to load"
-  },
   "common.route.about": {
     "message": "About",
     "context": "Page name (used in 'Back to …')"
