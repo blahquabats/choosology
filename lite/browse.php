@@ -23,8 +23,7 @@ require_once dirname(__DIR__) . '/lib/adventure-review-helpers.php';
 $where = choosology_adventure_discovery_sql('a');
 $order = 'COALESCE(a.published, a.created) DESC';
 if ($titleQ !== '') {
-	$esc = mysqli_real_escape_string($db, $titleQ);
-	$where .= " AND a.title LIKE '%$esc%'";
+	$where .= ' AND ' . choosology_title_search_sql($db, $titleQ);
 }
 switch ($which) {
 	case 'tr':

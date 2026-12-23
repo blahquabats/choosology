@@ -39,7 +39,8 @@ final class RequestSafetyTest extends TestCase
 		$src = (string) file_get_contents(CHOOSOLOGY_ROOT . '/searchadv.php');
 		$this->assertStringNotContainsString('$pars[0]', $src);
 		$this->assertStringNotContainsString("\$_POST['params']['title']", $src);
-		$this->assertStringContainsString('choosology_browse_title_where(', $src);
+		$this->assertStringContainsString('choosology_title_search_sql(', $src);
+		$this->assertStringNotContainsString('a.title LIKE', $src . file_get_contents(CHOOSOLOGY_ROOT . '/lite/browse.php'), 'stored titles carry markup');
 		$aux = (string) file_get_contents(CHOOSOLOGY_ROOT . '/auxfuncs.php');
 		$this->assertStringNotContainsString('stripslashes(html_entity_decode($where))', $aux);
 		$this->assertStringNotContainsString('No results $countquery', $aux);

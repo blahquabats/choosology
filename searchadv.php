@@ -18,15 +18,6 @@ function choosology_browse_raw_param($value): string
     return is_string($value) ? trim($value) : '';
 }
 
-/** "a.title LIKE '%term%'" with the term escaped for SQL and for LIKE. */
-function choosology_browse_title_where(string $term): string
-{
-    global $db;
-    $term = mb_substr($term, 0, 100);
-    $like = addcslashes($term, '\\%_');
-    return "a.title LIKE '%" . mysqli_real_escape_string($db, $like) . "%'";
-}
-
 /** Rows per column: browse asks for 4; never let a request ask for more than 20. */
 function choosology_browse_limit($value): int
 {
@@ -37,9 +28,10 @@ function choosology_browse_limit($value): int
 /* Suggestions while typing: links to the experiments, then the full search. */
 if (isset($_POST['searchval']))
 {
-    $where = choosology_browse_title_where(choosology_browse_raw_param($_POST['searchval']));
+    $term = choosology_browse_raw_param($_POST['searchval']);
+    $where = choosology_title_search_sql($db, $term);
     $found = choosology_db_all($db, "SELECT a.id, a.title FROM advs a INNER JOIN advscreens s ON s.id = a.`begin`
-        WHERE $where AND " . choosology_adventure_discovery_sql('a') . " ORDER BY a.title, a.id LIMIT 11");
+        WHERE $where AND " . choosology_adventure_discovery_sql('a') . " ORDER BY " . choosology_title_search_sql($db, $term, 'a', true) . " DESC, " . choosology_title_plain_sql('a') . ", a.id LIMIT 11");
     foreach (array_slice($found, 0, 10) as $p)
     {
         $plain = choosology_title_text($p['title']);
@@ -77,7 +69,7 @@ if (isset($_POST['which']))
         case "as":
             $term = choosology_browse_raw_param($_POST['title'] ?? '');
             $title = t('browse.browse.col_search', array('term' => $term));
-            $where = choosology_browse_title_where($term);
+            $where = choosology_title_search_sql($db, $term);
             $orderby = "a.edited desc, a.id desc";
             break;
         case "gs":

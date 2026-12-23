@@ -317,6 +317,27 @@ function choosology_top_rated_min_sql(string $alias = 'a'): string
 }
 
 /**
+ * SQL expression: a story's title as readers see it. Older titles are stored encoded and carry
+ * font markup, so searching or sorting the column itself would match "span" and "color".
+ */
+function choosology_title_plain_sql(string $alias = 'a'): string
+{
+	/* Encoded once more in the oldest rows, hence "&amp;" twice. */
+	$sql = "REPLACE($alias.title, '&amp;', '&')";
+	foreach (array('&amp;' => '&', '&lt;' => '<', '&gt;' => '>', '&quot;' => '"', '&#039;' => "\\'", '&#39;' => "\\'", '&nbsp;' => ' ') as $entity => $char) {
+		$sql = "REPLACE($sql, '$entity', '$char')";
+	}
+	return "TRIM(REGEXP_REPLACE($sql, '<[^>]*>', ''))";
+}
+
+/** SQL condition: the title readers see contains (or with $start, begins with) $term, taken as plain text. */
+function choosology_title_search_sql(mysqli $db, string $term, string $alias = 'a', bool $start = false): string
+{
+	$like = mysqli_real_escape_string($db, addcslashes(mb_substr($term, 0, 100), '\\%_'));
+	return choosology_title_plain_sql($alias) . " LIKE '" . ($start ? '' : '%') . $like . "%'";
+}
+
+/**
  * SQL condition for "From the Archives": stories no reader has rated yet (the author's own
  * rating doesn't count). Counts the ratings rows rather than trusting the stored advs.rating,
  * which older rows may have set from a self-rating or left as ''.

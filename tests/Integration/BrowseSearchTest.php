@@ -82,6 +82,15 @@ final class BrowseSearchTest extends TestCase
 		$this->assertStringContainsString('Link&#039;s 100% Tale', $one);
 		$this->assertStringNotContainsString('data-browse-all', $one);
 		$this->assertStringContainsString(choosology_i18n_message('browse.browse.no_matches', 'en'), $this->ask(array('searchval' => 'pro%1')));
+		/* An old styled title: found by its words, never by its markup. */
+		$db = ChoosologyTestDb::mysqli();
+		choosology_db_exec($db, "UPDATE advs SET title = ? WHERE title = 'Probe 5'", array('&lt;span style=&quot;color: red&quot;&gt;A &quot;Probe&quot; &amp;amp; I&lt;/span&gt;'));
+		$this->assertStringContainsString('A &quot;Probe&quot; &amp; I<', $this->ask(array('searchval' => '"probe" & i')));
+		$this->assertStringContainsString(choosology_i18n_message('browse.browse.no_matches', 'en'), $this->ask(array('searchval' => 'span')));
+		$this->assertStringContainsString(choosology_i18n_message('browse.browse.no_matches', 'en'), $this->ask(array('searchval' => 'quot')));
+		$this->assertStringNotContainsString('Probe', $this->ask(array('searchval' => 'tale')));
+		preg_match_all('/>([^<]+)<\/a>/', $this->ask(array('searchval' => 'probe')), $m);
+		$this->assertStringStartsWith('Probe', $m[1][0], 'titles that begin with the term come first');
 		$found = $this->ask(array('which' => 'as', 'title' => '<i>probe 1', 'limit' => 4));
 		$this->assertStringContainsString('&lt;i&gt;probe 1', $found);
 		$this->assertCount(4, $this->ids($this->ask(array('which' => 'as', 'title' => 'probe 1', 'limit' => 4))));
