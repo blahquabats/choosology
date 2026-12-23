@@ -3784,10 +3784,9 @@ ui-tabs: The outer container of the tabs. This element will additionally have a 
       cursor: pointer;
   }
 
-  .vised-toolbar .vised-structure.is-locked .vised-structure-select
+  .vised-toolbar .vised-structure[hidden]
   {
-      opacity: 0.45;
-      cursor: default;
+      display: none;
   }
 
   .vised-toolbar .vised-structure-add::before

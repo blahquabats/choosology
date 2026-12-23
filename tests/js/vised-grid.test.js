@@ -10,6 +10,23 @@ const setup = read("vised/setup.js");
 const vised = read("vised/vised.js");
 const page = read("vised.php");
 
+describe("Starting structures", () => {
+  test("are offered only while there is just the starting screen, and never flash up while loading", () => {
+    expect(page).toMatch(/id='vised_structure'[^\n]* hidden>/);
+    expect(read("style/choosology.css")).toMatch(/\.vised-structure\[hidden\]\s*\{\s*display: none;/);
+    document.body.innerHTML = "<span id='vised_structure' hidden><select id='vised_structure_select'><option value=''></option><option value='quick'></option></select><span id='vised_structure_add'></span></span>";
+    window.eval(read("scripts/vendor/jquery-3.8.0/jquery.min.js"));
+    const from = vised.indexOf("function visedRefreshStructurePicker(");
+    const refresh = new Function("$", vised.slice(from, vised.indexOf("\n    }\n", from) + 7) + "return visedRefreshStructurePicker;")(window.$);
+    const hidden = (screens) => { refresh({ screens }); return document.getElementById("vised_structure").hidden; };
+    expect([1, 2, 7, 1].map(hidden)).toEqual([false, true, true, false]);
+    expect(document.getElementById("vised_structure_add").getAttribute("aria-disabled")).toBe("true");
+    document.getElementById("vised_structure_select").value = "quick";
+    hidden(1);
+    expect(document.getElementById("vised_structure_add").getAttribute("aria-disabled")).toBe("false");
+  });
+});
+
 describe("Visual editor grid", () => {
   test("cards fill three squares line to line (168px + 2px border = 3 * 57 - 1)", () => {
     expect(setup).toContain("var VISED_GRID = 57;");

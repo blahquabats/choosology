@@ -823,18 +823,13 @@
         if (typeof layerScene !== "undefined" && layerScene) layerScene.batchDraw();
     }
 
-    /* The toolbar's starting-structure picker works only while there is one screen. */
+    /* The toolbar offers a starting structure only while there is just the starting screen. */
     function visedRefreshStructurePicker(st) {
         var $wrap = $("#vised_structure");
         if (!$wrap.length) return;
-        var locked = st.screens !== 1;
+        $wrap.prop("hidden", st.screens !== 1);
         var chosen = String($("#vised_structure_select").val() || "") !== "";
-        $("#vised_structure_select").prop("disabled", locked);
-        $wrap.toggleClass("is-locked", locked);
-        $("#vised_structure_add")
-            .toggleClass("is-disabled", locked || !chosen)
-            .attr("aria-disabled", (locked || !chosen) ? "true" : "false");
-        $wrap.attr("title", i18n.t(locked ? "editor.toolbar.structure_one_screen" : "editor.toolbar.structure_hint"));
+        $("#vised_structure_add").toggleClass("is-disabled", !chosen).attr("aria-disabled", chosen ? "false" : "true");
     }
 
     function visedApplyStructure() {

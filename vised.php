@@ -32,7 +32,8 @@ if ($tryMode) {
 <?php } else { ?>
 	<span class='fakebutton vised-settings-button' id='vised_opensettings'><?php echo th('editor.toolbar.settings'); ?></span>
 	<span class='fakebutton vised-settings-button vised-undo-button is-disabled' id='vised_undo' role='button' tabindex='0' aria-disabled='true'><?php echo th('editor.toolbar.undo'); ?></span>
-	<span class='vised-structure' id='vised_structure' title='<?php echo ta('editor.toolbar.structure_title'); ?>'>
+	<?php /* Shown by vised.js once it knows there is only the starting screen. */ ?>
+	<span class='vised-structure' id='vised_structure' title='<?php echo ta('editor.toolbar.structure_hint'); ?>' hidden>
 		<select id='vised_structure_select' class='vised-structure-select' aria-label='<?php echo ta('editor.toolbar.structure_label'); ?>'>
 			<option value=''><?php echo th('editor.toolbar.structure_choose'); ?></option>
 <?php foreach (choosology_structure_options() as $skey => $slabel) { ?>
@@ -69,5 +70,5 @@ window.choosologyTryDraft = <?php echo $tryMode ? 'true' : 'false'; ?>;
     <script src='scripts/adv-settings.js?v=check1'></script>
     <script src='scripts/screen-editor.js?v=i18n1'></script>
     <script src='scripts/editor-todos.js?v=2'></script>
-    <script src='vised/vised.js?v=slips1'></script>
+    <script src='vised/vised.js?v=structure1'></script>
 

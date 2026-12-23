@@ -49,7 +49,7 @@
     <script src="scripts/lite-route.js?v=2"></script>
     <title>Choosology</title>
     <link rel="stylesheet" href="scripts/vendor/jquery-ui-1.14.2/themes/base/jquery-ui.min.css" />
-    <link rel="stylesheet" href="style/choosology.css?v=shelf1" />
+    <link rel="stylesheet" href="style/choosology.css?v=structure1" />
     <link rel="stylesheet" href="style/shelf.css?v=1" />
     <link rel="stylesheet" href="style/editor-panels.css?v=check2" />
     <link rel="stylesheet" href="scripts/vendor/minicolors-2.1.12/jquery.minicolors.css" />

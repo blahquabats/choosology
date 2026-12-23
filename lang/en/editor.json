@@ -323,10 +323,6 @@
     "message": "Experiment settings…",
     "context": "Graph editor toolbar button opening the settings panel"
   },
-  "editor.toolbar.structure_title": {
-    "message": "Adds blank screens and choices after the starting screen. Its text stays as it is. Only while the experiment has one screen.",
-    "context": "Tooltip on the Starting structure picker"
-  },
   "editor.toolbar.structure_label": {
     "message": "Starting structure",
     "context": "Accessible name of the Starting structure picker (screen readers only)"
@@ -338,10 +334,6 @@
   "editor.toolbar.structure_add": {
     "message": "Add",
     "context": "Button adding the chosen starting structure"
-  },
-  "editor.toolbar.structure_one_screen": {
-    "message": "Starting structures can only be added while the experiment has one screen.",
-    "context": "Tooltip on the Starting structure picker once the experiment has more screens"
   },
   "editor.toolbar.structure_hint": {
     "message": "Adds blank screens and choices after the starting screen. Its text stays as it is.",
