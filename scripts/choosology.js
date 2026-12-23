@@ -376,7 +376,7 @@ function makeNewExperiment(title, options) {
         }
         return;
     }
-    var $btn = options.button ? $(options.button) : $(".ms-e-new-experiment-button:visible");
+    var $btn = options.button ? $(options.button) : $();
     if ($btn.length) {
         $btn.css("pointer-events", "none").addClass("fgreen");
     }
@@ -429,54 +429,6 @@ function listenToEdit()
            var advid = $(this).attr("data-advid");
             location.href='#/edit/'+advid;
             e.stopPropagation();
-       });
-       $(".deleteadvbutton").off("click.choosologyDelete").on("click.choosologyDelete", function(e){
-            e.preventDefault();
-            e.stopPropagation();
-            var $btn = $(this);
-            var advid = $btn.attr("data-advid");
-            var title = $btn.closest(".miniflag").find(".miniflag-title").text().trim();
-            var prompt = title ? i18n.t("editor.experiments.delete_confirm", { title: title }) : i18n.t("editor.experiments.delete_confirm_untitled");
-            if (!advid || !window.confirm(prompt)) {
-                return false;
-            }
-            $btn.css("pointer-events", "none").text("...");
-            $.ajax({
-                type: "POST",
-                url: choosologyUrlSafeGlobal("ajax/deleteadventure.php"),
-                contentType: "application/json; charset=utf-8",
-                dataType: "json",
-                data: JSON.stringify({ advid: advid })
-            }).done(function(res) {
-                if (res && res.ok) {
-                    if (typeof showAlert === "function") {
-                        showAlert(i18n.t("editor.experiments.deleted"), "success");
-                    }
-                    var $panel = $btn.closest(".intabs").parent();
-                    if ($panel.length) {
-                        $panel.load(choosologyUrlSafeGlobal("mystuff/experiments.php"));
-                    } else {
-                        $btn.closest(".miniflag").fadeOut(200, function() {
-                            $(this).remove();
-                        });
-                    }
-                    return;
-                }
-                $btn.css("pointer-events", "").text("X");
-                if (typeof showAlert === "function") {
-                    showAlert((res && res.error) ? res.error : i18n.t("editor.experiments.delete_failed"), "error");
-                }
-            }).fail(function(xhr) {
-                $btn.css("pointer-events", "").text("X");
-                var msg = i18n.t("editor.experiments.delete_failed");
-                if (xhr.responseJSON && xhr.responseJSON.error) {
-                    msg = xhr.responseJSON.error;
-                }
-                if (typeof showAlert === "function") {
-                    showAlert(msg, "error");
-                }
-            });
-            return false;
        });
     });
 }

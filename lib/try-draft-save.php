@@ -169,6 +169,9 @@ function choosology_try_draft_save_as_experiment(mysqli $db, string $user, array
 		return 0;
 	}
 
+	require_once __DIR__ . '/story-metrics.php';
+	choosology_story_words_update($db, $advId);
+
 	if (!function_exists('choosology_award_achievement')) {
 		require_once __DIR__ . '/clipboard-helpers.php';
 	}

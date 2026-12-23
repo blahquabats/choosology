@@ -1,0 +1,276 @@
+/* My Experiments: the bookshelf and the open binder (mystuff/experiments.php, scripts/shelf.js).
+   Handwriting: Patrick Hand, SIL Open Font License (webfonts/patrick-hand/LICENSE). */
+@font-face
+{
+    font-family: "Patrick Hand";
+    src: url("webfonts/patrick-hand/patrick-hand-latin-400-normal.woff2") format("woff2");
+    font-display: swap;
+}
+@font-face
+{
+    font-family: "Patrick Hand";
+    src: url("webfonts/patrick-hand/patrick-hand-latin-ext-400-normal.woff2") format("woff2");
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+    font-display: swap;
+}
+
+/* The panel gives the page its whole body; only the bookcase scrolls. */
+.ms-room-overlay-panel:has(.shelf-page) { height: min(80vh, 680px); }
+.ms-room-panel-body:has(.shelf-page) { padding: 0; overflow: hidden; min-height: 0; }
+
+.shelf-page
+{
+    --hand: "Patrick Hand", "Comic Sans MS", "Segoe Print", cursive;
+    position: relative;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: #cdb58a;
+    color: #2d2a24;
+    font-family: "Trebuchet MS", Verdana, sans-serif;
+    text-align: left;
+}
+.shelf-page [hidden] { display: none !important; }
+.shelf-page h2, .shelf-page h3, .shelf-page h4, .shelf-page p { margin: 0; }
+.shelf-page button { cursor: pointer; }
+.shelf-page button:focus-visible, .shelf-page a:focus-visible { outline: 3px solid #ffd76a; outline-offset: 2px; }
+
+.shelf-top
+{
+    flex: 0 0 38px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0 14px;
+    background: #8a5a34;
+    border-bottom: 3px solid #4a2d18;
+    box-sizing: border-box;
+}
+.shelf-page .shelf-title { font: 400 21px/1 var(--hand); color: #fff3d9; margin-right: auto; white-space: nowrap; }
+.shelf-sorts { display: flex; align-items: center; gap: 6px; }
+.shelf-hint { font-size: 12px; color: #fff3d9; margin-right: 4px; }
+.shelf-page .shelf-btn
+{
+    height: 26px;
+    padding: 0 10px;
+    border: 1px solid #a88f5f;
+    border-radius: 3px;
+    background: #f3e9cf;
+    color: #3d2c14;
+    font: 700 12px/1 "Trebuchet MS", Verdana, sans-serif;
+    white-space: nowrap;
+}
+.shelf-page .shelf-btn:hover { background: #fffaf0; }
+.shelf-page .shelf-btn[aria-pressed="true"] { background: #3d2c14; border-color: #1d140a; color: #fff3d9; }
+.shelf-page .shelf-organize { margin-left: 6px; }
+
+/* The bookcase. Each line of binders is 170px: 150 of dark shelf, then a 20px plank, so
+   binders that wrap onto another line get a plank of their own. */
+.shelf-case
+{
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden auto;
+    padding: 0 12px;
+    background: #6d4527;
+}
+.shelf-row
+{
+    position: relative;
+    min-height: 170px;
+    box-sizing: border-box;
+    padding: 0 16px;
+    display: flex;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    column-gap: 4px;
+    isolation: isolate;      /* keeps .binder-note behind its binder but in front of the shelf */
+    background: repeating-linear-gradient(180deg, #21140a 0, #3a2415 16px, #3a2415 150px, #b27a49 150px, #b27a49 152px, #8a5a34 152px, #8a5a34 167px, #4a2d18 167px, #4a2d18 170px);
+}
+.shelf-page .shelf-plate
+{
+    position: absolute;
+    top: 153px;
+    left: 16px;
+    padding: 0 8px;
+    background: #e9dfc4;
+    border: 1px solid #a88f5f;
+    font: 700 10px/11px Consolas, "Courier New", monospace;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #3d2c14;
+}
+
+.shelf-page .binder, .shelf-page .binder-new
+{
+    position: relative;
+    box-sizing: border-box;
+    width: var(--w);
+    height: var(--h);
+    margin: calc(150px - var(--h)) 0 20px;
+    padding: 7px 0 6px;
+    border: 1px solid rgba(0, 0, 0, 0.6);
+    border-radius: 3px 3px 0 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    transition: transform 0.15s ease;
+}
+.shelf-page .binder
+{
+    background:
+        linear-gradient(90deg, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0) 28%, rgba(0, 0, 0, 0.26)),
+        linear-gradient(var(--band), var(--band)) 0 calc(100% - 23px) / 100% 5px no-repeat,
+        var(--spine);
+}
+.shelf-page .binder:hover, .shelf-page .binder:focus-visible { transform: translateY(-6px); }
+.shelf-page .binder.is-open { opacity: 0.32; }
+.binder-label
+{
+    flex: 0 1 auto;
+    height: calc(var(--h) - 40px);
+    width: calc(var(--lines) * (var(--size) + 1px) + 4px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f8f2e0;
+    border-radius: 1px;
+    overflow: hidden;
+}
+.binder-name
+{
+    writing-mode: vertical-rl;
+    max-width: calc(var(--lines) * (var(--size) + 1px));
+    max-height: calc(var(--h) - 46px);
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    text-align: center;
+    font: 400 var(--size)/calc(var(--size) + 1px) var(--hand);
+    color: #2d2a24;
+}
+.binder-name--one { white-space: nowrap; text-overflow: ellipsis; }
+.binder-ring { width: 13px; height: 13px; box-sizing: border-box; border: 3px solid #cfc8b8; border-radius: 50%; background: #1d120a; }
+/* A recent comment: a sticky note poking out of the top. */
+.binder-note { position: absolute; top: -8px; right: 5px; width: 13px; height: 12px; background: #ffe873; box-shadow: 0 0 2px rgba(0, 0, 0, 0.5); transform: rotate(4deg); z-index: -1; }
+.shelf-page .binder-new
+{
+    --w: 44px;
+    --h: 134px;
+    margin-left: 6px;
+    justify-content: center;
+    gap: 6px;
+    border: 2px dashed #e6c896;
+    background: rgba(255, 240, 210, 0.1);
+    color: #ffe7bd;
+    font: 400 24px/1 var(--hand);
+}
+.shelf-page .binder-new:hover { background: rgba(255, 240, 210, 0.24); }
+.binder-new-label { writing-mode: vertical-rl; font-size: 16px; }
+
+.is-organizing .binder { cursor: grab; touch-action: none; user-select: none; }
+.shelf-page.is-organizing .binder.is-open { opacity: 1; }
+.shelf-page.is-organizing .binder-new { visibility: hidden; }
+.shelf-page.is-dragging, .shelf-page.is-dragging .binder { cursor: grabbing; }
+.shelf-page.is-dragging .binder:hover { transform: none; }
+.shelf-page .binder.is-dragged { transition: none; z-index: 5; box-shadow: 0 10px 16px rgba(0, 0, 0, 0.55); }
+
+.shelf-page .shelf-tip
+{
+    position: absolute;
+    z-index: 6;
+    max-width: 320px;
+    padding: 3px 9px 4px;
+    background: #fffdf4;
+    border: 1px solid #6d4527;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+    font: 400 16px/1.2 var(--hand);
+    pointer-events: none;
+}
+.shelf-said { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+/* The desk and the open binder. */
+.shelf-desk { flex: 0 0 236px; box-sizing: border-box; padding: 12px 24px 14px; border-top: 4px solid #3b2413; }
+.shelf-page .shelf-empty { padding: 60px 20px 0; text-align: center; font: 400 20px/1.4 var(--hand); }
+.folio
+{
+    position: relative;
+    height: 100%;
+    box-sizing: border-box;
+    padding: 8px 10px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border-radius: 6px;
+    background: var(--spine);
+    box-shadow: 0 6px 14px rgba(60, 35, 5, 0.45);
+}
+.folio-page { min-width: 0; min-height: 0; box-sizing: border-box; overflow: hidden; }
+.folio-page--left
+{
+    padding: 9px 32px 9px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    background: #fffdf4;
+    box-shadow: inset -14px 0 14px -12px rgba(60, 40, 10, 0.35);
+}
+.folio-page--right
+{
+    padding: 3px 16px 0 34px;
+    background: repeating-linear-gradient(180deg, #fffdf4 0, #fffdf4 24px, #cfdde8 24px, #cfdde8 25px);
+    box-shadow: inset 14px 0 14px -12px rgba(60, 40, 10, 0.35);
+}
+.folio-head { display: flex; align-items: center; gap: 10px; }
+.folio-stamp { padding: 0 7px; border: 2px solid; font: 700 11px/15px Consolas, "Courier New", monospace; letter-spacing: 0.1em; text-transform: uppercase; transform: rotate(-2deg); color: #9a3f3a; }
+.folio-stamp--public { color: #1f6b3a; }
+.folio-stamp--private { color: #5b3f6e; }
+.folio-stamp--held { color: #8a5200; }
+.folio-small { font-size: 12px; color: #5d5140; }
+.shelf-page .folio-title { flex: 0 0 auto; font: 400 25px/28px var(--hand); color: #2d2a24; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.folio-about { flex: 1 1 auto; min-height: 0; display: flex; gap: 12px; overflow: hidden; }
+.folio-about > div { min-width: 0; }
+.folio-pic { flex: 0 0 auto; width: 74px; height: 74px; box-sizing: border-box; object-fit: cover; margin: 3px 0 0 3px; border: 4px solid #fff; box-shadow: 0 1px 4px rgba(60, 40, 10, 0.45); transform: rotate(-2deg); }
+.folio-notes { font-size: 13px; line-height: 17px; color: #4b4336; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.shelf-page .folio-facts { margin-top: 2px; font: 400 16px/19px var(--hand); color: #2b4f72; }
+.folio-actions { flex: 0 0 auto; min-height: 34px; display: flex; align-items: center; gap: 8px; }
+.shelf-page .folio-btn
+{
+    box-sizing: border-box;
+    height: 34px;
+    padding: 0 14px;
+    display: inline-flex;
+    align-items: center;
+    border: 1px solid #8b7a57;
+    border-radius: 4px;
+    background: #f3ead2;
+    color: #3d2c14;
+    font: 400 13px/1 "Trebuchet MS", Verdana, sans-serif;
+    text-decoration: none;
+    white-space: nowrap;
+}
+.shelf-page .folio-btn:hover { background: #fffaf0; }
+.shelf-page .folio-btn--go { background: #1c7a3d; border-color: #14532d; color: #fff; font-weight: 700; }
+.shelf-page .folio-btn--go:hover { background: #17672f; }
+.shelf-page .folio-btn--danger { background: #9a2f2a; border-color: #6b1d19; color: #fff; font-weight: 700; }
+.shelf-page .folio-btn--danger:hover { background: #7f2420; }
+.shelf-page .folio-delete { margin-left: auto; padding: 6px 2px; border: 0; background: none; color: #8a2f2a; font: 400 13px/1 "Trebuchet MS", Verdana, sans-serif; text-decoration: underline; }
+.folio-confirm { font-size: 13px; }
+.folio-confirm span { margin-right: auto; }
+.shelf-page .folio-heading { font: 400 18px/25px var(--hand); color: #8a2f2a; }
+.shelf-page .folio-line { display: flex; align-items: center; gap: 6px; font: 400 17px/25px var(--hand); height: 25px; color: #2d2a24; }
+.folio-line span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.folio-line input { flex: 0 0 auto; margin: 0; }
+.folio-line.is-done span { text-decoration: line-through; color: #6d675c; }
+.shelf-page .folio-more { color: #5d5140; }
+.folio-sticky { position: absolute; right: 24px; bottom: 16px; width: min(270px, 38%); box-sizing: border-box; padding: 6px 12px 8px; background: #c9ebe5; box-shadow: 0 3px 7px rgba(40, 50, 40, 0.28); transform: rotate(-1.2deg); }
+.folio-sticky.is-fresh { background: #ffef9c; }
+.shelf-page .folio-quote { font: 400 16px/18px var(--hand); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.folio-sticky a { font-size: 12px; color: #124060; }
+.folio-rings { position: absolute; top: 8px; bottom: 8px; left: calc(50% - 17px); width: 34px; display: flex; flex-direction: column; justify-content: space-evenly; pointer-events: none; }
+.folio-rings span { height: 10px; border-radius: 6px; background: linear-gradient(180deg, #f4f6f7, #8d979f); border: 1px solid #5e676e; }
+
+@media (prefers-reduced-motion: reduce)
+{
+    .shelf-page .binder { transition: none; }
+}

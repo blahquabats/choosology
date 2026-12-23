@@ -9,59 +9,19 @@
   },
   "editor.experiments.title": {
     "message": "My Experiments",
-    "context": "Classic My Office: list of the member's experiments"
-  },
-  "editor.experiments.recent": {
-    "message": "Return to your most recent work:",
-    "context": "My Experiments: above the most recently edited experiment"
-  },
-  "editor.experiments.previous": {
-    "message": "Or a previous experiment:",
-    "context": "My Experiments: above the older experiments"
-  },
-  "editor.experiments.new_code": {
-    "message": "NEW",
-    "context": "Big label on the new-experiment button; stamp styling, upper case is part of the look"
-  },
-  "editor.experiments.new_title": {
-    "message": "New experiment",
-    "context": "New-experiment button"
+    "context": "Classic My Office: heading of the bookshelf with the member's experiments"
   },
   "editor.experiments.new_hint": {
     "message": "Create a draft and open Experiment Settings",
-    "context": "New-experiment button, second line"
+    "context": "My Experiments: shown when pointing at New binder"
   },
   "editor.experiments.default_title": {
     "message": "Untitled Experiment",
     "context": "Title given to a brand-new experiment until the author renames it (saved with the experiment)"
   },
-  "editor.experiments.comments_eyebrow": {
-    "message": "Incoming field notes",
-    "context": "My Experiments: small label above Recent comments (lab styling)"
-  },
-  "editor.experiments.comments_title": {
-    "message": "Recent comments",
-    "context": "My Experiments: heading of the latest comments on the member's experiments"
-  },
-  "editor.experiments.comments_empty": {
-    "message": "No comments on your experiments yet.",
-    "context": "My Experiments: no comments yet"
-  },
   "editor.experiments.comment_someone": {
     "message": "Someone",
     "context": "Stand-in author name for a comment with no author"
-  },
-  "editor.experiments.comment_untitled": {
-    "message": "Untitled Experiment",
-    "context": "Stand-in title for an experiment with no title, in the comments list"
-  },
-  "editor.experiments.comment_on": {
-    "message": "On {title}",
-    "context": "Link under a comment to the experiment it's on"
-  },
-  "editor.experiments.comment_on_screen": {
-    "message": "On {title} · screen #{screen}",
-    "context": "Link under a comment: experiment and screen number"
   },
   "editor.experiments.name_required": {
     "message": "Please enter a name for the experiment.",
@@ -79,14 +39,6 @@
     "message": "Could not create experiment.",
     "context": "Creating an experiment failed"
   },
-  "editor.experiments.delete_confirm": {
-    "message": "Delete “{title}”? This cannot be undone.",
-    "context": "Browser confirmation before deleting an experiment"
-  },
-  "editor.experiments.delete_confirm_untitled": {
-    "message": "Delete this experiment? This cannot be undone.",
-    "context": "Same, when the experiment has no title"
-  },
   "editor.experiments.deleted": {
     "message": "Experiment deleted.",
     "context": "After deleting an experiment"
@@ -94,6 +46,154 @@
   "editor.experiments.delete_failed": {
     "message": "Could not delete experiment.",
     "context": "Deleting an experiment failed"
+  },
+  "editor.shelf.row_drafts": {
+    "message": "In progress",
+    "context": "My Experiments bookshelf: name plate of the top shelf (unpublished experiments); shown in capitals"
+  },
+  "editor.shelf.row_filed": {
+    "message": "Published & private",
+    "context": "My Experiments bookshelf: name plate of the lower shelf (public, restricted, private and held experiments); shown in capitals"
+  },
+  "editor.shelf.new_binder": {
+    "message": "New binder",
+    "context": "My Experiments bookshelf: the empty slot that creates an experiment"
+  },
+  "editor.shelf.binder_new_comment": {
+    "message": "{title}, new comment",
+    "context": "Read aloud for a binder with a sticky note: its experiment has a recent comment"
+  },
+  "editor.shelf.empty": {
+    "message": "Your shelf is empty. Choose New binder to start your first experiment.",
+    "context": "My Experiments with no experiments"
+  },
+  "editor.shelf.organize": {
+    "message": "Organize",
+    "context": "My Experiments: button that lets the member rearrange the binders"
+  },
+  "editor.shelf.done": {
+    "message": "Done",
+    "context": "My Experiments: the same button while rearranging"
+  },
+  "editor.shelf.organize_hint": {
+    "message": "Drag the binders, or arrange them by:",
+    "context": "My Experiments, while organizing: before the buttons By hand, Color, A to Z and Last edited"
+  },
+  "editor.shelf.sorts_label": {
+    "message": "Arrange binders",
+    "context": "Read aloud: the group of arranging buttons"
+  },
+  "editor.shelf.sort_hand": {
+    "message": "By hand",
+    "context": "Arranging button: the member's own order"
+  },
+  "editor.shelf.sort_color": {
+    "message": "Color",
+    "context": "Arranging button: binders in color order"
+  },
+  "editor.shelf.sort_title": {
+    "message": "A to Z",
+    "context": "Arranging button: binders by title"
+  },
+  "editor.shelf.sort_edited": {
+    "message": "Last edited",
+    "context": "Arranging button: most recently edited first"
+  },
+  "editor.shelf.moved": {
+    "message": "{title} is now {n} of {total} on its shelf.",
+    "context": "Read aloud after moving a binder with the arrow keys"
+  },
+  "editor.shelf.save_failed": {
+    "message": "Could not save that. Please try again.",
+    "context": "My Experiments: the arrangement or a ticked to-do could not be saved"
+  },
+  "editor.shelf.state_draft": {
+    "message": "Draft",
+    "context": "Stamp on the open binder: unpublished; shown in capitals"
+  },
+  "editor.shelf.state_public": {
+    "message": "Public",
+    "context": "Stamp on the open binder; shown in capitals"
+  },
+  "editor.shelf.state_restricted": {
+    "message": "Restricted",
+    "context": "Stamp on the open binder; shown in capitals"
+  },
+  "editor.shelf.state_private": {
+    "message": "Private",
+    "context": "Stamp on the open binder; shown in capitals"
+  },
+  "editor.shelf.state_held": {
+    "message": "Held for review",
+    "context": "Stamp on the open binder: listed, but waiting for Adventure Review; shown in capitals"
+  },
+  "editor.shelf.edited": {
+    "message": "Edited {date}",
+    "context": "Open binder: beside the stamp"
+  },
+  "editor.shelf.facts": {
+    "message": "{screens, plural, one {# screen} other {# screens}} · {words, plural, one {# word} other {# words}}",
+    "context": "Open binder: size of the experiment"
+  },
+  "editor.shelf.rating": {
+    "message": "Rated {rating} of 5",
+    "context": "Open binder: average rating of a published experiment"
+  },
+  "editor.shelf.open_editor": {
+    "message": "Open editor",
+    "context": "Open binder: main button, opens the graph editor"
+  },
+  "editor.shelf.preview": {
+    "message": "Preview",
+    "context": "Open binder of an unpublished experiment: opens it as a reader would see it"
+  },
+  "editor.shelf.read": {
+    "message": "Read it",
+    "context": "Open binder of a published or private experiment: opens the story"
+  },
+  "editor.shelf.delete": {
+    "message": "Delete",
+    "context": "Open binder: asks before deleting the experiment"
+  },
+  "editor.shelf.delete_confirm": {
+    "message": "Delete this for good?",
+    "context": "Open binder: question in place of the buttons, before deleting the experiment"
+  },
+  "editor.shelf.delete_yes": {
+    "message": "Delete",
+    "context": "Open binder: confirms deleting the experiment"
+  },
+  "editor.shelf.delete_no": {
+    "message": "Keep it",
+    "context": "Open binder: cancels deleting the experiment"
+  },
+  "editor.shelf.todos": {
+    "message": "To do",
+    "context": "Open binder: heading of the experiment's to-do list"
+  },
+  "editor.shelf.todos_none": {
+    "message": "Nothing on the list.",
+    "context": "Open binder: the experiment has no open to-dos"
+  },
+  "editor.shelf.todos_more": {
+    "message": "and {n} more in the editor",
+    "context": "Open binder: open to-dos beyond the first three"
+  },
+  "editor.shelf.comment_by": {
+    "message": "{author}, {date}",
+    "context": "Open binder, sticky note: who wrote the newest comment and when"
+  },
+  "editor.shelf.comments_all": {
+    "message": "{n, plural, one {See it on the story} other {See all # comments}}",
+    "context": "Open binder, sticky note: link to the story page and its comments"
+  },
+  "editor.shelf.comments_draft": {
+    "message": "Comments arrive here once it's published.",
+    "context": "Open binder, sticky note: unpublished experiment"
+  },
+  "editor.shelf.comments_none": {
+    "message": "No comments yet.",
+    "context": "Open binder, sticky note: published or private experiment without comments"
   },
   "editor.toolbar.try_save": {
     "message": "Save experiment",

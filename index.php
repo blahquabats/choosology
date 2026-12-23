@@ -49,7 +49,8 @@
     <script src="scripts/lite-route.js?v=2"></script>
     <title>Choosology</title>
     <link rel="stylesheet" href="scripts/vendor/jquery-ui-1.14.2/themes/base/jquery-ui.min.css" />
-    <link rel="stylesheet" href="style/choosology.css?v=browse2" />
+    <link rel="stylesheet" href="style/choosology.css?v=shelf1" />
+    <link rel="stylesheet" href="style/shelf.css?v=1" />
     <link rel="stylesheet" href="style/editor-panels.css?v=check2" />
     <link rel="stylesheet" href="scripts/vendor/minicolors-2.1.12/jquery.minicolors.css" />
     <script src="scripts/vendor/jquery-3.8.0/jquery.min.js"></script>
@@ -86,7 +87,7 @@
     <script src="scripts/i18n.js?v=1"></script>
     <script src="scripts/lib/choosology-utils.js?v=i18n1"></script>
     <script src="scripts/toasts.js?v=1"></script>
-    <script src="scripts/choosology.js?v=slips1"></script>
+    <script src="scripts/choosology.js?v=shelf1"></script>
     <script src="scripts/vendor/konva-10.3.0/konva.min.js"></script>
     <script src="scripts/vendor/sammy-0.7.5/sammy.min.js"></script>
     
@@ -95,6 +96,7 @@
     <script src='scripts/browse.js?v=1'></script>
     <script src='scripts/clipboard.js?v=todos2'></script>
     <script src='scripts/office.js?v=levels1'></script>
+    <script src='scripts/shelf.js?v=1'></script>
     <script src='scripts/awards.js?v=levels1'></script>
     <script src='scripts/guide.js?v=guide2'></script>
     <script src='scripts/restricted.js?v=levels1'></script>

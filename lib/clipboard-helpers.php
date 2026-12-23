@@ -839,6 +839,8 @@ function choosology_clipboard_last_edited_adv(mysqli $db, string $uname): ?array
 function choosology_clipboard_experiment_metrics(mysqli $db, string $uname): array
 {
 	choosology_clipboard_ensure_schema($db);
+	require_once __DIR__ . '/story-metrics.php';
+	choosology_story_words_fill($db, $uname);
 	$escU = mysqli_real_escape_string($db, $uname);
 	$rows = array();
 	$r = mysqli_query(
@@ -929,6 +931,9 @@ function choosology_adv_touch_edited(mysqli $db, int $advid, string $owner): voi
 	}
 	$escU = mysqli_real_escape_string($db, $owner);
 	@mysqli_query($db, "UPDATE advs SET edited = NOW() WHERE id = $advid AND user = '$escU' LIMIT 1");
+	/* Its screens just changed, so its saved word count (binder thickness, Results) does too. */
+	require_once __DIR__ . '/story-metrics.php';
+	choosology_story_words_update($db, $advid);
 }
 
 /** Whether every checklist item is dismissed (the checklist is then hidden for good). */

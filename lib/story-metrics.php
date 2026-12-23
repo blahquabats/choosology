@@ -285,6 +285,68 @@ function choosology_story_metrics_ensure_schema(mysqli $db): void
 }
 
 /**
+ * Words in an experiment: the text and choice labels of every live screen, whether or not
+ * a reader can reach it yet (read_words_total counts reachable screens only).
+ *
+ * @param list<array<string,mixed>> $rows advscreens rows
+ */
+function choosology_story_words(array $rows): int
+{
+	$words = 0;
+	foreach ($rows as $row) {
+		if ((string) ($row['deleted'] ?? '0') === '1') {
+			continue;
+		}
+		$words += choosology_story_text_words((string) ($row['text'] ?? ''));
+		for ($i = 1; $i <= 8; $i++) {
+			$words += choosology_story_text_words(explode(choosology_choice_delimiter(), (string) ($row['choice' . $i] ?? ''), 2)[0]);
+		}
+	}
+	return $words;
+}
+
+function choosology_story_words_ensure_schema(mysqli $db): void
+{
+	static $done = false;
+	if ($done) {
+		return;
+	}
+	$done = true;
+	$cols = choosology_db_columns($db, 'advs');
+	if ($cols !== null && !isset($cols['words_counted_at'])) {
+		@mysqli_query($db, 'ALTER TABLE advs ADD COLUMN words_counted_at DATETIME NULL DEFAULT NULL');
+	}
+}
+
+/**
+ * Count an experiment's words and store them in advs.totalwordcount. Every route that saves
+ * an experiment calls this (most through choosology_adv_touch_edited()); pages only read it.
+ */
+function choosology_story_words_update(mysqli $db, int $advid): int
+{
+	if ($advid < 1) {
+		return 0;
+	}
+	choosology_story_words_ensure_schema($db);
+	$words = choosology_story_words(choosology_db_all(
+		$db,
+		'SELECT text, choice1, choice2, choice3, choice4, choice5, choice6, choice7, choice8, deleted FROM advscreens WHERE advused = ?',
+		array((string) $advid)
+	));
+	choosology_db_exec($db, 'UPDATE advs SET totalwordcount = ?, words_counted_at = NOW() WHERE id = ?', array($words, $advid));
+	return $words;
+}
+
+/** Count a member's experiments that never were (saved before counts were kept): once each. */
+function choosology_story_words_fill(mysqli $db, string $user): void
+{
+	choosology_story_words_ensure_schema($db);
+	foreach (choosology_db_all($db, 'SELECT id FROM advs WHERE user = ? AND words_counted_at IS NULL', array($user)) as $row) {
+		choosology_story_words_update($db, (int) $row['id']);
+	}
+}
+
+/**
  * Measure one story from the database (without saving).
  *
  * @return array{words_total:int,words_play:int,endings:int,screens:int}|null
