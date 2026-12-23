@@ -574,88 +574,18 @@ function assembleRating($which, $readonly=true, $smallrat = 0)
 
 /* makeStars(): lib/choosology-core.php */
 
-function buildColumn($which, $title = "", $where = "", $orderby = "COALESCE(a.published, a.created) desc", $limit = "4", $inhead = "more", $page = 1)
+/** One General Survey column: its heading with "see more...", then the first few experiments. */
+function buildColumn($which, $title, $where, $orderby, $limit)
 {
-    global $name;
-    if(strpos($limit, ","))
-    {
-        $limits = explode(",",$limit);
-        $limitinterval = $limits[1];
-    }
-    else
-    {
-        $limits = array(0,$limit);   
-        $limitinterval = $limit;
-    }
-    
-    /* $where is trusted SQL built by searchadv.php; it is used as given. */
-    if ($where) $where = "and ".$where;
-    if (!function_exists('choosology_adventure_discovery_sql')) {
-        require_once __DIR__ . '/lib/adventure-review-helpers.php';
-    }
-    $discovery = choosology_adventure_discovery_sql('a');
-    $query = "select *,
-a.id as aid
-from advs a, advscreens s
-where $discovery $where and s.id = a.`begin` order by $orderby limit $limit";
-    $countquery = "select count(a.id) as c
-from advs a, advscreens s
-where $discovery $where and s.id = a.`begin`";
-    $res = runquery_assoc($query);
-    $cres = runquery_assoc($countquery);
-    $whichJs = htmlspecialchars(json_encode((string) $which), ENT_QUOTES, 'UTF-8');
-    $limitinterval = (int) $limitinterval;
-    $page = (int) $page;
-    $out = "";
-    $seeMore = th('browse.browse.see_more_col');
-    $previous = th('browse.browse.previous');
-    $next = th('browse.browse.next');
-    if ($title) $out .= "<div class='columntitle'>" . htmlspecialchars((string) $title, ENT_QUOTES, 'UTF-8');
-    else $out .= "<div class='columntitle'>&nbsp;";
-    $advstart = $limits[0]+1;
-    $advcount = $limits[1]*3;
-    $fullcount = $cres[0]["c"];
-    if($fullcount < ($advstart+$advcount-1)) $advend = $fullcount;
-    else $advend = $advcount + $limits[0];
-    
-    switch ($inhead)
-    {
-    	case "more":
-    		    $out .= <<<EOD
-    <a href='#' class='seemore' onclick = 'triggerSearch($whichJs, $limitinterval, 1)'>{$seeMore}&nbsp;</a></div>
-EOD;
-        break;
-        case "count":
-        if($advstart > $advend) $advstart = $advend;
-        if ($fullcount == 0) $out .= ' ' . th('browse.browse.no_results') . '</div>';
-        else $out .= ' ' . th('browse.browse.range', array('start' => $advstart, 'end' => $advend, 'total' => $fullcount)) . '</div>';
-        break;
-        case "prev":
-        $lastpage= $page-1;
-        if($advstart == $limitinterval+1) $out.="</div>";
-    	else $out .= <<<EOD
-     <a href='#' class='seemore' onclick = 'triggerSearch($whichJs, $limitinterval, 1, $lastpage)'>{$previous}</a></div>
-EOD;
-        break;
-        case "next":
-        $nextpage= $page+1;
-        $advend = $advstart+$limitinterval; // cause we're in the third column, all this stuff gets screwed up... this is a dumb way to solve this problem
-        if($advend >= $fullcount) $out.="</div>";
-    	else $out .= <<<EOD
-     <a href='#' class='seemore' onclick = 'triggerSearch($whichJs, $limitinterval, 1, $nextpage)'>{$next}</a> </div>
-EOD;
-        break;
-    	
-    }
-    
+    return "<div class='columntitle'>" . htmlspecialchars((string) $title, ENT_QUOTES, 'UTF-8')
+        . browseSeeMoreButton($which, 1, th('browse.browse.see_more_col')) . "</div>"
+        . buildColumnFlagsOnly($where, $orderby, (string) $limit);
+}
 
-    if(!$res) return $out;
-    foreach ($res as $r)
-    {
-        $out.=buildMiniFlag($r['aid'], $name, true);
-    }
-
-    return $out;
+/** A button that loads a Browse list (scripts/browse.js). Never a link to "#": that is the Home page. */
+function browseSeeMoreButton($which, $page, $labelHtml)
+{
+    return "<button type='button' class='seemore' data-which='" . htmlspecialchars((string) $which, ENT_QUOTES, 'UTF-8') . "' data-page='" . (int) $page . "'>" . $labelHtml . "</button>";
 }
 
 /**
@@ -699,7 +629,7 @@ where $discovery $where and s.id = a.`begin` order by $orderby limit $limit";
 /**
  * Single full-width toolbar + three flag-only columns for Browse (matches one logical result set).
  */
-function buildBrowseUnifiedToolbarHtml($which, $title, $where, $orderby, $first, $second, $third, $page)
+function buildBrowseUnifiedToolbarHtml($which, $title, $where, $first, $page)
 {
     $whereSql = (string) $where;
     if ($whereSql) {
@@ -723,11 +653,7 @@ where $discovery $whereSql and s.id = a.`begin`";
         }
         return array(0, (int) $lim);
     };
-    $L1 = $parseL($first);
-    $L2 = $parseL($second);
-    $L3 = $parseL($third);
-    $limits = $L1;
-    $limitinterval = $limits[1];
+    $limits = $parseL($first);
 
     $advstart = $limits[0] + 1;
     $advcount = $limits[1] * 3;
@@ -741,33 +667,14 @@ where $discovery $whereSql and s.id = a.`begin`";
     }
 
     $titleEsc = htmlspecialchars($title, ENT_QUOTES, 'UTF-8');
-    $whichAttr = htmlspecialchars((string) $which, ENT_QUOTES, 'UTF-8');
-    $limAttr = (int) $limitinterval;
-
     if ($fullcount === 0) {
         $rangeHtml = '<span class="columntitle-range">' . th('browse.browse.no_results') . '</span>';
     } else {
         $rangeHtml = '<span class="columntitle-range">' . th('browse.browse.range_short', array('start' => (int) $advstart, 'end' => (int) $advend, 'total' => $fullcount)) . '</span>';
     }
 
-    $limits2 = $L2;
-    $advstart2 = $limits2[0] + 1;
-    $prevLink = "";
-    if ($advstart2 != $limitinterval + 1)
-    {
-        $prevPage = max(1, (int) $page - 1);
-        $prevLink = '<a href="#" class="seemore browse-nav-prev" data-which="' . $whichAttr . '" data-limit="' . $limAttr . '" data-page="' . $prevPage . '">' . th('browse.browse.previous') . '</a>';
-    }
-
-    $limits3 = $L3;
-    $advstart3 = $limits3[0] + 1;
-    $advend3 = $advstart3 + $limitinterval;
-    $nextLink = "";
-    if ($advend3 < $fullcount)
-    {
-        $nextPage = (int) $page + 1;
-        $nextLink = '<a href="#" class="seemore browse-nav-next" data-which="' . $whichAttr . '" data-limit="' . $limAttr . '" data-page="' . $nextPage . '">' . th('browse.browse.next') . '</a>';
-    }
+    $prevLink = $page > 1 ? browseSeeMoreButton($which, $page - 1, th('browse.browse.previous')) : "";
+    $nextLink = $advend < $fullcount ? browseSeeMoreButton($which, $page + 1, th('browse.browse.next')) : "";
 
     return "<div class=\"columntitle columntitle--unified\" role=\"toolbar\" aria-label=\"" . ta('browse.browse.nav_label') . "\"><span class=\"columntitle-cluster\"><span class=\"columntitle-label\">"
         . $titleEsc . "</span>" . $rangeHtml . "</span><span class=\"columntitle-navcluster\">" . $prevLink . $nextLink . "</span></div>";
@@ -775,7 +682,7 @@ where $discovery $whereSql and s.id = a.`begin`";
 
 function buildBrowseUnifiedFourPack($which, $title, $where, $orderby, $first, $second, $third, $page)
 {
-    $toolbar = buildBrowseUnifiedToolbarHtml($which, $title, $where, $orderby, $first, $second, $third, $page);
+    $toolbar = buildBrowseUnifiedToolbarHtml($which, $title, $where, $first, $page);
     $b1 = buildColumnFlagsOnly($where, $orderby, $first);
     $b2 = buildColumnFlagsOnly($where, $orderby, $second);
     $b3 = buildColumnFlagsOnly($where, $orderby, $third);

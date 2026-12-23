@@ -1411,20 +1411,6 @@ a.lab-feed-item:hover
     z-index: 101;
 }
 
-.ajaxsearchresult
-{
-    background-color: #eeeeee;
-    border-top: 1px solid black;
-    border-bottom: 1px solid black;
-    margin-bottom: 5px;
-    padding: 5px;
-    cursor: pointer;
-}
-
-.ajaxsearchresult:hover
-{
-    background-color: #66aaff;
-}
 
 .closewindow
 {
@@ -1903,18 +1889,6 @@ ui-tabs: The outer container of the tabs. This element will additionally have a 
     color: #1a4d6e;
 }
 
-.browse-section--quick .browse-section-heading
-{
-    border-left: 4px solid #6c3483;
-    background: linear-gradient(90deg, rgba(108, 52, 131, 0.14), rgba(108, 52, 131, 0.03) 45%, transparent 100%);
-}
-
-.browse-section--quick .browse-section-num
-{
-    border: 1px solid #6c3483;
-    color: #4a1f6b;
-}
-
 .browse-intro
 {
     margin: 0;
@@ -1980,103 +1954,124 @@ ui-tabs: The outer container of the tabs. This element will additionally have a 
     border-color: #2874a6;
 }
 
-.browse-quick-row
+/* The controls sit right on top of the results: search (wide), then the preset lists. */
+.browse-section--intro
 {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    min-width: 0;
+    margin-bottom: 18px;
 }
-
-.browse-search-icon
-{
-    flex-shrink: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    opacity: 0.85;
-}
-
-.browse-input--quick
-{
-    flex: 1 1 auto;
-    margin-bottom: 0;
-    min-width: 0;
-}
-
-.browse-live-results
-{
-    display: none;
-    margin-top: 8px;
-    max-height: min(42vh, 280px);
-    overflow-y: auto;
-    border: 1px solid #98a6b8;
-    border-radius: 4px;
-    background: #fff;
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.1);
-    box-sizing: border-box;
-}
-
-.browse-program .ajaxsearchresult
-{
-    margin: 0;
-    padding: 0.55rem 0.65rem;
-    border: none;
-    border-bottom: 1px solid #d5dde6;
-    background: #fafbfd;
-    font-size: 0.88rem;
-    cursor: pointer;
-    box-sizing: border-box;
-}
-
-.browse-program .ajaxsearchresult:last-child
-{
-    border-bottom: none;
-}
-
-.browse-program .ajaxsearchresult:hover
-{
-    background: linear-gradient(90deg, rgba(40, 116, 166, 0.12), #eef4f9);
-}
-
-.browse-advanced
-{
-    display: none;
-    margin-top: 12px;
-    padding-top: 12px;
-    border-top: 1px solid #e2e8f0;
-}
-
-.browse-advanced-row
+.browse-controls
 {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
-    gap: 10px;
-    min-width: 0;
+    align-items: flex-end;
+    gap: 12px 20px;
+    margin: 0 0 14px;
 }
-
-.browse-advanced-row .browse-input
+.browse-control--search
 {
-    flex: 1 1 12rem;
-    margin-bottom: 0;
+    flex: 3 1 340px;
     min-width: 0;
 }
-
-.browse-advanced-row .browse-btn
+.browse-control--preset
+{
+    flex: 2 1 220px;
+    min-width: 0;
+}
+.browse-controls .browse-input,
+.browse-controls .browse-select
+{
+    height: 2.3rem;
+    margin: 0;
+}
+.browse-search-row
+{
+    display: flex;
+    gap: 8px;
+}
+.browse-search-field
+{
+    position: relative;
+    flex: 1 1 auto;
+    min-width: 0;
+}
+.browse-search-field .browse-input
+{
+    padding-left: 2.1rem;
+}
+.browse-search-icon
+{
+    position: absolute;
+    top: 0;
+    left: 0.6rem;
+    display: flex;
+    align-items: center;
+    height: 2.3rem;
+    opacity: 0.75;
+    pointer-events: none;
+}
+.browse-search-row .browse-btn
 {
     float: none;
+    flex: 0 0 auto;
+    height: 2.3rem;
     margin: 0;
-    min-height: 2.05rem;
-    padding: 0.35rem 0.85rem;
-    line-height: 1.2;
+    padding: 0 0.95rem;
     font-family: Consolas, "Courier New", Courier, monospace;
     font-size: 0.65rem;
     font-weight: 700;
     letter-spacing: 0.12em;
     text-transform: uppercase;
 }
-
+/* Suggestions drop over the results instead of pushing them down. */
+.browse-live-results
+{
+    display: none;
+    position: absolute;
+    top: calc(100% + 3px);
+    left: 0;
+    right: 0;
+    z-index: 20;
+    max-height: min(50vh, 340px);
+    overflow-y: auto;
+    border: 1px solid #98a6b8;
+    border-radius: 4px;
+    background: #fff;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+    box-sizing: border-box;
+}
+.browse-live-results .ajaxsearchresult
+{
+    display: block;
+    width: 100%;
+    margin: 0;
+    padding: 0.5rem 0.65rem;
+    border: none;
+    border-bottom: 1px solid #d5dde6;
+    background: #fafbfd;
+    color: #0d2137;
+    font: inherit;
+    font-size: 0.88rem;
+    text-align: left;
+    text-decoration: none;
+    box-sizing: border-box;
+}
+.browse-live-results .ajaxsearchresult:last-child
+{
+    border-bottom: none;
+}
+.browse-live-results a.ajaxsearchresult:hover,
+.browse-live-results a.ajaxsearchresult:focus,
+.browse-live-results button.ajaxsearchresult:hover,
+.browse-live-results button.ajaxsearchresult:focus
+{
+    outline: none;
+    background: #dcebf6;
+    cursor: pointer;
+}
+.browse-live-results button.ajaxsearchresult
+{
+    font-weight: 700;
+}
 .browse-results
 {
     width: 100%;
@@ -2517,8 +2512,12 @@ ui-tabs: The outer container of the tabs. This element will additionally have a 
     box-sizing: border-box;
 }
 
-.columntitle a
+.columntitle .seemore
 {
+    font-family: inherit;
+    font-weight: inherit;
+    text-transform: inherit;
+    cursor: pointer;
     float: none;
     flex-shrink: 0;
     font-size: 0.62rem;
@@ -2531,7 +2530,8 @@ ui-tabs: The outer container of the tabs. This element will additionally have a 
     background: rgba(255, 255, 255, 0.9);
 }
 
-.columntitle a:hover
+.columntitle .seemore:hover,
+.columntitle .seemore:focus-visible
 {
     text-decoration: none;
     background: rgba(40, 116, 166, 0.12);
@@ -3312,11 +3312,6 @@ ui-tabs: The outer container of the tabs. This element will additionally have a 
     padding-bottom:0;
     overflow: hidden;
     z-index:1;
-}
-
-#advsearch 
-{
-	display:none;	
 }
 
 .overfade

@@ -198,9 +198,9 @@
     "message": "From The Archives (random unrated experiments)",
     "context": "Browse preset"
   },
-  "browse.browse.preset_as": {
-    "message": "Advanced Search…",
-    "context": "Browse preset: opens the search field"
+  "browse.browse.preset_search": {
+    "message": "Search results",
+    "context": "Browse preset dropdown while a title search is showing"
   },
   "browse.browse.title_contains": {
     "message": "Title contains",
@@ -210,29 +210,21 @@
     "message": "Search",
     "context": "Search button"
   },
-  "browse.browse.quick": {
-    "message": "Quick title lookup",
-    "context": "Classic Browse section"
-  },
-  "browse.browse.quick_hint": {
-    "message": "Type at least three letters",
-    "context": "Classic Browse: quick lookup label"
-  },
   "browse.browse.quick_placeholder": {
     "message": "Experiment title…",
-    "context": "Classic Browse: quick lookup placeholder"
+    "context": "Classic Browse: search field placeholder"
   },
   "browse.browse.loading": {
     "message": "Fetching experiments…",
     "context": "Classic Browse: while loading"
   },
-  "browse.browse.see_more": {
-    "message": "See more...",
-    "context": "Quick lookup: more than ten matches"
+  "browse.browse.see_all": {
+    "message": "See all matches",
+    "context": "Browse search suggestions: more than ten titles match"
   },
   "browse.browse.no_matches": {
     "message": "No adventures found!",
-    "context": "Quick lookup: nothing matched"
+    "context": "Browse search suggestions: nothing matched"
   },
   "browse.browse.col_top_rated": {
     "message": "Top Rated",
@@ -250,25 +242,17 @@
     "message": "Recently Published",
     "context": "Browse column heading"
   },
-  "browse.browse.col_advanced": {
-    "message": "Advanced Search",
-    "context": "Browse column heading"
-  },
-  "browse.browse.col_title_search": {
-    "message": "Search by title",
-    "context": "Browse column heading for a quick-lookup search"
+  "browse.browse.col_search": {
+    "message": "Titles containing “{term}”",
+    "context": "Browse results heading for a title search. term = what was typed"
   },
   "browse.browse.see_more_col": {
     "message": "see more...",
-    "context": "Link under a Browse column (lower case is the look)"
+    "context": "Button beside a Browse column's heading (lower case is the look)"
   },
   "browse.browse.no_results": {
     "message": "(No results)",
     "context": "Browse column with nothing in it"
-  },
-  "browse.browse.range": {
-    "message": "({start}–{end} of {total} results)",
-    "context": "Browse column: which results are shown"
   },
   "browse.browse.range_short": {
     "message": "({start}–{end} of {total})",
