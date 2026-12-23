@@ -9195,7 +9195,7 @@ body.clipboard-modal-open
     border-bottom: 1px solid #b8b2a2;
     background: #ddd7c8;
 }
-.ms-room-tab
+.ms-room-tabs .ms-room-tab            /* two classes: outranks jQuery UI's ".ui-widget button" font */
 {
     margin: 0 0 -1px;
     padding: 0.35rem 0.55rem;
@@ -9207,18 +9207,18 @@ body.clipboard-modal-open
     color: var(--ms-room-slate);
     cursor: pointer;
 }
-.ms-room-tab:hover
+.ms-room-tabs .ms-room-tab:hover
 {
     background: #ece7da;
 }
-.ms-room-tab.is-active
+.ms-room-tabs .ms-room-tab.is-active
 {
     border-color: #b8b2a2;
     border-bottom-color: var(--ms-room-paper);
     background: var(--ms-room-paper);
     font-weight: 700;
 }
-.ms-room-tab:focus-visible
+.ms-room-tabs .ms-room-tab:focus-visible
 {
     outline: 2px solid var(--ms-room-amber);
     outline-offset: -2px;
