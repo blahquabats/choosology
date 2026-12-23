@@ -53,6 +53,20 @@ final class ShelfTest extends TestCase
 		$this->assertSame(7, $this->binder($id)['words'], 'saving does');
 	}
 
+	public function testABinderColourCanBePickedAndTakenBack(): void
+	{
+		$id = $this->adv('testuser', 'A', 'x');
+		$other = $this->adv('adminuser2', 'Other', 'x');
+		$own = $this->binder($id)['spine'];
+		$this->assertSame('#aa3300', choosology_shelf_save_color($this->db, 'testuser', $id, '#AA3300')['spine']);
+		$this->assertSame('#aa3300', $this->binder($id)['spine']);
+		$this->assertNull(choosology_shelf_save_color($this->db, 'testuser', $id, 'red;}'));
+		$this->assertNull(choosology_shelf_save_color($this->db, 'testuser', $other, '#aa3300'));
+		$this->assertNull(choosology_db_value($this->db, 'SELECT shelf_color FROM advs WHERE id = ?', array($other)));
+		$this->assertSame($own, choosology_shelf_save_color($this->db, 'testuser', $id, '')['spine']);
+		$this->assertSame('', $this->binder($id)['picked']);
+	}
+
 	public function testArrangementIsKeptAndOnlyTouchesTheMembersOwn(): void
 	{
 		$a = $this->adv('testuser', 'Alpha', 'x', 2);

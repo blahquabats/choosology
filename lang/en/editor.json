@@ -131,6 +131,70 @@
     "message": "Edited {date}",
     "context": "Open binder: beside the stamp"
   },
+  "editor.shelf.color": {
+    "message": "Binder color",
+    "context": "Open binder: button that opens the palette, and the palette's name read aloud"
+  },
+  "editor.shelf.color_match": {
+    "message": "Match the experiment",
+    "context": "Binder color palette: take the color from the experiment's own colors (the default)"
+  },
+  "editor.shelf.color_match_hint": {
+    "message": "Takes its color from Experiment settings",
+    "context": "Binder color palette: tooltip on Match the experiment"
+  },
+  "editor.shelf.color_other": {
+    "message": "Other",
+    "context": "Binder color palette: beside the box that opens the browser's color picker"
+  },
+  "editor.shelf.color_red": {
+    "message": "Red",
+    "context": "Binder color palette: name of a swatch"
+  },
+  "editor.shelf.color_orange": {
+    "message": "Orange",
+    "context": "Binder color palette: name of a swatch"
+  },
+  "editor.shelf.color_yellow": {
+    "message": "Yellow",
+    "context": "Binder color palette: name of a swatch"
+  },
+  "editor.shelf.color_green": {
+    "message": "Green",
+    "context": "Binder color palette: name of a swatch"
+  },
+  "editor.shelf.color_teal": {
+    "message": "Teal",
+    "context": "Binder color palette: name of a swatch"
+  },
+  "editor.shelf.color_blue": {
+    "message": "Blue",
+    "context": "Binder color palette: name of a swatch"
+  },
+  "editor.shelf.color_navy": {
+    "message": "Navy",
+    "context": "Binder color palette: name of a swatch"
+  },
+  "editor.shelf.color_purple": {
+    "message": "Purple",
+    "context": "Binder color palette: name of a swatch"
+  },
+  "editor.shelf.color_pink": {
+    "message": "Pink",
+    "context": "Binder color palette: name of a swatch"
+  },
+  "editor.shelf.color_brown": {
+    "message": "Brown",
+    "context": "Binder color palette: name of a swatch"
+  },
+  "editor.shelf.color_gray": {
+    "message": "Gray",
+    "context": "Binder color palette: name of a swatch"
+  },
+  "editor.shelf.color_black": {
+    "message": "Black",
+    "context": "Binder color palette: name of a swatch"
+  },
   "editor.shelf.facts": {
     "message": "{screens, plural, one {# screen} other {# screens}} · {words, plural, one {# word} other {# words}}",
     "context": "Open binder: size of the experiment"

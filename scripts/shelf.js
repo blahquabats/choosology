@@ -76,6 +76,7 @@
 		}
 
 		function open(id) {
+			closeColors();
 			binders().forEach(function (el) {
 				var on = el.getAttribute("data-id") === String(id);
 				el.classList.toggle("is-open", on);
@@ -118,16 +119,20 @@
 			}, wait);
 		}
 
-		function sortBy(sort) {
+		function arrange(sort) {
 			/* "By hand" before anything was moved keeps what's on the shelf as the start. */
 			if (sort !== "hand" || page.hasAttribute("data-by-hand")) slide(function () {
 				page.querySelectorAll(".shelf-row").forEach(function (row) {
 					var end = row.querySelector(".binder-new");
 					Array.from(row.querySelectorAll(".binder")).sort(function (a, b) {
-						return a.getAttribute("data-rank-" + sort) - b.getAttribute("data-rank-" + sort);
+						return (a.getAttribute("data-rank-" + sort) - b.getAttribute("data-rank-" + sort)) || (a.getAttribute("data-rank-edited") - b.getAttribute("data-rank-edited"));
 					}).forEach(function (el) { row.insertBefore(el, end); });
 				});
 			});
+		}
+
+		function sortBy(sort) {
+			arrange(sort);
 			showSort(sort);
 			byHand(sort === "hand");
 			save(0);
@@ -160,6 +165,89 @@
 			box.style.left = Math.max(6, Math.min(left, p.width - box.offsetWidth - 6)) + "px";
 			box.style.top = Math.max(2, r.top - p.top - box.offsetHeight - 4) + "px";
 		}
+
+		/* Binder color: shows at once and saves behind it; a refused save is put back. */
+		var colors = page.querySelector(".shelf-colors");
+
+		function current() {
+			return page.querySelector(".binder.is-open");
+		}
+		function look(el) {
+			return { color: el.getAttribute("data-color") || "", spine: el.style.getPropertyValue("--spine").trim(), band: el.style.getPropertyValue("--band").trim(), sort: el.getAttribute("data-rank-color") };
+		}
+		function paint(el, to) {
+			if (to.color !== undefined) el.setAttribute("data-color", to.color);
+			if (to.sort !== undefined) el.setAttribute("data-rank-color", to.sort);
+			if (to.band) el.style.setProperty("--band", to.band);
+			if (to.spine) {
+				el.style.setProperty("--spine", to.spine);
+				page.querySelector('.folio[data-folio="' + el.getAttribute("data-id") + '"]').style.setProperty("--spine", to.spine);
+			}
+			markColors();
+		}
+		function markColors() {
+			var el = current();
+			if (!el) return;
+			var now = look(el);
+			var listed = false;
+			$(colors).find("[data-color-set]").each(function () {
+				var on = this.getAttribute("data-color-set") === now.color;
+				listed = listed || on;
+				this.setAttribute("aria-pressed", on ? "true" : "false");
+			});
+			$(colors).find(".shelf-other").toggleClass("is-on", !listed);
+			colors.querySelector("[data-color-other]").value = now.spine;
+		}
+		function closeColors(refocus) {
+			if (colors.hidden) return;
+			colors.hidden = true;
+			page.classList.remove("is-coloring");
+			$page.find("[data-color-open]").attr("aria-expanded", "false");
+			if (refocus) $page.find(".folio:not([hidden]) [data-color-open]").trigger("focus");
+		}
+		var saves = 0;
+		var before = null;
+		function setColor(color) {
+			var el = current();
+			if (!el) return;
+			var was = before || look(el);
+			var mine = ++saves;
+			before = null;
+			if (color === was.color) return paint(el, was);
+			paint(el, color ? { color: color, spine: color } : { color: "" });
+			send("ajax/shelf.php", { id: parseInt(el.getAttribute("data-id"), 10), color: color }).done(function (res) {
+				if (mine !== saves) return; /* a later pick is on its way */
+				paint(el, { spine: res.spine, band: res.band, sort: res.sort });
+				if (page.getAttribute("data-sort") === "color") arrange("color");
+			}).fail(function (res) {
+				if (mine === saves) paint(el, was);
+				complain(res, "editor.shelf.save_failed");
+			});
+		}
+
+		$page.on("click", "[data-color-open]", function () {
+			if (!colors.hidden) return closeColors(true);
+			markColors();
+			colors.hidden = false;
+			page.classList.add("is-coloring");
+			this.setAttribute("aria-expanded", "true");
+			$(colors).find('[aria-pressed="true"], [data-color-other]').first().trigger("focus");
+		});
+		$page.on("click", "[data-color-set]", function () { setColor(this.getAttribute("data-color-set")); });
+		/* The browser's own picker: show each colour tried, save the one settled on. */
+		$page.on("input", "[data-color-other]", function () {
+			before = before || look(current());
+			paint(current(), { spine: this.value });
+		});
+		$page.on("change", "[data-color-other]", function () { setColor(this.value.toLowerCase()); });
+		$page.on("keydown", ".shelf-colors, [data-color-open]", function (e) {
+			if (e.key !== "Escape" || colors.hidden) return;
+			e.stopPropagation();
+			closeColors(true);
+		});
+		$page.on("mousedown", function (e) {
+			if (!$(e.target).closest(".shelf-colors, [data-color-open]").length) closeColors();
+		});
 
 		$page.on("click", ".binder", function () {
 			if (!organizing) open(this.getAttribute("data-id"));

@@ -56,11 +56,11 @@ $hidden = static function (bool $hide): string {
 			<?php foreach ($binders as $b) {
 				$text = choosology_shelf_lettering($b['width']);
 				$ranks = '';
-				foreach ($b['ranks'] as $key => $rank) {
-					$ranks .= ' data-rank-' . $key . '="' . (int) $rank . '"';
+				foreach (array('color' => round($b['color'], 3)) + $b['ranks'] as $key => $rank) {
+					$ranks .= ' data-rank-' . $key . '="' . $rank . '"';
 				}
 				?>
-			<button type="button" class="binder<?php echo $b['id'] === $openId ? ' is-open' : ''; ?>" data-id="<?php echo $b['id']; ?>" data-title="<?php echo $esc($b['title']); ?>"<?php echo $ranks; ?>
+			<button type="button" class="binder<?php echo $b['id'] === $openId ? ' is-open' : ''; ?>" data-id="<?php echo $b['id']; ?>" data-title="<?php echo $esc($b['title']); ?>" data-color="<?php echo $esc($b['picked']); ?>"<?php echo $ranks; ?>
 				aria-pressed="<?php echo $b['id'] === $openId ? 'true' : 'false'; ?>" aria-label="<?php echo $esc($b['fresh'] ? t('editor.shelf.binder_new_comment', array('title' => $b['title'])) : $b['title']); ?>"
 				style="--w: <?php echo $b['width']; ?>px; --h: <?php echo 130 + $b['id'] * 7 % 12; ?>px; --size: <?php echo $text['size']; ?>px; --lines: <?php echo $text['lines']; ?>; --spine: <?php echo $b['spine']; ?>; --band: <?php echo $b['band']; ?>">
 				<?php if ($b['fresh']) { ?><span class="binder-note" aria-hidden="true"></span><?php } ?>
@@ -97,6 +97,7 @@ $hidden = static function (bool $hide): string {
 				<div class="folio-head">
 					<span class="folio-stamp folio-stamp--<?php echo $state; ?>"><?php echo $esc($stateText); ?></span>
 					<span class="folio-small"><?php echo th('editor.shelf.edited', array('date' => nicedatetime((string) $adv['edited'], 'date'))); ?></span>
+					<button type="button" class="folio-color" data-color-open aria-expanded="false" aria-haspopup="true"><span class="folio-chip" aria-hidden="true"></span><?php echo th('editor.shelf.color'); ?></button>
 				</div>
 				<h3 class="folio-title" title="<?php echo $esc($b['title']); ?>"><?php echo $esc($b['title']); ?></h3>
 				<div class="folio-about">
@@ -142,6 +143,18 @@ $hidden = static function (bool $hide): string {
 			<div class="folio-rings" aria-hidden="true"><span></span><span></span><span></span></div>
 		</article>
 		<?php } ?>
+		<div class="shelf-colors" role="group" aria-label="<?php echo ta('editor.shelf.color'); ?>" hidden>
+			<div class="shelf-swatches">
+				<?php foreach (CHOOSOLOGY_SHELF_PALETTE as $key => $hex) {
+					$name = $esc(choosology_shelf_palette_label($key)); ?>
+				<button type="button" class="shelf-swatch" data-color-set="<?php echo $hex; ?>" style="background: <?php echo $hex; ?>" title="<?php echo $name; ?>" aria-label="<?php echo $name; ?>" aria-pressed="false"></button>
+				<?php } ?>
+			</div>
+			<div class="shelf-colors-more">
+				<button type="button" class="shelf-btn" data-color-set="" aria-pressed="false" title="<?php echo ta('editor.shelf.color_match_hint'); ?>"><?php echo th('editor.shelf.color_match'); ?></button>
+				<label class="shelf-btn shelf-other"><?php echo th('editor.shelf.color_other'); ?> <input type="color" data-color-other></label>
+			</div>
+		</div>
 	</div>
 </div>
 <script>window.ChoosologyShelf && ChoosologyShelf.init();</script>

@@ -5,7 +5,8 @@
  *
  *   thickness  from advs.totalwordcount, saved whenever an experiment's screens or settings
  *              are saved (choosology_story_words_update() in lib/story-metrics.php) and only read here
- *   colour     from the experiment's own colours (choosology_shelf_colors())
+ *   colour     from the experiment's own colours (choosology_shelf_colors()), unless its author
+ *              picked one for the binder (advs.shelf_color, NULL = match the experiment)
  *   order      users.shelf_sort: 'edited' (default), 'color', 'title' or 'hand'; the hand-made
  *              order is advs.shelf_pos (NULL = not placed yet, shown first)
  *
@@ -20,6 +21,21 @@ require_once __DIR__ . '/story-metrics.php';
 require_once __DIR__ . '/clipboard-helpers.php';
 require_once __DIR__ . '/../font-options.php';
 
+/** The palette beside "Binder color"; any other colour can be picked too. */
+const CHOOSOLOGY_SHELF_PALETTE = array(
+	'red' => '#a63a33',
+	'orange' => '#c56a22',
+	'yellow' => '#c9a227',
+	'green' => '#4f7a46',
+	'teal' => '#2f7a78',
+	'blue' => '#3f6ea5',
+	'navy' => '#2b3a63',
+	'purple' => '#6b4f8a',
+	'pink' => '#b8567f',
+	'brown' => '#7a5230',
+	'gray' => '#7a7672',
+	'black' => '#2b2b2b',
+);
 const CHOOSOLOGY_SHELF_SORTS = array('hand', 'color', 'title', 'edited');
 /** Spine width in px: an empty experiment, and the most any gets. */
 const CHOOSOLOGY_SHELF_MIN_WIDTH = 36;
@@ -37,6 +53,9 @@ function choosology_shelf_ensure_schema(mysqli $db): void
 	$advs = choosology_db_columns($db, 'advs');
 	if ($advs !== null && !isset($advs['shelf_pos'])) {
 		@mysqli_query($db, 'ALTER TABLE advs ADD COLUMN shelf_pos INT NULL DEFAULT NULL');
+	}
+	if ($advs !== null && !isset($advs['shelf_color'])) {
+		@mysqli_query($db, 'ALTER TABLE advs ADD COLUMN shelf_color VARCHAR(7) NULL DEFAULT NULL');
 	}
 	$users = choosology_db_columns($db, 'users');
 	if ($users !== null && !isset($users['shelf_sort'])) {
@@ -105,10 +124,11 @@ function choosology_hsl_hex(float $h, float $s, float $l): string
  * for half), brought to a binder's depth so that pale panels still make a solid spine;
  * with no colour anywhere it is grey, as dark as the border. The band is the author's own
  * colour that differs most from it. "sort" orders binders around the colour wheel, greys last.
+ * A colour picked for the binder ($picked) is used for the spine exactly as it is.
  *
  * @return array{spine:string,band:string,sort:float}
  */
-function choosology_shelf_colors(string $page, string $panel, string $border): array
+function choosology_shelf_colors(string $page, string $panel, string $border, string $picked = ''): array
 {
 	$found = array();
 	foreach (array(array($panel, 1.0), array($page, 0.9), array($border, 0.5)) as $pair) {
@@ -140,6 +160,12 @@ function choosology_shelf_colors(string $page, string $panel, string $border): a
 		$spine = choosology_hsl_hex($h, $s, $l);
 		$sort = round($h) + $l;
 	}
+	$pickedRgb = choosology_hex_rgb($picked);
+	if ($pickedRgb !== null) {
+		$spine = strtolower($picked);
+		list($h, , $l) = choosology_rgb_hsl($pickedRgb);
+		$sort = (max($pickedRgb) - min($pickedRgb)) / 255 < 0.06 ? 1000 + $l : round($h) + $l;
+	}
 
 	$spineRgb = choosology_hex_rgb($spine);
 	$band = null;
@@ -157,6 +183,61 @@ function choosology_shelf_colors(string $page, string $panel, string $border): a
 		}
 	}
 	return array('spine' => $spine, 'band' => vsprintf('#%02x%02x%02x', $band), 'sort' => (float) $sort);
+}
+
+/** An experiment's binder colours from its advs row. */
+function choosology_shelf_colors_for(array $adv): array
+{
+	return choosology_shelf_colors((string) ($adv['bg'] ?? ''), (string) ($adv['box'] ?? ''), (string) ($adv['border'] ?? ''), (string) ($adv['shelf_color'] ?? ''));
+}
+
+function choosology_shelf_palette_label(string $key): string
+{
+	switch ($key) {
+		case 'red':
+			return t('editor.shelf.color_red');
+		case 'orange':
+			return t('editor.shelf.color_orange');
+		case 'yellow':
+			return t('editor.shelf.color_yellow');
+		case 'green':
+			return t('editor.shelf.color_green');
+		case 'teal':
+			return t('editor.shelf.color_teal');
+		case 'blue':
+			return t('editor.shelf.color_blue');
+		case 'navy':
+			return t('editor.shelf.color_navy');
+		case 'purple':
+			return t('editor.shelf.color_purple');
+		case 'pink':
+			return t('editor.shelf.color_pink');
+		case 'brown':
+			return t('editor.shelf.color_brown');
+		case 'gray':
+			return t('editor.shelf.color_gray');
+		case 'black':
+			return t('editor.shelf.color_black');
+	}
+	return $key;
+}
+
+/**
+ * Give one of the member's binders its own colour (#rrggbb), or '' to match the experiment again.
+ *
+ * @return array{spine:string,band:string,sort:float}|null what it looks like now, null if refused
+ */
+function choosology_shelf_save_color(mysqli $db, string $user, int $id, string $color): ?array
+{
+	if ($color !== '' && !preg_match('/^#[0-9a-f]{6}$/i', $color)) {
+		return null;
+	}
+	choosology_shelf_ensure_schema($db);
+	if (choosology_db_exec($db, 'UPDATE advs SET shelf_color = ? WHERE id = ? AND user = ?', array($color === '' ? null : strtolower($color), $id, $user)) < 0) {
+		return null;
+	}
+	$row = choosology_db_one($db, "SELECT bg, box, border, shelf_color FROM advs WHERE id = ? AND user = ? AND avail <> 'removed' LIMIT 1", array($id, $user));
+	return $row === null ? null : choosology_shelf_colors_for($row);
 }
 
 function choosology_shelf_sort_or_default(string $sort): string
@@ -242,7 +323,7 @@ function choosology_shelf_for(mysqli $db, string $user): array
 	foreach ($rows as $row) {
 		$id = (int) $row['id'];
 		$title = choosology_title_text($row['title']);
-		$colors = choosology_shelf_colors((string) $row['bg'], (string) $row['box'], (string) $row['border']);
+		$colors = choosology_shelf_colors_for($row);
 		$comment = $comments[$id] ?? null;
 		$binders[] = array(
 			'id' => $id,
@@ -251,6 +332,7 @@ function choosology_shelf_for(mysqli $db, string $user): array
 			'pos' => $row['shelf_pos'] === null ? null : (int) $row['shelf_pos'],
 			'spine' => $colors['spine'],
 			'band' => $colors['band'],
+			'picked' => (string) ($row['shelf_color'] ?? ''),
 			'words' => (int) $row['totalwordcount'],
 			'width' => choosology_shelf_width((int) $row['totalwordcount']),
 			'draft' => (string) $row['avail'] === 'none',

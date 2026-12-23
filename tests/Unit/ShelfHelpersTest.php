@@ -49,6 +49,18 @@ final class ShelfHelpersTest extends TestCase
 		}
 	}
 
+	public function testAPickedColourIsUsedAsItIs(): void
+	{
+		$picked = choosology_shelf_colors('#FFFFFF', '#CCDDFF', '#9999CC', '#F0E0FF');
+		$this->assertSame('#f0e0ff', $picked['spine']);
+		$this->assertEqualsWithDelta(270, $picked['sort'], 6, 'sorted by the colour it shows');
+		$this->assertSame(choosology_shelf_colors('#FFFFFF', '#CCDDFF', '#9999CC'), choosology_shelf_colors('#FFFFFF', '#CCDDFF', '#9999CC', ''));
+		$this->assertGreaterThan(1000, choosology_shelf_colors('#0000ff', '#0000ff', '#0000ff', '#2b2b2b')['sort']);
+		foreach (CHOOSOLOGY_SHELF_PALETTE as $key => $hex) {
+			$this->assertNotSame($key, choosology_shelf_palette_label($key), 'has a name');
+		}
+	}
+
 	public function testEveryOrder(): void
 	{
 		$b = static function (int $id, string $title, float $color, ?int $pos): array {

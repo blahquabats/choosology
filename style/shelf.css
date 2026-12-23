@@ -170,7 +170,7 @@
 .binder-new-label { writing-mode: vertical-rl; font-size: 16px; }
 
 .is-organizing .binder { cursor: grab; touch-action: none; user-select: none; }
-.shelf-page.is-organizing .binder.is-open { opacity: 1; }
+.shelf-page.is-organizing .binder.is-open, .shelf-page.is-coloring .binder.is-open { opacity: 1; }
 .shelf-page.is-organizing .binder-new { visibility: hidden; }
 .shelf-page.is-dragging, .shelf-page.is-dragging .binder { cursor: grabbing; }
 .shelf-page.is-dragging .binder:hover { transform: none; }
@@ -191,7 +191,7 @@
 .shelf-said { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
 /* The desk and the open binder. */
-.shelf-desk { flex: 0 0 236px; box-sizing: border-box; padding: 12px 24px 14px; border-top: 4px solid #3b2413; }
+.shelf-desk { position: relative; flex: 0 0 236px; box-sizing: border-box; padding: 12px 24px 14px; border-top: 4px solid #3b2413; }
 .shelf-page .shelf-empty { padding: 60px 20px 0; text-align: center; font: 400 20px/1.4 var(--hand); }
 .folio
 {
@@ -256,6 +256,32 @@
 .shelf-page .folio-btn--danger:hover { background: #7f2420; }
 .shelf-page .folio-delete { margin-left: auto; padding: 6px 2px; border: 0; background: none; color: #8a2f2a; font: 400 13px/1 "Trebuchet MS", Verdana, sans-serif; text-decoration: underline; }
 .folio-confirm { font-size: 13px; }
+
+/* Binder color: the button on the open binder, and its palette. */
+.shelf-page .folio-color { margin-left: auto; padding: 2px 4px; display: inline-flex; align-items: center; gap: 6px; border: 0; background: none; color: #4b4336; font: 400 12px/16px "Trebuchet MS", Verdana, sans-serif; text-decoration: underline; }
+.shelf-page .folio-color:hover { color: #124060; }
+.folio-chip { width: 14px; height: 14px; border: 1px solid rgba(0, 0, 0, 0.55); border-radius: 2px; background: var(--spine); }
+.shelf-colors
+{
+    position: absolute;
+    z-index: 4;
+    top: 48px;
+    right: calc(50% + 24px);
+    padding: 10px;
+    background: #fffaf0;
+    border: 1px solid #6d4527;
+    border-radius: 4px;
+    box-shadow: 0 5px 14px rgba(40, 25, 5, 0.45);
+}
+.shelf-swatches { display: grid; grid-template-columns: repeat(6, 32px); gap: 6px; }
+.shelf-page .shelf-swatch { width: 32px; height: 32px; padding: 0; border: 1px solid rgba(0, 0, 0, 0.55); border-radius: 3px; }
+.shelf-page .shelf-swatch:hover { transform: scale(1.08); }
+.shelf-page .shelf-swatch[aria-pressed="true"] { box-shadow: 0 0 0 2px #fffaf0, 0 0 0 4px #2d2a24; }
+.shelf-page .shelf-colors button:focus-visible, .shelf-other:focus-within { outline: 3px solid #2874a6; outline-offset: 3px; }
+.shelf-colors-more { display: flex; gap: 6px; margin-top: 10px; }
+.shelf-page .shelf-other { flex: 1 1 auto; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: space-between; gap: 6px; padding-right: 3px; cursor: pointer; }
+.shelf-page .shelf-other.is-on { background: #3d2c14; border-color: #1d140a; color: #fff3d9; }
+.shelf-other input { width: 26px; height: 18px; padding: 0; border: 1px solid rgba(0, 0, 0, 0.55); background: none; cursor: pointer; outline: none; }
 .folio-confirm span { margin-right: auto; }
 .shelf-page .folio-heading { font: 400 18px/25px var(--hand); color: #8a2f2a; }
 .shelf-page .folio-line { display: flex; align-items: center; gap: 6px; font: 400 17px/25px var(--hand); height: 25px; color: #2d2a24; }
