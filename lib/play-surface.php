@@ -37,7 +37,7 @@ function choosology_author_profile_href(string $name, string $surface): string
 /**
  * Author name as a link, or plain text when there is no account to show (draft guest).
  */
-function choosology_author_byline_html(string $name, string $surface): string
+function choosology_author_byline_html(string $name, string $surface, string $class = 'view-sidebar-author'): string
 {
 	$name = trim($name);
 	$safe = htmlspecialchars($name, ENT_QUOTES, 'UTF-8');
@@ -45,7 +45,7 @@ function choosology_author_byline_html(string $name, string $surface): string
 		return $safe !== '' ? $safe : 'guest';
 	}
 	$href = htmlspecialchars(choosology_author_profile_href($name, $surface), ENT_QUOTES, 'UTF-8');
-	$class = $surface === 'classic' ? ' class="view-sidebar-author"' : '';
+	$class = $surface === 'classic' ? ' class="' . $class . '"' : '';
 	return '<a' . $class . ' href="' . $href . '">' . $safe . '</a>';
 }
 

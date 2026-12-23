@@ -129,6 +129,15 @@ final class BrowseSearchTest extends TestCase
 		$this->assertSame(array((string) $ids[2], (string) $ids[0]), $seen('adminuser2'));
 	}
 
+	public function testAFeaturedCardsAuthorLinksToTheirProfile(): void
+	{
+		$code = 'chdir($argv[1]); $_SERVER["HTTP_HOST"] = "127.0.0.1"; require "connect.php"; require_once "auxfuncs.php";
+			echo buildAdvFlag(choosology_story_cards_by_id($db, array((int) choosology_db_value($db, "SELECT MIN(id) FROM advs")))[0], "");';
+		$card = (string) shell_exec('CHOOSOLOGY_DB_DATABASE=choosology_test ' . escapeshellarg(PHP_BINARY) . ' -r ' . escapeshellarg($code) . ' -- ' . escapeshellarg(CHOOSOLOGY_ROOT));
+		$this->assertStringContainsString('<a class="link" href="#/author/testuser">testuser</a>', $card);
+		$this->assertStringNotContainsString('#/mystuff', $card);
+	}
+
 	public function testTheArchivesShuffleHoldsAcrossColumnsAndPages(): void
 	{
 		$post = array('which' => 'fa', 'limit' => 4, 'seed' => 4242);

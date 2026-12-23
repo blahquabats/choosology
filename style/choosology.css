@@ -3055,6 +3055,10 @@ color:black;
     width: 100%;
 }
 
+/* The author's name takes the card's own colour, like the title. */
+.slideinfo-byline a.link { color: inherit; text-decoration: none; }
+.slideinfo-byline a.link:hover, .slideinfo-byline a.link:focus-visible { text-decoration: underline; }
+
 .slideinfo-byline-row
 {
     display: flex;

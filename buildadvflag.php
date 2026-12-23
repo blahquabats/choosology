@@ -3,6 +3,7 @@
 require_once __DIR__ . '/lib/adventure-review-helpers.php';
 require_once __DIR__ . '/lib/story-metrics.php';
 require_once __DIR__ . '/lib/story-cards.php';
+require_once __DIR__ . '/lib/play-surface.php';
 
 /**
  * One experiment card. $r is a row from choosology_story_cards_details() or
@@ -171,7 +172,7 @@ function buildAdvFlag(array $r, $user, $mini = 0, $applyBrowseAdvTone = false, s
         $out = "
     <div class='slidefolder' style = \"background-color: $bg; $bgpic\">";
         $titleHtml = "<a class='link' onclick=\"location.href='#/view/$id'\">$title</a>";
-        $byHtml = "<a class='link' onclick=\"location.href='#/mystuff/" . (int) $id . "'\">" . htmlspecialchars((string) $r['advuser'], ENT_QUOTES, 'UTF-8') . "</a>";
+        $byHtml = choosology_author_byline_html((string) $r['advuser'], 'classic', 'link');
         $cardClose = "</div>";
     }
     $out .= "
