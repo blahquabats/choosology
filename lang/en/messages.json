@@ -274,14 +274,6 @@
     "message": "Unknown action.",
     "context": "Server error"
   },
-  "messages.system.profile_comment_subject": {
-    "message": "{name} commented on your profile",
-    "context": "Subject of a CLIC notice. Keep it short: subjects are cut at 55 characters"
-  },
-  "messages.system.profile_comment_body": {
-    "message": "See the new comment {link_start}in My Office{link_end} or on your profile.",
-    "context": "CLIC notice body"
-  },
   "messages.system.adv_comment_subject": {
     "message": "{name} commented on your experiment",
     "context": "Subject of a CLIC notice (cut at 55 characters)"
@@ -437,6 +429,14 @@
   "messages.comments.nothing": {
     "message": "Nothing entered!",
     "context": "Submitting an empty comment"
+  },
+  "messages.comments.signed_out": {
+    "message": "You're signed out. Sign in again, then try once more.",
+    "context": "Adding or deleting a comment after the member's sign-in has ended"
+  },
+  "messages.comments.unavailable": {
+    "message": "This experiment isn't open for comments right now.",
+    "context": "Adding a comment to an experiment that is no longer available to the member"
   },
   "messages.comments.too_quick": {
     "message": "Comment blocked: Too quick!",

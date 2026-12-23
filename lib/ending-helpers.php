@@ -5,6 +5,7 @@
  */
 
 require_once __DIR__ . '/i18n.php';
+require_once __DIR__ . '/comment-helpers.php';
 
 function choosology_ensure_ending_finds_table(mysqli $db): void
 {
@@ -206,9 +207,7 @@ function choosology_ending_screen_comments(mysqli $db, int $advid, int $screenid
 	}
 	$out = array();
 	while ($row = mysqli_fetch_assoc($r)) {
-		$text = html_entity_decode((string) ($row['text'] ?? ''), ENT_QUOTES, 'UTF-8');
-		$text = preg_replace('/<br\s*\/?>/i', "\n", $text) ?? $text;
-		$text = trim(strip_tags($text));
+		$text = choosology_comment_plain((string) ($row['text'] ?? ''));
 		if ($text === '') {
 			continue;
 		}

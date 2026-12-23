@@ -11,6 +11,7 @@ require_once __DIR__ . '/i18n.php';
 require_once __DIR__ . '/clipboard-helpers.php';
 require_once __DIR__ . '/datascrip-helpers.php';
 require_once __DIR__ . '/feed-helpers.php';
+require_once __DIR__ . '/comment-helpers.php';
 
 function choosology_restricted_is_admin(): bool
 {
@@ -185,7 +186,7 @@ function choosology_restricted_pending_comments(mysqli $db, int $limit = 100): a
 			'id' => (int) ($row['id'] ?? 0),
 			'author' => (string) ($row['author'] ?? ''),
 			'date' => (string) ($row['date'] ?? ''),
-			'text' => (string) ($row['text'] ?? ''),
+			'text' => choosology_comment_plain((string) ($row['text'] ?? '')),
 			'board' => (string) ($row['whichboard'] ?? ''),
 			'screen' => (int) ($row['whichscreen'] ?? 0),
 		);

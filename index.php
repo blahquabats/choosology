@@ -87,7 +87,7 @@
     <script src="scripts/i18n.js?v=1"></script>
     <script src="scripts/lib/choosology-utils.js?v=i18n1"></script>
     <script src="scripts/toasts.js?v=1"></script>
-    <script src="scripts/choosology.js?v=shelf1"></script>
+    <script src="scripts/choosology.js?v=comments1"></script>
     <script src="scripts/vendor/konva-10.3.0/konva.min.js"></script>
     <script src="scripts/vendor/sammy-0.7.5/sammy.min.js"></script>
     

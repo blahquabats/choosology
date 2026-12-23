@@ -269,22 +269,6 @@ function checkSendMessage($user, $board, $screen = 0)
 	global $db;
 	$user = (string) $user;
 	$board = (string) $board;
-	if (substr($board, 0, 4) === 'user') {
-		$userid = substr($board, 4);
-		$q = "SELECT name FROM users WHERE id='" . mysqli_real_escape_string($db, $userid) . "' LIMIT 1";
-		$result = mysqli_query($db, $q);
-		if (!$result || mysqli_num_rows($result) !== 1) {
-			return false;
-		}
-		$res = mysqli_fetch_array($result);
-		if ((string) $res[0] === $user) {
-			return false;
-		}
-		$title = choosology_message_subject(t('messages.system.profile_comment_subject', array('name' => $user)));
-		$body = th('messages.system.profile_comment_body', array(), array('link_start' => '<a href="#/mystuff">', 'link_end' => '</a>'));
-		choosology_send_message((string) $res[0], 'Choosology', $title, $body, 'system');
-		return true;
-	}
 	if (substr($board, 0, 3) === 'adv') {
 		$advid = (int) substr($board, 3);
 		if ($advid < 1) {
@@ -316,50 +300,6 @@ function checkSendMessage($user, $board, $screen = 0)
 		return true;
 	}
 	return false;
-}
-
-function convertBoardName($name)
-{
-	global $db;
-	switch (substr($name, 0, 3)) {
-		case 'use':
-			$user = substr($name, 4);
-			$q = "select name from users where id = '$user'";
-			$after = "'s profile";
-			$href = "profile.php?user=$user";
-			break;
-		case 'new':
-			$newsitem = substr($name, 4);
-			$q = "select headline from news where id = '$newsitem'";
-			$after = ' (News)';
-			$href = "index.php?newsitem=$newsitem";
-			break;
-		case 'adv':
-			$adv = substr($name, 3);
-			$q = "select title from advs where id = '$adv'";
-			$after = '';
-			$href = "#/view/$adv";
-			break;
-		default:
-			return false;
-	}
-	$result = mysqli_query($db, $q);
-	if (!$result) {
-		return false;
-	}
-	$res = mysqli_fetch_array($result);
-	$text = $res[0] ?? '';
-	if (!$text) {
-		return false;
-	}
-	$text = strip_tags(html_entity_decode($text));
-	if ($href) {
-		$text = '&lt;a class="link" onclick="location.href=\'' . $href . '\'" &gt;' . $text . '&lt;/a&gt;';
-	}
-	if ($after) {
-		$text = $text . $after;
-	}
-	return $text;
 }
 
 /**

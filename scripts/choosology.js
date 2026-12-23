@@ -130,6 +130,7 @@ function sendRating(stid,id,sid)
 	{
 	$.ajax({
        url: "ratjax.php",
+       type: "POST",
        dataType: "xml",
        data: {rating: rating,
        adv: id,
@@ -179,17 +180,20 @@ function submitCAComment(name, screen)
    if(!screen) screen = 0;
    //document.getElementById('CAloader'+name).style.display='block';
    var area=$('#CAtext'+name);
-   var desc=area.val().replace(/^\s\s*/, '').replace(/\s\s*$/, '').replace(/(\\r\\n|\\n|\\r)/gm,'<br />');
+   var desc=area.val().replace(/^\s\s*/, '').replace(/\s\s*$/, '');
    if (desc === '') {
       showAlert(window.i18n.t('messages.comments.nothing'), "error");
       return;
    }
    
    $.ajax({
-        url: 'ajax/fetchcomments.php?name='+name+'&screen='+screen+'&page=1',
+        url: 'ajax/fetchcomments.php',
         type: "post",
         dataType: 'xml',
         data: {
+            action: 'add',
+            name: name,
+            screen: screen,
             text: desc
             }
     }).done(loadCommentsResponse);
@@ -197,17 +201,25 @@ function submitCAComment(name, screen)
 }
 
 
+/* The screen a comments box belongs to (0 = the whole experiment). */
+function commentsScreen(board)
+{
+    var el = document.querySelector(".CAcomments[data-ca-board='"+board+"']");
+    return el ? (el.getAttribute('data-screen') || 0) : 0;
+}
+
 function deleteCAComment(cid, which)
 {
    if (!confirm(window.i18n.t('messages.comments.delete_confirm'))) return false;
    document.getElementById('CAloader'+which).style.display='block';
     $.ajax({
         url: 'ajax/fetchcomments.php',
-        type: 'get',
+        type: 'post',
         dataType: 'xml',
         data: {
+            action: 'delete',
             name: which,
-            delete: 1,
+            screen: commentsScreen(which),
             cid: cid
             }
     }).done(loadCommentsResponse);
@@ -322,8 +334,7 @@ function loadComments(name, page, screen)
 {
     if(!page) page=1;
     if(typeof screen === 'undefined' || screen === null || screen === '') {
-        var el = document.querySelector(".CAcomments[data-ca-board='"+name+"']");
-        screen = el ? (el.getAttribute('data-screen') || 0) : 0;
+        screen = commentsScreen(name);
     }
     $.ajax({
     url: 'ajax/fetchcomments.php',

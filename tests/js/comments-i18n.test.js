@@ -59,6 +59,22 @@ describe("comments box", () => {
     expect(area.value).toBe("");
   });
 
+  test("adding, deleting and rating are posts, so a link can't do them", () => {
+    const sent = [];
+    const ajax = jest.spyOn(window.$, "ajax").mockImplementation((o) => { sent.push(o); return window.$.Deferred().promise(); });
+    window.confirm = () => true;
+    document.body.insertAdjacentHTML("beforeend", "<div id='CAloaderadv1'></div>");
+    document.getElementById("CAtextadv1").value = " one\ntwo ";
+    window.submitCAComment("adv1", 7);
+    window.deleteCAComment("5", "adv1");
+    window.sendRating(4, 1, 7);
+    ajax.mockRestore();
+    expect(sent.map((o) => o.type.toUpperCase())).toEqual(["POST", "POST", "POST"]);
+    expect(sent.map((o) => o.url)).toEqual(["ajax/fetchcomments.php", "ajax/fetchcomments.php", "ratjax.php"]);
+    expect(sent[0].data).toEqual({ action: "add", name: "adv1", screen: 7, text: "one\ntwo" });
+    expect(sent[1].data).toMatchObject({ action: "delete", name: "adv1", cid: "5" });
+  });
+
   test("an empty comment isn't sent", () => {
     const ajax = jest.spyOn(window.$, "ajax");
     document.getElementById("CAtextadv1").value = "   ";

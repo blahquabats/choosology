@@ -8,6 +8,7 @@ define('CHOOSOLOGY_RAW_REQUEST', true);
 require_once("../connect.php");
 require_once("../auxfuncs.php");
 require_once("../lib/shelf-helpers.php");
+require_once("../lib/comment-helpers.php");
 
 if (empty($_SESSION['user'])) {
 	echo "<div class='intabs'><p class='error'>" . th('editor.experiments.sign_in') . "</p></div>";
@@ -133,7 +134,7 @@ $hidden = static function (bool $hide): string {
 						'author' => trim((string) $comment['author']) !== '' ? (string) $comment['author'] : t('editor.experiments.comment_someone'),
 						'date' => nicedatetime((string) $comment['date'], 'date'),
 					)); ?></p>
-					<p class="folio-quote"><?php echo $esc(stripslashes((string) $comment['text'])); ?></p>
+					<p class="folio-quote"><?php echo nl2br($esc(choosology_comment_plain((string) $comment['text'])), false); ?></p>
 					<a href="#/view/<?php echo $id; ?>"><?php echo th('editor.shelf.comments_all', array('n' => (int) $comment['n'])); ?></a>
 					<?php } else { ?>
 					<p class="folio-quote"><?php echo $b['draft'] ? th('editor.shelf.comments_draft') : th('editor.shelf.comments_none'); ?></p>
