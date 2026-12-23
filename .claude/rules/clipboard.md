@@ -1,0 +1,14 @@
+---
+paths:
+  - "scripts/{clipboard,guide,editor-todos}.js"
+  - "ajax/{clipboard,guide}.php"
+  - "lib/{clipboard,visit}-helpers.php"
+  - "lib/guide-*.php"
+  - "lite/{guide,structure}.php"
+  - "mystuff/results.php"
+---
+
+# Clipboard and Lab guide
+
+- **Clipboard:** floating overlay (`scripts/clipboard.js`) opened via header **Clip**. It opens by itself once per visit only on a first visit or after `CHOOSOLOGY_CLIPBOARD_AWAY_DAYS` (3) days away, unless the member turns that off (`users.clipboard_auto`; Classic My Information, Lite My Account). Every sign-in (Classic, Lite, Remember-me cookie, signup) calls `choosology_record_visit()` (`lib/visit-helpers.php`), which keeps the previous login in `users.prev_login` and sets the session flags the page passes on as `window.CHOOSOLOGY_CLIPBOARD_AUTO`. Contents, in order: **Since your last visit** (after a few days away: new comments and ratings on your experiments from others, lab notes, and editor changes from `choosology_editor_changes()` — add a line there, with its `office.editor_change.<name>` message, when the editor changes), **In progress** (unpublished experiments with Resume), Ledger, the new-researcher checklist (dismiss with a quiet ×; hidden for good once every item is dismissed, which earns the `orientation_complete` Degree), notepad, **to-do lists**, and high-level recent results. To-dos are a general list plus one list per experiment (`clipboard_todos.adv_id`, 0 = general; only the experiment's owner can file under it, and a to-do whose experiment is gone shows on the general list). The Clipboard groups them (`choosology_clipboard_todo_groups()`, pure) with a "Which list" picker; In progress shows each draft's open count. Opened from the graph editor (`ChoosologyClipboard.open({ contextAdv })`), that experiment's list comes first and is the default target. Lite shows the owner's list for an experiment on its structure page (`lite/structure.php`, form posts with a session token), linked from the author's own Lite story page. That page, ASCII map included, is author-only: anyone else gets a 403 notice and no link. Ratings carry `rated_at` from now on (older ones are NULL and never count as new). Full filterable Experiment Results live at Classic My Office → **Results** hotspot (`mystuff/results.php`). API: `ajax/clipboard.php`. Degrees list `user_achievements`.
+- **Lab guide:** feature-agnostic first-visit help. Pages signal a feature key; a mascot pack (portrait, theme tokens, dialog) speaks only when an interaction matches. The database upgrade writes the Lab Guide mascot and the graph-editor tour. Classic bubble: `scripts/guide.js` + `ajax/guide.php`. Lite panel: `lite/guide.php` form post. Opt out via `users.guide_enabled` + cookie `choosology_guide` (Classic My Information, Lite My Account). Seen is recorded only when an interaction already targets that feature. Placeholder art: `php scripts/generate_mascot_placeholders.php`.
