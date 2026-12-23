@@ -9176,6 +9176,11 @@ body.clipboard-modal-open
     padding: 0.65rem 0.75rem 0.9rem;
     flex: 1;
 }
+/* Shop and Inventory: every tile the same size, whatever its text, with or without a scrollbar. */
+.ms-room-panel-body:has(.ms-room-grid)
+{
+    scrollbar-gutter: stable;
+}
 .ms-room-grid
 {
     display: grid;
@@ -9196,10 +9201,17 @@ body.clipboard-modal-open
     border-color: var(--ms-room-amber);
     box-shadow: inset 0 0 0 1px rgba(196, 146, 58, 0.45);
 }
+.ms-room-tile-pic
+{
+    position: relative;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+}
 .ms-room-tile-img
 {
+    display: block;
     width: 100%;
-    aspect-ratio: 4 / 3;
+    height: 100%;
     object-fit: contain;
     background: #b5b5b5;               /* matches the grey placeholder room in the thumbnails */
     image-rendering: pixelated;
@@ -9218,19 +9230,44 @@ body.clipboard-modal-open
     gap: 0.15rem;
     font: 0.78rem/1.25 Verdana, sans-serif;
 }
+.ms-room-tile-text
+{
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 4;
+    line-clamp: 4;
+    height: 5em;                       /* four lines */
+    overflow: hidden;
+    overflow-wrap: anywhere;
+}
 .ms-room-tile-blurb
 {
     color: #5a626a;
 }
 .ms-room-tile-slot
 {
-    font: 0.68rem Consolas, monospace;
+    height: 1.25em;
+    overflow: hidden;
+    font: 0.68rem/1.25 Consolas, monospace;
     text-transform: uppercase;
+    text-overflow: ellipsis;
+    white-space: nowrap;
     color: var(--ms-room-slate);
 }
-.ms-room-tile-actions .ms-room-btn
+.ms-room-tile-actions
 {
-    width: 100%;
+    display: flex;
+    height: 2.1rem;
+}
+.ms-room-tile-actions .ms-room-btn,
+.ms-room-tile-actions .ms-room-tile-locked
+{
+    flex: 1;
+    min-width: 0;
+    box-sizing: border-box;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 .ms-room-empty
 {
@@ -11224,17 +11261,26 @@ label.restricted-check input
     .office-admin-grid { grid-template-columns: minmax(0, 1fr); }
 }
 
-/* Shop tiles: a requirement note, and a quiet "Locked" in place of Buy. */
+/* Shop tiles: a requirement note along the bottom of the picture, and a quiet "Locked" in place of Buy. */
 .ms-room-tile-req
 {
-    font-size: 0.72rem;
-    color: #3d5a73;
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    padding: 3px 5px;
+    background: rgba(247, 244, 236, 0.94);
+    border-top: 1px solid #b8b2a2;
+    font: 0.68rem/1.25 Verdana, sans-serif;
+    color: #2f4860;
 }
 
 .ms-room-tile-locked
 {
-    display: block;
-    padding: 5px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 5px;
     border: 1px dashed #9aa4ad;
     font: 700 0.7rem/1.2 Consolas, "Courier New", monospace;
     letter-spacing: 0.08em;

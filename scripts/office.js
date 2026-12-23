@@ -232,30 +232,28 @@
         state.layers[item.slot].item_key === item.item_key;
       html += '<div class="ms-room-tile' + (equipped ? " is-equipped" : "") + '">';
       html +=
-        '<img class="ms-room-tile-img' + (item.kind === "trinket" ? " ms-room-tile-img--icon" : "") + '" src="' +
+        '<div class="ms-room-tile-pic"><img class="ms-room-tile-img' + (item.kind === "trinket" ? " ms-room-tile-img--icon" : "") + '" src="' +
         String(item.thumb_url || item.asset_url).replace(/"/g, "&quot;") +
         '" alt="">';
-      html +=
-        '<div class="ms-room-tile-meta"><strong>' +
-        $("<div>").text(item.label).html() +
-        "</strong>";
-      html +=
-        '<span class="ms-room-tile-blurb">' +
-        $("<div>").text(item.blurb || "").html() +
-        "</span>";
-      if (item.kind === "decor") {
-        html +=
-          '<span class="ms-room-tile-slot">' +
-          $("<div>").text(item.slot_label || item.slot || "").html() +
-          "</span>";
-      }
-      /* Requirement: free once reached (buying, when priced, skips it). */
+      /* Requirement: free once reached (buying, when priced, skips it). On the picture, so it never stretches the tile. */
       if (mode === "shop" && !owned && item.req_label) {
         html +=
           '<span class="ms-room-tile-req">' +
           window.i18n.th(item.buyable ? "office.shop.or_free_at" : "office.shop.unlocks_at", { requirement: item.req_label, progress: item.req_progress || 0 }) +
           "</span>";
       }
+      html += "</div>";
+      /* Every tile is the same size: four lines of name and description, then the slot line (blank for trinkets). */
+      html +=
+        '<div class="ms-room-tile-meta"><div class="ms-room-tile-text"><strong>' +
+        $("<div>").text(item.label).html() +
+        '</strong><br><span class="ms-room-tile-blurb">' +
+        $("<div>").text(item.blurb || "").html() +
+        "</span></div>";
+      html +=
+        '<span class="ms-room-tile-slot">' +
+        (item.kind === "decor" ? $("<div>").text(item.slot_label || item.slot || "").html() : "") +
+        "</span>";
       html += "</div><div class='ms-room-tile-actions'>";
       if (mode === "shop" && owned && item.kind === "trinket") {
         html +=
@@ -300,6 +298,10 @@
     });
     html += "</div>";
     openOverlay(mode === "shop" ? HOTSPOT_TITLES.shop : HOTSPOT_TITLES.inventory, html, false);
+    /* Text cut to fit shows in full on hover. */
+    $root.find(".ms-room-tile-text").each(function () {
+      if (this.scrollHeight > this.clientHeight + 1) this.title = $(this).find("strong").text() + "\n" + $(this).find(".ms-room-tile-blurb").text();
+    });
   }
 
   function firstFreePedestal() {
