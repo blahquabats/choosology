@@ -1,52 +1,25 @@
 <?php
 
-function buildAdvFlag($id, $user, $mini = 0, $applyBrowseAdvTone = false, string $openHref = '')
+require_once __DIR__ . '/lib/adventure-review-helpers.php';
+require_once __DIR__ . '/lib/story-metrics.php';
+require_once __DIR__ . '/lib/story-cards.php';
+
+/**
+ * One experiment card. $r is a row from choosology_story_cards_details() or
+ * choosology_story_cards_by_id() (lib/story-cards.php), so a list of cards costs no queries here.
+ * Empty for a story $user may not see.
+ */
+function buildAdvFlag(array $r, $user, $mini = 0, $applyBrowseAdvTone = false, string $openHref = '')
 {
-    /* Explicit columns only: SELECT * from a join makes duplicate names (e.g. description) overwrite in mysqli_fetch_assoc */
-    $query = "SELECT
-        a.id AS aid,
-        a.pic AS advpic,
-        a.title AS advtitle,
-        a.user AS advuser,
-        a.avail AS avail,
-        a.review_hold AS review_hold,
-        a.rating AS rating,
-        a.description,
-        a.created,
-        a.published,
-        a.bg,
-        a.bgpic,
-        a.tags,
-        a.textstyle,
-        a.titlestyle,
-        a.box,
-        a.borderwidth,
-        a.border,
-        a.read_words_total,
-        a.read_words_play,
-        a.read_endings
-    FROM advs a
-    INNER JOIN advscreens s ON s.id = a.`begin`
-    WHERE a.id = '$id'
-    AND (a.avail IN ('public', 'restricted') OR a.user = '$user')";
-    global $db;
-    if (!function_exists('choosology_story_metrics_text')) {
-        require_once __DIR__ . '/lib/story-metrics.php';
-    }
-    $r = runquery_assoc($query);
-    if (!is_array($r) || !isset($r[0])) {
-        return '';
-    }
-    $readTimeHtml = choosology_story_metrics_html($r[0], 'classic');
-    $r = $r[0];
-    if (!function_exists('choosology_adventure_can_view')) {
-        require_once __DIR__ . '/lib/adventure-review-helpers.php';
-    }
-    /* The query aliases the owner as advuser; the check reads 'user'. Without this,
+    $id = (int) $r['aid'];
+    /* The row names the owner advuser; the check reads 'user'. Without this,
        authors who are not admins could not see their own unpublished experiments. */
-    if (!choosology_adventure_can_view(array_merge($r, array('user' => (string) ($r['advuser'] ?? ''))), (string) $user)) {
+    $asAdv = array_merge($r, array('user' => (string) ($r['advuser'] ?? '')));
+    $listed = in_array($r['avail'], array('public', 'restricted'), true);
+    if ((!$listed && $asAdv['user'] !== (string) $user) || !choosology_adventure_can_view($asAdv, (string) $user)) {
         return '';
     }
+    $readTimeHtml = choosology_story_metrics_html($r, 'classic');
     $pic = getPicUrl($r['advpic'], true);
     if ($pic !== '' && !choosology_adv_pic_usable_for_display($r['advpic'] ?? null)) {
         $pic = '';
@@ -76,7 +49,7 @@ function buildAdvFlag($id, $user, $mini = 0, $applyBrowseAdvTone = false, string
     $tags = "";
     if($mini)
     {
-        $rating = assembleRating($r['aid'], 1, 1);
+        $rating = assembleRating($id, 1, 1, $r);
         
         $titleText = choosology_title_text($r['advtitle']);
         $title = htmlspecialchars($titleText !== '' ? $titleText : t('browse.card.untitled', array('id' => (int) $id)), ENT_QUOTES, 'UTF-8');
@@ -108,7 +81,7 @@ function buildAdvFlag($id, $user, $mini = 0, $applyBrowseAdvTone = false, string
     }
     else
     {
-        $rating = assembleRating($r['aid'], 1);
+        $rating = assembleRating($id, 1, 0, $r);
         $title = choosology_title_html($r['advtitle']);
         if($r['tags'])
         {
@@ -242,8 +215,8 @@ function buildAdvFlag($id, $user, $mini = 0, $applyBrowseAdvTone = false, string
 }
 
 /** A small card. The owner's gets Edit; deleting is only in My Experiments (mystuff/experiments.php). */
-function buildMiniFlag($id, $user, $applyBrowseAdvTone = false)
+function buildMiniFlag(array $card, $user, $applyBrowseAdvTone = false)
 {
-    return buildAdvFlag($id, $user, 1, $applyBrowseAdvTone);
+    return buildAdvFlag($card, $user, 1, $applyBrowseAdvTone);
 }
 ?>

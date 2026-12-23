@@ -45,59 +45,49 @@ if (isset($_POST['searchval']))
 if (isset($_POST['which']))
 {
     $which = is_string($_POST['which']) ? $_POST['which'] : '';
-    $topRated = "a.rating != 'NA' and a.rating != '' and " . choosology_top_rated_min_sql('a');
-    $newest = "COALESCE(a.published, a.created) desc, a.id desc";
-    /* Shuffled once per visit to the page, so columns and pages never repeat a story. */
-    $shuffled = "rand(" . (int) ($_POST['seed'] ?? 0) . "), a.id";
-    switch ($which)
-    {
-        case "tr":
-            $title = t('browse.browse.col_top_rated');
-            $where = $topRated;
-            $orderby = "CAST(a.rating AS DECIMAL(4,2)) desc, a.id desc";
-            break;
-        case "fa":
-            $title = t('browse.browse.col_archives');
-            $where = choosology_archives_sql('a');
-            $orderby = $shuffled;
-            break;
-        case "re":
-            $title = t('browse.browse.col_recently_edited');
-            $where = "";
-            $orderby = "a.edited desc, a.id desc";
-            break;
-        case "as":
-            $term = choosology_browse_raw_param($_POST['title'] ?? '');
-            $title = t('browse.browse.col_search', array('term' => $term));
-            $where = choosology_title_search_sql($db, $term);
-            $orderby = "a.edited desc, a.id desc";
-            break;
-        case "gs":
-            $title = "";
-            $where = "";
-            $orderby = "";
-            break;
-        case "rp":
-        default:
-            $which = "rp";
-            $title = t('browse.browse.col_recently_published');
-            $where = "";
-            $orderby = $newest;
-            break;
-    }
+    $lists = array(
+        'rp' => array(
+            'title' => t('browse.browse.col_recently_published'),
+            'where' => "",
+            'orderby' => "COALESCE(a.published, a.created) desc, a.id desc",
+        ),
+        'tr' => array(
+            'title' => t('browse.browse.col_top_rated'),
+            'where' => "a.rating != 'NA' and a.rating != '' and " . choosology_top_rated_min_sql('a'),
+            'orderby' => "CAST(a.rating AS DECIMAL(4,2)) desc, a.id desc",
+        ),
+        'fa' => array(
+            'title' => t('browse.browse.col_archives'),
+            'where' => choosology_archives_sql('a'),
+            /* Shuffled once per visit to the page, so columns and pages never repeat a story. */
+            'orderby' => "rand(" . (int) ($_POST['seed'] ?? 0) . "), a.id",
+        ),
+        're' => array(
+            'title' => t('browse.browse.col_recently_edited'),
+            'where' => "",
+            'orderby' => "a.edited desc, a.id desc",
+        ),
+    );
     $limit = choosology_browse_limit($_POST['limit'] ?? 4);
     $page = isset($_POST['page']) ? max(1, (int) $_POST['page']) : 1;
-    if ($which == "gs") // special case for general survey
+    if ($which === 'gs')
     {
-        $out = buildColumn("rp", t('browse.browse.col_recently_published'), "", $newest, $limit) . "!@!@!";
-        $out .= buildColumn("tr", t('browse.browse.col_top_rated'), $topRated, "CAST(a.rating AS DECIMAL(4,2)) desc, a.id desc", $limit) . "!@!@!";
-        $out .= buildColumn("fa", t('browse.browse.col_archives'), choosology_archives_sql('a'), $shuffled, $limit);
-        echo $out;
+        echo buildBrowseSurvey(array_diff_key($lists, array('re' => 1)), $limit);
         exit;
     }
-    $begin = $limit * 3 * ($page - 1);
-    $first = $begin . "," . $limit;
-    $second = ($begin + $limit) . "," . $limit;
-    $third = ($begin + $limit * 2) . "," . $limit;
-    echo buildBrowseUnifiedFourPack($which, $title, $where, $orderby, $first, $second, $third, $page);
+    if ($which === 'as')
+    {
+        $term = choosology_browse_raw_param($_POST['title'] ?? '');
+        $list = array(
+            'title' => t('browse.browse.col_search', array('term' => $term)),
+            'where' => choosology_title_search_sql($db, $term),
+            'orderby' => "a.edited desc, a.id desc",
+        );
+    }
+    else
+    {
+        if (!isset($lists[$which])) $which = 'rp';
+        $list = $lists[$which];
+    }
+    echo buildBrowseList($which, $list['title'], $list['where'], $list['orderby'], $limit, $page);
 }

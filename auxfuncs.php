@@ -410,35 +410,33 @@ function choosology_pic_filesystem_path(array $row, bool $wantThumb): ?string
  */
 function choosology_adv_pic_usable_for_display($picId): bool
 {
-	static $cache = array();
-	if ($picId === null || $picId === '') {
-		return false;
-	}
-	$key = (string) $picId;
-	if (array_key_exists($key, $cache)) {
-		return $cache[$key];
-	}
-	$pid = (int) $picId;
-	if ($pid < 1) {
-		$cache[$key] = false;
-		return false;
-	}
-	global $db;
-	$res = mysqli_query($db, 'SELECT id, user, filename FROM pics WHERE id = ' . $pid . ' LIMIT 1');
-	if (!$res || mysqli_num_rows($res) < 1) {
-		$cache[$key] = false;
-		return false;
-	}
-	$row = mysqli_fetch_assoc($res);
-	if (!is_array($row)) {
-		$cache[$key] = false;
-		return false;
-	}
-	$path = choosology_pic_filesystem_path($row, true);
-	$ok = $path !== null && is_readable($path);
-	$cache[$key] = $ok;
-	return $ok;
+	return choosology_pics_usable(array($picId))[(int) $picId] ?? false;
 }
+
+/**
+ * The same for a list of pictures, in one query. Answers are kept for the rest of the request,
+ * so asking for a list first makes the single checks after it free.
+ *
+ * @param array<int|string|null> $picIds
+ * @return array<int,bool> by picture id
+ */
+function choosology_pics_usable(array $picIds): array
+{
+	static $known = array();
+	global $db;
+	$ids = array_unique(array_filter(array_map('intval', $picIds), static fn(int $id): bool => $id > 0));
+	$new = array_diff($ids, array_keys($known));
+	if ($new) {
+		$known += array_fill_keys($new, false);
+		$res = mysqli_query($db, 'SELECT id, user, filename FROM pics WHERE id IN (' . implode(',', $new) . ')');
+		while ($res && ($row = mysqli_fetch_assoc($res))) {
+			$path = choosology_pic_filesystem_path($row, true);
+			$known[(int) $row['id']] = $path !== null && is_readable($path);
+		}
+	}
+	return array_intersect_key($known, array_flip($ids));
+}
+
 
 /**
  * Remove &lt;img&gt; tags that point at ajax/pic.php ids whose files are missing on disk.
@@ -476,7 +474,8 @@ function choosology_omit_unreachable_pic_images(string $html): string
 
 /* decode(), sanitize helpers: lib/choosology-core.php */
 
-function assembleRating($which, $readonly=true, $smallrat = 0)
+/** The stars for a story. $card: its row from choosology_story_cards_details(), when it is one of a list. */
+function assembleRating($which, $readonly=true, $smallrat = 0, ?array $card = null)
 {
     global $db, $name;
     $rat = 0;
@@ -484,9 +483,9 @@ function assembleRating($which, $readonly=true, $smallrat = 0)
     $avg = null;
     $count = 0;
     if(!$which) return false;
-    $q = "select * from advs where id='" . (int) $which . "'";
-    $r = mysqli_query($db, $q);
-    $advRow = mysqli_fetch_array($r);
+    $advRow = $card !== null
+        ? array('user' => $card['advuser'], 'rating' => $card['rating'])
+        : choosology_db_one($db, 'SELECT user, rating FROM advs WHERE id = ?', array((int) $which));
     if (!$advRow) {
         return false;
     }
@@ -504,10 +503,10 @@ function assembleRating($which, $readonly=true, $smallrat = 0)
         $readonly = true;
     }
     /* Readers' composite: signed-in ratings count fully, anonymous ones for less; the author's own never count. */
-    $sumRow = choosology_rating_summary($db, (int) $which);
+    $sumRow = $card['rating_summary'] ?? choosology_rating_summary($db, (int) $which);
     $count = (int) $sumRow['count'];
     $storedRating = (string) ($advRow['rating'] ?? '');
-    $nextStored = $count > 0 ? (string) $sumRow['average'] : 'NA';
+    $nextStored = choosology_rating_stored_value($sumRow);
     if ($storedRating !== $nextStored && !($nextStored === 'NA' && $storedRating === '')) {
         mysqli_query($db, "update advs set rating='" . mysqli_real_escape_string($db, $nextStored) . "' where id=" . (int) $which . " limit 1");
     }
@@ -524,9 +523,9 @@ function assembleRating($which, $readonly=true, $smallrat = 0)
         return makeStars($rat, 1) . ($countLabel !== '' ? "<span class='rating-count'>" . htmlspecialchars($countLabel, ENT_QUOTES, 'UTF-8') . "</span>" : '');
     }
     /* An author's old self-rating no longer counts, so it isn't shown to them as "Your rating" either. */
-    $mine = $isAuthor ? 0 : ($anonRater
+    $mine = $isAuthor ? 0 : ($card['rating_mine'] ?? ($anonRater
         ? choosology_rating_mine_anon($db, choosology_rating_anon_key(false), (int) $which)
-        : choosology_rating_mine($db, (string) $name, (int) $which));
+        : choosology_rating_mine($db, (string) $name, (int) $which)));
     if ($mine > 0) {
         $myrating = $mine;
     }
@@ -575,11 +574,11 @@ function assembleRating($which, $readonly=true, $smallrat = 0)
 /* makeStars(): lib/choosology-core.php */
 
 /** One General Survey column: its heading with "see more...", then the first few experiments. */
-function buildColumn($which, $title, $where, $orderby, $limit)
+function buildColumn($which, $title, array $cards)
 {
     return "<div class='columntitle'>" . htmlspecialchars((string) $title, ENT_QUOTES, 'UTF-8')
         . browseSeeMoreButton($which, 1, th('browse.browse.see_more_col')) . "</div>"
-        . buildColumnFlagsOnly($where, $orderby, (string) $limit);
+        . buildCardColumn($cards);
 }
 
 /** A button that loads a Browse list (scripts/browse.js). Never a link to "#": that is the Home page. */
@@ -588,105 +587,84 @@ function browseSeeMoreButton($which, $page, $labelHtml)
     return "<button type='button' class='seemore' data-which='" . htmlspecialchars((string) $which, ENT_QUOTES, 'UTF-8') . "' data-page='" . (int) $page . "'>" . $labelHtml . "</button>";
 }
 
-/**
- * Miniflag HTML only (no column header) — used for unified browse layout.
- */
-function buildColumnFlagsOnly($where, $orderby, $limit)
+/** Small cards, one under the other (rows from choosology_story_cards_details()). */
+function buildCardColumn(array $cards)
 {
     global $name;
-    if (strpos($limit, ","))
-    {
-        $limits = explode(",", $limit);
-        $limit = $limits[0] . "," . $limits[1];
-    }
-    else
-    {
-        $limit = "0," . $limit;
-    }
-    if ($where) {
-        $where = "and " . $where;
-    }
-    if (!function_exists('choosology_adventure_discovery_sql')) {
-        require_once __DIR__ . '/lib/adventure-review-helpers.php';
-    }
-    $discovery = choosology_adventure_discovery_sql('a');
-    $query = "select *,
-a.id as aid
-from advs a, advscreens s
-where $discovery $where and s.id = a.`begin` order by $orderby limit $limit";
-    $res = runquery_assoc($query);
     $out = "";
-    if (!is_array($res) || count($res) === 0) {
-        return $out;
-    }
-    foreach ($res as $r)
-    {
-        $out .= buildMiniFlag($r['aid'], $name, true);
+    foreach ($cards as $card) {
+        $out .= buildMiniFlag($card, $name, true);
     }
     return $out;
 }
 
-/**
- * Single full-width toolbar + three flag-only columns for Browse (matches one logical result set).
- */
-function buildBrowseUnifiedToolbarHtml($which, $title, $where, $first, $page)
+/** What a Browse list may show: findable stories, narrowed by the list's own condition. */
+function browseWhere($where)
 {
-    $whereSql = (string) $where;
-    if ($whereSql) {
-        $whereSql = "and " . $whereSql;
-    }
-    if (!function_exists('choosology_adventure_discovery_sql')) {
-        require_once __DIR__ . '/lib/adventure-review-helpers.php';
-    }
-    $discovery = choosology_adventure_discovery_sql('a');
-    $countquery = "select count(a.id) as c
-from advs a, advscreens s
-where $discovery $whereSql and s.id = a.`begin`";
-    $cres = runquery_assoc($countquery);
-    $fullcount = isset($cres[0]["c"]) ? (int) $cres[0]["c"] : 0;
+    return choosology_adventure_discovery_sql('a') . ($where ? " AND " . $where : "");
+}
 
-    $parseL = static function ($lim) {
-        if (strpos($lim, ",") !== false)
-        {
-            $a = explode(",", $lim);
-            return array((int) $a[0], (int) $a[1]);
-        }
-        return array(0, (int) $lim);
-    };
-    $limits = $parseL($first);
+/** Part of a Browse list, ready for choosology_story_cards_details(). */
+function browseRows($where, $orderby, $begin, $count)
+{
+    global $db;
+    return choosology_story_card_rows($db, browseWhere($where), "ORDER BY $orderby LIMIT " . (int) $begin . "," . (int) $count);
+}
 
-    $advstart = $limits[0] + 1;
-    $advcount = $limits[1] * 3;
-    if ($fullcount < ($advstart + $advcount - 1)) {
-        $advend = $fullcount;
-    } else {
-        $advend = $advcount + $limits[0];
-    }
-    if ($advstart > $advend) {
-        $advstart = $advend;
-    }
+/**
+ * The toolbar over a Browse list: its title, "1–12 of 175", previous and next.
+ */
+function buildBrowseToolbarHtml($which, $title, $where, $begin, $count, $page)
+{
+    global $db;
+    $total = (int) choosology_db_value($db, "SELECT COUNT(*) FROM advs a INNER JOIN advscreens s ON s.id = a.`begin` WHERE " . browseWhere($where));
+    $end = min($total, $begin + $count);
+    $start = min($begin + 1, $end);
 
-    $titleEsc = htmlspecialchars($title, ENT_QUOTES, 'UTF-8');
-    if ($fullcount === 0) {
+    if ($total === 0) {
         $rangeHtml = '<span class="columntitle-range">' . th('browse.browse.no_results') . '</span>';
     } else {
-        $rangeHtml = '<span class="columntitle-range">' . th('browse.browse.range_short', array('start' => (int) $advstart, 'end' => (int) $advend, 'total' => $fullcount)) . '</span>';
+        $rangeHtml = '<span class="columntitle-range">' . th('browse.browse.range_short', array('start' => $start, 'end' => $end, 'total' => $total)) . '</span>';
     }
 
     $prevLink = $page > 1 ? browseSeeMoreButton($which, $page - 1, th('browse.browse.previous')) : "";
-    $nextLink = $advend < $fullcount ? browseSeeMoreButton($which, $page + 1, th('browse.browse.next')) : "";
+    $nextLink = $end < $total ? browseSeeMoreButton($which, $page + 1, th('browse.browse.next')) : "";
 
     return "<div class=\"columntitle columntitle--unified\" role=\"toolbar\" aria-label=\"" . ta('browse.browse.nav_label') . "\"><span class=\"columntitle-cluster\"><span class=\"columntitle-label\">"
-        . $titleEsc . "</span>" . $rangeHtml . "</span><span class=\"columntitle-navcluster\">" . $prevLink . $nextLink . "</span></div>";
+        . htmlspecialchars($title, ENT_QUOTES, 'UTF-8') . "</span>" . $rangeHtml . "</span><span class=\"columntitle-navcluster\">" . $prevLink . $nextLink . "</span></div>";
 }
 
-function buildBrowseUnifiedFourPack($which, $title, $where, $orderby, $first, $second, $third, $page)
+/** One page of a Browse list: the toolbar and three columns of $limit cards, split by "!@!@!". */
+function buildBrowseList($which, $title, $where, $orderby, $limit, $page)
 {
-    $toolbar = buildBrowseUnifiedToolbarHtml($which, $title, $where, $first, $page);
-    $b1 = buildColumnFlagsOnly($where, $orderby, $first);
-    $b2 = buildColumnFlagsOnly($where, $orderby, $second);
-    $b3 = buildColumnFlagsOnly($where, $orderby, $third);
-    return $toolbar . "!@!@!" . $b1 . "!@!@!" . $b2 . "!@!@!" . $b3;
+    global $db;
+    $count = $limit * 3;
+    $begin = $count * ($page - 1);
+    $cards = choosology_story_cards_details($db, browseRows($where, $orderby, $begin, $count));
+    $parts = array(buildBrowseToolbarHtml($which, $title, $where, $begin, $count, $page));
+    for ($column = 0; $column < 3; $column++) {
+        $parts[] = buildCardColumn(array_slice($cards, $column * $limit, $limit));
+    }
+    return implode("!@!@!", $parts);
+}
+
+/** The General Survey: the start of three lists, looked up together. $lists: which => title, where, orderby. */
+function buildBrowseSurvey(array $lists, $limit)
+{
+    global $db;
+    $rows = array();
+    $sizes = array();
+    foreach ($lists as $which => $list) {
+        $found = browseRows($list['where'], $list['orderby'], 0, $limit);
+        $sizes[$which] = count($found);
+        $rows = array_merge($rows, $found);
+    }
+    $cards = choosology_story_cards_details($db, $rows);
+    $parts = array();
+    foreach ($lists as $which => $list) {
+        $parts[] = buildColumn($which, $list['title'], array_splice($cards, 0, $sizes[$which]));
+    }
+    return implode("!@!@!", $parts);
 }
 
 function makeFakeButton($id, $onclick, $href, $icon, $text, $color="gray", $style=false, $check=false, $rollover=false)

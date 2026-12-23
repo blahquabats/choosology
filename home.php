@@ -57,8 +57,8 @@ $res = choosology_newly_featured_adventures($db, 10);
                     <button type="button" class="slidenav slidenav-left cycle-prev" aria-label="<?php echo ta('browse.home.featured_prev'); ?>"></button>
                     <div class="featuredslides-cycle">
                     <?php
-                        foreach ($res as $r) {
-                            echo buildAdvFlag($r['aid'], $name);
+                        foreach (choosology_story_cards_by_id($db, array_column($res, 'aid'), (string) $name) as $card) {
+                            echo buildAdvFlag($card, $name);
                         }
                     ?>
                     </div>

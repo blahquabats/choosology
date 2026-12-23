@@ -54,33 +54,46 @@ function choosology_rating_anon_eligible(int $advid): bool
  */
 function choosology_rating_summary(mysqli $db, int $advid): array
 {
+	return choosology_rating_summaries($db, array($advid))[$advid];
+}
+
+/**
+ * The same for a list of stories, in one query.
+ *
+ * @param list<int> $advids
+ * @return array<int,array{average:float,count:int,signed:int,anonymous:int}> one for every id asked for
+ */
+function choosology_rating_summaries(mysqli $db, array $advids): array
+{
+	$advids = array_values(array_unique(array_map('intval', $advids)));
+	if ($advids === array()) {
+		return array();
+	}
+	$sums = array_fill_keys($advids, array(0.0, 0, 0.0, 0)); /* signed sum and count, anonymous sum and count */
 	$res = mysqli_query(
 		$db,
-		"SELECT (r.who = '') AS anon, SUM(r.rating) AS s, COUNT(*) AS c FROM ratings r WHERE r.adv = " . (int) $advid
-		. ' AND ' . choosology_not_author_sql('r', 'who') . ' GROUP BY anon'
+		"SELECT r.adv, (r.who = '') AS anon, SUM(r.rating) AS s, COUNT(*) AS c FROM ratings r WHERE r.adv IN (" . implode(',', $advids)
+		. ') AND ' . choosology_not_author_sql('r', 'who') . ' GROUP BY r.adv, anon'
 	);
-	$signedSum = 0.0;
-	$signedCount = 0;
-	$anonSum = 0.0;
-	$anonCount = 0;
 	while ($res && ($row = mysqli_fetch_assoc($res))) {
-		if ((int) $row['anon'] === 1) {
-			$anonSum = (float) $row['s'];
-			$anonCount = (int) $row['c'];
-		} else {
-			$signedSum = (float) $row['s'];
-			$signedCount = (int) $row['c'];
-		}
+		$at = (int) $row['anon'] === 1 ? 2 : 0;
+		$sums[(int) $row['adv']][$at] = (float) $row['s'];
+		$sums[(int) $row['adv']][$at + 1] = (int) $row['c'];
 	}
-	return choosology_rating_composite($signedSum, $signedCount, $anonSum, $anonCount);
+	return array_map(static fn(array $s): array => choosology_rating_composite($s[0], $s[1], $s[2], $s[3]), $sums);
+}
+
+/** What `advs.rating` holds for a summary: the average, or 'NA' when no reader has rated the story. */
+function choosology_rating_stored_value(array $summary): string
+{
+	return $summary['count'] > 0 ? (string) $summary['average'] : 'NA';
 }
 
 /** Store the composite on the story (advs.rating; 'NA' when no reader has rated it). */
 function choosology_rating_store_average(mysqli $db, int $advid): array
 {
 	$sum = choosology_rating_summary($db, $advid);
-	$value = $sum['count'] > 0 ? (string) $sum['average'] : 'NA';
-	mysqli_query($db, "UPDATE advs SET rating = '" . mysqli_real_escape_string($db, $value) . "' WHERE id = " . (int) $advid . ' LIMIT 1');
+	mysqli_query($db, "UPDATE advs SET rating = '" . mysqli_real_escape_string($db, choosology_rating_stored_value($sum)) . "' WHERE id = " . (int) $advid . ' LIMIT 1');
 	return $sum;
 }
 
@@ -131,6 +144,25 @@ function choosology_rating_mine(mysqli $db, string $user, int $advid): int
 	$found = mysqli_stmt_fetch($stmt);
 	mysqli_stmt_close($stmt);
 	return $found ? (int) $mine : 0;
+}
+
+/**
+ * This reader's own ratings for a list of stories (signed in, or this visit's anonymous ones).
+ *
+ * @param list<int> $advids
+ * @return array<int,int> only the stories they rated
+ */
+function choosology_rating_mine_all(mysqli $db, string $user, array $advids): array
+{
+	$key = $user === '' ? choosology_rating_anon_key(false) : '';
+	if ($advids === array() || ($user === '' && $key === '')) {
+		return array();
+	}
+	$in = implode(',', array_map('intval', $advids));
+	$rows = $user !== ''
+		? choosology_db_all($db, "SELECT adv, rating FROM ratings WHERE adv IN ($in) AND who = ?", array($user))
+		: choosology_db_all($db, "SELECT adv, rating FROM ratings WHERE adv IN ($in) AND who = '' AND anon_key = ?", array($key));
+	return array_map('intval', array_column($rows, 'rating', 'adv'));
 }
 
 /**

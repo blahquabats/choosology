@@ -293,18 +293,16 @@ function choosology_author_experiment_cards_html(array $profile, string $surface
 	$imageRoot = function_exists('choosology_site_url') ? choosology_site_url('images/') : '/images/';
 	$cards = '';
 	$shown = 0;
-	foreach ($experiments as $exp) {
+	global $db;
+	foreach (choosology_story_cards_by_id($db, array_column($experiments, 'id'), $viewer) as $card) {
 		if ($shown >= 5) {
 			break;
 		}
-		$id = (int) ($exp['id'] ?? 0);
-		if ($id < 1) {
-			continue;
-		}
+		$id = (int) $card['aid'];
 		$href = $surface === 'lite'
 			? choosology_lite_url('view.php?id=' . $id)
 			: choosology_classic_url('view/' . $id);
-		$html = buildAdvFlag($id, $viewer, 0, false, $href);
+		$html = buildAdvFlag($card, $viewer, 0, false, $href);
 		if (!is_string($html) || $html === '') {
 			continue;
 		}

@@ -6,7 +6,7 @@ use PHPUnit\Framework\TestCase;
 require_once CHOOSOLOGY_ROOT . '/lib/adventure-review-helpers.php';
 
 /**
- * buildAdvFlag() selects the owner as `advuser`, but the view check reads
+ * A card's row names the owner `advuser`, but the view check reads
  * `user`. Passing the row as-is hid unpublished experiments from their own
  * (non-admin) authors in My Experiments.
  */
@@ -24,5 +24,12 @@ final class BuildAdvFlagOwnerTest extends TestCase
 		$src = file_get_contents(CHOOSOLOGY_ROOT . '/buildadvflag.php');
 		$this->assertIsString($src);
 		$this->assertStringContainsString("array('user' => (string) (\$r['advuser'] ?? ''))", $src);
+	}
+
+	/** Cards come in lists, so what they show is fetched for the whole list (lib/story-cards.php). */
+	public function testACardRunsNoQueries(): void
+	{
+		$src = (string) file_get_contents(CHOOSOLOGY_ROOT . '/buildadvflag.php');
+		$this->assertDoesNotMatchRegularExpression('/mysqli_|runquery|choosology_db_|global \$db|\bSELECT\b/', $src);
 	}
 }
