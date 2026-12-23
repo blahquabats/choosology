@@ -95,7 +95,7 @@
     <script src='scripts/office.js?v=i18n1'></script>
     <script src='scripts/awards.js?v=i18n1'></script>
     <script src='scripts/guide.js?v=guide2'></script>
-    <script src='scripts/restricted.js?v=check1'></script>
+    <script src='scripts/restricted.js?v=empty1'></script>
     <script src='scripts/office-admin.js?v=3'></script>
     <script src='scripts/routes.js?v=signin1'></script>
     <script src='scripts/lite-suggest.js?v=i18n1'></script>

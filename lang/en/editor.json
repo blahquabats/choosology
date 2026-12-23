@@ -327,6 +327,10 @@
     "message": "{screens, plural, one {# screen} other {# screens}} · {words, plural, one {# word} other {# words}}",
     "context": "Graph editor status bar: how many screens and words the experiment has"
   },
+  "editor.graph.stats_empty": {
+    "message": "{screens, plural, one {# screen} other {# screens}} ({empty} empty) · {words, plural, one {# word} other {# words}}",
+    "context": "Graph editor status bar while some screens have nothing in them (their cards are grey)"
+  },
   "editor.graph.menu_connect": {
     "message": "Connect",
     "context": "Screen card menu: draw a connection to another screen"
@@ -1036,7 +1040,7 @@
     "context": "Browser confirmation when closing with changes"
   },
   "editor.publish_check.status": {
-    "message": "Not published yet: have a look at the language check.",
+    "message": "Not published yet: have a look at what the check found.",
     "context": "Settings footer status after going back from the publish warning (and the reason given when saving stops for it)"
   },
   "editor.publish_check.title": {
@@ -1044,7 +1048,7 @@
     "context": "Heading of the warning shown when publishing an experiment in which the check found something"
   },
   "editor.publish_check.intro": {
-    "message": "A quick automatic check found words some readers may not expect. It can’t judge context, so what happens next is up to you. Nothing has been saved yet.",
+    "message": "A quick automatic check found something worth a second look. It can’t judge context, so what happens next is up to you. Nothing has been saved yet.",
     "context": "Publish warning, under the heading"
   },
   "editor.publish_check.slur": {
@@ -1070,6 +1074,22 @@
   "editor.publish_check.sexual_note": {
     "message": "If the story is written for adults, mark it “Mature themes”.",
     "context": "Publish warning, under the Sexual words heading"
+  },
+  "editor.publish_check.empty": {
+    "message": "Empty screens",
+    "context": "Publish warning group: screens with no words or pictures"
+  },
+  "editor.publish_check.empty_note": {
+    "message": "Readers who get here find nothing to read. These screens have grey cards on the graph.",
+    "context": "Publish warning, under the Empty screens heading"
+  },
+  "editor.publish_check.screens": {
+    "message": "{n, plural, one {# screen} other {# screens}}: {places}",
+    "context": "Publish warning, under Empty screens: how many and which; {places} is a list of screen labels"
+  },
+  "editor.publish_check.more_screens": {
+    "message": "{n, plural, one {# more} other {# more}}",
+    "context": "Publish warning: ends a long list of empty screens"
   },
   "editor.publish_check.other": {
     "message": "Something else to check",

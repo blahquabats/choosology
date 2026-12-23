@@ -755,6 +755,10 @@
 		"message": "Finish this task before marking it done.",
 		"context": "Clipboard error"
 	},
+	"office.editor_change.empty_screens": {
+		"message": "Screens with nothing in them yet have grey cards, and publishing points them out.",
+		"context": "Clipboard 'New in the editor' line"
+	},
 	"office.editor_change.todos": {
 		"message": "Each experiment has its own to-do list, pinned to the corner of the graph editor. The Clipboard shows every list.",
 		"context": "Clipboard 'New in the editor' line"

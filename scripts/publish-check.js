@@ -17,6 +17,7 @@
         case "slur": return T("editor.publish_check.slur");
         case "strong": return T("editor.publish_check.strong");
         case "sexual": return T("editor.publish_check.sexual");
+        case "empty": return T("editor.publish_check.empty");
         default: return T("editor.publish_check.other");
         }
     }
@@ -26,6 +27,7 @@
         case "slur": return T("editor.publish_check.slur_note");
         case "strong": return T("editor.publish_check.strong_note");
         case "sexual": return T("editor.publish_check.sexual_note");
+        case "empty": return T("editor.publish_check.empty_note");
         default: return "";
         }
     }
@@ -47,7 +49,7 @@
     function placesText(item) {
         var parts = (item.places || []).map(placeText);
         if (item.more_places > 0) {
-            parts.push(T("editor.publish_check.more_places", { n: item.more_places }));
+            parts.push(T(item.word ? "editor.publish_check.more_places" : "editor.publish_check.more_screens", { n: item.more_places }));
         }
         return parts.join(", ");
     }
@@ -69,6 +71,10 @@
             }
             var $list = $("<ul class='pubcheck-words'/>").appendTo($g);
             (f.items || []).forEach(function (item) {
+                if (!item.word) {
+                    $("<li/>").text(T("editor.publish_check.screens", { n: item.count, places: placesText(item) })).appendTo($list);
+                    return;
+                }
                 $("<li/>")
                     .append($("<b class='pubcheck-word'/>").text(item.word))
                     .append($("<span class='pubcheck-places'/>").text(T("editor.publish_check.where", { n: item.count, places: placesText(item) })))

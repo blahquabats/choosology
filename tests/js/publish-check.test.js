@@ -21,6 +21,22 @@ function load() {
   return win.ChoosologyPublishCheck;
 }
 
+describe("Empty screens on the graph", () => {
+  const panels = require("../../scripts/editor-panels.js");
+  const vised = read("vised/vised.js");
+
+  test("empty means no words and no picture", () => {
+    ["", null, "<p>&nbsp;</p>", "<p><br></p>", "&lt;p&gt;&amp;nbsp;&lt;/p&gt;", " \u200b "].forEach((h) => expect(panels.screenIsEmpty(h)).toBe(true));
+    ["<p>Hi</p>", '<p><img src="a.png"></p>', '&lt;img src="a.png"&gt;', "0", "&copy;"].forEach((h) => expect(panels.screenIsEmpty(h)).toBe(false));
+  });
+
+  test("their cards are grey, repainted whenever the counts refresh", () => {
+    expect(vised).toContain("boxes[k].fill(empty ? config.box_color_empty : config.box_color);");
+    expect(vised).toMatch(/function visedRefreshStats\(\) \{\s*visedPaintEmptyScreens\(\);/);
+    expect(read("vised/config.js")).toContain("box_color_empty:");
+  });
+});
+
 describe("Publish check warning", () => {
   const check = load();
 
@@ -33,6 +49,7 @@ describe("Publish check warning", () => {
     expect(check.offersMature([{ category: "slur" }])).toBe(false);
     expect(check.offersMature([{ category: "slur" }, { category: "strong" }])).toBe(true);
     expect(check.offersMature([{ category: "sexual" }])).toBe(true);
+    expect(check.offersMature([{ category: "empty" }])).toBe(false);
   });
 
   test("author text is only ever set as text", () => {

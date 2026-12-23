@@ -94,6 +94,28 @@ final class PublishCheckTest extends TestCase
 		$this->assertTrue(choosology_publish_check_acknowledged($left, $more, choosology_publish_check_fingerprint($more)));
 	}
 
+	public function testEmptyScreensAreFound(): void
+	{
+		foreach (array('', '<p>&nbsp;</p>', '&lt;p&gt;&lt;br&gt;&lt;/p&gt;', "<p> \u{200B}</p>") as $html) {
+			$this->assertTrue(choosology_publish_check_screen_empty($html), $html);
+		}
+		foreach (array('<p>Hi</p>', '<p><img src="a.png"></p>', '&lt;img src="a.png"&gt;', '0') as $html) {
+			$this->assertFalse(choosology_publish_check_screen_empty($html), $html);
+		}
+		$d = choosology_choice_delimiter();
+		$run = static function (array $rows): array {
+			return choosology_publish_check_run(choosology_publish_check_story('T', '', '', $rows));
+		};
+		$one = array('id' => 5, 'name' => 'Cellar', 'text' => '', 'choice1' => 'Go' . $d . '6');
+		$found = $run(array($one, array('id' => 6, 'name' => 'Roof', 'text' => 'Windy.')));
+		$this->assertSame(array('empty'), array_column($found, 'category'));
+		$this->assertSame(array(array('field' => 'screen', 'id' => 5, 'name' => 'Cellar')), $found[0]['items'][0]['places']);
+		/* Another empty screen since the warning asks again; Mature themes doesn't answer it. */
+		$more = $run(array($one, array('id' => 6, 'name' => 'Roof', 'text' => '')));
+		$this->assertFalse(choosology_publish_check_acknowledged($more, $more, choosology_publish_check_fingerprint($found)));
+		$this->assertCount(1, choosology_publish_check_to_warn($more, array('mature')));
+	}
+
 	public function testABrokenCheckIsSkipped(): void
 	{
 		$old = ini_set('error_log', '/dev/null');

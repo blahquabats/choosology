@@ -10,7 +10,8 @@
  *   array('check' => id, 'category' => id, 'items' => list of
  *     array('word' => text, 'count' => n, 'places' => list of place))
  * and a place is array('field' => 'title'|'description'|'tags') or
- * array('field' => 'screen', 'id' => n, 'name' => text). Each category needs its
+ * array('field' => 'screen', 'id' => n, 'name' => text). A finding about screens rather
+ * than words has one item with word '' and the screens as its places. Each category needs its
  * wording in scripts/publish-check.js (editor.publish_check.*).
  */
 
@@ -26,6 +27,7 @@ function choosology_publish_checks(): array
 {
 	return array(
 		'language' => 'choosology_publish_check_language',
+		'empty_screens' => 'choosology_publish_check_empty_screens',
 	);
 }
 
@@ -53,11 +55,21 @@ function choosology_publish_check_plain(string $html): string
 }
 
 /**
+ * Pure: whether a screen gives readers nothing: no words and no picture or video in
+ * its text. The graph editor greys the same screens (ChoosologyPanels.screenIsEmpty()).
+ */
+function choosology_publish_check_screen_empty(string $html): bool
+{
+	return choosology_publish_check_plain($html) === ''
+		&& !preg_match('/<(?:img|video|audio|iframe|svg|object|embed)\b/i', htmlspecialchars_decode(htmlspecialchars_decode($html)));
+}
+
+/**
  * The parts of a story the checks read. Title, notes and tags are the ones being
  * saved, not yet in the database.
  *
  * @param list<array<string,mixed>> $screenRows advscreens rows
- * @return list<array{place:array<string,mixed>,text:string}>
+ * @return list<array{place:array<string,mixed>,text:string,empty?:bool}>
  */
 function choosology_publish_check_story(string $title, string $description, string $tags, array $screenRows): array
 {
@@ -75,6 +87,7 @@ function choosology_publish_check_story(string $title, string $description, stri
 		}
 		$parts[] = array(
 			'place' => array('field' => 'screen', 'id' => (int) ($row['id'] ?? 0), 'name' => $name),
+			'empty' => choosology_publish_check_screen_empty((string) ($row['text'] ?? '')),
 			/* The bar keeps the end of one piece from joining the start of the next. */
 			'text' => implode(' | ', array_filter($text, static function (string $t): bool {
 				return $t !== '';
@@ -206,6 +219,22 @@ function choosology_publish_check_language(array $story): array
 	return $out;
 }
 
+/** Check: screens with nothing in them. */
+function choosology_publish_check_empty_screens(array $story): array
+{
+	$places = array();
+	foreach ($story as $part) {
+		if (!empty($part['empty'])) {
+			$places[] = $part['place'];
+		}
+	}
+	return $places ? array(array(
+		'check' => 'empty_screens',
+		'category' => 'empty',
+		'items' => array(array('word' => '', 'count' => count($places), 'places' => $places)),
+	)) : array();
+}
+
 /**
  * Run every check. One that breaks is logged and skipped: a fault here must
  * never stop someone publishing.
@@ -245,7 +274,8 @@ function choosology_publish_check_fingerprint(array $findings): string
 	$keys = array();
 	foreach ($findings as $f) {
 		foreach ($f['items'] as $item) {
-			$keys[] = $f['check'] . '/' . $f['category'] . '/' . $item['word'];
+			/* With no word, the places are what was found. */
+			$keys[] = $f['check'] . '/' . $f['category'] . '/' . ($item['word'] !== '' ? $item['word'] : json_encode(array_column($item['places'], 'id')));
 		}
 	}
 	sort($keys);
@@ -271,8 +301,9 @@ function choosology_publish_check_trim(array $findings): array
 		$f['more'] = max(0, count($f['items']) - CHOOSOLOGY_PUBLISH_CHECK_MAX_ITEMS);
 		$f['items'] = array_slice($f['items'], 0, CHOOSOLOGY_PUBLISH_CHECK_MAX_ITEMS);
 		foreach ($f['items'] as &$item) {
-			$item['more_places'] = max(0, count($item['places']) - CHOOSOLOGY_PUBLISH_CHECK_MAX_PLACES);
-			$item['places'] = array_slice($item['places'], 0, CHOOSOLOGY_PUBLISH_CHECK_MAX_PLACES);
+			$max = $item['word'] !== '' ? CHOOSOLOGY_PUBLISH_CHECK_MAX_PLACES : CHOOSOLOGY_PUBLISH_CHECK_MAX_ITEMS;
+			$item['more_places'] = max(0, count($item['places']) - $max);
+			$item['places'] = array_slice($item['places'], 0, $max);
 		}
 		unset($item);
 	}

@@ -101,6 +101,23 @@
         return out;
     }
 
+    /**
+     * Whether a screen gives readers nothing: no words and no picture or video in
+     * its text. Greys its card on the graph; the publish warning uses the same rule
+     * (choosology_publish_check_screen_empty() in lib/publish-check.php).
+     */
+    function screenIsEmpty(html) {
+        var s = String(html || "");
+        /* Older screens are stored with their tags encoded, some of them twice. */
+        for (var i = 0; i < 2; i++) {
+            s = s.replace(/&lt;/gi, "<").replace(/&gt;/gi, ">").replace(/&amp;/gi, "&");
+        }
+        if (/<(?:img|video|audio|iframe|svg|object|embed)\b/i.test(s)) {
+            return false;
+        }
+        return s.replace(/<[^>]*>/g, "").replace(/&(?:nbsp|#160|#xa0|shy|#8203);/gi, "").replace(/[\s\u00a0\u00ad\u200b\ufeff]+/g, "") === "";
+    }
+
     function plainText(html) {
         if (typeof document === "undefined") {
             return String(html || "").replace(/<[^>]*>/g, "").replace(/&nbsp;/g, " ").trim();
@@ -312,6 +329,7 @@
         screenProblems: screenProblems,
         filterImages: filterImages,
         plainText: plainText,
+        screenIsEmpty: screenIsEmpty,
         openImagePicker: openImagePicker,
         closeImagePicker: closeImagePicker,
         isImagePickerOpen: isImagePickerOpen

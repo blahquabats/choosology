@@ -411,6 +411,7 @@
           // height:boxes[name].height()
         });
         boxgroups[name].title = title;
+        boxgroups[name].stripe = cardStripe;
         boxgroups[name].inDots = inDots;
         boxgroups[name].outDots = outDots;
         /* With "Snap to grid" ticked, a dragged card lands inside grid cells. */
@@ -793,14 +794,32 @@
     function visedGraphStats() {
         var screens = 0;
         var words = 0;
+        var empty = 0;
         for (var k in boxgroups) {
             if (!Object.prototype.hasOwnProperty.call(boxgroups, k) || !boxgroups[k] || boxgroups[k].deleted) continue;
             screens++;
+            if (visedScreenEmpty(k)) empty++;
             if (k.substr(0, 4) === "box_" && currinfo['screens'] && currinfo['screens'][k.substr(4)]) {
                 words += visedTextWordCount(currinfo['screens'][k.substr(4)]['text']);
             }
         }
-        return { screens: screens, words: words };
+        return { screens: screens, words: words, empty: empty };
+    }
+
+    function visedScreenEmpty(box) {
+        var info = currinfo['screens'] && currinfo['screens'][box.substr(4)];
+        return window.ChoosologyPanels.screenIsEmpty(info ? info['text'] : "");
+    }
+
+    /* Screens with nothing in them yet have grey cards, so they stand out as still to do. */
+    function visedPaintEmptyScreens() {
+        for (var k in boxgroups) {
+            if (!Object.prototype.hasOwnProperty.call(boxgroups, k) || !boxgroups[k] || !boxes[k]) continue;
+            var empty = visedScreenEmpty(k);
+            boxes[k].fill(empty ? config.box_color_empty : config.box_color);
+            if (boxgroups[k].stripe) boxgroups[k].stripe.fill(empty ? config.box_stripe_empty : config.box_stripe);
+        }
+        if (typeof layerScene !== "undefined" && layerScene) layerScene.batchDraw();
     }
 
     /* The toolbar's starting-structure picker works only while there is one screen. */
@@ -849,10 +868,11 @@
     }
 
     function visedRefreshStats() {
+        visedPaintEmptyScreens();
         if (typeof statusStatsText === "undefined" || !statusStatsText) return;
         var st = visedGraphStats();
         visedRefreshStructurePicker(st);
-        statusStatsText.text(i18n.t("editor.graph.stats", { screens: st.screens, words: st.words }));
+        statusStatsText.text(i18n.t(st.empty ? "editor.graph.stats_empty" : "editor.graph.stats", { screens: st.screens, words: st.words, empty: st.empty }));
         layoutStatusPill();
     }
     window.visedRefreshStats = visedRefreshStats;

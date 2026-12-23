@@ -606,14 +606,14 @@
 			}
 			/* What the publish check found (the author saw it, unless a content flag covers it). */
 			(adv.publish_check || []).forEach(function (finding) {
-				var names = { slur: "slurs", strong: "strong language", sexual: "sexual words" };
+				var names = { slur: "slurs", strong: "strong language", sexual: "sexual words", empty: "empty screens" };
 				$("<p>").addClass("restricted-comment-meta restricted-adventure-check").text(
 					"Publish check, " + (names[finding.category] || finding.category) + ": " +
 					(finding.items || []).map(function (item) {
 						var where = (item.places || []).map(function (p) {
 							return p.field === "screen" ? (p.name || "screen " + p.id) : p.field;
 						}).join(", ") + (item.more_places ? " +" + item.more_places + " more" : "");
-						return item.word + (item.count > 1 ? " ×" + item.count : "") + " (" + where + ")";
+						return (item.word ? item.word + (item.count > 1 ? " ×" + item.count : "") : item.count) + " (" + where + ")";
 					}).join("; ") + (finding.more ? "; +" + finding.more + " more" : "")
 				).appendTo($body);
 			});
