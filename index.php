@@ -49,7 +49,7 @@
     <script src="scripts/lite-route.js?v=2"></script>
     <title>Choosology</title>
     <link rel="stylesheet" href="scripts/vendor/jquery-ui-1.14.2/themes/base/jquery-ui.min.css" />
-    <link rel="stylesheet" href="style/choosology.css?v=paneltext1" />
+    <link rel="stylesheet" href="style/choosology.css?v=slips1" />
     <link rel="stylesheet" href="style/editor-panels.css?v=check2" />
     <link rel="stylesheet" href="scripts/vendor/minicolors-2.1.12/jquery.minicolors.css" />
     <script src="scripts/vendor/jquery-3.8.0/jquery.min.js"></script>
@@ -85,14 +85,15 @@
     <?php echo choosology_i18n_script_html(array('common', 'auth', 'account', 'reader', 'editor', 'office', 'browse', 'messages', 'resources')); ?>
     <script src="scripts/i18n.js?v=1"></script>
     <script src="scripts/lib/choosology-utils.js?v=i18n1"></script>
-    <script src="scripts/choosology.js?v=i18n3"></script>
+    <script src="scripts/toasts.js?v=1"></script>
+    <script src="scripts/choosology.js?v=slips1"></script>
     <script src="scripts/vendor/konva-10.3.0/konva.min.js"></script>
     <script src="scripts/vendor/sammy-0.7.5/sammy.min.js"></script>
     
     <script src='scripts/index.js?v=i18n2'></script>
     <script src='scripts/messages.js?v=follow1'></script>
     <script src='scripts/clipboard.js?v=todos2'></script>
-    <script src='scripts/office.js?v=i18n1'></script>
+    <script src='scripts/office.js?v=slips1'></script>
     <script src='scripts/awards.js?v=i18n1'></script>
     <script src='scripts/guide.js?v=guide2'></script>
     <script src='scripts/restricted.js?v=empty1'></script>
@@ -100,7 +101,7 @@
     <script src='scripts/routes.js?v=signin1'></script>
     <script src='scripts/lite-suggest.js?v=i18n1'></script>
     <script src='scripts/share-story.js?v=i18n1'></script>
-    <script src='scripts/follow.js?v=1'></script>
+    <script src='scripts/follow.js?v=slips1'></script>
 
 
 </head>
@@ -161,8 +162,7 @@ $liteBtnDismissed = choosology_lite_btn_dismissed();
 	</div>
 </div>
 
-<div class="header" id='alertbox'>
-</div>
+<div class="slips" id="alertbox" aria-live="polite"></div>
 
 <div class="classic-top-cluster">
 	<div class="header" id="topbox">

@@ -612,17 +612,6 @@ body[data-logged-in="1"] #logoutsubmit a
     background-color: #eeeeff;
 }
 
-#alertbox
-{
-    border:3px solid #333333;
-    background-color: #f5f5f0;
-    padding:15px;
-    left:40%;
-    display:none;
-    width: 20%;
-    text-align: center;
-}
-
 .contentcontainer
 {
     position:absolute;
@@ -11252,6 +11241,124 @@ label.restricted-check input
     text-transform: uppercase;
     text-align: center;
     color: #6a737c;
+}
+
+/* ---- Short messages at the top centre (scripts/toasts.js): the Degree toast's look, one line high ---- */
+.slips
+{
+    position: fixed;
+    top: 10px;
+    left: 50%;
+    z-index: 100100;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    width: max-content;
+    max-width: min(440px, calc(100vw - 24px));
+    transform: translateX(-50%);
+    pointer-events: none;
+}
+
+.slip
+{
+    --slip-color: #1f5c6b;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    box-sizing: border-box;
+    min-width: min(260px, 100%);
+    max-width: 100%;
+    padding: 8px 10px;
+    border: 2px solid var(--slip-color);
+    border-radius: 6px;
+    background: #fffdf5;
+    box-shadow: 0 10px 28px rgba(20, 34, 48, 0.3);
+    font: 0.78rem/1.4 Verdana, "Trebuchet MS", sans-serif;
+    color: #22303c;
+    text-align: left;
+    pointer-events: auto;
+    animation: slip-in 0.18s ease-out;
+}
+
+.slip--success { --slip-color: #1c5c38; }
+.slip--warning { --slip-color: #80530f; }
+.slip--error { --slip-color: #86302c; }
+
+.slip.is-leaving
+{
+    opacity: 0;
+    transition: opacity 0.18s;
+}
+
+.slip-seal
+{
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--slip-color);
+    color: #fffdf5;
+    font: 700 0.9rem/1 Verdana, sans-serif;
+}
+
+.slip-text
+{
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.slip-action
+{
+    flex: 0 0 auto;
+    padding: 4px 8px;
+    border: 1px solid var(--slip-color);
+    border-radius: 4px;
+    background: transparent;
+    color: var(--slip-color);
+    font: 700 0.7rem/1.2 Consolas, "Courier New", monospace;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+}
+
+.slip-action:hover,
+.slip-action:focus-visible
+{
+    background: var(--slip-color);
+    color: #fffdf5;
+}
+
+.slip-x
+{
+    flex: 0 0 auto;
+    padding: 2px 4px;
+    border: 0;
+    background: transparent;
+    color: #5c6b78;
+    font-size: 1.1rem;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.slip-x:hover
+{
+    color: #22303c;
+}
+
+@keyframes slip-in
+{
+    from { opacity: 0; transform: translateY(-8px); }
+}
+
+@media (prefers-reduced-motion: reduce)
+{
+    .slip { animation: none; }
+    .slip.is-leaving { transition: none; }
 }
 
 /* ---- "Degree granted" toast ---- */

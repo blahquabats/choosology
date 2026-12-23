@@ -73,7 +73,7 @@
 	},
 	"office.room.choose_pedestal": {
 		"message": "Choose 1, 2, or 3.",
-		"context": "Browser alert after an invalid pedestal number"
+		"context": "Message at the top of the page after an invalid pedestal number"
 	},
 	"office.room.place_failed": {
 		"message": "Could not place trinket.",
@@ -754,6 +754,10 @@
 	"office.clip.error_finish": {
 		"message": "Finish this task before marking it done.",
 		"context": "Clipboard error"
+	},
+	"office.editor_change.delete_undo": {
+		"message": "Deleting a screen shows a message with its own Undo button.",
+		"context": "Clipboard 'New in the editor' line"
 	},
 	"office.editor_change.empty_screens": {
 		"message": "Screens with nothing in them yet have grey cards, and publishing points them out.",

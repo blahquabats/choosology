@@ -375,9 +375,9 @@
     "message": "This screen already has eight outgoing connections!",
     "context": "Graph editor error"
   },
-  "editor.graph.deleted": {
-    "message": "Deleted “{title}”. Undo ({shortcut}) brings it back.",
-    "context": "After deleting a screen. shortcut = Ctrl+Z or ⌘+Z"
+  "editor.graph.screen_deleted": {
+    "message": "Deleted “{title}”.",
+    "context": "Message after deleting a screen, beside an Undo button"
   },
   "editor.graph.restored": {
     "message": "Restored “{title}”.",

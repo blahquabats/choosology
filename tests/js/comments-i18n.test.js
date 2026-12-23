@@ -55,7 +55,7 @@ describe("comments box", () => {
     expect(window.showAlert).toHaveBeenCalledWith("Comment blocked: Too quick!", "error");
     expect(area.value).toBe("draft");
     window.loadCommentsResponse(xml({ page: 1, num: 1, pagesize: 20, comments: ["x"], insertion: 1 }));
-    expect(window.showAlert).toHaveBeenCalledWith("Comment posted!");
+    expect(window.showAlert).toHaveBeenCalledWith("Comment posted!", "success");
     expect(area.value).toBe("");
   });
 

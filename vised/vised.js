@@ -101,7 +101,7 @@
 
     function openAdvSettings() {
         if (window.choosologyTryDraft) {
-            if (typeof showAlert === "function") showAlert(choosologyTryAccountMessage(), "error");
+            if (typeof showAlert === "function") showAlert(choosologyTryAccountMessage(), "info");
             return;
         }
         var w = $("#advsettingswindow");
@@ -472,7 +472,7 @@
         //alert(existing);
         if(existing==8) 
         {
-            showAlert(i18n.t("editor.graph.too_many_children"), "error");
+            showAlert(i18n.t("editor.graph.too_many_children"), "warning");
             return false;
         }
         if (window.choosologyTryDraft) {
@@ -693,8 +693,9 @@
         var deletedTitle = visedBoxTitle(bn);
         visedPushUndo(visedDeleteRecord(bn));
         if (typeof showAlert === "function") {
-            var isMac = /Mac|iPhone|iPad/.test(navigator.platform || "");
-            showAlert(i18n.t("editor.graph.deleted", { title: deletedTitle, shortcut: (isMac ? "\u2318" : "Ctrl") + "+Z" }), "info");
+            visedUndoSlip = showAlert(i18n.t("editor.graph.screen_deleted", { title: deletedTitle }), "info", {
+                action: { label: i18n.t("editor.toolbar.undo"), title: $("#vised_undo").attr("title"), run: visedUndo }
+            });
         }
         boxgroups[bn].deleted = 1;
         boxgroups[bn].opacity(.5);
@@ -1257,12 +1258,12 @@
         if (b1 == b2) return false;
         if(connto[b1][b2]) 
         {
-                showAlert(i18n.t("editor.graph.already_connected"), "error");
+                showAlert(i18n.t("editor.graph.already_connected"), "warning");
                 return false;
         }
         if(count(connto[b1]) >= 8) 
         {
-            showAlert(i18n.t("editor.graph.too_many_connections"), "error");
+            showAlert(i18n.t("editor.graph.too_many_connections"), "warning");
             return false;
         }
         
@@ -1856,6 +1857,14 @@ function drawPath(box1, box2)
 
     /* ---- Undo for deleting a screen or removing a connection ---- */
     var visedUndoStack = [];
+    /* The "Deleted…" message with its Undo button: withdrawn as soon as Undo would mean something else. */
+    var visedUndoSlip = null;
+    function visedCloseUndoSlip()
+    {
+        if (visedUndoSlip) visedUndoSlip.close();
+        visedUndoSlip = null;
+    }
+    $(window).off("hashchange.visedundoslip").on("hashchange.visedundoslip", visedCloseUndoSlip);
     var VISED_UNDO_LIMIT = 30;
 
     function visedBoxLive(name)
@@ -1902,6 +1911,7 @@ function drawPath(box1, box2)
     function visedPushUndo(rec)
     {
         if (!rec || (rec.type === "unlink" && !rec.links.length)) return;
+        visedCloseUndoSlip();
         rec.advid = String(advid);
         visedUndoStack.push(rec);
         if (visedUndoStack.length > VISED_UNDO_LIMIT) visedUndoStack.shift();
@@ -1961,6 +1971,7 @@ function drawPath(box1, box2)
 
     function visedUndo()
     {
+        visedCloseUndoSlip();
         var rec = visedUndoStack.pop();
         visedRefreshUndo();
         if (!rec) return false;
@@ -2023,7 +2034,7 @@ function drawPath(box1, box2)
             url: choosologyUrl("vised/saveadv.php"),
             data: temparray,
             }).fail(function(){
-                showAlert("error", "error");
+                showAlert(i18n.t("editor.graph.save_failed"), "error");
                 $("#visedloader").hide();
             }).done(function(response){
                 
@@ -2105,7 +2116,7 @@ function drawPath(box1, box2)
         openAdvSettings();
     });
     $(document).on("click", "#vised_try_save", function () {
-        if (typeof showAlert === "function") showAlert(choosologyTryAccountMessage(), "error");
+        if (typeof showAlert === "function") showAlert(choosologyTryAccountMessage(), "info");
     });
     $(document).on("click", "#vised_try_preview", function (e) {
         e.preventDefault();

@@ -55,6 +55,6 @@ describe("Follow button", () => {
     await settle();
     expect(a.textContent).toBe(text("follow"));
     expect(a.disabled).toBe(false);
-    expect(window.showAlert).toHaveBeenCalledWith("No &lt;b&gt;way&lt;/b&gt;", "error");
+    expect(window.showAlert).toHaveBeenCalledWith("No <b>way</b>", "error");
   });
 });

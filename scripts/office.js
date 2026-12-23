@@ -322,13 +322,13 @@
       if (choice === null) return;
       idx = parseInt(choice, 10) - 1;
       if (isNaN(idx) || idx < 0 || idx > 2) {
-        window.alert(T("office.room.choose_pedestal"));
+        window.showAlert(T("office.room.choose_pedestal"), "warning");
         return;
       }
     }
     post("place_trinket", { pedestal_index: idx, item_key: itemKey }).done(function (res) {
       if (!res || !res.ok) {
-        window.alert((res && res.error) || T("office.room.place_failed"));
+        window.showAlert((res && res.error) || T("office.room.place_failed"), "error");
         return;
       }
       applyState(res.state);
@@ -416,7 +416,7 @@
         var key = $(this).attr("data-buy-key");
         post("buy", { item_key: key }).done(function (res) {
           if (!res || !res.ok) {
-            window.alert((res && res.error) || T("office.room.buy_failed"));
+            window.showAlert((res && res.error) || T("office.room.buy_failed"), "error");
             return;
           }
           applyState(res.state);
@@ -429,7 +429,7 @@
         var slot = $(this).attr("data-equip-slot");
         post("equip_decor", { item_key: key, slot: slot }).done(function (res) {
           if (!res || !res.ok) {
-            window.alert((res && res.error) || T("office.room.equip_failed"));
+            window.showAlert((res && res.error) || T("office.room.equip_failed"), "error");
             return;
           }
           applyState(res.state);

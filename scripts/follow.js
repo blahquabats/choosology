@@ -31,10 +31,7 @@
 
 	function alertText(text, type) {
 		if (typeof window.showAlert === "function") {
-			/* showAlert() takes HTML. */
-			var d = document.createElement("div");
-			d.textContent = text;
-			window.showAlert(d.innerHTML, type);
+			window.showAlert(text, type);
 		}
 	}
 

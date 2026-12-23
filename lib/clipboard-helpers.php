@@ -928,6 +928,7 @@ function choosology_clipboard_in_progress(mysqli $db, string $uname, int $limit 
 function choosology_editor_changes(): array
 {
 	return array(
+		array('date' => '2026-12-22', 'text' => t('office.editor_change.delete_undo')),
 		array('date' => '2026-12-22', 'text' => t('office.editor_change.empty_screens')),
 		array('date' => '2026-12-21', 'text' => t('office.editor_change.todos')),
 		array('date' => '2026-12-19', 'text' => t('office.editor_change.add_choice_screen')),

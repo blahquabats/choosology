@@ -174,33 +174,6 @@ function sendRating(stid,id,sid)
 	}
 
 
-function showAlert(message, type)
-{
-    if(!type) type='info';
-    var ab = $("#alertbox");
-    switch (type)
-    {
-    case "error":
-        ab.css("background-color","#ff6666");
-        break;
-    case "success":
-        ab.css("background-color","#66ff66");
-        break;
-    case "warning":
-        ab.css("background-color","#ffff66");
-        break;
-    case "info":
-    case "default":
-    break;
-    }
-    ab.html(message);
-    ab.slideDown("slow", function() {
-        setTimeout(function(){
-            ab.slideUp("slow");
-            }, 2000);
-        });
-}
-
 function submitCAComment(name, screen)
 {
    if(!screen) screen = 0;
@@ -298,7 +271,7 @@ function loadCommentsResponse(response)
             }
             else 
             {
-              showAlert(window.i18n.t('messages.comments.posted'));
+              showAlert(window.i18n.t('messages.comments.posted'), "success");
             }
             if (insertion == 1) document.getElementById('CAtext'+id).value='';
         }

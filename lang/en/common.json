@@ -11,6 +11,10 @@
     "message": "Close",
     "context": "Accessible name of a dialog's × button (screen readers only)"
   },
+  "common.slip_dismiss": {
+    "message": "Dismiss message",
+    "context": "Accessible name of the × on a short message at the top of the page (screen readers only)"
+  },
   "common.sending": {
     "message": "Sending…",
     "context": "Status while a form is being sent"
