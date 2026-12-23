@@ -8172,21 +8172,69 @@ body.msg-quick-open {
 .degree-level--3 { border-color: #6b7888; background: linear-gradient(180deg, #f6fafc, #bcc7d2); color: #232d38; }
 .degree-level--4 { border-color: #986510; background: linear-gradient(180deg, #ffefa0, #e6b22c); color: #3d2803; }
 .degree-level--ahead { border-style: dashed; background: transparent; color: #69788a; font-weight: 400; }
-.ms-degrees-levels
+/* Degrees page bars: one part per level, each filled in its level's metal. */
+.ms-degrees-item-main
+{
+    flex: 1 1 auto;
+    min-width: 0;
+}
+.ms-degrees-bar
 {
     display: flex;
-    flex-wrap: wrap;
-    gap: 5px;
-    margin: 6px 0 0;
+    gap: 4px;
+    max-width: 560px;
+    margin: 8px 0 0;
     padding: 0;
     list-style: none;
 }
-.ms-degrees-next
+.ms-degrees-bar li
+{
+    flex: 1 1 0;
+    min-width: 0;
+}
+.ms-degrees-track
 {
     display: block;
+    height: 10px;
+    overflow: hidden;
+    border: 1px solid #9fb0c0;
+    border-radius: 3px;
+    background: #e6ecf2;
+    box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.14);
+}
+.ms-degrees-bar .degree-level + .ms-degrees-track
+{
     margin-top: 4px;
-    font-size: 0.8rem;
+}
+.ms-degrees-fill
+{
+    display: block;
+    height: 100%;
+    background: linear-gradient(180deg, #7fa0ba, #4b6f8c);
+}
+.ms-degrees-fill--1 { background: linear-gradient(180deg, #b9b19e, #8d8672); }
+.ms-degrees-fill--2 { background: linear-gradient(180deg, #eeb088, #b8693c); }
+.ms-degrees-fill--3 { background: linear-gradient(180deg, #ccd6df, #77889a); }
+.ms-degrees-fill--4 { background: linear-gradient(180deg, #ffe887, #d99f1c); }
+.ms-degrees-progress
+{
+    display: block;
+    margin-top: 3px;
+    font-size: 0.78rem;
     color: #4a5d70;
+}
+.ms-degrees-total
+{
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 14px;
+    font-size: 0.86rem;
+    color: #4a5d70;
+}
+.ms-degrees-total .ms-degrees-track
+{
+    flex: 0 1 260px;
 }
 .ms-degrees-earned { color: #275522; font-weight: 700; }
 .ms-degrees-locked { color: #98a6b8; }

@@ -66,6 +66,23 @@ final class DegreeLevelsTest extends TestCase
 		$this->assertSame(array(0, 1, 1, 2), array_map(static function (int $n) use ($d): int { return choosology_degree_level_for($d, $n); }, array(0, 1, 4, 5)));
 	}
 
+	public function testBarsFillFromOneLevelToTheNext(): void
+	{
+		$d = array('metric' => 'plays', 'levels' => array(1 => 1, 2 => 10, 3 => 30), 'active' => true, 'built_in' => true);
+		$bar = static function (int $held, int $have) use ($d): array {
+			return array_map(static function (int $l) use ($d, $held, $have): int { return choosology_degree_fill($d, $held, $have, $l); }, array(1, 2, 3));
+		};
+		$this->assertSame(array(100, 100, 50), $bar(2, 20));
+		$this->assertSame(array(100, 0, 0), $bar(1, 1));
+		$this->assertSame(array(100, 100, 100), $bar(3, 0), 'held levels stay full whatever the count is now');
+		$this->assertSame(array(100, 100, 0), $bar(2, 4), 'granted ahead of the count');
+		$this->assertSame(array(100, 96, 0), $bar(1, 99), 'never full before it is held');
+		$this->assertSame(array(0, 0, 0), $bar(0, 5), "a built-in's first level has no count");
+		$this->assertSame(4, choosology_degree_fill(array('built_in' => false, 'levels' => array(1 => 1000)) + $d, 0, 1, 1), 'any start shows');
+		$this->assertSame('', choosology_degree_progress_text($d, 3, 99));
+		$this->assertStringContainsString(choosology_degree_requirement($d, 2), choosology_degree_progress_text($d, 1, 7));
+	}
+
 	/** @return array<string, array{0:array,1:bool}> */
 	public static function forms(): array
 	{

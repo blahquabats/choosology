@@ -33,8 +33,11 @@ $total = count($achievements);
 		<div class="ms-degrees-head">
 			<p class="ms-degrees-eyebrow"><?php echo th('office.degrees.eyebrow'); ?> <span class="ms-degrees-eyebrow-tag"><?php echo th('office.degrees.eyebrow_tag'); ?></span></p>
 			<h2 class="ms-degrees-title"><?php echo th('office.degrees.title'); ?></h2>
-			<p class="ms-degrees-lede"><?php echo th('office.degrees.lede'); ?>
-				<?php echo th('office.degrees.count', array('earned' => (int) $earnedCount, 'total' => (int) $total)); ?></p>
+			<p class="ms-degrees-lede"><?php echo th('office.degrees.lede'); ?></p>
+			<div class="ms-degrees-total">
+				<span class="ms-degrees-track" aria-hidden="true"><span class="ms-degrees-fill" style="width:<?php echo $total > 0 ? round(100 * $earnedCount / $total) : 0; ?>%"></span></span>
+				<span><?php echo th('office.degrees.count', array('earned' => (int) $earnedCount, 'total' => (int) $total)); ?></span>
+			</div>
 		</div>
 
 		<ul class="ms-degrees-list">
@@ -50,20 +53,29 @@ $total = count($achievements);
 				<div class="ms-degrees-item-main">
 					<span class="ms-degrees-item-label"><?php echo htmlspecialchars($a['label'], ENT_QUOTES, 'UTF-8'); ?></span>
 					<span class="ms-degrees-item-blurb"><?php echo htmlspecialchars($a['blurb'] . ($a['raised'] !== '' ? ' ' . $a['raised'] : ''), ENT_QUOTES, 'UTF-8'); ?></span>
-					<?php if ($a['levels']) { ?>
-					<ol class="ms-degrees-levels" aria-label="<?php echo ta('office.level.steps_label'); ?>">
-						<?php foreach ($a['levels'] as $step) {
-							$reached = $step['level'] <= $a['level'];
-							$tip = $reached || $step['requirement'] === ''
-								? ($reached ? t('office.level.reached', array('level' => $step['label'])) : $step['label'])
-								: t('office.level.ahead', array('level' => $step['label'], 'requirement' => $step['requirement']));
+					<?php if ($a['fill']) { ?>
+					<ol class="ms-degrees-bar" aria-label="<?php echo ta('office.level.steps_label'); ?>">
+						<?php foreach ($a['fill'] as $l => $pct) {
+							$step = $a['levels'][$l - 1] ?? null;
+							$reached = $l <= $a['level'];
+							$tip = '';
+							if ($step !== null) {
+								$tip = $reached || $step['requirement'] === ''
+									? ($reached ? t('office.level.reached', array('level' => $step['label'])) : $step['label'])
+									: t('office.level.ahead', array('level' => $step['label'], 'requirement' => $step['requirement']));
+							}
 							?>
-						<li class="degree-level degree-level--<?php echo $reached ? (int) $step['level'] : 'ahead'; ?>" title="<?php echo htmlspecialchars($tip, ENT_QUOTES, 'UTF-8'); ?>" aria-label="<?php echo htmlspecialchars($tip, ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars($step['label'], ENT_QUOTES, 'UTF-8'); ?></li>
+						<li<?php if ($tip !== '') { ?> title="<?php echo htmlspecialchars($tip, ENT_QUOTES, 'UTF-8'); ?>" aria-label="<?php echo htmlspecialchars($tip, ENT_QUOTES, 'UTF-8'); ?>"<?php } ?>>
+							<?php if ($step !== null) { ?>
+							<span class="degree-level degree-level--<?php echo $reached ? $l : 'ahead'; ?>"><?php echo htmlspecialchars($step['label'], ENT_QUOTES, 'UTF-8'); ?></span>
+							<?php } ?>
+							<span class="ms-degrees-track" aria-hidden="true"><span class="ms-degrees-fill ms-degrees-fill--<?php echo $l; ?>" style="width:<?php echo $pct; ?>%"></span></span>
+						</li>
 						<?php } ?>
 					</ol>
 					<?php } ?>
-					<?php if ($a['next'] !== '') { ?>
-					<span class="ms-degrees-next"><?php echo htmlspecialchars($a['next'], ENT_QUOTES, 'UTF-8'); ?></span>
+					<?php if ($a['progress'] !== '') { ?>
+					<span class="ms-degrees-progress"><?php echo htmlspecialchars($a['progress'], ENT_QUOTES, 'UTF-8'); ?></span>
 					<?php } ?>
 				</div>
 				<div class="ms-degrees-item-meta">

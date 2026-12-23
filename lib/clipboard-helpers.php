@@ -285,7 +285,7 @@ function choosology_award_achievement(mysqli $db, string $uname, string $key, in
  * Every offered Degree (and any retired one the member holds) with where they stand.
  * $progress also counts how they got there and how far along the next level is.
  *
- * @return list<array{key:string,label:string,title:string,blurb:string,group:string,earned_at:?string,level:int,level_at:?string,levels:list<array{level:int,label:string,requirement:string}>,raised:string,next:string}>
+ * @return list<array{key:string,label:string,title:string,blurb:string,group:string,earned_at:?string,level:int,level_at:?string,levels:list<array{level:int,label:string,requirement:string}>,raised:string,fill:array<int,int>,progress:string}>
  */
 function choosology_user_achievements(mysqli $db, string $uname, bool $progress = false): array
 {
@@ -309,6 +309,14 @@ function choosology_user_achievements(mysqli $db, string $uname, bool $progress 
 				$levels[] = array('level' => $l, 'label' => choosology_degree_level_label($l), 'requirement' => choosology_degree_requirement($degree, $l));
 			}
 		}
+		$have = (int) ($counts[$degree['metric']] ?? 0);
+		/* The bar: one part per level, or a single one for a one-level Degree that counts something. */
+		$fill = array();
+		if ($progress && ($levels !== array() || choosology_degree_requirement($degree, 1) !== '')) {
+			for ($l = 1; $l <= max(1, count($levels)); $l++) {
+				$fill[$l] = choosology_degree_fill($degree, $level, $have, $l);
+			}
+		}
 		$out[] = array(
 			'key' => (string) $key,
 			'label' => $degree['label'],
@@ -319,8 +327,9 @@ function choosology_user_achievements(mysqli $db, string $uname, bool $progress 
 			'level' => $level,
 			'level_at' => $row === null ? null : (string) ($row['level_at'] ?? $row['earned_at']),
 			'levels' => $levels,
-			'raised' => $progress ? choosology_degree_raised_text($degree, $level, (int) ($counts[$degree['metric']] ?? 0)) : '',
-			'next' => $progress ? choosology_degree_next_text($degree, $level, (int) ($counts[$degree['metric']] ?? 0)) : '',
+			'raised' => $progress ? choosology_degree_raised_text($degree, $level, $have) : '',
+			'fill' => $fill,
+			'progress' => $progress ? choosology_degree_progress_text($degree, $level, $have) : '',
 		);
 	}
 	return $out;

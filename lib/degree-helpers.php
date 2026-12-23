@@ -192,16 +192,35 @@ function choosology_degree_requirement(array $degree, int $level): string
 	return choosology_office_requirement_label(array('req_type' => $degree['metric'], 'req_count' => $degree['levels'][$level]));
 }
 
-/** What the next level takes and how far along the member is; '' when there is none to count towards. */
+/** "7 of 10 experiments created", towards the next level (or a one-level Degree); '' when there is none to count towards. */
+function choosology_degree_progress_text(array $degree, int $held, int $have): string
+{
+	$req = $degree['active'] ? choosology_degree_requirement($degree, $held + 1) : '';
+	return $req === '' ? '' : t('office.level.progress', array('progress' => $have, 'requirement' => $req));
+}
+
+/**
+ * Pure: how full a level's part of the Degrees page bar is, 0-100. The next level fills from
+ * the total of the one before it; only a level that is held is ever full, and any start shows.
+ */
+function choosology_degree_fill(array $degree, int $held, int $have, int $level): int
+{
+	if ($level <= $held) {
+		return 100;
+	}
+	if ($level !== $held + 1 || choosology_degree_requirement($degree, $level) === '') {
+		return 0;
+	}
+	$from = $held > 0 ? (int) ($degree['levels'][$held] ?? 0) : 0;
+	$done = $have - $from;
+	return $done < 1 ? 0 : max(4, min(96, (int) floor(100 * $done / max(1, $degree['levels'][$level] - $from))));
+}
+
+/** What the next level takes and how far along the member is, for a trinket's card; '' when there is none to count towards. */
 function choosology_degree_next_text(array $degree, int $held, int $have): string
 {
 	$req = $degree['active'] ? choosology_degree_requirement($degree, $held + 1) : '';
-	if ($req === '') {
-		return '';
-	}
-	return choosology_degree_has_levels($degree, $held)
-		? t('office.level.next', array('level' => choosology_degree_level_label($held + 1), 'requirement' => $req, 'progress' => $have))
-		: t('office.level.goal', array('requirement' => $req, 'progress' => $have));
+	return $req === '' ? '' : t('office.level.next', array('level' => choosology_degree_level_label($held + 1), 'requirement' => $req, 'progress' => $have));
 }
 
 /**

@@ -393,7 +393,7 @@
 	},
 	"office.degrees.count": {
 		"message": "<strong>{earned}</strong> of <strong>{total}</strong> earned.",
-		"context": "Degrees page: how many are earned"
+		"context": "Degrees page: how many are earned, beside a progress bar"
 	},
 	"office.degrees.earned": {
 		"message": "Earned {date}",
@@ -441,11 +441,11 @@
 	},
 	"office.level.next": {
 		"message": "{level} at {requirement} (you: {progress}).",
-		"context": "What the next level takes, e.g. 'Master's at 100 screens written (you: 40).' requirement = office.req.*"
+		"context": "Card on a displayed trinket: what the next level takes, e.g. 'Master's at 100 screens written (you: 40).' requirement = office.req.*"
 	},
-	"office.level.goal": {
-		"message": "At {requirement} (you: {progress}).",
-		"context": "Degrees page: what a one-level Degree takes. requirement = office.req.*"
+	"office.level.progress": {
+		"message": "{progress} of {requirement}",
+		"context": "Degrees page, under a Degree's progress bar, e.g. '40 of 100 screens written'. requirement = office.req.*"
 	},
 	"office.level.raised": {
 		"message": "Raised to {level}.",
