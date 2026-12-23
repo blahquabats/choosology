@@ -9125,7 +9125,7 @@ body.clipboard-modal-open
     position: relative;
     z-index: 1;
     width: min(920px, 96%);
-    max-height: min(78vh, 640px);
+    max-height: min(80vh, 680px);      /* fits one row each of Owned and Available */
     margin: 1rem auto;
     display: flex;
     flex-direction: column;
