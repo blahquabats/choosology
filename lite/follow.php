@@ -14,7 +14,6 @@ $user = (string) ($_SESSION['user'] ?? '');
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && $user !== '' && hash_equals(choosology_follow_token(), choosology_post('token'))) {
 	$op = choosology_post('op');
 	if ($op === 'read') {
-		choosology_follow_ensure_schema($db);
 		choosology_follow_mark_read($db, $user);
 	} elseif ($op === 'follow' || $op === 'stop') {
 		choosology_follow_set($db, $user, choosology_post('user'), $op === 'follow');

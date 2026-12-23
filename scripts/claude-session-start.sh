@@ -51,7 +51,7 @@ SQL
 	if [ "${TABLES:-0}" -lt 5 ] && [ -f choosology-schema.sql ]; then
 		log "importing choosology-schema.sql and seeds"
 		$SUDO mariadb choosology < choosology-schema.sql
-		for seed in news_setup updates_setup lite_ui_setup datascrip_setup date_format_setup clipboard_setup ending_finds_setup; do
+		for seed in news_setup updates_setup; do
 			[ -f "sql/$seed.sql" ] && $SUDO mariadb choosology < "sql/$seed.sql" >/dev/null 2>&1 || true
 		done
 	fi

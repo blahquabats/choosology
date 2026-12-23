@@ -13,7 +13,6 @@ if (empty($_SESSION['user'])) {
 }
 
 $user = (string) $_SESSION['user'];
-choosology_clipboard_ensure_schema($db);
 
 $_SESSION['clipboard_results_visited'] = 1;
 choosology_award_achievement($db, $user, 'results_analyst');

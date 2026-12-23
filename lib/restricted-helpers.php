@@ -60,7 +60,6 @@ function choosology_restricted_find_user(mysqli $db, string $name): ?string
  */
 function choosology_restricted_degree_counts(mysqli $db): array
 {
-	choosology_clipboard_ensure_schema($db);
 	$counts = array_fill_keys(array_keys(choosology_achievement_catalog($db)), 0);
 	$r = mysqli_query(
 		$db,
@@ -126,7 +125,6 @@ function choosology_restricted_grant_degree(
 	if ($level < 1 || $level > count($catalog[$degreeKey]['levels'])) {
 		return array('ok' => false, 'error' => 'This Degree has no such level.');
 	}
-	choosology_clipboard_ensure_schema($db);
 	$found = choosology_restricted_find_user($db, $target);
 	if ($found === null) {
 		return array('ok' => false, 'error' => 'Unknown recipient.');

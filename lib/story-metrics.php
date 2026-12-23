@@ -20,7 +20,6 @@
  * median playthrough is about 160 words, the 90th percentile about 680, so
  * anything under 3 minutes is one band: it is not worth splitting further.
  *
- * Schema: sql/story_metrics_setup.sql / choosology_story_metrics_ensure_schema().
  */
 
 require_once __DIR__ . '/db-helpers.php';
@@ -267,23 +266,6 @@ function choosology_story_metrics_text(array $adv): string
 	));
 }
 
-function choosology_story_metrics_ensure_schema(mysqli $db): void
-{
-	static $done = false;
-	if ($done) {
-		return;
-	}
-	$done = true;
-	if (isset(choosology_db_columns($db, 'advs')['read_words_total'])) {
-		return;
-	}
-	@mysqli_query($db, "ALTER TABLE advs
-		ADD COLUMN read_words_total INT NULL DEFAULT NULL,
-		ADD COLUMN read_words_play INT NULL DEFAULT NULL,
-		ADD COLUMN read_endings INT NULL DEFAULT NULL,
-		ADD COLUMN read_measured_at DATETIME NULL DEFAULT NULL");
-}
-
 /**
  * Words in an experiment: the text and choice labels of every live screen, whether or not
  * a reader can reach it yet (read_words_total counts reachable screens only).
@@ -305,19 +287,6 @@ function choosology_story_words(array $rows): int
 	return $words;
 }
 
-function choosology_story_words_ensure_schema(mysqli $db): void
-{
-	static $done = false;
-	if ($done) {
-		return;
-	}
-	$done = true;
-	$cols = choosology_db_columns($db, 'advs');
-	if ($cols !== null && !isset($cols['words_counted_at'])) {
-		@mysqli_query($db, 'ALTER TABLE advs ADD COLUMN words_counted_at DATETIME NULL DEFAULT NULL');
-	}
-}
-
 /**
  * Count an experiment's words and store them in advs.totalwordcount. Every route that saves
  * an experiment calls this (most through choosology_adv_touch_edited()); pages only read it.
@@ -327,7 +296,6 @@ function choosology_story_words_update(mysqli $db, int $advid): int
 	if ($advid < 1) {
 		return 0;
 	}
-	choosology_story_words_ensure_schema($db);
 	$words = choosology_story_words(choosology_db_all(
 		$db,
 		'SELECT text, choice1, choice2, choice3, choice4, choice5, choice6, choice7, choice8, deleted FROM advscreens WHERE advused = ?',
@@ -340,7 +308,6 @@ function choosology_story_words_update(mysqli $db, int $advid): int
 /** Count a member's experiments that never were (saved before counts were kept): once each. */
 function choosology_story_words_fill(mysqli $db, string $user): void
 {
-	choosology_story_words_ensure_schema($db);
 	foreach (choosology_db_all($db, 'SELECT id FROM advs WHERE user = ? AND words_counted_at IS NULL', array($user)) as $row) {
 		choosology_story_words_update($db, (int) $row['id']);
 	}
@@ -370,7 +337,6 @@ function choosology_story_metrics_for(mysqli $db, int $advid): ?array
 /** Measure a story and store the numbers. Returns them, or null. */
 function choosology_story_metrics_update(mysqli $db, int $advid): ?array
 {
-	choosology_story_metrics_ensure_schema($db);
 	$m = choosology_story_metrics_for($db, $advid);
 	if ($m === null) {
 		return null;

@@ -298,103 +298,6 @@ function choosology_guide_interaction_seed(): array
 	);
 }
 
-function choosology_guide_ensure_schema(mysqli $db): void
-{
-	static $done = false;
-	if ($done) {
-		return;
-	}
-
-	@mysqli_query(
-		$db,
-		'CREATE TABLE IF NOT EXISTS guide_mascots (
-			id int unsigned NOT NULL AUTO_INCREMENT,
-			mascot_key varchar(64) NOT NULL,
-			display_name varchar(80) NOT NULL,
-			enabled tinyint(1) NOT NULL DEFAULT 1,
-			is_default tinyint(1) NOT NULL DEFAULT 0,
-			availability varchar(16) NOT NULL DEFAULT \'global\',
-			theme_json text NOT NULL,
-			lines_json mediumtext NOT NULL,
-			portraits_json text NOT NULL,
-			sort_order int NOT NULL DEFAULT 0,
-			PRIMARY KEY (id),
-			UNIQUE KEY guide_mascots_key (mascot_key)
-		) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci'
-	);
-	@mysqli_query(
-		$db,
-		'CREATE TABLE IF NOT EXISTS guide_interactions (
-			id int unsigned NOT NULL AUTO_INCREMENT,
-			interaction_key varchar(64) NOT NULL,
-			title varchar(120) NOT NULL,
-			event_key varchar(64) NOT NULL,
-			feature_key varchar(64) NOT NULL DEFAULT \'\',
-			surface varchar(16) NOT NULL DEFAULT \'both\',
-			audience varchar(16) NOT NULL DEFAULT \'both\',
-			mascot_key varchar(64) NOT NULL DEFAULT \'\',
-			frequency varchar(24) NOT NULL DEFAULT \'once\',
-			priority int NOT NULL DEFAULT 100,
-			enabled tinyint(1) NOT NULL DEFAULT 1,
-			beats_json mediumtext NOT NULL,
-			PRIMARY KEY (id),
-			UNIQUE KEY guide_interactions_key (interaction_key),
-			KEY guide_interactions_event (event_key, enabled)
-		) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci'
-	);
-	@mysqli_query(
-		$db,
-		'CREATE TABLE IF NOT EXISTS guide_seen (
-			id int unsigned NOT NULL AUTO_INCREMENT,
-			subject_key varchar(128) NOT NULL,
-			feature_key varchar(64) NOT NULL,
-			surface varchar(16) NOT NULL,
-			first_seen_at datetime NOT NULL,
-			PRIMARY KEY (id),
-			UNIQUE KEY guide_seen_once (subject_key, feature_key, surface)
-		) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci'
-	);
-	@mysqli_query(
-		$db,
-		'CREATE TABLE IF NOT EXISTS guide_progress (
-			id int unsigned NOT NULL AUTO_INCREMENT,
-			subject_key varchar(128) NOT NULL,
-			interaction_key varchar(64) NOT NULL,
-			status varchar(24) NOT NULL,
-			beat_id varchar(64) NOT NULL DEFAULT \'\',
-			snooze_until datetime DEFAULT NULL,
-			updated_at datetime NOT NULL,
-			PRIMARY KEY (id),
-			UNIQUE KEY guide_progress_once (subject_key, interaction_key)
-		) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci'
-	);
-
-	try {
-		$userCols = choosology_db_columns($db, 'users');
-		if ($userCols !== null && !isset($userCols['guide_enabled'])) {
-			if (!function_exists('choosology_users_alter_with_relaxed_sql_mode')) {
-				require_once __DIR__ . '/choosology-core.php';
-			}
-			choosology_users_alter_with_relaxed_sql_mode(
-				$db,
-				'ALTER TABLE users ADD COLUMN guide_enabled tinyint(1) NOT NULL DEFAULT 1'
-			);
-		}
-	} catch (Throwable $e) {
-		/* users table may be absent in a partial install */
-	}
-	$mascotCols = choosology_db_columns($db, 'guide_mascots');
-	if ($mascotCols !== null && !isset($mascotCols['availability'])) {
-		mysqli_query(
-			$db,
-			"ALTER TABLE guide_mascots ADD COLUMN availability varchar(16) NOT NULL DEFAULT 'global' AFTER is_default"
-		);
-	}
-
-	choosology_guide_seed_defaults($db);
-	$done = true;
-}
-
 function choosology_guide_seed_defaults(mysqli $db): void
 {
 	foreach (choosology_guide_mascot_seed() as $mascot) {
@@ -531,7 +434,6 @@ function choosology_guide_enabled_for_user(?mysqli $db, string $uname): bool
 {
 	$uname = trim($uname);
 	if ($db instanceof mysqli && $uname !== '') {
-		choosology_guide_ensure_schema($db);
 		$esc = mysqli_real_escape_string($db, $uname);
 		$r = @mysqli_query($db, "SELECT guide_enabled FROM users WHERE name='$esc' LIMIT 1");
 		if ($r && ($row = mysqli_fetch_assoc($r)) && array_key_exists('guide_enabled', $row)) {
@@ -562,7 +464,6 @@ function choosology_guide_set_enabled(?mysqli $db, bool $on): void
 			return;
 		}
 	}
-	choosology_guide_ensure_schema($db);
 	if (!empty($_SESSION['user'])) {
 		$esc = mysqli_real_escape_string($db, (string) $_SESSION['user']);
 		$val = $on ? 1 : 0;
@@ -739,7 +640,6 @@ function choosology_guide_choice_destination(string $choiceId, string $surface):
  */
 function choosology_guide_arm_first_login(mysqli $db, array $userRow): void
 {
-	choosology_guide_ensure_schema($db);
 	$name = trim((string) ($userRow['name'] ?? ''));
 	if ($name === '') {
 		unset($_SESSION['choosology_first_login']);
@@ -1166,7 +1066,6 @@ function choosology_guide_render_panel(array $offer, string $mode = 'classic', a
  */
 function choosology_guide_load_mascots(mysqli $db): array
 {
-	choosology_guide_ensure_schema($db);
 	$out = array();
 	$r = mysqli_query($db, 'SELECT * FROM guide_mascots ORDER BY sort_order ASC, id ASC');
 	if (!$r) {
@@ -1201,7 +1100,6 @@ function choosology_guide_load_mascots(mysqli $db): array
  */
 function choosology_guide_load_interactions(mysqli $db): array
 {
-	choosology_guide_ensure_schema($db);
 	$out = array();
 	$r = mysqli_query($db, 'SELECT * FROM guide_interactions ORDER BY priority ASC, id ASC');
 	if (!$r) {
@@ -1385,7 +1283,6 @@ function choosology_guide_signal(mysqli $db, string $feature, string $surface): 
 		return null;
 	}
 	$surface = choosology_guide_surface_normalize($surface);
-	choosology_guide_ensure_schema($db);
 	$audience = !empty($_SESSION['user']) ? 'logged_in' : 'anonymous';
 	$event = 'feature_first_seen';
 	$interactions = choosology_guide_load_interactions($db);
@@ -1441,7 +1338,6 @@ function choosology_guide_respond(mysqli $db, string $interactionKey, string $ch
 	if (!choosology_guide_enabled($db)) {
 		return array('ok' => true, 'offer' => null, 'feature' => '', 'goto' => '');
 	}
-	choosology_guide_ensure_schema($db);
 	$interactions = choosology_guide_load_interactions($db);
 	$interaction = null;
 	foreach ($interactions as $row) {

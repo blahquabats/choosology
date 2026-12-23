@@ -7,7 +7,7 @@ What a deploy does:
 1. `git archive` of one commit (uncommitted edits never ship; `export-ignore` paths in `.gitattributes`, such as tests, SQL dumps, docs and dev tooling, are left out).
 2. Uploads it over SSH and checks every PHP file with **DreamHost's PHP** (`PHP_BIN`). Any syntax error stops the deploy before anything changes.
 3. Shows what would be new / changed / **deleted** on the server and asks you to confirm (type `yes` for staging, `production` for production).
-4. Snapshots the live code, then applies the changes. Protected paths are never touched: `pics/ storage/ .well-known/ .dh-diag stats/ connect.local.php` plus `PROTECT_EXTRA`.
+4. Snapshots the live code, upgrades the database (`scripts/upgrade_database.php` from the new release: it only adds, so the live code keeps working; if it fails, the deploy stops there), then applies the changes. Protected paths are never touched: `pics/ storage/ .well-known/ .dh-diag stats/ connect.local.php` plus `PROTECT_EXTRA`.
 5. Records the commit (`deploy/deploy.sh status`) and, for production, tags it `deploy-YYYYMMDD-HHMM`.
 
 `deploy/deploy.sh rollback production` restores the snapshot taken before the last deploy (the last 10 are kept in `~/choosology-deploy/snapshots/`).
@@ -82,4 +82,4 @@ The old password is in public git history, so treat it as compromised. Once prod
 ## Notes
 - Server layout: `~/choosology-config/` (secrets, mode 700/600), `~/choosology-deploy/` (releases, snapshots, history), `~/choosology.com/` and `~/staging.choosology.com/` (web roots).
 - Scripts in `scripts/*.php` refuse web requests; run them over SSH with the same PHP, e.g. `/usr/local/bin/php-8.3 ~/choosology.com/scripts/run_digests.php`.
-- Database schema changes still happen at runtime (the `*_ensure_schema` helpers) on the first request after a deploy. Staging catches problems first because it runs on a copy of production data (`refresh-staging` before testing a schema change).
+- Database changes are one step, listed in `lib/schema-upgrade.php`. The deploy runs it before the new code goes live and prints what it did; read any `WARNING` line (for example two accounts with the same name). If the database is ever behind anyway (an older copy was imported), run `scripts/upgrade_database.php --force`. Staging catches problems first because it runs on a copy of production data (`refresh-staging` before testing a database change).

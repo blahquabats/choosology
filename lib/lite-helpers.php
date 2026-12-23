@@ -10,29 +10,6 @@ const CHOOSOLOGY_UI_COOKIE = 'choosology_ui';
 const CHOOSOLOGY_UI_SUGGEST_DISMISS = 'choosology_ui_suggest_dismiss';
 const CHOOSOLOGY_LITE_BTN_DISMISS = 'choosology_lite_btn_dismiss';
 
-function choosology_ui_mode_ensure_schema(mysqli $db): void
-{
-	static $done = false;
-	if ($done) {
-		return;
-	}
-	$done = true;
-	try {
-		if (isset(choosology_db_columns($db, 'users')['ui_mode'])) {
-			return;
-		}
-		if (!function_exists('choosology_users_alter_with_relaxed_sql_mode')) {
-			require_once __DIR__ . '/choosology-core.php';
-		}
-		choosology_users_alter_with_relaxed_sql_mode(
-			$db,
-			"ALTER TABLE users ADD COLUMN ui_mode varchar(16) NOT NULL DEFAULT 'classic'"
-		);
-	} catch (Throwable $e) {
-		$done = false;
-	}
-}
-
 function choosology_ui_normalize(?string $mode): string
 {
 	$mode = strtolower(trim((string) $mode));
@@ -96,7 +73,6 @@ function choosology_lite_btn_dismissed(): bool
  */
 function choosology_ui_preferred_mode(mysqli $db): string
 {
-	choosology_ui_mode_ensure_schema($db);
 	if (!empty($_SESSION['user'])) {
 		$esc = mysqli_real_escape_string($db, (string) $_SESSION['user']);
 		$r = @mysqli_query($db, "SELECT ui_mode FROM users WHERE name='$esc' LIMIT 1");
@@ -111,7 +87,6 @@ function choosology_ui_preferred_mode(mysqli $db): string
 function choosology_ui_save_preference(mysqli $db, string $mode): void
 {
 	$mode = choosology_ui_normalize($mode);
-	choosology_ui_mode_ensure_schema($db);
 	choosology_ui_cookie_set($mode);
 	if (!empty($_SESSION['user'])) {
 		$esc = mysqli_real_escape_string($db, (string) $_SESSION['user']);

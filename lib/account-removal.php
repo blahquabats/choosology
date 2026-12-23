@@ -31,12 +31,8 @@ function choosology_account_remove(mysqli $db, string $username, string $passwor
 		return array('ok' => 0, 'error' => t('account.remove.error_password'));
 	}
 
-	if (!function_exists('choosology_adventure_review_ensure_schema')) {
-		require_once __DIR__ . '/adventure-review-helpers.php';
-	}
-	choosology_adventure_review_ensure_schema($db);
+	require_once __DIR__ . '/adventure-review-helpers.php';
 	require_once __DIR__ . '/follow-helpers.php';
-	choosology_follow_ensure_schema($db);
 
 	mysqli_begin_transaction($db);
 	try {

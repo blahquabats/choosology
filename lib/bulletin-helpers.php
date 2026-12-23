@@ -9,7 +9,6 @@
  * experiments, lab notes and updates, and experiments they might like.
  * Sent by scripts/send_bulletins.php (run it from a scheduled job); every bulletin links
  * to the settings and to a one-step stop page (lite/bulletin.php).
- * Schema: sql/bulletin_setup.sql (also applied by choosology_bulletin_ensure_schema()).
  */
 
 require_once __DIR__ . '/db-helpers.php';
@@ -37,35 +36,6 @@ function choosology_bulletin_frequencies(): array
 
 /** Days an unfinished experiment sits untouched before the bulletin mentions it. */
 const CHOOSOLOGY_BULLETIN_DRAFT_IDLE_DAYS = 7;
-
-function choosology_bulletin_ensure_schema(mysqli $db): void
-{
-	static $done = false;
-	if ($done) {
-		return;
-	}
-	$done = true;
-	$have = choosology_db_columns($db, 'users') ?? array();
-	$adds = array();
-	if (empty($have['newsletter'])) {
-		$adds[] = 'ADD COLUMN newsletter TINYINT(1) NOT NULL DEFAULT 0';
-	}
-	if (empty($have['bulletin_prefs'])) {
-		$adds[] = "ADD COLUMN bulletin_prefs VARCHAR(64) NOT NULL DEFAULT 'activity,drafts,notes,picks'";
-	}
-	if (empty($have['bulletin_freq'])) {
-		$adds[] = "ADD COLUMN bulletin_freq VARCHAR(16) NOT NULL DEFAULT 'biweekly'";
-	}
-	if (empty($have['bulletin_last_sent'])) {
-		$adds[] = 'ADD COLUMN bulletin_last_sent DATETIME NULL DEFAULT NULL';
-	}
-	if (empty($have['bulletin_token'])) {
-		$adds[] = 'ADD COLUMN bulletin_token CHAR(32) NULL DEFAULT NULL';
-	}
-	if ($adds) {
-		choosology_users_alter_with_relaxed_sql_mode($db, 'ALTER TABLE users ' . implode(', ', $adds));
-	}
-}
 
 /**
  * The chosen sections, in bulletin order, from a stored comma list or a submitted list.
@@ -147,7 +117,6 @@ function choosology_bulletin_title(string $stored): string
 /** A member's stop-link token, created on first use. */
 function choosology_bulletin_token(mysqli $db, string $name): string
 {
-	choosology_bulletin_ensure_schema($db);
 	$esc = mysqli_real_escape_string($db, $name);
 	$res = mysqli_query($db, "SELECT bulletin_token FROM users WHERE name = '$esc' LIMIT 1");
 	$row = $res ? mysqli_fetch_assoc($res) : null;
@@ -185,10 +154,7 @@ function choosology_bulletin_section_lines(mysqli $db, array $row, int $since, ?
 	foreach (choosology_bulletin_prefs_normalize($row['bulletin_prefs'] ?? null) as $key) {
 		$lines = array();
 		if ($key === 'activity') {
-			if (!function_exists('choosology_rating_ensure_schema')) {
-				require_once __DIR__ . '/rating-helpers.php';
-			}
-			choosology_rating_ensure_schema($db);
+			require_once __DIR__ . '/rating-helpers.php';
 			$res = mysqli_query(
 				$db,
 				"SELECT a.id, a.title,
@@ -338,7 +304,6 @@ function choosology_bulletin_compose(mysqli $db, array $row, ?int $now = null): 
  */
 function choosology_bulletin_run(mysqli $db, bool $send, ?string $onlyName = null, ?int $now = null): array
 {
-	choosology_bulletin_ensure_schema($db);
 	$now = $now ?? time();
 	$where = 'newsletter = 1';
 	if ($onlyName !== null && $onlyName !== '') {

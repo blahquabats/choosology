@@ -11,6 +11,11 @@ $s = choosology_db_settings('choosology');
 /** Stop with a 503; details only outside production. */
 function choosology_db_bootstrap_fail(string $detail): void
 {
+	if (PHP_SAPI === 'cli') {
+		/* A failing exit code, so a script (the deploy's database upgrade) can't pass for done. */
+		fwrite(STDERR, "Could not connect to the database: $detail\n");
+		exit(1);
+	}
 	if (choosology_wants_json_error_response()) {
 		choosology_exit_json_error(503, 'database_connection', 'Could not connect to the database.');
 	}
@@ -43,6 +48,12 @@ mysqli_set_charset($db, 'utf8mb4');
 /* PHP and MySQL share one clock: Pacific time, following daylight saving. */
 date_default_timezone_set('America/Los_Angeles');
 mysqli_query($db, "SET time_zone='" . date('P') . "'");
+
+/* Columns and tables this version needs (one small query when nothing is due). */
+if (!defined('CHOOSOLOGY_SKIP_SCHEMA_CHECK')) {
+	require_once __DIR__ . '/lib/schema.php';
+	choosology_schema_check($db);
+}
 
 /* Legacy request escaping, being retired page by page (AGENTS.md "Request input").
    The request as sent stays readable through choosology_get()/choosology_post();

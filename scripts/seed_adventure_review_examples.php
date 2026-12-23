@@ -19,7 +19,6 @@ foreach ($argv as $arg) {
 	}
 }
 
-choosology_adventure_review_ensure_schema($db);
 
 $pass = choosology_legacy_password_hash('testpass');
 $escOwner = mysqli_real_escape_string($db, $owner);

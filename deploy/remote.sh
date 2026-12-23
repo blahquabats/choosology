@@ -101,6 +101,11 @@ apply_changes() {
 	done
 }
 
+upgrade_database() { # upgrade_database <code dir> [--force]: that code's additions, in this site's database
+	[ -f "$1/scripts/upgrade_database.php" ] || { echo "No database upgrade in this version."; return 0; }
+	CHOOSOLOGY_CONFIG_FILE="$CFG" "$PHP_BIN" "$1/scripts/upgrade_database.php" "${@:2}"
+}
+
 case "$ACTION" in
 	preflight)
 		preflight; echo "ok: ~/$SITE_DIR, config env '$ENVNAME', PHP $("$PHP_BIN" -r 'echo PHP_VERSION;')" ;;
@@ -109,7 +114,10 @@ case "$ACTION" in
 	apply)
 		preflight; extract_and_lint; compute_changes
 		echo "Applying: $(wc -l < "$CH/new") new, $(wc -l < "$CH/changed") changed, $(wc -l < "$CH/deleted") deleted"
-		snapshot_live; apply_changes
+		snapshot_live
+		# Before the code: the upgrade only adds, so the live version keeps working with it.
+		upgrade_database "$INC" || die "database upgrade failed; the live code was not changed"
+		apply_changes
 		echo "$SHA" > "$D/$ENVNAME.current"
 		echo "$(date '+%F %T') $SHA" >> "$D/$ENVNAME.log"
 		rm -rf "$INC"
@@ -148,6 +156,7 @@ case "$ACTION" in
 		mysqldump --defaults-extra-file="$T/prod.cnf" --single-transaction --no-tablespaces --routines "$PDB" > "$T/dump.sql" \
 			|| { rm -rf "$T"; die "mysqldump of production failed (staging unchanged)"; }
 		mysql --defaults-extra-file="$T/staging.cnf" "$SDB" < "$T/dump.sql" || { rm -rf "$T"; die "import into staging failed"; }
+		upgrade_database "$LIVE" --force || echo "WARNING: database upgrade failed on staging; the site tries again by itself" >&2
 		echo "Copying pictures $PPICS -> $SPICS ..."
 		mkdir -p "$SPICS" && (cd "$PPICS" && tar -cf - .) | (cd "$SPICS" && tar -xpf -)
 		rm -rf "$T"; echo "Staging now has a copy of production data (staging email stays redirected/off)." ;;

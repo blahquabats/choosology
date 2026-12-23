@@ -4,6 +4,8 @@ declare(strict_types=1);
 use PHPUnit\Framework\TestCase;
 
 /** "Follow Career With Interest" (lib/follow-helpers.php) against choosology_test. */
+require_once CHOOSOLOGY_ROOT . '/lib/schema-upgrade.php';
+
 final class FollowIntegrationTest extends TestCase
 {
 	private mysqli $db;
@@ -18,8 +20,6 @@ final class FollowIntegrationTest extends TestCase
 		require_once dirname(__DIR__, 2) . '/lib/account-removal.php';
 		ChoosologyTestDb::resetFixtures();
 		$this->db = ChoosologyTestDb::mysqli();
-		choosology_follow_ensure_schema($this->db);
-		choosology_adventure_review_ensure_schema($this->db);
 		/* testuser is the author; reader and grownup (sees Restricted) are readers. */
 		$pass = choosology_legacy_password_hash('testpass');
 		foreach (array('reader' => 0, 'grownup' => 1) as $name => $restricted) {
@@ -134,12 +134,8 @@ final class FollowIntegrationTest extends TestCase
 		$draft = $this->story('none');
 		choosology_db_exec($this->db, "UPDATE advs SET published = '2012-01-01 00:00:00' WHERE id = ?", array($unlisted));
 		choosology_db_exec($this->db, 'ALTER TABLE advs DROP COLUMN followers_notified');
-		/* The same statements as choosology_follow_ensure_schema(), which has already run in this process. */
-		$sql = (string) file_get_contents(dirname(__DIR__, 2) . '/sql/career_follows_setup.sql');
-		$this->assertTrue(mysqli_multi_query($this->db, $sql));
-		while (mysqli_more_results($this->db)) {
-			$this->assertTrue(mysqli_next_result($this->db));
-		}
+		$this->assertTrue(choosology_schema_upgrade($this->db, 'test', true)['ok']);
+		choosology_schema_remember($this->db, 'schema', choosology_schema_fingerprint());
 		$marked = array_column(choosology_db_all($this->db, 'SELECT id FROM advs WHERE followers_notified IS NOT NULL ORDER BY id'), 'id');
 		$this->assertSame(array($listed, $unlisted), array_map('intval', $marked));
 		$this->assertNotContains($held, $marked);

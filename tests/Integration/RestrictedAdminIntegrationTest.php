@@ -13,9 +13,6 @@ final class RestrictedAdminIntegrationTest extends TestCase
 			$this->markTestSkipped('choosology_test DB unavailable');
 		}
 		$this->db = ChoosologyTestDb::mysqli();
-		choosology_guide_ensure_schema($this->db);
-		choosology_clipboard_ensure_schema($this->db);
-		choosology_datascrip_ensure_schema($this->db);
 		ChoosologyTestDb::resetFixtures();
 		$_SESSION = array('user' => 'adminuser', 'usertype' => 1);
 		@mysqli_query($this->db, "DELETE FROM guide_interactions WHERE interaction_key='admin_test_interaction'");

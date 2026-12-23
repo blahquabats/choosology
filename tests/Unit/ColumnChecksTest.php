@@ -3,13 +3,13 @@ declare(strict_types=1);
 
 use PHPUnit\Framework\TestCase;
 
-/** "Is this column there yet?" checks go through choosology_db_columns(), not SHOW COLUMNS (AGENTS.md, Database). */
+/** The database's structure is changed in one place, and requests never look it up in slow ways (AGENTS.md, Database). */
 final class ColumnChecksTest extends TestCase
 {
-	/** These need a column's type or default, and run only on a password change or when adding a screen; charset is a CLI tool. */
-	private const EXCEPTIONS = array('lib/password-helpers.php', 'lib/screen-schema.php', 'lib/charset-helpers.php');
+	/** The upgrade step itself, and a CLI tool. */
+	private const EXCEPTIONS = array('lib/schema-upgrade.php', 'lib/charset-helpers.php');
 
-	public function testNoShowColumnsInRequestCode(): void
+	public function testOnlyTheUpgradeStepChangesOrInspectsTheStructure(): void
 	{
 		$files = array_merge(
 			glob(CHOOSOLOGY_ROOT . '/*.php'),
@@ -19,11 +19,30 @@ final class ColumnChecksTest extends TestCase
 		$found = array();
 		foreach ($files as $f) {
 			$rel = str_replace('\\', '/', substr($f, strlen(CHOOSOLOGY_ROOT) + 1));
-			if (!in_array($rel, self::EXCEPTIONS, true) && preg_match('/["\'\s]SHOW (FULL )?COLUMNS FROM|information_schema\./i', (string) file_get_contents($f))) {
+			if (!in_array($rel, self::EXCEPTIONS, true) && preg_match('/["\'\s]SHOW (FULL )?COLUMNS FROM|information_schema\.|CREATE TABLE|ALTER TABLE|_ensure_schema\(/i', (string) file_get_contents($f))) {
 				$found[] = $rel;
 			}
 		}
 		$this->assertSame(array(), $found);
+		$connect = (string) file_get_contents(CHOOSOLOGY_ROOT . '/connect.php');
+		$this->assertStringContainsString('choosology_schema_check($db);', $connect);
+	}
+
+	/** Code that is live while the upgrade runs inserts rows without the new columns. */
+	public function testAddedColumnsHaveDefaults(): void
+	{
+		require_once CHOOSOLOGY_ROOT . '/lib/schema-upgrade.php';
+		$base = (string) file_get_contents(CHOOSOLOGY_ROOT . '/choosology-schema.sql');
+		foreach (choosology_schema_tables() as $table => $definition) {
+			$lines = choosology_schema_lines($definition);
+			if (strpos($base, "CREATE TABLE `$table`") === false) {
+				$this->assertArrayHasKey('PRIMARY', $lines['keys'], $table);
+				continue;
+			}
+			foreach ($lines['columns'] as $name => $line) {
+				$this->assertMatchesRegularExpression('/ (DEFAULT |NULL$)/', $line, "$table.$name");
+			}
+		}
 	}
 
 	public function testSeedRowsAreWrittenOnlyWhenTheyDiffer(): void

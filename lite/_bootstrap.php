@@ -28,9 +28,6 @@ function choosology_lite_bootstrap(): void
 		http_response_code(503);
 		die(t('common.lite.db_unavailable'));
 	}
-	choosology_ui_mode_ensure_schema($db);
-	choosology_date_format_ensure_schema($db);
-	choosology_guide_ensure_schema($db);
 }
 
 /**

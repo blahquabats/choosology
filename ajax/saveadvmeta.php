@@ -79,7 +79,6 @@ if (!in_array($avail, array('public', 'private', 'none', 'restricted'), true)) {
 }
 
 require_once __DIR__ . '/../lib/adventure-review-helpers.php';
-choosology_adventure_review_ensure_schema($db);
 $contentFlags = array();
 if (!empty($data['content_flag_mature'])) {
 	$contentFlags[] = 'mature';
@@ -202,16 +201,12 @@ $textstyleEsc = mysqli_real_escape_string($db, $textstyleMerged);
 $linkstyleEsc = mysqli_real_escape_string($db, $linkstyleMerged);
 
 require_once __DIR__ . '/../lib/choice-blind.php';
-choosology_choice_blind_ensure_schema($db);
 /* Missing from an older form: keep the blind on. */
 $choiceBlind = array_key_exists('choice_blind', $data) ? (empty($data['choice_blind']) ? 0 : 1) : 1;
 
 $digestNotify = isset($data['digest_notify']) ? strtolower(trim((string) $data['digest_notify'])) : 'off';
 if (!in_array($digestNotify, array('off', 'daily', 'weekly'), true)) {
 	$digestNotify = 'off';
-}
-if (function_exists('choosology_ensure_digest_columns')) {
-	choosology_ensure_digest_columns();
 }
 $digestEsc = mysqli_real_escape_string($db, $digestNotify);
 
@@ -257,7 +252,6 @@ if ($listingNow && !$wasListing) {
 
 /* Before the listing changes: its first run marks what is already published as announced. */
 require_once __DIR__ . '/../lib/follow-helpers.php';
-choosology_follow_ensure_schema($db);
 
 $q = "UPDATE advs SET
 	title = '$tEsc',

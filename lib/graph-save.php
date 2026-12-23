@@ -18,7 +18,6 @@ declare(strict_types=1);
 require_once __DIR__ . '/i18n.php';
 require_once __DIR__ . '/db-helpers.php';
 require_once __DIR__ . '/html-sanitizer.php';
-require_once __DIR__ . '/screen-schema.php';
 
 const CHOOSOLOGY_GRAPH_CHOICES = 8;
 /** Cards can't be dragged further out than this. */

@@ -11,7 +11,6 @@ final class GuideIntegrationTest extends TestCase
 			$this->markTestSkipped('choosology_test DB unavailable');
 		}
 		$db = ChoosologyTestDb::mysqli();
-		choosology_guide_ensure_schema($db);
 		ChoosologyTestDb::resetFixtures();
 		$_SESSION['user'] = 'testuser';
 		unset($_COOKIE[CHOOSOLOGY_GUIDE_COOKIE]);

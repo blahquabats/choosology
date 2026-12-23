@@ -229,7 +229,6 @@ function choosology_guide_admin_save_mascot(mysqli $db, array $input): array
 	$isDefault = $m['is_default'] ? 1 : 0;
 	$availability = mysqli_real_escape_string($db, (string) $m['availability']);
 	$sort = (int) $m['sort_order'];
-	choosology_guide_ensure_schema($db);
 	if ($isDefault) {
 		mysqli_query($db, 'UPDATE guide_mascots SET is_default=0');
 	}

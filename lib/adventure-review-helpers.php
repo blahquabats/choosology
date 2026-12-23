@@ -11,84 +11,6 @@ require_once __DIR__ . '/choosology-core.php';
 const CHOOSOLOGY_REVIEW_HOLD_FLAGS = array('mature', 'sensitive', 'force_hold');
 
 /**
- * Ensure adventure-review columns exist (idempotent).
- */
-function choosology_adventure_review_ensure_schema(mysqli $db): void
-{
-	static $done = false;
-	if ($done) {
-		return;
-	}
-	$done = true;
-
-	try {
-		$advsCols = choosology_db_columns($db, 'advs') ?? array();
-		if (empty($advsCols['review_status'])) {
-			mysqli_query(
-				$db,
-				"ALTER TABLE advs ADD COLUMN review_status varchar(16) NOT NULL DEFAULT 'none' AFTER avail"
-			);
-		}
-		if (empty($advsCols['review_hold'])) {
-			mysqli_query(
-				$db,
-				"ALTER TABLE advs ADD COLUMN review_hold tinyint(1) NOT NULL DEFAULT 0 AFTER review_status"
-			);
-		}
-		if (empty($advsCols['content_flags'])) {
-			mysqli_query(
-				$db,
-				"ALTER TABLE advs ADD COLUMN content_flags varchar(255) NOT NULL DEFAULT '' AFTER review_hold"
-			);
-			$advsCols['content_flags'] = true;
-		}
-		if (empty($advsCols['featured'])) {
-			mysqli_query(
-				$db,
-				"ALTER TABLE advs ADD COLUMN featured tinyint(1) NOT NULL DEFAULT 0 AFTER content_flags"
-			);
-			$advsCols['featured'] = true;
-		}
-		if (empty($advsCols['featured_at'])) {
-			mysqli_query(
-				$db,
-				"ALTER TABLE advs ADD COLUMN featured_at datetime NULL DEFAULT NULL AFTER featured"
-			);
-		}
-		if (empty($advsCols['publish_check'])) {
-			/* What the publish check found (JSON, lib/publish-check.php); NULL when nothing. */
-			mysqli_query($db, 'ALTER TABLE advs ADD COLUMN publish_check text NULL AFTER content_flags');
-		}
-		$idx = mysqli_query($db, "SHOW INDEX FROM advs WHERE Key_name='idx_advs_featured'");
-		if ($idx && mysqli_num_rows($idx) === 0) {
-			mysqli_query($db, 'ALTER TABLE advs ADD INDEX idx_advs_featured (featured, featured_at)');
-		}
-
-		$userCols = choosology_db_columns($db, 'users') ?? array();
-		if (empty($userCols['probation'])) {
-			/* MySQL 8: ALTER rebuild can fail on legacy users.lastlogin DEFAULT '0000-00-00'. */
-			if (!function_exists('choosology_users_alter_with_relaxed_sql_mode')) {
-				require_once __DIR__ . '/choosology-core.php';
-			}
-			choosology_users_alter_with_relaxed_sql_mode(
-				$db,
-				'ALTER TABLE users ADD COLUMN probation tinyint(1) NOT NULL DEFAULT 0 AFTER usertype'
-			);
-		}
-
-		/* One-shot: treat already-listed adventures as cleared so the queue stays empty of legacy rows. */
-		mysqli_query(
-			$db,
-			"UPDATE advs
-			 SET review_status='cleared', review_hold=0
-			 WHERE avail IN ('public','restricted') AND review_status='none'"
-		);
-	} catch (Throwable $e) {
-		$done = false;
-	}
-}
-
-/**
  * @param list<string>|string $flags
  * @return list<string>
  */
@@ -130,7 +52,6 @@ function choosology_adventure_review_flags_force_hold($flags): bool
 
 function choosology_adventure_review_user_on_probation(mysqli $db, string $username): bool
 {
-	choosology_adventure_review_ensure_schema($db);
 	$username = trim($username);
 	if ($username === '') {
 		return false;
@@ -149,7 +70,6 @@ function choosology_adventure_review_set_probation(
 	string $target,
 	bool $onProbation
 ): array {
-	choosology_adventure_review_ensure_schema($db);
 	require_once __DIR__ . '/restricted-helpers.php';
 	$name = choosology_restricted_find_user($db, $target);
 	if ($name === null) {
@@ -178,7 +98,6 @@ function choosology_adventure_review_on_avail_change(
 	string $oldAvail,
 	$contentFlags = ''
 ): array {
-	choosology_adventure_review_ensure_schema($db);
 	if ($advid < 1) {
 		return array('ok' => false, 'error' => 'Invalid experiment id.');
 	}
@@ -270,9 +189,6 @@ function choosology_adventure_review_on_avail_change(
 function choosology_adventure_discovery_sql(string $alias = 'a', ?bool $includeRestricted = null): string
 {
 	global $db;
-	if ($db instanceof mysqli) {
-		choosology_adventure_review_ensure_schema($db);
-	}
 	$alias = preg_replace('/[^a-zA-Z0-9_]/', '', $alias) ?: 'a';
 	if ($includeRestricted === null) {
 		$includeRestricted = (!empty($_SESSION['view_restricted']) && (int) $_SESSION['view_restricted'] === 1)
@@ -326,7 +242,6 @@ function choosology_adventure_can_view(array $adv, string $viewer = ''): bool
  */
 function choosology_adventure_review_pending(mysqli $db, int $limit = 100): array
 {
-	choosology_adventure_review_ensure_schema($db);
 	$limit = max(1, min(250, $limit));
 	$out = array();
 	$r = mysqli_query(
@@ -448,9 +363,7 @@ function choosology_adventure_review_moderate(
 	int $advid,
 	string $note = ''
 ): array {
-	choosology_adventure_review_ensure_schema($db);
 	require_once __DIR__ . '/follow-helpers.php';
-	choosology_follow_ensure_schema($db);
 	$admin = trim($admin);
 	$action = trim($action);
 	$note = trim($note);
@@ -550,7 +463,6 @@ function choosology_adventure_review_moderate(
  */
 function choosology_adventure_review_set_featured(mysqli $db, int $advid, bool $featured): array
 {
-	choosology_adventure_review_ensure_schema($db);
 	if (!function_exists('choosology_restricted_is_admin')) {
 		require_once __DIR__ . '/restricted-helpers.php';
 	}
@@ -607,7 +519,6 @@ function choosology_adventure_review_set_featured(mysqli $db, int $advid, bool $
  */
 function choosology_newly_featured_adventures(mysqli $db, int $limit = 10): array
 {
-	choosology_adventure_review_ensure_schema($db);
 	$limit = max(1, min(10, $limit));
 	$discovery = choosology_adventure_discovery_sql('a');
 	$sql = "

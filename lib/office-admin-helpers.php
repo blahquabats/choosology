@@ -12,6 +12,7 @@
  */
 
 require_once __DIR__ . '/db-helpers.php';
+require_once __DIR__ . '/i18n.php';
 require_once __DIR__ . '/office-helpers.php';
 
 /** Item kinds the shop can sell. */
@@ -140,10 +141,7 @@ function choosology_office_requirement_metrics(mysqli $db, string $uname, array 
 					WHERE a.user = '$esc' AND s.deleted = 0 AND s.text <> ''");
 				break;
 			case 'todos_done':
-				if (!function_exists('choosology_clipboard_ensure_schema')) {
-					require_once __DIR__ . '/clipboard-helpers.php';
-				}
-				choosology_clipboard_ensure_schema($db);
+				require_once __DIR__ . '/clipboard-helpers.php';
 				$out[$type] = $count("SELECT COUNT(*) FROM clipboard_todos WHERE uname = '$esc' AND done = 1");
 				break;
 			case 'published':
@@ -161,24 +159,15 @@ function choosology_office_requirement_metrics(mysqli $db, string $uname, array 
 					WHERE r.who = '$esc' AND a.user <> '$esc'");
 				break;
 			case 'login_days':
-				if (!function_exists('choosology_datascrip_ensure_schema')) {
-					require_once __DIR__ . '/datascrip-helpers.php';
-				}
-				choosology_datascrip_ensure_schema($db);
+				require_once __DIR__ . '/datascrip-helpers.php';
 				$out[$type] = $count("SELECT COUNT(*) FROM datascrip_ledger WHERE uname = '$esc' AND reason_key = 'daily_login'");
 				break;
 			case 'endings':
-				if (!function_exists('choosology_ensure_ending_finds_table')) {
-					require_once __DIR__ . '/ending-helpers.php';
-				}
-				choosology_ensure_ending_finds_table($db);
+				require_once __DIR__ . '/ending-helpers.php';
 				$out[$type] = $count("SELECT COUNT(*) FROM ending_finds WHERE uname = '$esc'");
 				break;
 			case 'degrees':
-				if (!function_exists('choosology_clipboard_ensure_schema')) {
-					require_once __DIR__ . '/clipboard-helpers.php';
-				}
-				choosology_clipboard_ensure_schema($db);
+				require_once __DIR__ . '/clipboard-helpers.php';
 				$out[$type] = $count("SELECT COUNT(*) FROM user_achievements WHERE uname = '$esc'");
 				break;
 		}
@@ -582,7 +571,6 @@ function choosology_office_render_thumb(mysqli $db, string $slot, string $itemFi
  */
 function choosology_office_admin_save(mysqli $db, array $in, string $imageBytes, string $degreeKey = ''): array
 {
-	choosology_office_ensure_schema($db);
 	$catalog = choosology_office_catalog_map($db);
 	$key = trim((string) ($in['item_key'] ?? ''));
 	$existing = $key !== '' ? ($catalog[$key] ?? null) : null;
@@ -673,7 +661,6 @@ function choosology_office_admin_save(mysqli $db, array $in, string $imageBytes,
  */
 function choosology_office_admin_list(mysqli $db): array
 {
-	choosology_office_ensure_schema($db);
 	$owners = array();
 	$r = mysqli_query($db, 'SELECT item_key, COUNT(*) AS n FROM office_inventory GROUP BY item_key');
 	if ($r) {
@@ -706,22 +693,6 @@ function choosology_office_admin_list(mysqli $db): array
 
 /* ------------------------------------------------------------------ "Degree granted" toast */
 
-function choosology_awards_ensure_schema(mysqli $db): void
-{
-	static $done = false;
-	if ($done) {
-		return;
-	}
-	$done = true;
-	$cols = choosology_db_columns($db, 'users');
-	if ($cols !== null && !isset($cols['awards_seen_at'])) {
-		if (!function_exists('choosology_users_alter_with_relaxed_sql_mode')) {
-			require_once __DIR__ . '/choosology-core.php';
-		}
-		choosology_users_alter_with_relaxed_sql_mode($db, 'ALTER TABLE users ADD COLUMN awards_seen_at DATETIME NULL DEFAULT NULL');
-	}
-}
-
 /** Why an announced item arrived, from its inventory source. */
 function choosology_awards_item_reason(array $item, string $source): string
 {
@@ -752,12 +723,9 @@ function choosology_awards_collect(mysqli $db, string $uname): array
 	if ($uname === '') {
 		return array();
 	}
-	choosology_awards_ensure_schema($db);
-	choosology_office_ensure_schema($db);
 	if (!function_exists('choosology_achievement_catalog')) {
 		require_once __DIR__ . '/clipboard-helpers.php';
 	}
-	choosology_clipboard_ensure_schema($db);
 	choosology_degree_sync($db, $uname);
 	choosology_office_sync_requirement_items($db, $uname);
 

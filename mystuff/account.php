@@ -10,13 +10,8 @@ if (empty($_SESSION['user'])) {
 require_once __DIR__ . '/../lib/date-format-helpers.php';
 require_once __DIR__ . '/../lib/guide-helpers.php';
 require_once __DIR__ . '/../lib/lite-helpers.php';
-choosology_date_format_ensure_schema($db);
-choosology_guide_ensure_schema($db);
-choosology_ui_mode_ensure_schema($db);
 require_once __DIR__ . '/../lib/visit-helpers.php';
-choosology_visit_ensure_schema($db);
 require_once __DIR__ . '/../lib/bulletin-helpers.php';
-choosology_bulletin_ensure_schema($db);
 
 $user = (string) $_SESSION['user'];
 $escUser = mysqli_real_escape_string($db, $user);

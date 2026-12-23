@@ -12,7 +12,6 @@ final class ShelfTest extends TestCase
 	protected function setUp(): void
 	{
 		$this->db = ChoosologyTestDb::mysqli();
-		choosology_shelf_ensure_schema($this->db);
 		choosology_db_exec($this->db, 'DELETE FROM advs');
 		choosology_db_exec($this->db, 'DELETE FROM advscreens');
 	}

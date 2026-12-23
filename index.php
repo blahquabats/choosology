@@ -4,9 +4,6 @@
     require_once("./lib/lite-helpers.php");
     require_once("./lib/date-format-helpers.php");
     require_once("./lib/guide-helpers.php");
-    choosology_ui_mode_ensure_schema($db);
-    choosology_date_format_ensure_schema($db);
-    choosology_guide_ensure_schema($db);
     $choosology_date_fmt = choosology_date_format_preferred($db);
     $choosology_guide_on = choosology_guide_enabled($db) ? 1 : 0;
     /*

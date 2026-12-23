@@ -16,7 +16,6 @@ if ($id < 1) {
 }
 
 require_once dirname(__DIR__) . '/lib/adventure-review-helpers.php';
-choosology_adventure_review_ensure_schema($db);
 $adv = choosology_db_one($db, 'SELECT id, title, user, avail, review_hold, `begin` FROM advs WHERE id = ? LIMIT 1', array($id));
 if (!$adv || (string) $adv['avail'] === 'removed') {
 	http_response_code(404);

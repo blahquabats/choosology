@@ -22,8 +22,6 @@ foreach ($argv as $arg) {
 	}
 }
 
-choosology_clipboard_ensure_schema($db);
-choosology_ensure_ending_finds_table($db);
 
 $pass = choosology_legacy_password_hash('labpass');
 $visitors = array('alice', 'bob', 'cara', 'devon');

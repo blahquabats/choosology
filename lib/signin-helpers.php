@@ -36,32 +36,9 @@ function choosology_signin_client_ip(): string
 	return substr((string) ($_SERVER['REMOTE_ADDR'] ?? ''), 0, 45);
 }
 
-function choosology_signin_ensure_schema(mysqli $db): void
-{
-	static $done = array();
-	$key = spl_object_id($db);
-	if (!empty($done[$key])) {
-		return;
-	}
-	mysqli_query(
-		$db,
-		"CREATE TABLE IF NOT EXISTS signin_failures (
-			id INT UNSIGNED NOT NULL AUTO_INCREMENT,
-			ident CHAR(64) NOT NULL,
-			ip VARCHAR(45) NOT NULL DEFAULT '',
-			failed_at DATETIME NOT NULL,
-			PRIMARY KEY (id),
-			KEY ident_time (ident, failed_at),
-			KEY ip_time (ip, failed_at)
-		) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci"
-	);
-	$done[$key] = true;
-}
-
 /** @return array{account:int,ip:int} */
 function choosology_signin_failure_counts(mysqli $db, string $identity, string $ip): array
 {
-	choosology_signin_ensure_schema($db);
 	$ident = choosology_signin_ident_key($identity);
 	$escIp = mysqli_real_escape_string($db, $ip);
 	$mins = (int) CHOOSOLOGY_SIGNIN_WINDOW_MINUTES;
@@ -76,7 +53,6 @@ function choosology_signin_failure_counts(mysqli $db, string $identity, string $
 
 function choosology_signin_record_failure(mysqli $db, string $identity, string $ip): void
 {
-	choosology_signin_ensure_schema($db);
 	$ident = choosology_signin_ident_key($identity);
 	$escIp = mysqli_real_escape_string($db, $ip);
 	mysqli_query($db, "INSERT INTO signin_failures (ident, ip, failed_at) VALUES ('$ident', '$escIp', NOW())");
@@ -88,7 +64,6 @@ function choosology_signin_record_failure(mysqli $db, string $identity, string $
 
 function choosology_signin_clear_failures(mysqli $db, string $identity): void
 {
-	choosology_signin_ensure_schema($db);
 	$ident = choosology_signin_ident_key($identity);
 	mysqli_query($db, "DELETE FROM signin_failures WHERE ident = '$ident'");
 }

@@ -16,8 +16,6 @@ final class DataScripIntegrationTest extends TestCase
 			require_once CHOOSOLOGY_ROOT . '/messagesfunc.php';
 		}
 		$db = ChoosologyTestDb::mysqli();
-		choosology_datascrip_ensure_schema($db);
-		choosology_clipboard_ensure_schema($db);
 		ChoosologyTestDb::resetFixtures();
 	}
 
@@ -59,7 +57,6 @@ final class DataScripIntegrationTest extends TestCase
 		$queries = static function () use ($db): int {
 			return (int) mysqli_fetch_row(mysqli_query($db, "SHOW SESSION STATUS LIKE 'Questions'"))[1];
 		};
-		choosology_date_format_ensure_schema($db);
 		mysqli_query($db, "UPDATE users SET date_format = 'dmy' WHERE name = 'testuser'");
 		choosology_date_format_forget();
 		$_SESSION['user'] = 'testuser';

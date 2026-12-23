@@ -10,7 +10,6 @@ require_once dirname(__DIR__) . '/lib/bulletin-helpers.php';
 choosology_lite_bootstrap();
 
 global $db;
-choosology_bulletin_ensure_schema($db);
 
 $isPost = ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST';
 /* The button posts u and t; a POST to the link itself keeps them in the address. */

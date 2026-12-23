@@ -83,7 +83,6 @@ function choosology_add_choice_screen(mysqli $db, string $user, int $screenId, s
 		return array('ok' => false, 'error' => t('editor.screen.error_max_choices'));
 	}
 	list($px, $py) = choosology_add_choice_position($screen, $slot, $x, $y);
-	choosology_screen_defaults_ensure_schema($db);
 	mysqli_begin_transaction($db);
 	try {
 		$inserted = choosology_db_exec(

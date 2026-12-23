@@ -20,7 +20,6 @@ final class ArchivesIntegrationTest extends TestCase
 		}
 		ChoosologyTestDb::resetFixtures();
 		$this->db = ChoosologyTestDb::mysqli();
-		choosology_rating_ensure_schema($this->db);
 	}
 
 	protected function tearDown(): void

@@ -116,7 +116,6 @@ describe("Admin hub wiring", () => {
 
   test("adventure review helpers and publish hook exist", () => {
     expect(fs.existsSync(path.join(__dirname, "../..", "lib/adventure-review-helpers.php"))).toBe(true);
-    expect(fs.existsSync(path.join(__dirname, "../..", "sql/adventure_review_setup.sql"))).toBe(true);
     const helpers = read("lib/adventure-review-helpers.php");
     expect(helpers).toContain("choosology_adventure_review_on_avail_change");
     expect(helpers).toContain("choosology_adventure_discovery_sql");

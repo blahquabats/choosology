@@ -50,43 +50,6 @@ function choosology_degree_pedestal_path(int $level): string
 	return $metal === '' ? '' : 'images/office/pedestal__' . $metal . '.png';
 }
 
-function choosology_degree_ensure_schema(mysqli $db): void
-{
-	static $done = false;
-	if ($done) {
-		return;
-	}
-	$done = true;
-	/* CREATE TABLE IF NOT EXISTS only when it is missing: this runs on nearly every request. */
-	if (choosology_db_columns($db, 'degree_catalog') === null) {
-		@mysqli_query(
-			$db,
-			"CREATE TABLE IF NOT EXISTS degree_catalog (
-				degree_key varchar(40) NOT NULL,
-				label varchar(60) NOT NULL DEFAULT '',
-				blurb varchar(160) NOT NULL DEFAULT '',
-				grp varchar(16) NOT NULL DEFAULT 'authoring',
-				metric varchar(32) NOT NULL DEFAULT '',
-				level1 int unsigned NOT NULL DEFAULT 1,
-				level2 int unsigned NOT NULL DEFAULT 0,
-				level3 int unsigned NOT NULL DEFAULT 0,
-				level4 int unsigned NOT NULL DEFAULT 0,
-				reward int unsigned NOT NULL DEFAULT 0,
-				image2 varchar(255) NOT NULL DEFAULT '',
-				image3 varchar(255) NOT NULL DEFAULT '',
-				image4 varchar(255) NOT NULL DEFAULT '',
-				active tinyint(1) NOT NULL DEFAULT 1,
-				sort int NOT NULL DEFAULT 0,
-				PRIMARY KEY (degree_key)
-			) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci"
-		);
-	}
-	$cols = choosology_db_columns($db, 'user_achievements');
-	if ($cols !== null && !isset($cols['level'])) {
-		@mysqli_query($db, 'ALTER TABLE user_achievements ADD COLUMN level tinyint unsigned NOT NULL DEFAULT 1, ADD COLUMN level_at datetime DEFAULT NULL');
-	}
-}
-
 /**
  * What admins added or changed, by Degree key. Read once per request; pass true after saving.
  *
@@ -103,7 +66,6 @@ function choosology_degree_rows(?mysqli $db, bool $fresh = false): array
 		return array();
 	}
 	if ($rows === null || $fresh) {
-		choosology_degree_ensure_schema($db);
 		$rows = array();
 		foreach (choosology_db_all($db, 'SELECT * FROM degree_catalog ORDER BY sort, degree_key') as $row) {
 			$rows[(string) $row['degree_key']] = $row;
@@ -253,7 +215,6 @@ function choosology_degree_trinket_path(?array $degree, int $level, string $base
 /** @return array<string,int> Degree key => level held */
 function choosology_degree_held(mysqli $db, string $uname): array
 {
-	choosology_degree_ensure_schema($db);
 	$out = array();
 	foreach (choosology_db_all($db, 'SELECT achievement_key, level FROM user_achievements WHERE uname = ?', array(trim($uname))) as $row) {
 		$out[(string) $row['achievement_key']] = max(1, (int) $row['level']);
@@ -310,7 +271,6 @@ function choosology_degree_sync(mysqli $db, string $uname): array
 	if (!function_exists('choosology_award_achievement')) {
 		require_once __DIR__ . '/clipboard-helpers.php';
 	}
-	choosology_clipboard_ensure_schema($db);
 	$held = choosology_degree_held($db, $uname);
 	$open = choosology_degree_open(choosology_achievement_catalog($db), $held);
 	$counts = choosology_degree_counts($db, $uname, $open);

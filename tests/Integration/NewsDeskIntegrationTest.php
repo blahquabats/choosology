@@ -18,8 +18,6 @@ final class NewsDeskIntegrationTest extends TestCase
 			$this->markTestSkipped('choosology_test DB unavailable');
 		}
 		$this->db = ChoosologyTestDb::mysqli();
-		choosology_clipboard_ensure_schema($this->db);
-		choosology_datascrip_ensure_schema($this->db);
 		ChoosologyTestDb::resetFixtures();
 		$this->purge();
 	}

@@ -88,10 +88,7 @@ function choosology_author_public_profile(mysqli $db, string $name): ?array
 	if (!function_exists('choosology_adventure_discovery_sql')) {
 		require_once __DIR__ . '/adventure-review-helpers.php';
 	}
-	if (!function_exists('choosology_clipboard_ensure_schema')) {
-		require_once __DIR__ . '/clipboard-helpers.php';
-	}
-	choosology_clipboard_ensure_schema($db);
+	require_once __DIR__ . '/clipboard-helpers.php';
 	$discovery = choosology_adventure_discovery_sql('a', false);
 	$escStored = mysqli_real_escape_string($db, $storedName);
 

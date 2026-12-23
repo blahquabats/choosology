@@ -10,7 +10,6 @@
  *   order      users.shelf_sort: 'edited' (default), 'color', 'title' or 'hand'; the hand-made
  *              order is advs.shelf_pos (NULL = not placed yet, shown first)
  *
- * Schema: sql/shelf_setup.sql / choosology_shelf_ensure_schema().
  */
 
 require_once __DIR__ . '/i18n.php';
@@ -42,26 +41,6 @@ const CHOOSOLOGY_SHELF_MIN_WIDTH = 36;
 const CHOOSOLOGY_SHELF_MAX_WIDTH = 130;
 /** A binder wears a sticky note while its newest comment from someone else is this recent. */
 const CHOOSOLOGY_SHELF_NOTE_DAYS = 14;
-
-function choosology_shelf_ensure_schema(mysqli $db): void
-{
-	static $done = false;
-	if ($done) {
-		return;
-	}
-	$done = true;
-	$advs = choosology_db_columns($db, 'advs');
-	if ($advs !== null && !isset($advs['shelf_pos'])) {
-		@mysqli_query($db, 'ALTER TABLE advs ADD COLUMN shelf_pos INT NULL DEFAULT NULL');
-	}
-	if ($advs !== null && !isset($advs['shelf_color'])) {
-		@mysqli_query($db, 'ALTER TABLE advs ADD COLUMN shelf_color VARCHAR(7) NULL DEFAULT NULL');
-	}
-	$users = choosology_db_columns($db, 'users');
-	if ($users !== null && !isset($users['shelf_sort'])) {
-		@mysqli_query($db, "ALTER TABLE users ADD COLUMN shelf_sort VARCHAR(10) NOT NULL DEFAULT 'edited'");
-	}
-}
 
 /**
  * Spine width for a word count. It grows with the square root, because most experiments run
@@ -232,7 +211,6 @@ function choosology_shelf_save_color(mysqli $db, string $user, int $id, string $
 	if ($color !== '' && !preg_match('/^#[0-9a-f]{6}$/i', $color)) {
 		return null;
 	}
-	choosology_shelf_ensure_schema($db);
 	if (choosology_db_exec($db, 'UPDATE advs SET shelf_color = ? WHERE id = ? AND user = ?', array($color === '' ? null : strtolower($color), $id, $user)) < 0) {
 		return null;
 	}
@@ -284,8 +262,6 @@ function choosology_shelf_ranks(array $binders): array
  */
 function choosology_shelf_for(mysqli $db, string $user): array
 {
-	choosology_shelf_ensure_schema($db);
-	choosology_story_metrics_ensure_schema($db);
 	choosology_story_words_fill($db, $user);
 	$sort = choosology_shelf_sort_or_default((string) choosology_db_value($db, 'SELECT shelf_sort FROM users WHERE name = ? LIMIT 1', array($user)));
 
@@ -379,7 +355,6 @@ function choosology_shelf_save(mysqli $db, string $user, string $sort, array $or
 	if (!in_array($sort, CHOOSOLOGY_SHELF_SORTS, true)) {
 		return false;
 	}
-	choosology_shelf_ensure_schema($db);
 	mysqli_begin_transaction($db);
 	$ok = true;
 	if ($sort === 'hand') {

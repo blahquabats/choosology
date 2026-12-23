@@ -22,7 +22,6 @@ final class AdventureReviewIntegrationTest extends TestCase
 		/* Its own users (testuser, adminuser), not whatever an earlier test class left. */
 		ChoosologyTestDb::resetFixtures();
 		$this->db = ChoosologyTestDb::mysqli();
-		choosology_adventure_review_ensure_schema($this->db);
 		$_SESSION = array('user' => 'adminuser', 'usertype' => 1);
 		@mysqli_query($this->db, "UPDATE users SET probation=0 WHERE name='testuser'");
 	}

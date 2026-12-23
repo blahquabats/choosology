@@ -59,12 +59,9 @@ final class ClipboardTodosTest extends TestCase
 	public function testTodosBelongToAnExperimentTheMemberOwns(): void
 	{
 		$lib = self::src('lib/clipboard-helpers.php');
-		$this->assertStringContainsString('adv_id int unsigned NOT NULL DEFAULT 0', $lib);
-		$this->assertStringContainsString("ALTER TABLE clipboard_todos ADD COLUMN adv_id", $lib);
 		/* Adding to an experiment's list checks the owner; a list whose experiment is gone shows as general. */
 		$this->assertStringContainsString('choosology_clipboard_owned_adv_title($db, $uname, $advId) === null', $lib);
 		$this->assertStringContainsString("LEFT JOIN advs a ON a.id = t.adv_id AND a.user = t.uname", $lib);
-		$this->assertStringContainsString('adv_id int unsigned NOT NULL DEFAULT 0', self::src('sql/clipboard_setup.sql'));
 		/* The to-do queries are prepared statements. */
 		$start = strpos($lib, 'function choosology_clipboard_list_todos(');
 		$end = strpos($lib, 'function choosology_clipboard_title_html(');
@@ -74,9 +71,6 @@ final class ClipboardTodosTest extends TestCase
 	public function testATodoCanPointAtOneOfItsExperimentsScreens(): void
 	{
 		$lib = self::src('lib/clipboard-helpers.php');
-		$this->assertStringContainsString('screen_id int unsigned NOT NULL DEFAULT 0', $lib);
-		$this->assertStringContainsString('ALTER TABLE clipboard_todos ADD COLUMN screen_id', $lib);
-		$this->assertStringContainsString('screen_id int unsigned NOT NULL DEFAULT 0', self::src('sql/clipboard_setup.sql'));
 		/* Only a live screen of the same experiment counts; anything else means the whole experiment. */
 		$this->assertStringContainsString("s.advused = CAST(t.adv_id AS CHAR) AND IFNULL(s.deleted, 0) <> 1", $lib);
 		$this->assertStringContainsString('if (!choosology_clipboard_screen_in_adv($db, $advId, $screenId)) {', $lib);

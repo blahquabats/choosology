@@ -5,6 +5,7 @@
  */
 
 require_once __DIR__ . '/db-helpers.php';
+require_once __DIR__ . '/i18n.php';
 
 const CHOOSOLOGY_DATE_FMT_COOKIE = 'choosology_date_fmt';
 const CHOOSOLOGY_DATE_FMT_MDY = 'mdy';
@@ -17,44 +18,6 @@ function choosology_date_format_normalize(?string $fmt): string
 		return CHOOSOLOGY_DATE_FMT_DMY;
 	}
 	return CHOOSOLOGY_DATE_FMT_MDY;
-}
-
-function choosology_date_format_column_exists(mysqli $db, bool $refresh = false): bool
-{
-	static $exists = null;
-	if (!$refresh && $exists !== null) {
-		return $exists;
-	}
-	$exists = isset(choosology_db_columns($db, 'users')['date_format']);
-	return $exists;
-}
-
-function choosology_date_format_ensure_schema(mysqli $db): void
-{
-	static $done = false;
-	if ($done) {
-		return;
-	}
-	$done = true;
-	try {
-		if (choosology_date_format_column_exists($db)) {
-			return;
-		}
-		/* MySQL 8: ALTER rebuild can fail on legacy users.lastlogin DEFAULT '0000-00-00'. */
-		if (!function_exists('choosology_users_alter_with_relaxed_sql_mode')) {
-			require_once __DIR__ . '/choosology-core.php';
-		}
-		choosology_users_alter_with_relaxed_sql_mode(
-			$db,
-			"ALTER TABLE users ADD COLUMN date_format varchar(8) NOT NULL DEFAULT 'mdy'"
-		);
-		if (!choosology_date_format_column_exists($db, true)) {
-			$done = false;
-		}
-	} catch (Throwable $e) {
-		$done = false;
-		choosology_date_format_column_exists($db, true);
-	}
 }
 
 function choosology_date_format_cookie_get(): string
@@ -105,19 +68,16 @@ function choosology_date_format_for_user(?mysqli $db, string $uname): string
 		return $GLOBALS['CHOOSOLOGY_DATE_FORMATS'][$uname];
 	}
 	if ($db instanceof mysqli && $uname !== '') {
-		choosology_date_format_ensure_schema($db);
-		if (choosology_date_format_column_exists($db)) {
-			try {
-				$esc = mysqli_real_escape_string($db, $uname);
-				$r = mysqli_query($db, "SELECT date_format FROM users WHERE name='$esc' LIMIT 1");
-				if ($r && ($row = mysqli_fetch_assoc($r)) && isset($row['date_format']) && (string) $row['date_format'] !== '') {
-					$fmt = choosology_date_format_normalize((string) $row['date_format']);
-					$GLOBALS['CHOOSOLOGY_DATE_FORMATS'][$uname] = $fmt;
-					return $fmt;
-				}
-			} catch (Throwable $e) {
-				/* Fall through to cookie/default. */
+		try {
+			$esc = mysqli_real_escape_string($db, $uname);
+			$r = mysqli_query($db, "SELECT date_format FROM users WHERE name='$esc' LIMIT 1");
+			if ($r && ($row = mysqli_fetch_assoc($r)) && isset($row['date_format']) && (string) $row['date_format'] !== '') {
+				$fmt = choosology_date_format_normalize((string) $row['date_format']);
+				$GLOBALS['CHOOSOLOGY_DATE_FORMATS'][$uname] = $fmt;
+				return $fmt;
 			}
+		} catch (Throwable $e) {
+			/* Fall through to cookie/default. */
 		}
 	}
 	return choosology_date_format_anonymous();
@@ -149,8 +109,7 @@ function choosology_date_format_save(?mysqli $db, string $fmt): void
 			return;
 		}
 	}
-	choosology_date_format_ensure_schema($db);
-	if (!empty($_SESSION['user']) && choosology_date_format_column_exists($db)) {
+	if (!empty($_SESSION['user'])) {
 		try {
 			$esc = mysqli_real_escape_string($db, (string) $_SESSION['user']);
 			mysqli_query($db, "UPDATE users SET date_format='$fmt' WHERE name='$esc' LIMIT 1");

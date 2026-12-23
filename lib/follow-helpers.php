@@ -8,7 +8,6 @@
  * readers can actually find it: at publishing, or when an admin accepts one that
  * was held for review. Unlisting and listing it again says nothing new.
  *
- * Schema: sql/career_follows_setup.sql / choosology_follow_ensure_schema().
  */
 
 require_once __DIR__ . '/choosology-core.php';
@@ -17,47 +16,6 @@ require_once __DIR__ . '/db-helpers.php';
 
 /** messages.message_type of the notices, so Lite can list them. */
 const CHOOSOLOGY_FOLLOW_MESSAGE_TYPE = 'follow';
-
-/**
- * Create the table and the once-only marker. Call it before changing an
- * experiment's availability: on its first run it marks everything already
- * published, so nothing old is ever announced.
- */
-function choosology_follow_ensure_schema(mysqli $db): void
-{
-	static $done = false;
-	if ($done) {
-		return;
-	}
-	$done = true;
-	try {
-		mysqli_query(
-			$db,
-			"CREATE TABLE IF NOT EXISTS career_follows (
-				follower VARCHAR(45) NOT NULL,
-				followed VARCHAR(45) NOT NULL,
-				created_at DATETIME NOT NULL,
-				PRIMARY KEY (follower, followed),
-				KEY followed (followed)
-			) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci"
-		);
-		$cols = choosology_db_columns($db, 'advs');
-		if ($cols !== null && !isset($cols['followers_notified'])) {
-			require_once __DIR__ . '/adventure-review-helpers.php';
-			choosology_adventure_review_ensure_schema($db); /* review_hold, read below */
-			mysqli_query($db, 'ALTER TABLE advs ADD COLUMN followers_notified DATETIME NULL DEFAULT NULL');
-			mysqli_query(
-				$db,
-				"UPDATE advs SET followers_notified = NOW()
-				 WHERE IFNULL(review_hold, 0) = 0
-				   AND (avail IN ('public', 'restricted') OR published IS NOT NULL)"
-			);
-		}
-	} catch (Throwable $e) {
-		error_log('[choosology] career_follows schema: ' . $e->getMessage());
-		$done = false;
-	}
-}
 
 /**
  * The stored name of a member $viewer could follow, or null: signed out, their own
@@ -81,7 +39,6 @@ function choosology_follow_target(mysqli $db, string $viewer, string $name): ?st
 
 function choosology_follow_is_following(mysqli $db, string $follower, string $followed): bool
 {
-	choosology_follow_ensure_schema($db);
 	return choosology_db_value(
 		$db,
 		'SELECT 1 FROM career_follows WHERE follower = ? AND followed = ? LIMIT 1',
@@ -100,7 +57,6 @@ function choosology_follow_set(mysqli $db, string $follower, string $name, bool 
 	if ($follower === '') {
 		return array('ok' => 0, 'error' => t('common.not_signed_in'));
 	}
-	choosology_follow_ensure_schema($db);
 	$target = choosology_follow_target($db, $follower, $name);
 	if ($target === null) {
 		return array('ok' => 0, 'error' => t('reader.follow.error_unavailable'));
@@ -129,7 +85,6 @@ function choosology_follow_remove_account(mysqli $db, string $name): void
  */
 function choosology_follow_notify_published(mysqli $db, int $advid): int
 {
-	choosology_follow_ensure_schema($db);
 	/* Claim it first, so two saves at once can't both announce it. */
 	$claimed = choosology_db_exec(
 		$db,

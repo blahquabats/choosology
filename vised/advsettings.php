@@ -8,7 +8,6 @@ define('CHOOSOLOGY_RAW_REQUEST', true);
 require_once __DIR__ . '/../connect.php';
 require_once __DIR__ . '/../auxfuncs.php';
 require_once __DIR__ . '/../lib/choice-blind.php';
-choosology_choice_blind_ensure_schema($db);
 
 $advid = choosology_get_int('advid');
 if ($advid < 1) {
@@ -47,7 +46,6 @@ if (!in_array($avail, array('none', 'private', 'public', 'restricted'), true)) {
 if (!function_exists('choosology_adventure_review_normalize_flags')) {
 	require_once __DIR__ . '/../lib/adventure-review-helpers.php';
 }
-choosology_adventure_review_ensure_schema($db);
 $contentFlags = choosology_adventure_review_normalize_flags((string) ($adv['content_flags'] ?? ''));
 $reviewStatus = (string) ($adv['review_status'] ?? 'none');
 $reviewHold = (int) ($adv['review_hold'] ?? 0) === 1;
@@ -70,9 +68,6 @@ $styleColor = static function ($style): string {
 		? choosology_css_color_or(trim($m[1]), '') : '';
 };
 $defaultFontKey = choosology_adv_default_font_key($adv);
-if (function_exists('choosology_ensure_digest_columns')) {
-	choosology_ensure_digest_columns();
-}
 $digestNotify = strtolower(trim((string) ($adv['digest_notify'] ?? 'off')));
 if (!in_array($digestNotify, array('off', 'daily', 'weekly'), true)) {
 	$digestNotify = 'off';

@@ -13,7 +13,6 @@ final class SignInIntegrationTest extends TestCase
 		}
 		ChoosologyTestDb::resetFixtures();
 		$db = ChoosologyTestDb::mysqli();
-		choosology_signin_ensure_schema($db);
 		mysqli_query($db, 'DELETE FROM signin_failures');
 		$_SERVER['REMOTE_ADDR'] = '192.0.2.10';
 	}
@@ -65,7 +64,6 @@ final class SignInIntegrationTest extends TestCase
 	public function testPasswordColumnIsWideEnough(): void
 	{
 		$db = ChoosologyTestDb::mysqli();
-		choosology_password_ensure_schema($db);
 		$row = mysqli_fetch_assoc(mysqli_query($db, "SHOW COLUMNS FROM users LIKE 'pass'"));
 		$this->assertMatchesRegularExpression('/varchar\(255\)/i', (string) $row['Type']);
 	}

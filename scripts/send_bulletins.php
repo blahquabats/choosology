@@ -26,7 +26,6 @@ foreach ($argv as $arg) {
 }
 
 if ($only !== null) {
-	choosology_bulletin_ensure_schema($db);
 	$esc = mysqli_real_escape_string($db, $only);
 	$res = mysqli_query($db, "SELECT name, email, newsletter, view_restricted, bulletin_prefs, bulletin_freq, bulletin_last_sent FROM users WHERE name = '$esc' LIMIT 1");
 	$row = $res ? mysqli_fetch_assoc($res) : null;

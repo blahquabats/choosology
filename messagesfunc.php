@@ -303,33 +303,12 @@ function checkSendMessage($user, $board, $screen = 0)
 }
 
 /**
- * Ensure digest columns exist (idempotent for local/dev VMs).
- */
-function choosology_ensure_digest_columns(): void
-{
-	global $db;
-	static $done = false;
-	if ($done) {
-		return;
-	}
-	$done = true;
-	$cols = choosology_db_columns($db, 'advs') ?? array();
-	if (!isset($cols['digest_notify'])) {
-		@mysqli_query($db, "ALTER TABLE advs ADD COLUMN digest_notify VARCHAR(16) NOT NULL DEFAULT 'off' AFTER tags");
-	}
-	if (!isset($cols['digest_last_sent'])) {
-		@mysqli_query($db, 'ALTER TABLE advs ADD COLUMN digest_last_sent DATETIME NULL DEFAULT NULL AFTER digest_notify');
-	}
-}
-
-/**
  * Build and send activity digests for adventures whose window has elapsed.
  * Returns number of digests sent.
  */
 function choosology_run_adventure_digests(?string $onlyOwner = null): int
 {
 	global $db;
-	choosology_ensure_digest_columns();
 	$ownerClause = '';
 	if ($onlyOwner !== null && $onlyOwner !== '') {
 		$ownerClause = " AND user = '" . mysqli_real_escape_string($db, $onlyOwner) . "'";

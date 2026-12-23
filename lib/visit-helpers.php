@@ -2,7 +2,7 @@
 /**
  * Returning members: each new session records the previous visit (users.prev_login)
  * so the Clipboard can open itself only after a few days away and show what's new
- * since then. Schema: sql/visit_setup.sql (also applied by choosology_visit_ensure_schema()).
+ * since then.
  *
  * A "visit" starts with any sign-in: the Classic or Lite form, or the Remember-me cookie
  * (which signs a member back in without the form).
@@ -13,26 +13,6 @@ require_once __DIR__ . '/choosology-core.php';
 
 /** Days away after which the Clipboard opens by itself and shows "Since your last visit". */
 const CHOOSOLOGY_CLIPBOARD_AWAY_DAYS = 3;
-
-function choosology_visit_ensure_schema(mysqli $db): void
-{
-	static $done = false;
-	if ($done) {
-		return;
-	}
-	$done = true;
-	$have = choosology_db_columns($db, 'users') ?? array();
-	$adds = array();
-	if (empty($have['prev_login'])) {
-		$adds[] = 'ADD COLUMN prev_login DATETIME NULL DEFAULT NULL';
-	}
-	if (empty($have['clipboard_auto'])) {
-		$adds[] = 'ADD COLUMN clipboard_auto TINYINT(1) NOT NULL DEFAULT 1';
-	}
-	if ($adds) {
-		choosology_users_alter_with_relaxed_sql_mode($db, 'ALTER TABLE users ' . implode(', ', $adds));
-	}
-}
 
 /** A stored login time as a timestamp, or null for empty / legacy zero dates. */
 function choosology_visit_time(?string $stored): ?int
@@ -83,7 +63,6 @@ function choosology_record_visit(mysqli $db, array $userRow): void
 	if ($name === '') {
 		return;
 	}
-	choosology_visit_ensure_schema($db);
 	$prev = choosology_visit_time(isset($userRow['lastlogin']) ? (string) $userRow['lastlogin'] : null);
 	$esc = mysqli_real_escape_string($db, $name);
 	@mysqli_query(

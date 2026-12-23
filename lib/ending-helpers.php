@@ -7,28 +7,6 @@
 require_once __DIR__ . '/i18n.php';
 require_once __DIR__ . '/comment-helpers.php';
 
-function choosology_ensure_ending_finds_table(mysqli $db): void
-{
-	static $done = false;
-	if ($done) {
-		return;
-	}
-	$done = true;
-	@mysqli_query(
-		$db,
-		'CREATE TABLE IF NOT EXISTS ending_finds (
-			id int unsigned NOT NULL AUTO_INCREMENT,
-			uname varchar(45) NOT NULL,
-			adv int unsigned NOT NULL,
-			screen int unsigned NOT NULL,
-			found_at datetime NOT NULL,
-			PRIMARY KEY (id),
-			UNIQUE KEY ending_finds_user_adv_screen (uname, adv, screen),
-			KEY ending_finds_adv_user (adv, uname)
-		) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci'
-	);
-}
-
 /**
  * @return list<int>
  */
@@ -104,7 +82,6 @@ function choosology_record_ending_find(mysqli $db, int $advid, int $screenid): a
 	$isAuthor = $user !== '' && choosology_ending_viewer_is_author($db, $advid, $user);
 
 	if ($user !== '') {
-		choosology_ensure_ending_finds_table($db);
 		$escUser = mysqli_real_escape_string($db, $user);
 		$existing = mysqli_query(
 			$db,

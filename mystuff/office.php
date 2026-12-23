@@ -13,7 +13,6 @@ if (empty($_SESSION['user'])) {
 }
 
 $user = (string) $_SESSION['user'];
-choosology_office_ensure_schema($db);
 $state = choosology_office_state($db, $user);
 $layers = $state['layers'];
 $pedestals = $state['pedestals'];

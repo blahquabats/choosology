@@ -20,7 +20,6 @@ final class OfficeQuietRequestsTest extends TestCase
 		require_once CHOOSOLOGY_ROOT . '/lib/office-admin-helpers.php';
 		ChoosologyTestDb::resetFixtures();
 		$this->db = ChoosologyTestDb::mysqli();
-		choosology_office_ensure_schema($this->db);
 		foreach (array('office_inventory', 'office_loadout', 'office_trinket_slots') as $t) {
 			mysqli_query($this->db, "DELETE FROM `$t` WHERE uname = 'quiet'");
 		}
@@ -58,7 +57,6 @@ final class OfficeQuietRequestsTest extends TestCase
 		$this->assertCount(3, $first['pedestals']);
 
 		$before = $this->counters();
-		choosology_office_ensure_catalog_columns($this->db);
 		choosology_office_seed_catalog($this->db);
 		$again = choosology_office_state($this->db, 'quiet');
 		$this->assertSame($before, $this->counters());

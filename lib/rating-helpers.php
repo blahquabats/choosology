@@ -7,29 +7,10 @@
  * anonymously (`who` = '', `anon_key` = a random key kept in their PHP session), only after
  * reaching an ending in that visit, one rating per visit per story, and with less weight in the
  * composite (choosology_rating_composite() in choosology-core.php).
- * Schema: sql/anon_ratings_setup.sql.
  */
 
 require_once __DIR__ . '/db-helpers.php';
 require_once __DIR__ . '/choosology-core.php';
-
-function choosology_rating_ensure_schema(mysqli $db): void
-{
-	static $done = false;
-	if ($done) {
-		return;
-	}
-	$done = true;
-	$have = choosology_db_columns($db, 'ratings') ?? array();
-	if (empty($have['anon_key'])) {
-		@mysqli_query($db, 'ALTER TABLE ratings ADD COLUMN anon_key CHAR(32) NULL DEFAULT NULL, ADD KEY ratings_adv_anon (adv, anon_key)');
-	}
-	/* When a rating was last given or changed (NULL for ratings from before it was kept),
-	   so the Clipboard can show new ratings since a member's last visit. */
-	if (empty($have['rated_at'])) {
-		@mysqli_query($db, 'ALTER TABLE ratings ADD COLUMN rated_at DATETIME NULL DEFAULT NULL');
-	}
-}
 
 /** Whether $key looks like a rater key we issued. */
 function choosology_rating_anon_key_valid(string $key): bool
@@ -109,7 +90,6 @@ function choosology_rating_mine_anon(mysqli $db, string $anonKey, int $advid): i
 	if (!choosology_rating_anon_key_valid($anonKey)) {
 		return 0;
 	}
-	choosology_rating_ensure_schema($db);
 	$stmt = mysqli_prepare($db, "SELECT rating FROM ratings WHERE adv = ? AND who = '' AND anon_key = ? LIMIT 1");
 	if (!$stmt) {
 		return 0;
@@ -178,7 +158,6 @@ function choosology_rating_save(mysqli $db, string $user, int $advid, int $scree
 	if ($owner !== '' && $owner === $user) {
 		return array('ok' => 0, 'error' => t('reader.rating.error_own'));
 	}
-	choosology_rating_ensure_schema($db);
 	if (choosology_rating_mine($db, $user, $advid) > 0) {
 		$stmt = mysqli_prepare($db, 'UPDATE ratings SET rating = ?, rated_at = NOW() WHERE adv = ? AND who = ?');
 		if ($stmt) {
@@ -220,7 +199,6 @@ function choosology_rating_save_anonymous(mysqli $db, int $advid, int $screen, i
 	if (!is_array($adv) || !choosology_adventure_can_view($adv, '')) {
 		return array('ok' => 0, 'error' => t('reader.rating.error_unavailable'));
 	}
-	choosology_rating_ensure_schema($db);
 	$key = choosology_rating_anon_key(true);
 	$owner = (string) ($adv['user'] ?? '');
 	if (choosology_rating_mine_anon($db, $key, $advid) > 0) {

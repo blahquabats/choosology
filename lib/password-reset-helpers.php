@@ -17,28 +17,6 @@ function choosology_password_reset_generic_ok(): string
 	return t('auth.reset.generic_ok');
 }
 
-function choosology_password_reset_ensure_schema(mysqli $db): void
-{
-	static $done = false;
-	if ($done) {
-		return;
-	}
-	$done = true;
-	$cols = choosology_db_columns($db, 'users') ?? array();
-	if (empty($cols['reset_token'])) {
-		@mysqli_query(
-			$db,
-			'ALTER TABLE users ADD COLUMN reset_token varchar(64) DEFAULT NULL AFTER chpass'
-		);
-	}
-	if (empty($cols['reset_expires'])) {
-		@mysqli_query(
-			$db,
-			'ALTER TABLE users ADD COLUMN reset_expires datetime DEFAULT NULL AFTER reset_token'
-		);
-	}
-}
-
 function choosology_password_reset_hash_token(string $token): string
 {
 	return hash('sha256', $token);
@@ -103,7 +81,6 @@ function choosology_password_reset_send_email(string $name, string $email, strin
  */
 function choosology_password_reset_request(mysqli $db, string $identity): array
 {
-	choosology_password_reset_ensure_schema($db);
 	$identity = trim($identity);
 	if ($identity === '') {
 		return array('ok' => false, 'error' => t('auth.reset.error_identity'));
@@ -162,7 +139,6 @@ function choosology_password_reset_request(mysqli $db, string $identity): array
  */
 function choosology_password_reset_validate_token(mysqli $db, string $token): array
 {
-	choosology_password_reset_ensure_schema($db);
 	$token = trim($token);
 	if ($token === '' || !preg_match('/^[a-f0-9]{32}$/', $token)) {
 		return array('ok' => false, 'error' => t('auth.reset.error_link_incomplete'));
@@ -208,7 +184,6 @@ function choosology_password_reset_confirm(
 	}
 	$name = (string) $check['name'];
 	require_once __DIR__ . '/password-helpers.php';
-	choosology_password_ensure_schema($db);
 	$escName = mysqli_real_escape_string($db, $name);
 	$escPass = mysqli_real_escape_string($db, choosology_password_hash($pass1));
 	$ok = mysqli_query(

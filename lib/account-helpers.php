@@ -167,11 +167,6 @@ function choosology_account_save(mysqli $db, string $user, array $data): array
 		}
 	}
 
-	choosology_date_format_ensure_schema($db);
-	choosology_guide_ensure_schema($db);
-	choosology_ui_mode_ensure_schema($db);
-	choosology_visit_ensure_schema($db);
-	choosology_bulletin_ensure_schema($db);
 
 	$sets = array();
 	if ($v['about'] !== null) {
@@ -202,7 +197,6 @@ function choosology_account_save(mysqli $db, string $user, array $data): array
 		$sets[] = "bulletin_freq = '" . mysqli_real_escape_string($db, $v['bulletin_freq']) . "'";
 	}
 	if ($v['new_pass_hash'] !== null) {
-		choosology_password_ensure_schema($db);
 		$sets[] = "pass = '" . mysqli_real_escape_string($db, $v['new_pass_hash']) . "'";
 	}
 	if ($sets && !mysqli_query($db, 'UPDATE users SET ' . implode(', ', $sets) . " WHERE name = '$escUser' LIMIT 1")) {

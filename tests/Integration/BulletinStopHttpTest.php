@@ -25,7 +25,6 @@ final class BulletinStopHttpTest extends TestCase
 		ChoosologyTestDb::resetFixtures();
 		$this->db = ChoosologyTestDb::mysqli();
 		require_once dirname(__DIR__, 2) . '/lib/bulletin-helpers.php';
-		choosology_bulletin_ensure_schema($this->db);
 		mysqli_query($this->db, "UPDATE users SET newsletter = 1 WHERE name = 'testuser'");
 		$this->token = choosology_bulletin_token($this->db, 'testuser');
 	}

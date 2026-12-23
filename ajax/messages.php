@@ -50,7 +50,6 @@ if ($action === '' && isset($_GET['action'])) {
 	$action = trim((string) $_GET['action']);
 }
 
-choosology_ensure_digest_columns();
 // Opportunistic digest check for this user (cheap when windows not due)
 if ($action === 'unread' || $action === 'recent' || $action === 'list') {
 	@choosology_run_adventure_digests($user);

@@ -33,9 +33,6 @@ function buildAdvFlag($id, $user, $mini = 0, $applyBrowseAdvTone = false, string
     if (!function_exists('choosology_story_metrics_text')) {
         require_once __DIR__ . '/lib/story-metrics.php';
     }
-    if ($db instanceof mysqli) {
-        choosology_story_metrics_ensure_schema($db);
-    }
     $r = runquery_assoc($query);
     if (!is_array($r) || !isset($r[0])) {
         return '';

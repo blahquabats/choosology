@@ -81,54 +81,12 @@ function choosology_datascrip_reward_catalog(): array
 	);
 }
 
-function choosology_datascrip_ensure_schema(mysqli $db): void
-{
-	static $done = false;
-	if ($done) {
-		return;
-	}
-	$done = true;
-
-	try {
-		mysqli_query(
-			$db,
-			'CREATE TABLE IF NOT EXISTS datascrip_balances (
-				uname varchar(45) NOT NULL,
-				balance int NOT NULL DEFAULT 0,
-				updated_at datetime NOT NULL,
-				PRIMARY KEY (uname)
-			) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci'
-		);
-		mysqli_query(
-			$db,
-			'CREATE TABLE IF NOT EXISTS datascrip_ledger (
-				id int unsigned NOT NULL AUTO_INCREMENT,
-				uname varchar(45) NOT NULL,
-				amount int NOT NULL,
-				balance_after int NOT NULL,
-				reason_key varchar(64) NOT NULL,
-				memo varchar(255) NOT NULL DEFAULT \'\',
-				actor varchar(45) DEFAULT NULL,
-				idempotency_key varchar(128) NOT NULL,
-				created_at datetime NOT NULL,
-				PRIMARY KEY (id),
-				UNIQUE KEY datascrip_ledger_user_idem (uname, idempotency_key),
-				KEY datascrip_ledger_user_created (uname, created_at),
-				KEY datascrip_ledger_created (created_at)
-			) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci'
-		);
-	} catch (Throwable $e) {
-		$done = false;
-	}
-}
-
 function choosology_datascrip_balance(mysqli $db, string $uname): int
 {
 	$uname = trim($uname);
 	if ($uname === '') {
 		return 0;
 	}
-	choosology_datascrip_ensure_schema($db);
 	$esc = mysqli_real_escape_string($db, $uname);
 	$r = mysqli_query($db, "SELECT balance FROM datascrip_balances WHERE uname = '$esc' LIMIT 1");
 	if ($r && ($row = mysqli_fetch_assoc($r))) {
@@ -163,7 +121,6 @@ function choosology_datascrip_apply(
 	if (strlen($reasonKey) > 64) {
 		$reasonKey = substr($reasonKey, 0, 64);
 	}
-	choosology_datascrip_ensure_schema($db);
 
 	if ($idempotencyKey === null || $idempotencyKey === '') {
 		$idempotencyKey = $reasonKey . ':' . bin2hex(random_bytes(8));
@@ -268,7 +225,6 @@ function choosology_datascrip_ledger_entries(mysqli $db, string $uname, int $lim
 	if ($uname === '') {
 		return array();
 	}
-	choosology_datascrip_ensure_schema($db);
 	$limit = max(1, min(100, $limit));
 	$offset = max(0, $offset);
 	$esc = mysqli_real_escape_string($db, $uname);
@@ -310,7 +266,6 @@ function choosology_datascrip_ledger_count(mysqli $db, string $uname): int
 	if ($uname === '') {
 		return 0;
 	}
-	choosology_datascrip_ensure_schema($db);
 	$esc = mysqli_real_escape_string($db, $uname);
 	$r = mysqli_query($db, "SELECT COUNT(*) AS c FROM datascrip_ledger WHERE uname = '$esc'");
 	if ($r && ($row = mysqli_fetch_assoc($r))) {
@@ -584,7 +539,6 @@ function choosology_datascrip_admin_grant(
 	if ($amount > 100000) {
 		return array('ok' => false, 'error' => 'Amount too large (max 100000).', 'granted' => 0, 'amount' => 0, 'targets' => 0);
 	}
-	choosology_datascrip_ensure_schema($db);
 
 	$names = array();
 	if ($allUsers) {

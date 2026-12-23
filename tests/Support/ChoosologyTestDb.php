@@ -31,6 +31,8 @@ final class ChoosologyTestDb
 			throw new RuntimeException('Cannot connect to choosology_test: ' . mysqli_connect_error());
 		}
 		mysqli_set_charset($db, 'utf8mb4');
+		require_once CHOOSOLOGY_ROOT . '/lib/schema.php';
+		choosology_schema_check($db);
 		self::$db = $db;
 		$GLOBALS['db'] = $db;
 		$GLOBALS['sel'] = 'cYo';

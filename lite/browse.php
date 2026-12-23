@@ -53,7 +53,6 @@ if ($page > $totalPages) {
 }
 
 require_once dirname(__DIR__) . '/lib/story-metrics.php';
-choosology_story_metrics_ensure_schema($db);
 $listSql = "SELECT a.id AS aid, a.title, a.user, a.rating, a.description, a.play_starts,
 	a.read_words_total, a.read_words_play, a.read_endings,
 	" . choosology_rating_count_sql('a') . " AS rating_count,

@@ -14,10 +14,13 @@ if [[ -f "$ROOT/choosology-schema.sql" ]]; then
   sudo mariadb "$DB_NAME" < "$ROOT/choosology-schema.sql"
 fi
 
-for f in ending_finds_setup.sql messages_digest_setup.sql signup_setup.sql news_setup.sql updates_setup.sql clipboard_setup.sql password_reset_setup.sql; do
+for f in news_setup.sql updates_setup.sql; do
   if [[ -f "$ROOT/sql/$f" ]]; then
     sudo mariadb "$DB_NAME" < "$ROOT/sql/$f" || true
   fi
 done
+
+# Everything added since choosology-schema.sql (lib/schema-upgrade.php).
+CHOOSOLOGY_DB_DATABASE="$DB_NAME" php "$ROOT/scripts/upgrade_database.php"
 
 echo "Prepared database: $DB_NAME"

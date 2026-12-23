@@ -113,8 +113,6 @@ function choosology_degree_new_key(string $label, array $catalog): string
  */
 function choosology_degree_admin_save(mysqli $db, array $in, array $images = array(), array $reset = array()): array
 {
-	choosology_clipboard_ensure_schema($db);
-	choosology_office_ensure_schema($db);
 	$catalog = choosology_achievement_catalog($db);
 	$key = trim((string) ($in['key'] ?? ''));
 	$existing = $key !== '' ? ($catalog[$key] ?? null) : null;
@@ -205,7 +203,6 @@ function choosology_degree_admin_save(mysqli $db, array $in, array $images = arr
  */
 function choosology_degree_admin_list(mysqli $db): array
 {
-	choosology_clipboard_ensure_schema($db);
 	$holders = array();
 	foreach (choosology_db_all($db, 'SELECT achievement_key, level, COUNT(*) AS n FROM user_achievements GROUP BY achievement_key, level') as $row) {
 		$holders[(string) $row['achievement_key']][(int) $row['level']] = (int) $row['n'];

@@ -3,10 +3,6 @@
  * Password storage. New and changed passwords use password_hash(); the old
  * md5("cYo" . password) digests still verify and are replaced with a modern
  * hash the next time their owner signs in (choosology_signin_attempt()).
- *
- * users.pass was VARCHAR(45), too short for password_hash(): every write goes
- * through choosology_password_ensure_schema() first (sql/password_hash_setup.sql
- * does the same by hand).
  */
 require_once __DIR__ . '/choosology-core.php';
 
@@ -87,26 +83,9 @@ function choosology_password_length_error(string $password, int $min = CHOOSOLOG
 	return '';
 }
 
-/** Widen users.pass so it holds password_hash() output. Safe to call often. */
-function choosology_password_ensure_schema(mysqli $db): void
-{
-	static $done = array();
-	$key = spl_object_id($db);
-	if (!empty($done[$key])) {
-		return;
-	}
-	$res = @mysqli_query($db, "SHOW COLUMNS FROM users LIKE 'pass'");
-	$row = $res ? mysqli_fetch_assoc($res) : null;
-	if (is_array($row) && preg_match('/char\((\d+)\)/i', (string) $row['Type'], $m) && (int) $m[1] < 255) {
-		mysqli_query($db, "ALTER TABLE users MODIFY pass VARCHAR(255) NOT NULL");
-	}
-	$done[$key] = true;
-}
-
 /** Store a new password for $name; false when nothing was updated. */
 function choosology_password_store(mysqli $db, string $name, string $password): bool
 {
-	choosology_password_ensure_schema($db);
 	$hash = choosology_password_hash($password);
 	$stmt = mysqli_prepare($db, 'UPDATE users SET pass = ? WHERE name = ? LIMIT 1');
 	if (!$stmt) {

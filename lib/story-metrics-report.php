@@ -12,7 +12,6 @@ require_once __DIR__ . '/story-metrics.php';
  */
 function choosology_story_metrics_report(mysqli $db, bool $save): array
 {
-	choosology_story_metrics_ensure_schema($db);
 	@set_time_limit(600);
 	$ids = array();
 	$res = mysqli_query($db, "SELECT id, title FROM advs WHERE avail IN ('public', 'restricted') ORDER BY id");

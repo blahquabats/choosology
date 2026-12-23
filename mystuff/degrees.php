@@ -12,7 +12,6 @@ if (empty($_SESSION['user'])) {
 }
 
 $user = (string) $_SESSION['user'];
-choosology_clipboard_ensure_schema($db);
 $sessionFlags = array(
 	'visited_clipboard' => !empty($_SESSION['clipboard_visited']),
 	'visited_results' => !empty($_SESSION['clipboard_results_visited']),

@@ -148,7 +148,6 @@ final class PublishCheckTest extends TestCase
 		$this->assertStringContainsString('if ($listingNow && !$wasListing) {', $save);
 		$this->assertStringContainsString('choosology_publish_check_store($db, $advid, $checkFindings ?: null);', $save);
 		$review = self::src('lib/adventure-review-helpers.php');
-		$this->assertStringContainsString('ADD COLUMN publish_check text NULL', $review);
 		$this->assertStringContainsString("'publish_check' => json_decode(", $review);
 		$this->assertStringContainsString('Require all denied', self::src('lib/wordlists/.htaccess'));
 	}

@@ -9,100 +9,6 @@ require_once __DIR__ . '/db-helpers.php';
 require_once __DIR__ . '/degree-helpers.php';
 
 /**
- * Ensure clipboard / achievement tables (and optional adv metrics columns) exist.
- */
-function choosology_clipboard_ensure_schema(mysqli $db): void
-{
-	static $done = false;
-	if ($done) {
-		return;
-	}
-	$done = true;
-
-	@mysqli_query(
-		$db,
-		'CREATE TABLE IF NOT EXISTS clipboard_pad (
-			uname varchar(45) NOT NULL,
-			body mediumtext NOT NULL,
-			updated_at datetime NOT NULL,
-			PRIMARY KEY (uname)
-		) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci'
-	);
-
-	@mysqli_query(
-		$db,
-		'CREATE TABLE IF NOT EXISTS clipboard_todos (
-			id int unsigned NOT NULL AUTO_INCREMENT,
-			uname varchar(45) NOT NULL,
-			adv_id int unsigned NOT NULL DEFAULT 0,
-			screen_id int unsigned NOT NULL DEFAULT 0,
-			body varchar(500) NOT NULL,
-			done tinyint(1) NOT NULL DEFAULT 0,
-			sort_order int NOT NULL DEFAULT 0,
-			created_at datetime NOT NULL,
-			done_at datetime DEFAULT NULL,
-			PRIMARY KEY (id),
-			KEY clipboard_todos_user_done (uname, done),
-			KEY clipboard_todos_user_sort (uname, sort_order, id),
-			KEY clipboard_todos_user_adv (uname, adv_id, done)
-		) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci'
-	);
-
-	/* Per-experiment to-dos (adv_id 0 = the general list); tables made before that gain the column. */
-	$todoCols = choosology_db_columns($db, 'clipboard_todos') ?? array();
-	if ($todoCols && empty($todoCols['adv_id'])) {
-		@mysqli_query($db, 'ALTER TABLE clipboard_todos ADD COLUMN adv_id int unsigned NOT NULL DEFAULT 0 AFTER uname');
-		@mysqli_query($db, 'ALTER TABLE clipboard_todos ADD KEY clipboard_todos_user_adv (uname, adv_id, done)');
-	}
-	/* A to-do on an experiment's list may point at one of its screens (0 = the whole experiment). */
-	if ($todoCols && empty($todoCols['screen_id'])) {
-		@mysqli_query($db, 'ALTER TABLE clipboard_todos ADD COLUMN screen_id int unsigned NOT NULL DEFAULT 0 AFTER adv_id');
-	}
-
-	@mysqli_query(
-		$db,
-		'CREATE TABLE IF NOT EXISTS clipboard_checklist (
-			uname varchar(45) NOT NULL,
-			item_key varchar(64) NOT NULL,
-			dismissed tinyint(1) NOT NULL DEFAULT 0,
-			completed tinyint(1) NOT NULL DEFAULT 0,
-			updated_at datetime NOT NULL,
-			PRIMARY KEY (uname, item_key)
-		) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci'
-	);
-
-	@mysqli_query(
-		$db,
-		'CREATE TABLE IF NOT EXISTS user_achievements (
-			id int unsigned NOT NULL AUTO_INCREMENT,
-			uname varchar(45) NOT NULL,
-			achievement_key varchar(64) NOT NULL,
-			earned_at datetime NOT NULL,
-			level tinyint unsigned NOT NULL DEFAULT 1,
-			level_at datetime DEFAULT NULL,
-			PRIMARY KEY (id),
-			UNIQUE KEY user_achievements_user_key (uname, achievement_key),
-			KEY user_achievements_user (uname)
-		) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci'
-	);
-
-	choosology_degree_ensure_schema($db);
-
-	$cols = choosology_db_columns($db, 'advs') ?? array();
-	if (empty($cols['play_starts'])) {
-		@mysqli_query($db, 'ALTER TABLE advs ADD COLUMN play_starts int unsigned NOT NULL DEFAULT 0');
-	}
-	if (empty($cols['last_played'])) {
-		@mysqli_query($db, 'ALTER TABLE advs ADD COLUMN last_played datetime DEFAULT NULL');
-	}
-
-	if (!function_exists('choosology_ensure_ending_finds_table')) {
-		require_once __DIR__ . '/ending-helpers.php';
-	}
-	choosology_ensure_ending_finds_table($db);
-}
-
-/**
  * Every Degree, with its levels and any changes made in Admin → Degrees (see lib/degree-helpers.php).
  *
  * @return array<string, array{label:string,blurb:string,group:string,metric:string,levels:array<int,int>,reward:int,images:array<int,string>,built_in:bool,active:bool}>
@@ -249,7 +155,6 @@ function choosology_award_achievement(mysqli $db, string $uname, string $key, in
 		return false;
 	}
 	$level = max(1, min($level, count($degree['levels'])));
-	choosology_clipboard_ensure_schema($db);
 	$from = 0;
 	$changed = choosology_db_exec(
 		$db,
@@ -289,7 +194,6 @@ function choosology_award_achievement(mysqli $db, string $uname, string $key, in
  */
 function choosology_user_achievements(mysqli $db, string $uname, bool $progress = false): array
 {
-	choosology_clipboard_ensure_schema($db);
 	$catalog = choosology_achievement_catalog($db);
 	$rows = array();
 	foreach (choosology_db_all($db, 'SELECT achievement_key, earned_at, level, level_at FROM user_achievements WHERE uname = ?', array($uname)) as $row) {
@@ -340,7 +244,6 @@ function choosology_clipboard_set_checklist_flag(mysqli $db, string $uname, stri
 	if (!in_array($field, array('dismissed', 'completed'), true)) {
 		return;
 	}
-	choosology_clipboard_ensure_schema($db);
 	$escU = mysqli_real_escape_string($db, $uname);
 	$escK = mysqli_real_escape_string($db, $itemKey);
 	$val = $value ? 1 : 0;
@@ -360,7 +263,6 @@ function choosology_clipboard_set_checklist_flag(mysqli $db, string $uname, stri
  */
 function choosology_clipboard_eval_auto(mysqli $db, string $uname, array $sessionFlags = array()): array
 {
-	choosology_clipboard_ensure_schema($db);
 	$escU = mysqli_real_escape_string($db, $uname);
 
 	$hasAdv = false;
@@ -412,7 +314,6 @@ function choosology_clipboard_eval_auto(mysqli $db, string $uname, array $sessio
  */
 function choosology_clipboard_sync_checklist(mysqli $db, string $uname, array $sessionFlags = array()): array
 {
-	choosology_clipboard_ensure_schema($db);
 	$escU = mysqli_real_escape_string($db, $uname);
 	$completedNow = array();
 	$autoMap = choosology_clipboard_eval_auto($db, $uname, $sessionFlags);
@@ -450,7 +351,6 @@ function choosology_clipboard_sync_checklist(mysqli $db, string $uname, array $s
  */
 function choosology_clipboard_get_pad(mysqli $db, string $uname): array
 {
-	choosology_clipboard_ensure_schema($db);
 	$escU = mysqli_real_escape_string($db, $uname);
 	$r = mysqli_query($db, "SELECT body, updated_at FROM clipboard_pad WHERE uname = '$escU' LIMIT 1");
 	if ($r && ($row = mysqli_fetch_assoc($r))) {
@@ -464,7 +364,6 @@ function choosology_clipboard_get_pad(mysqli $db, string $uname): array
 
 function choosology_clipboard_save_pad(mysqli $db, string $uname, string $body): bool
 {
-	choosology_clipboard_ensure_schema($db);
 	if (strlen($body) > 50000) {
 		$body = substr($body, 0, 50000);
 	}
@@ -519,7 +418,6 @@ function choosology_clipboard_todo_body(string $body): string
  */
 function choosology_clipboard_list_todos(mysqli $db, string $uname, ?int $advId = null): array
 {
-	choosology_clipboard_ensure_schema($db);
 	$rows = choosology_db_all(
 		$db,
 		"SELECT t.id, t.adv_id, t.screen_id, t.body, t.done, t.created_at, t.done_at, a.id AS live_adv, a.title,
@@ -709,7 +607,6 @@ function choosology_clipboard_screen_in_adv(mysqli $db, int $advId, int $screenI
  */
 function choosology_clipboard_open_todo_counts(mysqli $db, string $uname): array
 {
-	choosology_clipboard_ensure_schema($db);
 	$rows = choosology_db_all(
 		$db,
 		'SELECT adv_id, COUNT(*) AS c FROM clipboard_todos WHERE uname = ? AND done = 0 AND adv_id > 0 GROUP BY adv_id',
@@ -732,7 +629,6 @@ function choosology_clipboard_add_todo(mysqli $db, string $uname, string $body, 
 	if ($body === '' || $advId < 0) {
 		return 0;
 	}
-	choosology_clipboard_ensure_schema($db);
 	if ($advId > 0 && choosology_clipboard_owned_adv_title($db, $uname, $advId) === null) {
 		return 0;
 	}
@@ -764,7 +660,6 @@ function choosology_clipboard_edit_todo(mysqli $db, string $uname, int $id, stri
 	if ($id < 1 || $body === '') {
 		return false;
 	}
-	choosology_clipboard_ensure_schema($db);
 	$row = choosology_db_one($db, 'SELECT adv_id FROM clipboard_todos WHERE id = ? AND uname = ? LIMIT 1', array($id, $uname));
 	if ($row === null) {
 		return false;
@@ -787,7 +682,6 @@ function choosology_clipboard_set_todo_done(mysqli $db, string $uname, int $id, 
 	if ($id < 1) {
 		return false;
 	}
-	choosology_clipboard_ensure_schema($db);
 	$sql = $done
 		? 'UPDATE clipboard_todos SET done = 1, done_at = NOW() WHERE id = ? AND uname = ? LIMIT 1'
 		: 'UPDATE clipboard_todos SET done = 0, done_at = NULL WHERE id = ? AND uname = ? LIMIT 1';
@@ -799,7 +693,6 @@ function choosology_clipboard_delete_todo(mysqli $db, string $uname, int $id): b
 	if ($id < 1) {
 		return false;
 	}
-	choosology_clipboard_ensure_schema($db);
 	return choosology_db_exec($db, 'DELETE FROM clipboard_todos WHERE id = ? AND uname = ? LIMIT 1', array($id, $uname)) > 0;
 }
 
@@ -838,7 +731,6 @@ function choosology_clipboard_last_edited_adv(mysqli $db, string $uname): ?array
  */
 function choosology_clipboard_experiment_metrics(mysqli $db, string $uname): array
 {
-	choosology_clipboard_ensure_schema($db);
 	require_once __DIR__ . '/story-metrics.php';
 	choosology_story_words_fill($db, $uname);
 	$escU = mysqli_real_escape_string($db, $uname);
@@ -910,7 +802,6 @@ function choosology_adv_record_play_start(mysqli $db, int $advid): void
 	if ($advid < 1) {
 		return;
 	}
-	choosology_clipboard_ensure_schema($db);
 	@mysqli_query(
 		$db,
 		"UPDATE advs SET play_starts = play_starts + 1, last_played = NOW() WHERE id = $advid LIMIT 1"
@@ -1051,10 +942,7 @@ function choosology_clipboard_since_visit(mysqli $db, string $uname, string $sin
 	while ($r && ($row = mysqli_fetch_assoc($r))) {
 		$out['comments'][] = array('id' => (int) $row['id'], 'title' => choosology_clipboard_title_html((string) $row['title']), 'count' => (int) $row['c']);
 	}
-	if (!function_exists('choosology_rating_ensure_schema')) {
-		require_once __DIR__ . '/rating-helpers.php';
-	}
-	choosology_rating_ensure_schema($db);
+	require_once __DIR__ . '/rating-helpers.php';
 	$r = mysqli_query(
 		$db,
 		"SELECT a.id, a.title, COUNT(*) AS c FROM ratings r

@@ -71,8 +71,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 $escUser = mysqli_real_escape_string($db, $user);
 require_once dirname(__DIR__) . '/lib/visit-helpers.php';
-choosology_visit_ensure_schema($db);
-choosology_bulletin_ensure_schema($db);
 $res = mysqli_query($db, "SELECT name, email, joined, about, pic, view_restricted, date_format, guide_enabled, clipboard_auto, newsletter, bulletin_prefs, bulletin_freq, ui_mode FROM users WHERE name = '$escUser' LIMIT 1");
 $account = $res ? mysqli_fetch_assoc($res) : null;
 if (!is_array($account)) {

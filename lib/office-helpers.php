@@ -160,100 +160,6 @@ function choosology_office_catalog_defs(): array
 	return $defs;
 }
 
-function choosology_office_ensure_schema(mysqli $db): void
-{
-	static $done = false;
-	if ($done) {
-		return;
-	}
-	$done = true;
-
-	try {
-		mysqli_query(
-			$db,
-			'CREATE TABLE IF NOT EXISTS office_catalog (
-				item_key varchar(64) NOT NULL,
-				kind varchar(16) NOT NULL,
-				slot varchar(32) DEFAULT NULL,
-				label varchar(128) NOT NULL,
-				blurb varchar(255) NOT NULL DEFAULT \'\',
-				price int NOT NULL DEFAULT 0,
-				asset_path varchar(255) NOT NULL DEFAULT \'\',
-				sort int NOT NULL DEFAULT 0,
-				unlock_rule varchar(64) NOT NULL DEFAULT \'shop\',
-				PRIMARY KEY (item_key),
-				KEY office_catalog_kind_slot (kind, slot),
-				KEY office_catalog_sort (sort)
-			) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci'
-		);
-		mysqli_query(
-			$db,
-			'CREATE TABLE IF NOT EXISTS office_inventory (
-				uname varchar(45) NOT NULL,
-				item_key varchar(64) NOT NULL,
-				acquired_at datetime NOT NULL,
-				source varchar(64) NOT NULL DEFAULT \'\',
-				PRIMARY KEY (uname, item_key),
-				KEY office_inventory_item (item_key),
-				KEY office_inventory_acquired (uname, acquired_at)
-			) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci'
-		);
-		mysqli_query(
-			$db,
-			'CREATE TABLE IF NOT EXISTS office_loadout (
-				uname varchar(45) NOT NULL,
-				slot varchar(32) NOT NULL,
-				item_key varchar(64) NOT NULL,
-				PRIMARY KEY (uname, slot),
-				KEY office_loadout_item (item_key)
-			) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci'
-		);
-		mysqli_query(
-			$db,
-			'CREATE TABLE IF NOT EXISTS office_trinket_slots (
-				uname varchar(45) NOT NULL,
-				pedestal_index tinyint unsigned NOT NULL,
-				item_key varchar(64) DEFAULT NULL,
-				PRIMARY KEY (uname, pedestal_index),
-				KEY office_trinket_slots_item (item_key)
-			) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci'
-		);
-		choosology_office_ensure_catalog_columns($db);
-		choosology_office_seed_catalog($db);
-	} catch (Throwable $e) {
-		$done = false;
-	}
-}
-
-/**
- * Columns added for the Admin Office Shop editor: a requirement that grants the item,
- * a stored thumbnail, whether it is offered, and whether an admin has edited it (the
- * built-in seed then leaves the row alone).
- */
-function choosology_office_ensure_catalog_columns(mysqli $db): void
-{
-	$have = choosology_db_columns($db, 'office_catalog') ?? array();
-	$adds = array();
-	if (empty($have['req_type'])) {
-		$adds[] = "ADD COLUMN req_type VARCHAR(32) NOT NULL DEFAULT ''";
-	}
-	if (empty($have['req_count'])) {
-		$adds[] = 'ADD COLUMN req_count INT NOT NULL DEFAULT 0';
-	}
-	if (empty($have['thumb_path'])) {
-		$adds[] = "ADD COLUMN thumb_path VARCHAR(255) NOT NULL DEFAULT ''";
-	}
-	if (empty($have['active'])) {
-		$adds[] = 'ADD COLUMN active TINYINT(1) NOT NULL DEFAULT 1';
-	}
-	if (empty($have['admin_edited'])) {
-		$adds[] = 'ADD COLUMN admin_edited TINYINT(1) NOT NULL DEFAULT 0';
-	}
-	if ($adds) {
-		mysqli_query($db, 'ALTER TABLE office_catalog ' . implode(', ', $adds));
-	}
-}
-
 function choosology_office_seed_catalog(mysqli $db): void
 {
 	/* Runs on every office request, so write only the rows that are missing or out of date. */
@@ -314,7 +220,6 @@ function choosology_office_seed_row_current(array $def, ?array $stored): bool
  */
 function choosology_office_catalog_map(mysqli $db): array
 {
-	choosology_office_ensure_schema($db);
 	$map = array();
 	$r = mysqli_query($db, 'SELECT item_key, kind, slot, label, blurb, price, asset_path, sort, unlock_rule, req_type, req_count, thumb_path, active, admin_edited FROM office_catalog ORDER BY sort ASC, item_key ASC');
 	if ($r) {
@@ -384,7 +289,6 @@ function choosology_office_owned_keys(mysqli $db, string $uname): array
 	if ($uname === '') {
 		return array();
 	}
-	choosology_office_ensure_schema($db);
 	$esc = mysqli_real_escape_string($db, $uname);
 	$out = array();
 	$r = mysqli_query($db, "SELECT item_key FROM office_inventory WHERE uname = '$esc'");
@@ -406,7 +310,6 @@ function choosology_office_grant_item(mysqli $db, string $uname, string $itemKey
 	if ($uname === '' || $itemKey === '') {
 		return false;
 	}
-	choosology_office_ensure_schema($db);
 	$catalog = choosology_office_catalog_map($db);
 	if (!isset($catalog[$itemKey])) {
 		return false;
@@ -431,7 +334,6 @@ function choosology_office_ensure_starter(mysqli $db, string $uname): void
 	if ($uname === '') {
 		return;
 	}
-	choosology_office_ensure_schema($db);
 	$catalog = choosology_office_catalog_map($db);
 	$owned = array_fill_keys(choosology_office_owned_keys($db, $uname), true);
 	foreach ($catalog as $item) {
@@ -500,13 +402,9 @@ function choosology_office_sync_milestone_trinkets(mysqli $db, string $uname): v
 	if ($uname === '') {
 		return;
 	}
-	choosology_office_ensure_schema($db);
 	$catalog = choosology_office_catalog_map($db);
 
-	if (!function_exists('choosology_clipboard_ensure_schema')) {
-		require_once __DIR__ . '/clipboard-helpers.php';
-	}
-	choosology_clipboard_ensure_schema($db);
+	require_once __DIR__ . '/clipboard-helpers.php';
 	$escU = mysqli_real_escape_string($db, $uname);
 	$earned = array();
 	$r = mysqli_query($db, "SELECT achievement_key FROM user_achievements WHERE uname = '$escU'");
@@ -541,7 +439,6 @@ function choosology_office_on_achievement(mysqli $db, string $uname, string $ach
 	if ($uname === '' || $achievementKey === '') {
 		return;
 	}
-	choosology_office_ensure_schema($db);
 	$itemKey = 'trinket__' . $achievementKey;
 	$catalog = choosology_office_catalog_map($db);
 	if (isset($catalog[$itemKey])) {
@@ -574,7 +471,6 @@ function choosology_office_loadout(mysqli $db, string $uname): array
 	if ($uname === '') {
 		return $out;
 	}
-	choosology_office_ensure_schema($db);
 	$esc = mysqli_real_escape_string($db, $uname);
 	$r = mysqli_query($db, "SELECT slot, item_key FROM office_loadout WHERE uname = '$esc'");
 	if ($r) {
@@ -603,7 +499,6 @@ function choosology_office_trinket_placement(mysqli $db, string $uname): array
 	if ($uname === '') {
 		return $out;
 	}
-	choosology_office_ensure_schema($db);
 	$esc = mysqli_real_escape_string($db, $uname);
 	$r = mysqli_query($db, "SELECT pedestal_index, item_key FROM office_trinket_slots WHERE uname = '$esc'");
 	if ($r) {
@@ -628,7 +523,6 @@ function choosology_office_trinket_placement(mysqli $db, string $uname): array
  */
 function choosology_office_owned_details(mysqli $db, string $uname): array
 {
-	choosology_office_ensure_schema($db);
 	$out = array();
 	foreach (choosology_db_all($db, 'SELECT item_key, source, acquired_at FROM office_inventory WHERE uname = ?', array(trim($uname))) as $row) {
 		$out[(string) $row['item_key']] = array('source' => (string) $row['source'], 'acquired_at' => (string) $row['acquired_at']);
@@ -679,7 +573,6 @@ function choosology_office_earned_text(array $item, string $source): string
 function choosology_office_state(mysqli $db, string $uname): array
 {
 	$uname = trim($uname);
-	choosology_office_ensure_schema($db);
 	choosology_office_ensure_starter($db, $uname);
 	if (!function_exists('choosology_degree_sync')) {
 		require_once __DIR__ . '/clipboard-helpers.php';
@@ -789,7 +682,6 @@ function choosology_office_buy(mysqli $db, string $uname, string $itemKey): arra
 	if ($uname === '' || $itemKey === '') {
 		return array('ok' => false, 'error' => t('office.error.invalid_request'));
 	}
-	choosology_office_ensure_schema($db);
 	choosology_office_ensure_starter($db, $uname);
 	$catalog = choosology_office_catalog_map($db);
 	if (!isset($catalog[$itemKey])) {
@@ -851,7 +743,6 @@ function choosology_office_equip_decor(mysqli $db, string $uname, string $slot, 
 	if (!in_array($slot, choosology_office_decor_slots(), true)) {
 		return array('ok' => false, 'error' => t('office.error.invalid_slot'));
 	}
-	choosology_office_ensure_schema($db);
 	$catalog = choosology_office_catalog_map($db);
 	if (!isset($catalog[$itemKey]) || ($catalog[$itemKey]['kind'] ?? '') !== 'decor' || ($catalog[$itemKey]['slot'] ?? '') !== $slot) {
 		return array('ok' => false, 'error' => t('office.error.wrong_slot'));
@@ -881,7 +772,6 @@ function choosology_office_place_trinket(mysqli $db, string $uname, int $pedesta
 	if ($uname === '' || $pedestalIndex < 0 || $pedestalIndex >= $n) {
 		return array('ok' => false, 'error' => t('office.error.invalid_pedestal'));
 	}
-	choosology_office_ensure_schema($db);
 	choosology_office_ensure_starter($db, $uname);
 
 	$escU = mysqli_real_escape_string($db, $uname);

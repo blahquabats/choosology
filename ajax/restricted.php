@@ -46,9 +46,6 @@ if (!is_array($data)) {
 	choosology_restricted_json(array('ok' => 0, 'error' => 'Invalid request.'), 400);
 }
 
-choosology_guide_ensure_schema($db);
-choosology_clipboard_ensure_schema($db);
-choosology_adventure_review_ensure_schema($db);
 $action = trim((string) ($data['action'] ?? 'state'));
 $admin = (string) $_SESSION['user'];
 

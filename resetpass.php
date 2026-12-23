@@ -8,7 +8,6 @@ require_once __DIR__ . '/auxfuncs.php';
 require_once __DIR__ . '/lib/password-reset-helpers.php';
 require_once __DIR__ . '/lib/lite-helpers.php';
 
-choosology_password_reset_ensure_schema($db);
 
 $token = trim((string) ($_GET['token'] ?? $_POST['token'] ?? ''));
 if (function_exists('choosology_undo_connect_string_mutation')) {

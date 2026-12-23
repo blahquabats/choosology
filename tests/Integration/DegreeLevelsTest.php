@@ -17,9 +17,6 @@ final class DegreeLevelsTest extends TestCase
 		require_once CHOOSOLOGY_ROOT . '/lib/degree-admin-helpers.php';
 		ChoosologyTestDb::resetFixtures();
 		$this->db = ChoosologyTestDb::mysqli();
-		choosology_clipboard_ensure_schema($this->db);
-		choosology_office_ensure_schema($this->db);
-		choosology_awards_ensure_schema($this->db);
 		$this->clean();
 	}
 
@@ -172,7 +169,6 @@ final class DegreeLevelsTest extends TestCase
 	private function endings(int $n): void
 	{
 		require_once CHOOSOLOGY_ROOT . '/lib/ending-helpers.php';
-		choosology_ensure_ending_finds_table($this->db);
 		mysqli_query($this->db, "DELETE FROM ending_finds WHERE uname = 'testuser'");
 		for ($i = 1; $i <= $n; $i++) {
 			mysqli_query($this->db, "INSERT INTO ending_finds (uname, adv, screen, found_at) VALUES ('testuser', 9999, $i, NOW())");

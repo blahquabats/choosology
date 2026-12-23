@@ -29,7 +29,6 @@ if (empty($_SESSION['user'])) {
 }
 
 $user = (string) $_SESSION['user'];
-choosology_office_ensure_schema($db);
 
 $raw = file_get_contents('php://input');
 $data = json_decode($raw, true);

@@ -29,7 +29,6 @@ final class CommentsTest extends TestCase
 
 	private function adv(string $avail, int $hold = 0): int
 	{
-		choosology_adventure_review_ensure_schema($this->db);
 		choosology_db_exec($this->db, "INSERT INTO advs (user, created, title, status, edited, avail, pass, totalwordcount, review_hold) VALUES ('adminuser', NOW(), 'T', '0', NOW(), ?, '', 0, ?)", array($avail, $hold));
 		return choosology_db_insert_id();
 	}

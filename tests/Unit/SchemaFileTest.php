@@ -38,12 +38,10 @@ final class SchemaFileTest extends TestCase
 		$s = $this->schema();
 		$start = strpos($s, 'CREATE TABLE `advscreens`');
 		$table = substr($s, (int) $start, (int) strpos($s, ';', (int) $start) - (int) $start);
-		$setup = (string) file_get_contents(CHOOSOLOGY_ROOT . '/sql/screen_defaults_setup.sql');
-		$ensure = (string) file_get_contents(CHOOSOLOGY_ROOT . '/lib/screen-schema.php');
-		foreach (choosology_screen_column_defaults() as $col => $default) {
+		$upgrade = (string) file_get_contents(CHOOSOLOGY_ROOT . '/lib/schema-upgrade.php');
+		foreach (array('name' => '', 'screenbgcolor' => '#ffffff', 'screenboxcolor' => '#ccddff', 'screenbordercolor' => '#9999cc', 'wordcount' => '0', 'created' => 'CURRENT_TIMESTAMP') as $col => $default) {
 			$this->assertMatchesRegularExpression('/`' . $col . '` [^,]*NOT NULL DEFAULT \'?' . preg_quote($default, '/') . '\'?,/', $table, "schema: $col");
-			$this->assertStringContainsString("`$col`", $setup, "setup SQL: $col");
-			$this->assertStringContainsString("`$col`", $ensure, "ensure: $col");
+			$this->assertStringContainsString("`$col`", $upgrade, "upgrade: $col");
 		}
 		$this->assertMatchesRegularExpression('/`user` varchar\(45\) NOT NULL,/', $table, 'owner stays required');
 		$this->assertMatchesRegularExpression('/`advused` varchar\(255\) NOT NULL,/', $table, 'story stays required');

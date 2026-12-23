@@ -52,25 +52,6 @@ function choosology_signup_age_block_message($raw): ?string
 }
 
 /**
- * Ensure signup preference columns exist (newsletter, welcome_pending).
- */
-function choosology_users_ensure_signup_columns(mysqli $db): void
-{
-	static $done = false;
-	if ($done) {
-		return;
-	}
-	$done = true;
-	$have = choosology_db_columns($db, 'users') ?? array();
-	if (empty($have['newsletter'])) {
-		@mysqli_query($db, 'ALTER TABLE users ADD COLUMN newsletter tinyint(1) NOT NULL DEFAULT 0');
-	}
-	if (empty($have['welcome_pending'])) {
-		@mysqli_query($db, 'ALTER TABLE users ADD COLUMN welcome_pending tinyint(1) NOT NULL DEFAULT 0');
-	}
-}
-
-/**
  * Create an account for someone already known to be 13 or older.
  * The age is not a parameter and is not stored.
  *
@@ -105,7 +86,6 @@ function choosology_signup_create_account(
 		return array('ok' => 0, 'error' => $passError);
 	}
 
-	choosology_users_ensure_signup_columns($db);
 
 	$escName = mysqli_real_escape_string($db, $name);
 	$escEmail = mysqli_real_escape_string($db, $email);
@@ -117,38 +97,26 @@ function choosology_signup_create_account(
 		return array('ok' => 0, 'error' => t('auth.signup.error_handle_taken'));
 	}
 
-	choosology_password_ensure_schema($db);
 	$hash = choosology_password_hash($pass1);
 	$authent = md5((string) random_int(10000, 99999999) . 'cyo');
 	$newsletter = $wantNewsletter ? 1 : 0;
 	$welcomePending = $wantWelcome ? 1 : 0;
 
-	$colOk = isset(choosology_db_columns($db, 'users')['newsletter']);
-
-	if ($colOk) {
-		$stmt = mysqli_prepare(
-			$db,
-			'INSERT INTO users (name, pass, email, authent, joined, hint, newsletter, welcome_pending, lastlogin, usertype, view_restricted, pic, fbshow)
-			 VALUES (?, ?, ?, ?, NOW(), \'\', ?, ?, NOW(), 0, 0, 0, 0)'
-		);
-		if (!$stmt) {
-			return array('ok' => 0, 'error' => t('auth.signup.error_db'));
-		}
-		mysqli_stmt_bind_param($stmt, 'ssssii', $name, $hash, $email, $authent, $newsletter, $welcomePending);
-	} else {
-		$stmt = mysqli_prepare(
-			$db,
-			'INSERT INTO users (name, pass, email, authent, joined, hint, lastlogin, usertype, view_restricted, pic, fbshow)
-			 VALUES (?, ?, ?, ?, NOW(), \'\', NOW(), 0, 0, 0, 0)'
-		);
-		if (!$stmt) {
-			return array('ok' => 0, 'error' => t('auth.signup.error_db'));
-		}
-		mysqli_stmt_bind_param($stmt, 'ssss', $name, $hash, $email, $authent);
+	$stmt = mysqli_prepare(
+		$db,
+		'INSERT INTO users (name, pass, email, authent, joined, hint, newsletter, welcome_pending, lastlogin, usertype, view_restricted, pic, fbshow)
+		 VALUES (?, ?, ?, ?, NOW(), \'\', ?, ?, NOW(), 0, 0, 0, 0)'
+	);
+	if (!$stmt) {
+		return array('ok' => 0, 'error' => t('auth.signup.error_db'));
 	}
-	if (!mysqli_stmt_execute($stmt)) {
+	mysqli_stmt_bind_param($stmt, 'ssssii', $name, $hash, $email, $authent, $newsletter, $welcomePending);
+	try {
+		mysqli_stmt_execute($stmt);
+	} catch (mysqli_sql_exception $e) {
 		mysqli_stmt_close($stmt);
-		return array('ok' => 0, 'error' => t('auth.signup.error_generic'));
+		/* 1062: someone took the name between the check above and here (users_name is unique). */
+		return array('ok' => 0, 'error' => t($e->getCode() === 1062 ? 'auth.signup.error_handle_taken' : 'auth.signup.error_generic'));
 	}
 	$userId = (int) mysqli_insert_id($db);
 	mysqli_stmt_close($stmt);

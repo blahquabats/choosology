@@ -52,7 +52,6 @@ final class PasswordResetHelpersTest extends TestCase
 		}
 		ChoosologyTestDb::resetFixtures();
 		$db = ChoosologyTestDb::mysqli();
-		choosology_password_reset_ensure_schema($db);
 
 		$token = bin2hex(random_bytes(16));
 		$hash = choosology_password_reset_hash_token($token);
