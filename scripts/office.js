@@ -203,6 +203,51 @@
     }
   }
 
+  /* The open tab in each list, kept while the page is open: "all", a décor slot or "trinket". */
+  var openTab = { shop: "all", inventory: "all" };
+
+  function itemTab(item) {
+    return item.kind === "trinket" ? "trinket" : String(item.slot || "");
+  }
+
+  /* "All", then one tab per slot that has items, in the room's slot order, then trinkets. */
+  function itemTabs(items) {
+    var labels = {};
+    items.forEach(function (item) {
+      labels[itemTab(item)] = item.kind === "trinket" ? T("office.tab.trinkets") : item.slot_label || item.slot || "";
+    });
+    var order = ((state && state.slots) || []).concat("trinket");
+    Object.keys(labels).forEach(function (k) { if (order.indexOf(k) < 0) order.push(k); });
+    return [{ key: "all", label: T("office.tab.all") }].concat(
+      order.filter(function (k) { return k in labels; }).map(function (k) { return { key: k, label: labels[k] }; })
+    );
+  }
+
+  function showTab(mode, key, focus) {
+    var $tabs = $root.find(".ms-room-tab");
+    if (!$tabs.filter('[data-tab="' + key + '"]').length) key = "all";
+    openTab[mode] = key;
+    $tabs.each(function () {
+      var on = $(this).attr("data-tab") === key;
+      $(this).toggleClass("is-active", on).attr({ "aria-selected": on ? "true" : "false", tabindex: on ? "0" : "-1" });
+      if (on) {
+        $root.find("#ms_room_grid").attr("aria-labelledby", this.id);
+        if (focus) this.focus();
+      }
+    });
+    $root.find(".ms-room-tile").each(function () {
+      this.hidden = key !== "all" && $(this).attr("data-tab") !== key;
+    });
+    markCutText();
+  }
+
+  /* Text cut to fit shows in full on hover. */
+  function markCutText() {
+    $root.find(".ms-room-tile-text").each(function () {
+      if (this.scrollHeight > this.clientHeight + 1) this.title = $(this).find("strong").text() + "\n" + $(this).find(".ms-room-tile-blurb").text();
+    });
+  }
+
   function renderShopOrInventory(mode) {
     if (!state) {
       refreshState().done(function () {
@@ -216,7 +261,17 @@
       }
       return !!c.owned;
     });
-    var html = '<div class="ms-room-grid">';
+    var html = "";
+    if (items.length) {
+      html += '<div class="ms-room-tabs" role="tablist" data-tabs-for="' + mode + '" aria-label="' + $("<div>").text(T("office.tab.label")).html().replace(/"/g, "&quot;") + '">';
+      itemTabs(items).forEach(function (tab) {
+        html +=
+          '<button type="button" class="ms-room-tab" role="tab" id="ms_room_tab_' + tab.key.replace(/\W/g, "_") + '" aria-controls="ms_room_grid" data-tab="' +
+          tab.key.replace(/"/g, "&quot;") + '">' + $("<div>").text(tab.label).html() + "</button>";
+      });
+      html += "</div>";
+    }
+    html += '<div class="ms-room-grid" id="ms_room_grid"' + (items.length ? ' role="tabpanel"' : "") + ">";
     if (!items.length) {
       html +=
         mode === "shop"
@@ -230,7 +285,7 @@
         state.layers &&
         state.layers[item.slot] &&
         state.layers[item.slot].item_key === item.item_key;
-      html += '<div class="ms-room-tile' + (equipped ? " is-equipped" : "") + '">';
+      html += '<div class="ms-room-tile' + (equipped ? " is-equipped" : "") + '" data-tab="' + itemTab(item).replace(/"/g, "&quot;") + '">';
       html +=
         '<div class="ms-room-tile-pic"><img class="ms-room-tile-img' + (item.kind === "trinket" ? " ms-room-tile-img--icon" : "") + '" src="' +
         String(item.thumb_url || item.asset_url).replace(/"/g, "&quot;") +
@@ -298,10 +353,7 @@
     });
     html += "</div>";
     openOverlay(mode === "shop" ? HOTSPOT_TITLES.shop : HOTSPOT_TITLES.inventory, html, false);
-    /* Text cut to fit shows in full on hover. */
-    $root.find(".ms-room-tile-text").each(function () {
-      if (this.scrollHeight > this.clientHeight + 1) this.title = $(this).find("strong").text() + "\n" + $(this).find(".ms-room-tile-blurb").text();
-    });
+    if (items.length) showTab(mode, openTab[mode]);
   }
 
   function firstFreePedestal() {
@@ -384,7 +436,19 @@
 
     /* Namespace + off-before-on so remounts do not stack handlers. */
     $root
-      .off("click.choosologyOffice")
+      .off(".choosologyOffice")
+      .on("click.choosologyOffice", ".ms-room-tab", function () {
+        showTab($(this).parent().attr("data-tabs-for"), $(this).attr("data-tab"));
+        $root.find("#ms_room_panel_body").scrollTop(0);
+      })
+      .on("keydown.choosologyOffice", ".ms-room-tab", function (e) {
+        var $tabs = $(this).parent().children();
+        var i = $tabs.index(this);
+        var to = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: $tabs.length - 1 }[e.key];
+        if (to === undefined) return;
+        e.preventDefault();
+        showTab($(this).parent().attr("data-tabs-for"), $tabs.eq((to + $tabs.length) % $tabs.length).attr("data-tab"), true);
+      })
       .on("click.choosologyOffice", "[data-hotspot]", function (e) {
         e.preventDefault();
         openHotspot($(this).attr("data-hotspot"));
@@ -472,7 +536,7 @@
     }
     if (!$root.length) return;
     /* Allow remount after jQuery UI replaces panel HTML; drop prior handlers first. */
-    $root.off("click.choosologyOffice").removeData("officeBound");
+    $root.off(".choosologyOffice").removeData("officeBound");
     $(document).off("keydown.choosologyOffice");
     bind();
     refreshState().always(function () {

@@ -9181,6 +9181,48 @@ body.clipboard-modal-open
 {
     scrollbar-gutter: stable;
 }
+/* Tabs by item type: folder tabs along the top, in place while the items scroll. */
+.ms-room-tabs
+{
+    position: sticky;
+    top: -0.65rem;                     /* the panel's own padding */
+    z-index: 2;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 3px;
+    margin: -0.65rem -0.75rem 0.65rem;
+    padding: 0.4rem 0.75rem 0;
+    border-bottom: 1px solid #b8b2a2;
+    background: #ddd7c8;
+}
+.ms-room-tab
+{
+    margin: 0 0 -1px;
+    padding: 0.35rem 0.55rem;
+    border: 1px solid transparent;
+    border-bottom-color: #b8b2a2;
+    border-radius: 4px 4px 0 0;
+    background: transparent;
+    font: 0.74rem/1.2 Consolas, "Courier New", monospace;
+    color: var(--ms-room-slate);
+    cursor: pointer;
+}
+.ms-room-tab:hover
+{
+    background: #ece7da;
+}
+.ms-room-tab.is-active
+{
+    border-color: #b8b2a2;
+    border-bottom-color: var(--ms-room-paper);
+    background: var(--ms-room-paper);
+    font-weight: 700;
+}
+.ms-room-tab:focus-visible
+{
+    outline: 2px solid var(--ms-room-amber);
+    outline-offset: -2px;
+}
 .ms-room-grid
 {
     display: grid;
@@ -9195,6 +9237,10 @@ body.clipboard-modal-open
     background: #f7f4ec;
     padding: 0.45rem;
     gap: 0.35rem;
+}
+.ms-room-tile[hidden]
+{
+    display: none;
 }
 .ms-room-tile.is-equipped
 {

@@ -183,33 +183,45 @@
 		"message": "Buy {price}",
 		"context": "Shop button. price = DataScrip cost"
 	},
+	"office.tab.label": {
+		"message": "Item types",
+		"context": "Accessible name of the row of tabs in the Shop and Inventory (screen readers only)"
+	},
+	"office.tab.all": {
+		"message": "All",
+		"context": "First tab in the Shop and Inventory: every item. The other tabs are the décor slot names"
+	},
+	"office.tab.trinkets": {
+		"message": "Trinkets",
+		"context": "Last tab in the Shop and Inventory: small display items"
+	},
 	"office.slot.wallpaper": {
 		"message": "Wallpaper",
-		"context": "Décor slot name"
+		"context": "Décor slot name, on Shop and Inventory tabs and tiles"
 	},
 	"office.slot.flooring": {
 		"message": "Flooring",
-		"context": "Décor slot name"
+		"context": "Décor slot name, on Shop and Inventory tabs and tiles"
 	},
 	"office.slot.computer": {
 		"message": "Computer",
-		"context": "Décor slot name"
+		"context": "Décor slot name, on Shop and Inventory tabs and tiles"
 	},
 	"office.slot.desk": {
 		"message": "Desk",
-		"context": "Décor slot name"
+		"context": "Décor slot name, on Shop and Inventory tabs and tiles"
 	},
 	"office.slot.bookshelf": {
 		"message": "Bookshelf",
-		"context": "Décor slot name"
+		"context": "Décor slot name, on Shop and Inventory tabs and tiles"
 	},
 	"office.slot.corner": {
 		"message": "Corner",
-		"context": "Décor slot name"
+		"context": "Décor slot name, on Shop and Inventory tabs and tiles"
 	},
 	"office.slot.lighting": {
 		"message": "Lighting",
-		"context": "Décor slot name"
+		"context": "Décor slot name, on Shop and Inventory tabs and tiles"
 	},
 	"office.slot.window": {
 		"message": "Window view",
@@ -217,7 +229,7 @@
 	},
 	"office.slot.frame": {
 		"message": "Window frame",
-		"context": "Décor slot name"
+		"context": "Décor slot name, on Shop and Inventory tabs and tiles"
 	},
 	"office.req.published": {
 		"message": "{count, plural, one {# published experiment} other {# published experiments}}",

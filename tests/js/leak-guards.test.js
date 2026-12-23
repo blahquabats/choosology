@@ -52,7 +52,7 @@ describe("Leak and race guards", () => {
       "utf8"
     );
     expect(src).toContain("click.choosologyOffice");
-    expect(src).toContain('.off("click.choosologyOffice")');
+    expect(src).toContain('.off(".choosologyOffice")');
   });
 
   test("messages.js namespaces scrip scope change handler", () => {
