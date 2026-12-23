@@ -10,7 +10,7 @@ lang/
     account.json  the member's own account page (Classic My Information, Lite My Account)
     reader.json   play view, end screens, ratings, preview stamp, not-available notice, sharing
     editor.json   writing experiments: My Experiments, graph and screen editors, settings, Try it yourself
-    office.json   My Office, Shop and Trophy Room items, clipboard, Degrees, Results, DataScrip ledger
+    office.json   My Office, Furnishings and trinkets, clipboard, Degrees, Results, DataScrip ledger
     browse.json   Home, Browse, experiment cards, News, author profiles, story length/shape labels
     messages.json CLIC inbox and notifications, notices and digests the site sends, comments
     resources.json the picture library (My Office → Resources) and its endpoints

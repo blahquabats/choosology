@@ -632,6 +632,44 @@ function choosology_office_trinket_placement(mysqli $db, string $uname): array
 }
 
 /**
+ * What the member owns and how each item was come by.
+ *
+ * @return array<string, array{source:string,acquired_at:string}>
+ */
+function choosology_office_owned_details(mysqli $db, string $uname): array
+{
+	choosology_office_ensure_schema($db);
+	$out = array();
+	foreach (choosology_db_all($db, 'SELECT item_key, source, acquired_at FROM office_inventory WHERE uname = ?', array(trim($uname))) as $row) {
+		$out[(string) $row['item_key']] = array('source' => (string) $row['source'], 'acquired_at' => (string) $row['acquired_at']);
+	}
+	return $out;
+}
+
+/** Pure: one sentence on how an owned item was earned, or '' when that isn't known. */
+function choosology_office_earned_text(array $item, string $source): string
+{
+	/* Older rows may not name a source: the item's own rule says how it is earned. */
+	$how = in_array($source, array('', 'grant'), true) ? (string) ($item['unlock_rule'] ?? '') : $source;
+	if (strpos($how, 'degree:') === 0) {
+		if (!function_exists('choosology_achievement_catalog')) {
+			require_once __DIR__ . '/clipboard-helpers.php';
+		}
+		$degree = choosology_achievement_catalog()[substr($how, strlen('degree:'))] ?? null;
+		return $degree === null ? '' : t('office.trinket.earned_degree', array('degree' => $degree['label'], 'how' => $degree['blurb']));
+	}
+	switch ($how) {
+		case 'ending_find': return t('office.trinket.earned_ending');
+		case 'shop': return t('office.trinket.earned_shop');
+		case 'gift': return t('office.trinket.earned_gift');
+		case 'requirement':
+			$req = choosology_office_requirement_label($item);
+			return $req !== '' ? t('office.trinket.earned_requirement', array('requirement' => $req)) : '';
+	}
+	return '';
+}
+
+/**
  * Public JSON-friendly state for the office UI.
  *
  * @return array<string, mixed>
@@ -649,7 +687,7 @@ function choosology_office_state(mysqli $db, string $uname): array
 
 	$catalog = choosology_office_catalog_map($db);
 	$metrics = choosology_office_requirement_metrics($db, $uname, choosology_office_requirement_types_in_use($catalog));
-	$owned = array_fill_keys(choosology_office_owned_keys($db, $uname), true);
+	$owned = choosology_office_owned_details($db, $uname);
 	$loadout = choosology_office_loadout($db, $uname);
 	$pedestals = choosology_office_trinket_placement($db, $uname);
 	$balance = choosology_datascrip_balance($db, $uname);
@@ -658,6 +696,7 @@ function choosology_office_state(mysqli $db, string $uname): array
 	foreach ($catalog as $item) {
 		$key = $item['item_key'];
 		$isOwned = isset($owned[$key]);
+		$isTrinket = $isOwned && $item['kind'] === 'trinket';
 		$catalogOut[] = array(
 			'item_key' => $key,
 			'kind' => $item['kind'],
@@ -675,6 +714,9 @@ function choosology_office_state(mysqli $db, string $uname): array
 			'req_progress' => ($item['req_type'] ?? '') !== '' ? (int) ($metrics[$item['req_type']] ?? 0) : null,
 			'owned' => $isOwned,
 			'buyable' => !$isOwned && choosology_office_item_buyable($item),
+			/* For the card on the display shelf. */
+			'earned' => $isTrinket ? choosology_office_earned_text($item, $owned[$key]['source']) : '',
+			'since' => $isTrinket ? nicedatetime($owned[$key]['acquired_at'], 'date') : '',
 		);
 	}
 
@@ -702,13 +744,6 @@ function choosology_office_state(mysqli $db, string $uname): array
 		$pedOut[] = $entry;
 	}
 
-	$trinkets = array();
-	foreach ($catalogOut as $item) {
-		if ($item['kind'] === 'trinket' && !empty($item['owned'])) {
-			$trinkets[] = $item;
-		}
-	}
-
 	return array(
 		'ok' => 1,
 		'balance' => $balance,
@@ -718,8 +753,6 @@ function choosology_office_state(mysqli $db, string $uname): array
 		'layers' => $layers,
 		'pedestals' => $pedOut,
 		'catalog' => $catalogOut,
-		'trinkets' => $trinkets,
-		'trophy_bay_url' => choosology_office_asset_url('images/office/trophy_bay__tile.png'),
 	);
 }
 

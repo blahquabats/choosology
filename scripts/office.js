@@ -1,5 +1,5 @@
 /**
- * Classic My Office hub — room layers, Furnishings (owned items and the shop), hotspots, trophy room.
+ * Classic My Office hub — room layers, Furnishings (owned items and the shop), hotspots, the trinket shelf.
  */
 (function (window, $) {
   "use strict";
@@ -66,24 +66,37 @@
     });
   }
 
+  function catalogItem(key) {
+    return ((state && state.catalog) || []).filter(function (c) { return c.item_key === key; })[0] || null;
+  }
+
+  /* The display shelf. A trinket's card (hover, focus or tap) says what it is and how it was earned. */
   function applyPedestals(pedestals) {
     if (!$root || !pedestals) return;
     pedestals.forEach(function (ped) {
       var $p = $root.find('.ms-room-pedestal[data-pedestal="' + ped.index + '"]');
       if (!$p.length) return;
-      if (ped.item_key && ped.asset_url) {
-        $p.addClass("is-filled").attr("title", ped.label || T("office.room.trinket"));
+      /* Leave an unchanged trinket alone, so a card being read (or its button) isn't pulled away. */
+      if ($p.data("shown") === (ped.item_key || "")) return;
+      $p.data("shown", ped.item_key || "").toggleClass("is-filled", !!ped.item_key);
+      if (!ped.item_key) {
         $p.html(
-          '<img src="' +
-            String(ped.asset_url).replace(/"/g, "&quot;") +
-            '" alt="' +
-            String(ped.label || "").replace(/"/g, "&quot;") +
-            '" draggable="false">'
+          '<button type="button" class="ms-room-pedestal-spot" title="' + esc(T("office.room.empty_pedestal")) + '" aria-label="' + esc(T("office.room.empty_pedestal")) +
+          '"><span class="ms-room-pedestal-empty">+</span></button>'
         );
-      } else {
-        $p.removeClass("is-filled").attr("title", T("office.room.empty_pedestal"));
-        $p.html('<span class="ms-room-pedestal-empty">+</span>');
+        return;
       }
+      var item = catalogItem(ped.item_key) || {};
+      var id = "ms_room_card_" + ped.index;
+      $p.html(
+        '<button type="button" class="ms-room-pedestal-spot" aria-label="' + esc(ped.label) + '" aria-describedby="' + id + '">' +
+          '<img src="' + esc(ped.asset_url) + '" alt="" draggable="false"></button>' +
+          '<div class="ms-room-card"><div class="ms-room-card-box"><div id="' + id + '"><strong>' + esc(ped.label) + "</strong>" +
+          (item.blurb ? "<p>" + esc(item.blurb) + "</p>" : "") +
+          (item.earned ? '<p class="ms-room-card-earned">' + esc(item.earned) + "</p>" : "") +
+          (item.since ? '<p class="ms-room-card-since">' + window.i18n.th("office.trinket.since", { date: item.since }) + "</p>" : "") +
+          '</div><button type="button" class="ms-room-btn" data-putaway="' + ped.index + '">' + window.i18n.th("office.trinket.put_away") + "</button></div></div>"
+      );
     });
   }
 
@@ -93,9 +106,6 @@
     applyLayers(next.layers);
     applyPedestals(next.pedestals);
     syncHeaderBalance(next.balance_html);
-    if (!$root.find("#ms_trophy_view").hasClass("ms-trophy-view--hidden")) {
-      renderTrophyStrip();
-    }
   }
 
   function refreshState() {
@@ -132,6 +142,7 @@
 
   function closeOverlay() {
     stopLoading();
+    closeSwap();
     if (!$root) return;
     var $ov = $root.find("#ms_room_overlay");
     $ov.removeClass("ms-room-overlay--full").addClass("ms-room-overlay--hidden").attr("aria-hidden", "true");
@@ -141,6 +152,7 @@
   function openOverlay(title, htmlOrUrl, isUrl, done) {
     if (!$root) return;
     stopLoading();
+    closeSwap();
     var $ov = $root.find("#ms_room_overlay");
     var $body = $root.find("#ms_room_panel_body");
     $root.find("#ms_room_overlay_title").text(title || T("office.room.panel"));
@@ -149,79 +161,6 @@
       loadPanel($body, htmlOrUrl, done);
     } else {
       $body.html(htmlOrUrl);
-    }
-  }
-
-  function closeTrophy() {
-    if (!$root) return;
-    $root.find("#ms_trophy_view").addClass("ms-trophy-view--hidden").attr("aria-hidden", "true");
-    $root.find(".ms-room-stage-wrap, .ms-room-chrome").show();
-  }
-
-  function renderTrophyStrip() {
-    if (!$root || !state) return;
-    var $strip = $root.find("#ms_trophy_strip");
-    var trinkets = state.trinkets || [];
-    var bay = state.trophy_bay_url || "";
-    if (bay) {
-      $strip.css("background-image", "url('" + bay + "')");
-    }
-    var html = "";
-    var placed = {};
-    (state.pedestals || []).forEach(function (p) {
-      if (p.item_key) placed[p.item_key] = p.index;
-    });
-
-    if (!trinkets.length) {
-      html =
-        '<div class="ms-trophy-bay ms-trophy-bay--empty"><p>' + window.i18n.th("office.trophy.empty") + '</p></div>';
-    } else {
-      trinkets.forEach(function (t, i) {
-        var onDisplay = Object.prototype.hasOwnProperty.call(placed, t.item_key);
-        html +=
-          '<div class="ms-trophy-bay" data-item-key="' +
-          String(t.item_key).replace(/"/g, "&quot;") +
-          '">' +
-          '<button type="button" class="ms-trophy-item' +
-          (onDisplay ? " is-displayed" : "") +
-          '" data-item-key="' +
-          String(t.item_key).replace(/"/g, "&quot;") +
-          '">' +
-          '<img src="' +
-          String(t.asset_url).replace(/"/g, "&quot;") +
-          '" alt="">' +
-          '<span class="ms-trophy-item-label">' +
-          $("<div>").text(t.label || "").html() +
-          "</span>" +
-          (onDisplay
-            ? '<span class="ms-trophy-item-badge">' + window.i18n.th("office.trophy.in_office") + '</span>'
-            : '<span class="ms-trophy-item-badge ms-trophy-item-badge--action">' + window.i18n.th("office.trophy.display") + '</span>') +
-          "</button></div>";
-        if ((i + 1) % 3 === 0) {
-          /* keep dense rhythm; bays are CSS flex children */
-        }
-      });
-      /* Mild room-to-grow end bay */
-      html +=
-        '<div class="ms-trophy-bay ms-trophy-bay--grow" aria-hidden="true"><span>…</span></div>';
-    }
-    $strip.html(html);
-  }
-
-  function openTrophy() {
-    if (!$root) return;
-    closeOverlay();
-    $root.find(".ms-room-stage-wrap, .ms-room-chrome").hide();
-    $root.find("#ms_trophy_view").removeClass("ms-trophy-view--hidden").attr("aria-hidden", "false");
-    var done = function () {
-      renderTrophyStrip();
-      var el = $root.find("#ms_trophy_scroll")[0];
-      if (el) el.scrollLeft = 0;
-    };
-    if (!state) {
-      refreshState().always(done);
-    } else {
-      done();
     }
   }
 
@@ -277,20 +216,28 @@
   }
 
   function isEquipped(item) {
-    var layer = item.kind === "decor" && state.layers && state.layers[item.slot];
+    if (item.kind === "trinket") {
+      return (state.pedestals || []).some(function (p) { return p.item_key === item.item_key; });
+    }
+    var layer = state.layers && state.layers[item.slot];
     return !!layer && layer.item_key === item.item_key;
   }
 
-  /* Bring every tile's Equip / Equipped up to date in place (no redraw, so no flicker). */
+  function equipLabel(item, equipped) {
+    if (item.kind === "trinket") return T(equipped ? "office.shop.on_display" : "office.shop.display");
+    return T(equipped ? "office.shop.equipped" : "office.shop.equip");
+  }
+
+  /* Bring every tile's button up to date in place (no redraw, so no flicker). */
   function paintEquipped() {
-    var on = {};
-    ((state && state.catalog) || []).forEach(function (item) { on[item.item_key] = isEquipped(item); });
-    $root.find("[data-equip-key]").each(function () {
-      var equipped = !!on[$(this).attr("data-equip-key")];
+    $root.find("[data-equip-key], [data-display-key]").each(function () {
+      var item = catalogItem($(this).attr("data-equip-key") || $(this).attr("data-display-key"));
+      if (!item) return;
+      var equipped = isEquipped(item);
       $(this)
         .toggleClass("ms-room-btn--on", equipped)
         .attr("aria-disabled", equipped ? "true" : null)
-        .text(T(equipped ? "office.shop.equipped" : "office.shop.equip"))
+        .text(equipLabel(item, equipped))
         .closest(".ms-room-tile").toggleClass("is-equipped", equipped);
     });
   }
@@ -310,7 +257,7 @@
   }
 
   function equip(key, slot) {
-    var item = ((state && state.catalog) || []).filter(function (c) { return c.item_key === key; })[0];
+    var item = catalogItem(key);
     if (!item || isEquipped(item)) return;
     var before = (state.layers && state.layers[slot]) || null;
     showLayer(slot, { item_key: key, label: item.label, asset_url: item.asset_url });
@@ -341,12 +288,89 @@
         return;
       }
       delete saving[slot];
-      /* Other slots may still be saving: their answers will bring the full state. */
-      if (!Object.keys(saving).length) {
-        applyState(res.state);
-        paintEquipped();
-      }
+      settle(res.state);
     });
+  }
+
+  /* Take the server's full state only once nothing else is being saved: the last answer has it all. */
+  function settle(next) {
+    if (Object.keys(saving).length || shelfOps.length) return;
+    applyState(next);
+    paintEquipped();
+  }
+
+  /* Changes to the display shelf: shown at once, then saved one after another. */
+  var shelfOps = [];
+
+  function changeShelf(action, payload, pedestals) {
+    state.pedestals = pedestals;
+    applyPedestals(pedestals);
+    paintEquipped();
+    shelfOps.push({ action: action, payload: payload });
+    if (shelfOps.length === 1) saveShelf();
+  }
+
+  function saveShelf() {
+    function refused(res) {
+      shelfOps = [];
+      window.showAlert((res && res.error) || T("office.room.place_failed"), "error");
+      refreshState().done(paintEquipped);
+    }
+    post(shelfOps[0].action, shelfOps[0].payload).fail(function () { refused(null); }).done(function (res) {
+      if (!res || !res.ok) {
+        refused(res);
+        return;
+      }
+      shelfOps.shift();
+      if (shelfOps.length) saveShelf();
+      else settle(res.state);
+    });
+  }
+
+  function shelfWith(index, item) {
+    return state.pedestals.map(function (p) {
+      if (p.index !== index) return p;
+      return item
+        ? { index: index, item_key: item.item_key, label: item.label, asset_url: item.asset_url }
+        : { index: index, item_key: null, label: null, asset_url: null };
+    });
+  }
+
+  function displayAt(key, index) {
+    var item = catalogItem(key);
+    if (item && !isEquipped(item)) changeShelf("place_trinket", { pedestal_index: index, item_key: key }, shelfWith(index, item));
+  }
+
+  function displayTrinket(key) {
+    var item = catalogItem(key);
+    if (!item || !state.pedestals || isEquipped(item)) return;
+    var free = state.pedestals.filter(function (p) { return !p.item_key; })[0];
+    if (free) displayAt(key, free.index);
+    else openSwap(item);
+  }
+
+  /* The shelf is full: ask, over Furnishings, which trinket makes room. */
+  function openSwap(item) {
+    closeSwap();
+    var html =
+      '<div class="ms-room-swap" data-swap-for="' + esc(item.item_key) + '" role="dialog" aria-modal="true" aria-labelledby="ms_room_swap_ask"><div class="ms-room-swap-box">' +
+      '<p id="ms_room_swap_ask">' + window.i18n.th("office.trinket.swap_ask", { item: item.label }) + '</p><div class="ms-room-swap-choices">';
+    state.pedestals.forEach(function (p) {
+      html += '<button type="button" class="ms-room-swap-choice" data-swap="' + p.index + '"><img src="' + esc(p.asset_url) + '" alt=""><span>' + esc(p.label) + "</span></button>";
+    });
+    html += '</div><button type="button" class="ms-room-btn" data-swap-cancel="1">' + window.i18n.th("common.cancel") + "</button></div></div>";
+    $root.find(".ms-room-overlay-panel").append(html).find("[data-swap]").first().trigger("focus");
+  }
+
+  /* Close it and put the keyboard back on the trinket it was about. */
+  function closeSwap() {
+    var $swap = $root ? $root.find(".ms-room-swap") : $();
+    if (!$swap.length) return false;
+    var key = $swap.attr("data-swap-for");
+    $swap.remove();
+    var btn = findTile(key).find("button")[0];
+    if (btn) btn.focus({ preventScroll: true });
+    return true;
   }
 
   function tileHtml(item) {
@@ -355,7 +379,7 @@
     var key = esc(item.item_key);
     var html = '<div class="ms-room-tile' + (equipped ? " is-equipped" : "") + '" data-tab="' + esc(itemTab(item)) + '" data-item="' + key + '">';
     html +=
-      '<div class="ms-room-tile-pic"><img class="ms-room-tile-img' + (item.kind === "trinket" ? " ms-room-tile-img--icon" : "") +
+      '<div class="ms-room-tile-pic"' + (item.earned ? ' title="' + esc(item.earned) + '"' : "") + '><img class="ms-room-tile-img' + (item.kind === "trinket" ? " ms-room-tile-img--icon" : "") +
       '" src="' + esc(item.thumb_url || item.asset_url) + '" alt="">';
     /* Requirement: free once reached (buying, when priced, skips it). On the picture, so it never stretches the tile. */
     if (!owned && item.req_label) {
@@ -371,13 +395,11 @@
       '</strong><br><span class="ms-room-tile-blurb">' + esc(item.blurb) + "</span></div>" +
       '<span class="ms-room-tile-slot">' + (item.kind === "decor" ? esc(item.slot_label || item.slot) : "") + "</span></div>";
     html += '<div class="ms-room-tile-actions">';
+    var button = '<button type="button" class="ms-room-btn' + (equipped ? ' ms-room-btn--on" aria-disabled="true' : "");
     if (owned && item.kind === "trinket") {
-      html += '<button type="button" class="ms-room-btn" data-display-key="' + key + '">' + window.i18n.th("office.shop.display") + "</button>";
+      html += button + '" data-display-key="' + key + '">' + esc(equipLabel(item, equipped)) + "</button>";
     } else if (owned) {
-      html +=
-        '<button type="button" class="ms-room-btn' + (equipped ? ' ms-room-btn--on" aria-disabled="true' : "") +
-        '" data-equip-key="' + key + '" data-equip-slot="' + esc(item.slot) + '">' +
-        window.i18n.th(equipped ? "office.shop.equipped" : "office.shop.equip") + "</button>";
+      html += button + '" data-equip-key="' + key + '" data-equip-slot="' + esc(item.slot) + '">' + esc(equipLabel(item, equipped)) + "</button>";
     } else if (item.buyable) {
       html +=
         '<button type="button" class="ms-room-btn ms-room-btn--accent" data-buy-key="' + key + '">' +
@@ -428,14 +450,6 @@
     openOverlay(HOTSPOT_TITLES.furnishings, html, false);
     showTab(openTab);
     $root.find("#ms_room_panel_body").scrollTop(scroll);
-  }
-
-  /* Redraw after placing a trinket, keeping the keyboard on the same item. */
-  function redrawFurnishings(key) {
-    if (!furnishingsOpen()) return;
-    renderFurnishings();
-    var btn = findTile(key).find("button")[0];
-    if (btn) btn.focus({ preventScroll: true });
   }
 
   function calmMotion() {
@@ -519,65 +533,24 @@
     window.setTimeout(land, 550);
   }
 
-  function firstFreePedestal() {
-    if (!state || !state.pedestals) return 0;
-    for (var i = 0; i < state.pedestals.length; i++) {
-      if (!state.pedestals[i].item_key) return i;
-    }
-    return -1;
-  }
-
-  function placeTrinketInteractive(itemKey) {
-    if (!itemKey) return;
-    var free = firstFreePedestal();
-    var idx = free;
-    if (idx < 0) {
-      var choice = window.prompt(
-        T("office.room.pedestals_full"),
-        "1"
-      );
-      if (choice === null) return;
-      idx = parseInt(choice, 10) - 1;
-      if (isNaN(idx) || idx < 0 || idx > 2) {
-        window.showAlert(T("office.room.choose_pedestal"), "warning");
-        return;
-      }
-    }
-    post("place_trinket", { pedestal_index: idx, item_key: itemKey }).done(function (res) {
-      if (!res || !res.ok) {
-        window.showAlert((res && res.error) || T("office.room.place_failed"), "error");
-        return;
-      }
-      applyState(res.state);
-      redrawFurnishings(itemKey);
-    });
-  }
-
   function openHotspot(rawName) {
     if (!rawName) return;
     var name = String(rawName).split("?")[0].split("/")[0];
     if (name === "office" || name === "") {
       closeOverlay();
-      closeTrophy();
       return;
     }
-    if (name === "trophy") {
-      openTrophy();
-      return;
-    }
-    /* "shop" and "inventory" were separate screens; old links still work. */
-    if (name === "furnishings" || name === "shop" || name === "inventory") {
-      closeTrophy();
+    /* "shop", "inventory" and "trophy" were separate screens; old links still work. */
+    if (name === "furnishings" || name === "shop" || name === "inventory" || name === "trophy") {
+      if (name === "trophy") openTab = "trinket";
       renderFurnishings();
       return;
     }
     var url = HOTSPOT_URLS[name];
     if (!url) {
       closeOverlay();
-      closeTrophy();
       return;
     }
-    closeTrophy();
     openOverlay(HOTSPOT_TITLES[name] || name, url, true);
     if (name === "results" && window.ChoosologyClipboard) {
       /* results_analyst awarded by results.php itself */
@@ -615,22 +588,23 @@
         e.preventDefault();
         closeOverlay();
       })
-      .on("click.choosologyOffice", "#ms_trophy_back", function (e) {
-        e.preventDefault();
-        closeTrophy();
+      .on("click.choosologyOffice", ".ms-room-pedestal-spot", function () {
+        /* A trinket's card shows while its button has focus; Safari doesn't focus a clicked button. */
+        if ($(this).parent().hasClass("is-filled")) this.focus();
+        else openHotspot("trophy");
       })
-      .on("click.choosologyOffice", ".ms-room-pedestal", function (e) {
-        e.preventDefault();
-        var idx = parseInt($(this).attr("data-pedestal"), 10);
-        if ($(this).hasClass("is-filled")) {
-          if (!window.confirm(T("office.room.clear_pedestal"))) return;
-          post("clear_trinket", { pedestal_index: idx }).done(function (res) {
-            if (res && res.ok) applyState(res.state);
-          });
-        } else {
-          openHotspot("trophy");
-        }
+      .on("click.choosologyOffice", "[data-putaway]", function () {
+        var index = parseInt($(this).attr("data-putaway"), 10);
+        changeShelf("clear_trinket", { pedestal_index: index }, shelfWith(index, null));
+        $root.find('.ms-room-pedestal[data-pedestal="' + index + '"] .ms-room-pedestal-spot').trigger("focus");
       })
+      .on("click.choosologyOffice", "[data-swap]", function () {
+        var key = $(this).closest(".ms-room-swap").attr("data-swap-for");
+        var index = parseInt($(this).attr("data-swap"), 10);
+        closeSwap();
+        displayAt(key, index);
+      })
+      .on("click.choosologyOffice", "[data-swap-cancel]", closeSwap)
       .on("click.choosologyOffice", "[data-ledger-page]", function () {
         var to = parseInt($(this).attr("data-ledger-page"), 10) || 1;
         var dir = $(this).attr("data-ledger-dir");
@@ -666,11 +640,7 @@
       })
       .on("click.choosologyOffice", "[data-display-key]", function (e) {
         e.preventDefault();
-        placeTrinketInteractive($(this).attr("data-display-key"));
-      })
-      .on("click.choosologyOffice", ".ms-trophy-item", function (e) {
-        e.preventDefault();
-        placeTrinketInteractive($(this).attr("data-item-key"));
+        displayTrinket($(this).attr("data-display-key"));
       });
 
     $(document)
@@ -680,11 +650,9 @@
           if ($(e.target).closest(".minicolors").length) {
             return;
           }
-          if ($root && !$root.find("#ms_trophy_view").hasClass("ms-trophy-view--hidden")) {
-            closeTrophy();
-          } else {
-            closeOverlay();
-          }
+          if (closeSwap()) return;
+          $(document.activeElement).closest(".ms-room-pedestal").find(":focus").trigger("blur");
+          closeOverlay();
         }
       });
   }

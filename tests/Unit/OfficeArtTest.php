@@ -59,7 +59,7 @@ final class OfficeArtTest extends TestCase
 	public function testEveryHotspotAndPedestalHasAPositionOnTheGrid(): void
 	{
 		$css = (string) file_get_contents(CHOOSOLOGY_ROOT . '/style/choosology.css');
-		foreach (array('experiments', 'resources', 'degrees', 'results', 'messages', 'ledger', 'account', 'trophy') as $hs) {
+		foreach (array('experiments', 'resources', 'degrees', 'results', 'messages', 'ledger', 'account') as $hs) {
 			$this->assertMatchesRegularExpression('/\.ms-room-hotspot--' . $hs . ' \{ left: [\d.]+%; top: [\d.]+%;/', $css, $hs);
 		}
 		for ($i = 0; $i < choosology_office_pedestal_count(); $i++) {

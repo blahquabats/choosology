@@ -161,4 +161,20 @@ final class OfficeShopAdminTest extends TestCase
 		$this->assertSame(127, (imagecolorat($wallLayer, 150, 40) >> 24) & 0x7F, 'window opening cleared');
 		$this->assertSame(0, (imagecolorat($wallLayer, 20, 40) >> 24) & 0x7F, 'wall kept');
 	}
+
+	public function testEarnedTextSaysHowATrinketWasComeBy(): void
+	{
+		$rule = array('unlock_rule' => 'degree:field_release');
+		$degree = choosology_office_earned_text($rule, 'degree:field_release');
+		$this->assertStringContainsString(t('office.degree.field_release'), $degree);
+		$this->assertStringContainsString(t('office.degree.field_release_blurb'), $degree);
+		$this->assertSame($degree, choosology_office_earned_text($rule, ''), 'an unnamed source falls back to the rule');
+		$this->assertSame(t('office.trinket.earned_ending'), choosology_office_earned_text(array(), 'ending_find'));
+		$this->assertSame(t('office.trinket.earned_shop'), choosology_office_earned_text($rule, 'shop'));
+		$this->assertSame(t('office.trinket.earned_gift'), choosology_office_earned_text(array('unlock_rule' => 'admin'), 'gift'));
+		$req = choosology_office_earned_text(array('req_type' => 'plays', 'req_count' => 5), 'requirement');
+		$this->assertStringContainsString(t('office.req.plays', array('count' => 5)), $req);
+		$this->assertSame('', choosology_office_earned_text(array(), 'requirement'), 'a requirement since removed');
+		$this->assertSame('', choosology_office_earned_text(array(), 'degree:no_such'));
+	}
 }

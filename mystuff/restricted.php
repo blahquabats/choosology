@@ -211,7 +211,7 @@ if (!choosology_restricted_is_admin()) {
 				<h3 id="restricted_degrees_heading">Degrees</h3>
 			</div>
 		</div>
-		<p class="restricted-note">Manual grants use the normal award path: the recipient receives the DataScrip reward, the trophy-room trinket, and a CLIC notice.</p>
+		<p class="restricted-note">Manual grants use the normal award path: the recipient receives the DataScrip reward, the trinket, and a CLIC notice.</p>
 		<div class="restricted-degree-layout">
 			<div class="restricted-degree-column">
 				<div class="restricted-card">

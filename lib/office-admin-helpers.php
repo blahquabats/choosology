@@ -268,8 +268,8 @@ function choosology_office_admin_slots(): array
 		);
 	}
 	$out['trinket'] = array(
-		'label' => 'Trophy Room trinket', 'width' => 32, 'height' => 32, 'x' => 0, 'y' => 0, 'kind' => 'trinket',
-		'note' => 'Stands on a pedestal and in the Trophy Room; leave the background transparent.',
+		'label' => 'Trinket', 'width' => 32, 'height' => 32, 'x' => 0, 'y' => 0, 'kind' => 'trinket',
+		'note' => 'Stands on the display shelf; leave the background transparent.',
 	);
 	return $out;
 }

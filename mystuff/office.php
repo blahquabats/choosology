@@ -33,7 +33,6 @@ $hotspots = array(
 	'messages' => array(t('office.hotspot.messages'), t('office.hotspot.messages')),
 	'ledger' => array(t('office.hotspot.ledger'), t('office.hotspot.ledger')),
 	'account' => array(t('office.hotspot.account'), t('office.hotspot.account_title')),
-	'trophy' => array(t('office.room.trophy'), t('office.room.trophy')),
 );
 $officeArt = choosology_office_asset_url('images/office/room__fixtures.png');
 $officeDeskProps = choosology_office_asset_url('images/office/room__desk_props.png');
@@ -43,12 +42,11 @@ $officeDeskProps = choosology_office_asset_url('images/office/room__desk_props.p
 		<div class="ms-room-head">
 			<p class="ms-room-eyebrow"><?php echo th('office.room.eyebrow'); ?> <span class="ms-room-eyebrow-tag"><?php echo th('office.room.eyebrow_tag'); ?></span></p>
 			<h2 class="ms-room-title"><?php echo th('office.room.title'); ?></h2>
-			<p class="ms-room-lede"><?php echo th('office.room.lede'); ?></p>
+			<p class="ms-room-lede"><?php echo th('office.room.intro'); ?></p>
 		</div>
 		<div class="ms-room-toolbar" role="toolbar" aria-label="<?php echo ta('office.room.tools_label'); ?>">
 			<span class="ms-room-balance" id="ms_room_balance"><?php echo $state['balance_html']; ?></span>
 			<button type="button" class="ms-room-btn" id="ms_room_furnishings" data-office-panel="furnishings"><?php echo th('office.room.furnishings'); ?></button>
-			<button type="button" class="ms-room-btn ms-room-btn--accent" id="ms_room_trophy" data-office-panel="trophy"><?php echo th('office.room.trophy'); ?></button>
 		</div>
 	</div>
 
@@ -92,20 +90,22 @@ $officeDeskProps = choosology_office_asset_url('images/office/room__desk_props.p
 			<button type="button" class="ms-room-hotspot ms-room-hotspot--<?php echo $key; ?>" data-hotspot="<?php echo $key; ?>" title="<?php echo htmlspecialchars($hs[1], ENT_QUOTES, 'UTF-8'); ?>"><span class="ms-room-hotspot-label"><?php echo htmlspecialchars($hs[0], ENT_QUOTES, 'UTF-8'); ?></span></button>
 			<?php } ?>
 
-			<?php foreach ($pedestals as $ped) {
+			<?php /* scripts/office.js fills these in, with a card saying what each trinket is and how it was earned. */
+			foreach ($pedestals as $ped) {
 				$idx = (int) $ped['index'];
 				$has = !empty($ped['item_key']);
 				$src = htmlspecialchars((string) ($ped['asset_url'] ?? ''), ENT_QUOTES, 'UTF-8');
 				$label = htmlspecialchars((string) ($ped['label'] ?? t('office.room.empty_pedestal')), ENT_QUOTES, 'UTF-8');
 				?>
-			<button type="button" class="ms-room-pedestal ms-room-pedestal--<?php echo $idx; ?><?php echo $has ? ' is-filled' : ''; ?>"
-				data-pedestal="<?php echo $idx; ?>" title="<?php echo $label; ?>">
-				<?php if ($has) { ?>
-				<img src="<?php echo $src; ?>" alt="<?php echo $label; ?>" draggable="false">
-				<?php } else { ?>
-				<span class="ms-room-pedestal-empty">+</span>
-				<?php } ?>
-			</button>
+			<div class="ms-room-pedestal ms-room-pedestal--<?php echo $idx; ?><?php echo $has ? ' is-filled' : ''; ?>" data-pedestal="<?php echo $idx; ?>">
+				<button type="button" class="ms-room-pedestal-spot" aria-label="<?php echo $label; ?>">
+					<?php if ($has) { ?>
+					<img src="<?php echo $src; ?>" alt="" draggable="false">
+					<?php } else { ?>
+					<span class="ms-room-pedestal-empty">+</span>
+					<?php } ?>
+				</button>
+			</div>
 			<?php } ?>
 		</div>
 	</div>
@@ -118,17 +118,6 @@ $officeDeskProps = choosology_office_asset_url('images/office/room__desk_props.p
 				<button type="button" class="ms-room-overlay-close" data-office-close="1" aria-label="<?php echo ta('common.close'); ?>">&times;</button>
 			</div>
 			<div class="ms-room-panel-body" id="ms_room_panel_body"></div>
-		</div>
-	</div>
-
-	<div class="ms-trophy-view ms-trophy-view--hidden" id="ms_trophy_view" aria-hidden="true">
-		<div class="ms-trophy-bar">
-			<button type="button" class="ms-room-btn" id="ms_trophy_back"><?php echo th('office.trophy.back'); ?></button>
-			<p class="ms-trophy-title"><?php echo th('office.room.trophy'); ?></p>
-			<p class="ms-trophy-hint"><?php echo th('office.trophy.hint'); ?></p>
-		</div>
-		<div class="ms-trophy-scroll" id="ms_trophy_scroll">
-			<div class="ms-trophy-strip" id="ms_trophy_strip" style="background-image:url('<?php echo htmlspecialchars((string) $state['trophy_bay_url'], ENT_QUOTES, 'UTF-8'); ?>')"></div>
 		</div>
 	</div>
 </div>

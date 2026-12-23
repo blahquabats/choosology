@@ -9079,7 +9079,6 @@ body.clipboard-modal-open
 .ms-room-hotspot--messages { left: 62.5%; top: 6%; width: 5.3%; height: 43%; }
 .ms-room-hotspot--ledger { left: 51.25%; top: 47%; width: 6.25%; height: 7%; }
 .ms-room-hotspot--account { left: 58.4%; top: 47%; width: 5.6%; height: 7%; }
-.ms-room-hotspot--trophy { left: 88.4%; top: 18.5%; width: 11%; height: 54.5%; }
 .ms-room-hotspot--ledger .ms-room-hotspot-label,
 .ms-room-hotspot--account .ms-room-hotspot-label
 {
@@ -9093,18 +9092,151 @@ body.clipboard-modal-open
     top: 20.5%;
     width: 5.625%;
     aspect-ratio: 1;
+}
+.ms-room-pedestal .ms-room-pedestal-spot
+{
+    display: block;
+    width: 100%;
+    height: 100%;
+    padding: 0;
     border: 1px dashed transparent;
     background: transparent;
-    padding: 0;
     cursor: pointer;
 }
-.ms-room-pedestal:hover,
-.ms-room-pedestal:focus-visible
+.ms-room-pedestal.is-filled .ms-room-pedestal-spot
+{
+    cursor: help;
+}
+.ms-room-pedestal .ms-room-pedestal-spot:hover,
+.ms-room-pedestal .ms-room-pedestal-spot:focus-visible
 {
     border-color: rgba(255, 236, 180, 0.9);
     outline: none;
 }
-.ms-room-pedestal img
+/* A trinket's card, under it: on hover, or while it (or the card's button) has focus. The
+   padding above the box bridges the gap, so the pointer can travel down to the button. */
+.ms-room-card
+{
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    width: 230px;
+    padding-top: 8px;
+    transform: translateX(-50%);
+}
+.ms-room-pedestal:hover,
+.ms-room-pedestal:focus-within
+{
+    z-index: 30;
+}
+.ms-room-pedestal:hover .ms-room-card,
+.ms-room-pedestal:focus-within .ms-room-card
+{
+    display: block;
+}
+/* One card at a time: pointing at a trinket beats the one last clicked. */
+.ms-room-stage:has(.ms-room-pedestal:hover) .ms-room-pedestal:not(:hover) .ms-room-card
+{
+    display: none;
+}
+.ms-room-card-box
+{
+    padding: 9px 11px 10px;
+    border: 2px solid #1f5c6b;
+    border-radius: 6px;
+    background: #fffdf5;
+    box-shadow: 0 10px 28px rgba(20, 34, 48, 0.35);
+    font: 0.76rem/1.4 Verdana, "Trebuchet MS", sans-serif;
+    color: #22303c;
+    text-align: left;
+}
+.ms-room-card-box strong
+{
+    display: block;
+    font-size: 0.84rem;
+}
+.ms-room-card-box p
+{
+    margin: 0.15rem 0 0;
+}
+.ms-room-card-box .ms-room-card-earned
+{
+    margin-top: 0.45rem;
+    padding-top: 0.4rem;
+    border-top: 1px dashed #b8b2a2;
+}
+.ms-room-card-since
+{
+    color: #5c6b78;
+    font-size: 0.7rem;
+}
+.ms-room-card-box .ms-room-btn
+{
+    margin-top: 0.5rem;
+    padding: 0.2rem 0.55rem;
+    font: 700 0.72rem/1.2 "Trebuchet MS", Verdana, sans-serif;
+}
+/* The shelf is full: which trinket makes room? Over the Furnishings panel. */
+.ms-room-swap
+{
+    position: absolute;
+    inset: 0;
+    z-index: 6;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(28, 32, 36, 0.5);
+}
+.ms-room-swap-box
+{
+    max-width: 90%;
+    padding: 0.9rem 1.1rem;
+    border: 2px solid #1f5c6b;
+    border-radius: 6px;
+    background: #fffdf5;
+    font: 0.86rem/1.4 Verdana, sans-serif;
+    text-align: center;
+}
+.ms-room-swap-box p
+{
+    margin: 0 0 0.7rem;
+}
+.ms-room-swap-choices
+{
+    display: flex;
+    justify-content: center;
+    gap: 0.6rem;
+    margin-bottom: 0.8rem;
+}
+.ms-room-swap .ms-room-swap-choice
+{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.35rem;
+    width: 120px;
+    padding: 0.5rem 0.3rem;
+    border: 1px solid #b8b2a2;
+    background: #f7f4ec;
+    font: 700 0.74rem/1.25 Verdana, sans-serif;
+    color: #22303c;
+    cursor: pointer;
+}
+.ms-room-swap .ms-room-swap-choice:hover,
+.ms-room-swap .ms-room-swap-choice:focus-visible
+{
+    border-color: var(--ms-room-amber);
+    background: #fff6d8;
+    outline: none;
+}
+.ms-room-swap-choice img
+{
+    width: 64px;
+    height: 64px;
+    image-rendering: pixelated;
+}
+.ms-room-pedestal-spot img
 {
     width: 100%;
     height: 100%;
@@ -9418,150 +9550,6 @@ body.clipboard-modal-open
 {
     margin: 0.5rem 0;
     color: #5a626a;
-}
-.ms-trophy-view
-{
-    position: relative;
-    z-index: 30;
-    min-height: 360px;
-    animation: ms-trophy-fade 0.35s ease;
-}
-.ms-trophy-view--hidden
-{
-    display: none;
-}
-@keyframes ms-trophy-fade
-{
-    from { opacity: 0; }
-    to { opacity: 1; }
-}
-.ms-trophy-bar
-{
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 0.5rem 1rem;
-    margin-bottom: 0.55rem;
-}
-.ms-trophy-title
-{
-    margin: 0;
-    font: 700 1.15rem/1.2 Trebuchet MS, Verdana, sans-serif;
-    color: var(--ms-room-slate);
-}
-.ms-trophy-hint
-{
-    margin: 0;
-    flex: 1 1 12rem;
-    font: 0.82rem/1.35 Verdana, sans-serif;
-    color: #4a525a;
-}
-.ms-trophy-scroll
-{
-    position: relative;
-    overflow-x: auto;
-    overflow-y: hidden;
-    border: 2px solid #6a737c;
-    background: #5c6862;
-    scroll-behavior: smooth;
-    -webkit-overflow-scrolling: touch;
-}
-.ms-trophy-scroll::before,
-.ms-trophy-scroll::after
-{
-    content: "";
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    width: 2.2rem;
-    z-index: 2;
-    pointer-events: none;
-}
-.ms-trophy-scroll::before
-{
-    left: 0;
-    background: linear-gradient(90deg, rgba(40,44,48,0.55), transparent);
-}
-.ms-trophy-scroll::after
-{
-    right: 0;
-    background: linear-gradient(270deg, rgba(40,44,48,0.55), transparent);
-}
-.ms-trophy-strip
-{
-    image-rendering: pixelated;
-    min-width: 100%;
-    box-sizing: border-box;
-    display: flex;
-    flex-direction: row;
-    flex-wrap: nowrap;
-    align-items: stretch;
-    gap: 0;
-    min-height: 240px;
-    width: max-content;
-    background-repeat: repeat-x;
-    background-size: 280px 100%;
-    background-position: left bottom;
-    padding: 1.1rem 0.5rem 1.4rem;
-}
-.ms-trophy-bay
-{
-    flex: 0 0 140px;
-    display: flex;
-    align-items: flex-end;
-    justify-content: center;
-    padding: 0.35rem;
-    min-height: 200px;
-}
-.ms-trophy-bay--empty,
-.ms-trophy-bay--grow
-{
-    flex-basis: 220px;
-    align-items: center;
-    color: #f0ebe0;
-    font: 0.85rem/1.35 Verdana, sans-serif;
-    text-shadow: 0 1px 2px rgba(0,0,0,0.45);
-}
-.ms-trophy-item
-{
-    width: 100%;
-    border: 1px solid rgba(196, 146, 58, 0.55);
-    background: rgba(35, 40, 44, 0.42);
-    color: #f4efe3;
-    padding: 0.4rem;
-    cursor: pointer;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.3rem;
-}
-.ms-trophy-item img
-{
-    width: 64px;
-    height: 64px;
-    object-fit: contain;
-    image-rendering: pixelated;
-    image-rendering: crisp-edges;
-}
-.ms-trophy-item-label
-{
-    font: 700 0.72rem/1.2 Trebuchet MS, Verdana, sans-serif;
-    text-align: center;
-}
-.ms-trophy-item-badge
-{
-    font: 0.62rem Consolas, monospace;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    opacity: 0.85;
-}
-.ms-trophy-item.is-displayed
-{
-    box-shadow: inset 0 0 0 1px var(--ms-room-amber);
-}
-.ms-trophy-item-badge--action
-{
-    color: #f0d59a;
 }
 @media (max-width: 700px)
 {

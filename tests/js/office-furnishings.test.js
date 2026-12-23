@@ -23,7 +23,8 @@ describe("Furnishings", () => {
     jest.useFakeTimers();
     document.body.innerHTML =
       "<div class='ms-room-page' id='ms_room_page'><div id='ms_room_overlay' class='ms-room-overlay--hidden'><div class='ms-room-overlay-panel'>" +
-      "<h3 id='ms_room_overlay_title'></h3><div id='ms_room_panel_body'></div></div></div><div id='ms_trophy_view' class='ms-trophy-view--hidden'></div></div>";
+      "<h3 id='ms_room_overlay_title'></h3><div id='ms_room_panel_body'></div></div></div>" +
+      [0, 1, 2].map((i) => "<div class='ms-room-pedestal' data-pedestal='" + i + "'></div>").join("") + "</div>";
     window.eval(read("scripts/vendor/jquery-3.8.0/jquery.min.js"));
     require("./helpers/i18n")(["common", "office"]);
     window.showAlert = jest.fn();
@@ -158,6 +159,107 @@ describe("Furnishings", () => {
       expect(worn()).toEqual(["desk__Old"]);
       calls[1].d.resolve({ ok: 0, error: "Nope" });
       expect(worn()).toEqual(["desk__New"]);
+    });
+  });
+
+  describe("trinkets", () => {
+    let calls;
+    const btn = (key) => document.querySelector("[data-display-key='trinket__" + key + "']");
+    const spot = (i) => document.querySelector(".ms-room-pedestal[data-pedestal='" + i + "']");
+    const shelf = () => [0, 1, 2].map((i) => (spot(i).querySelector("strong") || { textContent: null }).textContent);
+    const swap = () => document.querySelector(".ms-room-swap");
+    const trinket = (key, extra) => Object.assign({ item_key: "trinket__" + key, kind: "trinket", slot: null, label: key, blurb: "About " + key, earned: "How " + key, since: "Jan 1", asset_url: "/" + key + ".png", in_shop: false, owned: true }, extra);
+    const start = (...keys) => {
+      state.catalog = ["a", "b", "c", "d"].map((k) => trinket(k));
+      state.pedestals = [0, 1, 2].map((index) => ({ index, item_key: keys[index] ? "trinket__" + keys[index] : null, label: keys[index] || null, asset_url: keys[index] ? "/x.png" : null }));
+      window.ChoosologyOffice.refresh();
+      window.ChoosologyOffice.openHotspot("furnishings");
+      calls = [];
+      window.confirm = jest.fn();
+      window.prompt = jest.fn();
+      window.$.ajax = jest.fn((o) => {
+        const d = window.$.Deferred();
+        calls.push(Object.assign({ d }, JSON.parse(o.data)));
+        return d;
+      });
+    };
+    afterEach(() => {
+      expect(window.confirm).not.toHaveBeenCalled();
+      expect(window.prompt).not.toHaveBeenCalled();
+    });
+
+    test("one on the shelf reads On display, greyed, and does nothing", () => {
+      start("a");
+      expect(btn("a").textContent).toBe(text("shop.on_display"));
+      expect(btn("a").getAttribute("aria-disabled")).toBe("true");
+      expect(btn("a").closest(".ms-room-tile").className).toContain("is-equipped");
+      expect(btn("b").textContent).toBe(text("shop.display"));
+      expect(btn("b").closest(".ms-room-tile").querySelector(".ms-room-tile-pic").title).toBe("How b");
+      btn("a").click();
+      expect(calls).toHaveLength(0);
+    });
+
+    test("its card says what it is and how it was earned, as text", () => {
+      start("a");
+      const card = document.getElementById(spot(0).querySelector("button").getAttribute("aria-describedby"));
+      ["a", "About a", "How a", "Jan 1"].forEach((s) => expect(card.textContent).toContain(s));
+      state.catalog[1].earned = "<img src=x>";
+      state.pedestals[1] = { index: 1, item_key: "trinket__b", label: "b", asset_url: "/b.png" };
+      window.$.ajax = jest.fn(() => window.$.Deferred().resolve(state));
+      window.ChoosologyOffice.refresh();
+      expect(spot(1).querySelectorAll("img")).toHaveLength(1);
+      expect(spot(1).textContent).toContain("<img src=x>");
+    });
+
+    test("displaying and putting away show at once and save in order", () => {
+      start("a");
+      btn("b").click();
+      expect(shelf()).toEqual(["a", "b", null]);
+      expect(btn("b").textContent).toBe(text("shop.on_display"));
+      spot(0).querySelector("[data-putaway]").click();
+      expect(shelf()).toEqual([null, "b", null]);
+      expect(btn("a").hasAttribute("aria-disabled")).toBe(false);
+      expect(calls.map((c) => [c.action, c.pedestal_index])).toEqual([["place_trinket", 1]]);
+      calls[0].d.resolve({ ok: 1, state });
+      expect(calls.map((c) => [c.action, c.pedestal_index])).toEqual([["place_trinket", 1], ["clear_trinket", 0]]);
+      expect(shelf()).toEqual([null, "b", null]);
+    });
+
+    test("a refused change goes back to what the server has", () => {
+      start("a");
+      btn("b").click();
+      calls[0].d.resolve({ ok: 0, error: "Nope" });
+      expect(window.showAlert).toHaveBeenCalledWith("Nope", "error");
+      state.pedestals = state.pedestals.map((p) => (p.index ? { index: p.index, item_key: null } : p));
+      calls[1].d.resolve(state);
+      expect(shelf()).toEqual(["a", null, null]);
+      expect(btn("b").textContent).toBe(text("shop.display"));
+    });
+
+    test("a full shelf asks which one makes room; Escape closes only the question", () => {
+      start("a", "b", "c");
+      btn("d").click();
+      expect(Array.from(swap().querySelectorAll("[data-swap]")).map((b) => b.textContent)).toEqual(["a", "b", "c"]);
+      document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+      expect(swap()).toBeNull();
+      expect(document.getElementById("ms_room_overlay").className).not.toContain("hidden");
+      expect(document.activeElement).toBe(btn("d"));
+      btn("d").click();
+      swap().querySelector("[data-swap='1']").click();
+      expect(swap()).toBeNull();
+      expect(shelf()).toEqual(["a", "d", "c"]);
+      expect(btn("b").textContent).toBe(text("shop.display"));
+      expect(calls).toHaveLength(1);
+    });
+
+    test("an empty pedestal and old Trophy Room links open Furnishings at Trinkets", () => {
+      start("a");
+      window.ChoosologyOffice.closeOverlay();
+      spot(2).querySelector("button").click();
+      expect(active()).toEqual(["trinket"]);
+      tab("all").click();
+      window.ChoosologyOffice.openHotspot("trophy");
+      expect(active()).toEqual(["trinket"]);
     });
   });
 

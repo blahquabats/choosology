@@ -1,7 +1,7 @@
 {
 	"_meta": {
 		"namespace": "office",
-		"description": "Classic My Office and everything off it: the room, Furnishings (owned items and the shop), Trophy Room, the clipboard, Degrees, Results, the DataScrip ledger (Classic and Lite) and the awards toast. DataScrip is the site's play money.",
+		"description": "Classic My Office and everything off it: the room, Furnishings (owned items and the shop), the trinket shelf, the clipboard, Degrees, Results, the DataScrip ledger (Classic and Lite) and the awards toast. DataScrip is the site's play money.",
 		"dynamic_prefixes": [
 			"office.item."
 		],
@@ -23,8 +23,8 @@
 		"message": "My Office",
 		"context": "My Office title"
 	},
-	"office.room.lede": {
-		"message": "Furnish your lab quarters. Hotspots open your folders; the door leads to the Trophy Room.",
+	"office.room.intro": {
+		"message": "Furnish your lab quarters. Labeled objects open your folders; point at a trinket on the shelf to see how you earned it.",
 		"context": "My Office: intro line"
 	},
 	"office.room.tools_label": {
@@ -34,10 +34,6 @@
 	"office.room.furnishings": {
 		"message": "Furnishings",
 		"context": "My Office toolbar button and panel title: the member's décor and trinkets, then those still to buy or earn"
-	},
-	"office.room.trophy": {
-		"message": "Trophy Room",
-		"context": "My Office toolbar button and door hotspot: hall of collected trinkets"
 	},
 	"office.room.scene_label": {
 		"message": "My Office scene",
@@ -52,24 +48,8 @@
 		"context": "Overlay panel failed to load"
 	},
 	"office.room.empty_pedestal": {
-		"message": "Empty pedestal",
-		"context": "Tooltip on an empty display pedestal"
-	},
-	"office.room.trinket": {
-		"message": "Trinket",
-		"context": "Tooltip on a pedestal whose trinket has no name"
-	},
-	"office.room.clear_pedestal": {
-		"message": "Clear this pedestal?",
-		"context": "Browser confirmation before taking a trinket off a pedestal"
-	},
-	"office.room.pedestals_full": {
-		"message": "All 3 office pedestals are filled. Enter pedestal to replace (1–3), or Cancel.",
-		"context": "Browser prompt when every pedestal is in use"
-	},
-	"office.room.choose_pedestal": {
-		"message": "Choose 1, 2, or 3.",
-		"context": "Message at the top of the page after an invalid pedestal number"
+		"message": "Empty pedestal: choose a trinket",
+		"context": "Tooltip on an empty spot on the display shelf; clicking opens Furnishings at Trinkets"
 	},
 	"office.room.place_failed": {
 		"message": "Could not place trinket.",
@@ -82,6 +62,38 @@
 	"office.room.equip_failed": {
 		"message": "Could not equip.",
 		"context": "Equipping décor failed"
+	},
+	"office.trinket.earned_degree": {
+		"message": "Earned with the {degree} Degree. {how}",
+		"context": "Card on a displayed trinket. how = what the Degree was for, a sentence such as 'Published an experiment for others to play.'"
+	},
+	"office.trinket.earned_ending": {
+		"message": "Earned by cataloguing your first ending.",
+		"context": "Card on a displayed trinket"
+	},
+	"office.trinket.earned_requirement": {
+		"message": "Earned for {requirement}.",
+		"context": "Card on a displayed trinket. requirement = e.g. '5 published experiments' (office.req.*)"
+	},
+	"office.trinket.earned_shop": {
+		"message": "Bought with DataScrip.",
+		"context": "Card on a displayed trinket"
+	},
+	"office.trinket.earned_gift": {
+		"message": "A gift from the lab.",
+		"context": "Card on a displayed trinket every member was given"
+	},
+	"office.trinket.since": {
+		"message": "In your collection since {date}.",
+		"context": "Card on a displayed trinket, last line"
+	},
+	"office.trinket.put_away": {
+		"message": "Put away",
+		"context": "Button on a displayed trinket's card: takes it off the shelf (it stays owned)"
+	},
+	"office.trinket.swap_ask": {
+		"message": "Your shelf is full. What should make room for {item}?",
+		"context": "Furnishings, after Display in office with three trinkets already out; followed by those three as buttons"
 	},
 	"office.hotspot.experiments": {
 		"message": "Experiments",
@@ -119,26 +131,6 @@
 		"message": "My Information",
 		"context": "Panel title and tooltip for the Profile hotspot"
 	},
-	"office.trophy.back": {
-		"message": "← Back to Office",
-		"context": "Trophy Room button"
-	},
-	"office.trophy.hint": {
-		"message": "Scroll sideways to browse your collection. Display up to three in the office.",
-		"context": "Trophy Room hint"
-	},
-	"office.trophy.empty": {
-		"message": "No trinkets yet. Earn Degrees and catalogue endings to fill the hall.",
-		"context": "Trophy Room with nothing in it"
-	},
-	"office.trophy.in_office": {
-		"message": "In office",
-		"context": "Badge on a trinket already on a pedestal"
-	},
-	"office.trophy.display": {
-		"message": "Display",
-		"context": "Badge/action on a trinket that isn't on a pedestal"
-	},
 	"office.shop.owned": {
 		"message": "Owned",
 		"context": "Furnishings: heading of the first section, followed by the number of items"
@@ -170,6 +162,10 @@
 	"office.shop.display": {
 		"message": "Display in office",
 		"context": "Button putting a trinket on a pedestal"
+	},
+	"office.shop.on_display": {
+		"message": "On display",
+		"context": "Furnishings: greyed button on a trinket that stands on the shelf (décor says Equipped)"
 	},
 	"office.shop.locked": {
 		"message": "Locked",
@@ -1325,74 +1321,74 @@
 	},
 	"office.item.trinket__lab_initiate.label": {
 		"message": "Lab Initiate Plaque",
-		"context": "Name of a trinket for the Trophy Room"
+		"context": "Name of a trinket"
 	},
 	"office.item.trinket__lab_initiate.blurb": {
 		"message": "First draft credential.",
-		"context": "One-line description of the trinket for the Trophy Room named 'Lab Initiate Plaque'"
+		"context": "One-line description of the trinket named 'Lab Initiate Plaque'"
 	},
 	"office.item.trinket__screenwright.label": {
 		"message": "Screenwright Quill",
-		"context": "Name of a trinket for the Trophy Room"
+		"context": "Name of a trinket"
 	},
 	"office.item.trinket__screenwright.blurb": {
 		"message": "A tiny saved-screen token.",
-		"context": "One-line description of the trinket for the Trophy Room named 'Screenwright Quill'"
+		"context": "One-line description of the trinket named 'Screenwright Quill'"
 	},
 	"office.item.trinket__field_release.label": {
 		"message": "Field Release Pin",
-		"context": "Name of a trinket for the Trophy Room"
+		"context": "Name of a trinket"
 	},
 	"office.item.trinket__field_release.blurb": {
 		"message": "Public release commemorative.",
-		"context": "One-line description of the trinket for the Trophy Room named 'Field Release Pin'"
+		"context": "One-line description of the trinket named 'Field Release Pin'"
 	},
 	"office.item.trinket__clipboard_clerk.label": {
 		"message": "Clipboard Clip",
-		"context": "Name of a trinket for the Trophy Room"
+		"context": "Name of a trinket"
 	},
 	"office.item.trinket__clipboard_clerk.blurb": {
 		"message": "Desk clipboard miniature.",
-		"context": "One-line description of the trinket for the Trophy Room named 'Clipboard Clip'"
+		"context": "One-line description of the trinket named 'Clipboard Clip'"
 	},
 	"office.item.trinket__scribbler.label": {
 		"message": "Scribbler Pad",
-		"context": "Name of a trinket for the Trophy Room"
+		"context": "Name of a trinket"
 	},
 	"office.item.trinket__scribbler.blurb": {
 		"message": "Pocket note pad trophy.",
-		"context": "One-line description of the trinket for the Trophy Room named 'Scribbler Pad'"
+		"context": "One-line description of the trinket named 'Scribbler Pad'"
 	},
 	"office.item.trinket__taskmaster.label": {
 		"message": "Taskmaster Check",
-		"context": "Name of a trinket for the Trophy Room"
+		"context": "Name of a trinket"
 	},
 	"office.item.trinket__taskmaster.blurb": {
 		"message": "A finished checklist badge.",
-		"context": "One-line description of the trinket for the Trophy Room named 'Taskmaster Check'"
+		"context": "One-line description of the trinket named 'Taskmaster Check'"
 	},
 	"office.item.trinket__results_analyst.label": {
 		"message": "Results Chart",
-		"context": "Name of a trinket for the Trophy Room"
+		"context": "Name of a trinket"
 	},
 	"office.item.trinket__results_analyst.blurb": {
 		"message": "Tiny metrics wall chart.",
-		"context": "One-line description of the trinket for the Trophy Room named 'Results Chart'"
+		"context": "One-line description of the trinket named 'Results Chart'"
 	},
 	"office.item.trinket__terminal_specimen.label": {
 		"message": "Terminal Specimen",
-		"context": "Name of a trinket for the Trophy Room"
+		"context": "Name of a trinket"
 	},
 	"office.item.trinket__terminal_specimen.blurb": {
 		"message": "First catalogued end screen.",
-		"context": "One-line description of the trinket for the Trophy Room named 'Terminal Specimen'"
+		"context": "One-line description of the trinket named 'Terminal Specimen'"
 	},
 	"office.item.trinket__orientation_complete.label": {
 		"message": "Orientation Compass",
-		"context": "Name of a trinket for the Trophy Room"
+		"context": "Name of a trinket"
 	},
 	"office.item.trinket__orientation_complete.blurb": {
 		"message": "Found your way around the lab.",
-		"context": "One-line description of the trinket for the Trophy Room named 'Orientation Compass'"
+		"context": "One-line description of the trinket named 'Orientation Compass'"
 	}
 }
