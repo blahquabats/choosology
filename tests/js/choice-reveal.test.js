@@ -163,6 +163,13 @@ describe("Click-to-reveal choices and ending flair", () => {
     expect(litePhp).not.toContain("Terminal outcome");
   });
 
+  test("A Degree earned by an ending is announced on the reveal, never while it is still hidden", () => {
+    const js = fs.readFileSync(path.join(__dirname, "../../scripts/view.js"), "utf8");
+    const reveal = js.slice(js.lastIndexOf("function revealChoices"));
+    expect(reveal).toMatch(/if \(isEnding\) \{[^}]*ChoosologyAwards\.check\(\);\s*\}/);
+    expect(js.match(/ChoosologyAwards\.check/g)).toHaveLength(1);
+  });
+
   test("A story with the blind turned off shows its choices at once (Classic + Lite)", () => {
     const js = fs.readFileSync(path.join(__dirname, "../../scripts/view.js"), "utf8");
     const view = fs.readFileSync(path.join(__dirname, "../../view.php"), "utf8");

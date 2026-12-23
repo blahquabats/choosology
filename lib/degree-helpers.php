@@ -15,9 +15,10 @@ const CHOOSOLOGY_DEGREE_MAX_LEVEL = 4;
 
 /**
  * What the higher levels of the built-in Degrees count, and the totals for levels 2 to 4.
- * Their first level always comes from doing the thing once. Not listed = one level.
+ * Their first level always comes from doing the thing once. Not listed = one level. A third
+ * value, true, means the first of what it counts is that thing, so the count can award it too.
  *
- * @return array<string, array{0:string,1:list<int>}>
+ * @return array<string, array{0:string,1:list<int>,2?:bool}>
  */
 function choosology_degree_builtin_levels(): array
 {
@@ -25,6 +26,7 @@ function choosology_degree_builtin_levels(): array
 		'lab_initiate' => array('experiments', array(3, 10, 25)),
 		'screenwright' => array('screens', array(25, 100, 300)),
 		'field_release' => array('published', array(3, 8, 20)),
+		'terminal_specimen' => array('endings', array(10, 50, 200), true),
 		'taskmaster' => array('todos_done', array(10, 50, 150)),
 		'results_analyst' => array('plays', array(50, 250, 1000)),
 	);
@@ -116,7 +118,7 @@ function choosology_degree_rows(?mysqli $db, bool $fresh = false): array
  * @param array<string, array{label:string,blurb:string,group:string}> $builtins
  * @param array<string, array<string,mixed>> $rows degree_catalog
  * @param array<string,int> $rewards DataScrip for the first level of each built-in
- * @return array<string, array{label:string,blurb:string,group:string,metric:string,levels:array<int,int>,reward:int,images:array<int,string>,built_in:bool,active:bool}>
+ * @return array<string, array{label:string,blurb:string,group:string,metric:string,levels:array<int,int>,reward:int,images:array<int,string>,built_in:bool,active:bool,first_counts:bool}>
  */
 function choosology_degree_merge(array $builtins, array $rows, array $rewards): array
 {
@@ -132,7 +134,7 @@ function choosology_degree_merge(array $builtins, array $rows, array $rewards): 
 		}
 		$out[$key] = $d + array(
 			'metric' => $metric, 'levels' => $levels, 'reward' => (int) ($rewards[$key] ?? 0),
-			'images' => $images, 'built_in' => true, 'active' => true,
+			'images' => $images, 'built_in' => true, 'active' => true, 'first_counts' => $higher[$key][2] ?? false,
 		);
 	}
 	foreach ($rows as $key => $row) {
@@ -157,6 +159,8 @@ function choosology_degree_merge(array $builtins, array $rows, array $rewards): 
 			'images' => $images,
 			'built_in' => $base !== null,
 			'active' => $base !== null || (int) $row['active'] === 1,
+			/* Not once an admin has it count something else. */
+			'first_counts' => !empty($base['first_counts']) && $base['metric'] === (string) $row['metric'],
 		);
 	}
 	return $out;
@@ -252,12 +256,12 @@ function choosology_degree_counts(mysqli $db, string $uname, array $degrees): ar
 	return choosology_office_requirement_metrics($db, $uname, array_values(array_unique(array_filter(array_column($degrees, 'metric')))));
 }
 
-/** Pure: Degrees whose counts could still raise this member. A built-in's first level comes only from its event. */
+/** Pure: Degrees whose counts could still raise this member. A built-in's first level comes from its event, unless its count starts with it. */
 function choosology_degree_open(array $catalog, array $held): array
 {
 	return array_filter($catalog, static function (array $d, $key) use ($held): bool {
 		$have = (int) ($held[$key] ?? 0);
-		return $d['active'] && $d['metric'] !== '' && $have < count($d['levels']) && ($have > 0 || !$d['built_in']);
+		return $d['active'] && $d['metric'] !== '' && $have < count($d['levels']) && ($have > 0 || !$d['built_in'] || !empty($d['first_counts']));
 	}, ARRAY_FILTER_USE_BOTH);
 }
 

@@ -67,10 +67,6 @@
 		"message": "Earned with the {degree} Degree. {how}",
 		"context": "Card on a displayed trinket. how = what the Degree was for, a sentence such as 'Published an experiment for others to play.'"
 	},
-	"office.trinket.earned_ending": {
-		"message": "Earned by cataloguing your first ending.",
-		"context": "Card on a displayed trinket"
-	},
 	"office.trinket.earned_requirement": {
 		"message": "Earned for {requirement}.",
 		"context": "Card on a displayed trinket. requirement = e.g. '5 published experiments' (office.req.*)"
@@ -371,10 +367,6 @@
 		"message": "A gift from the lab.",
 		"context": "Why an item arrived: an admin gave it to everyone"
 	},
-	"office.awards.reason_ending": {
-		"message": "For cataloguing your first ending.",
-		"context": "Why an item arrived"
-	},
 	"office.awards.reason_degree": {
 		"message": "Comes with the Degree.",
 		"context": "Why an item arrived"
@@ -497,6 +489,14 @@
 	},
 	"office.degree.field_release_blurb": {
 		"message": "Published an experiment for others to play.",
+		"context": "Degree description"
+	},
+	"office.degree.terminal_specimen": {
+		"message": "Specimen Collector",
+		"context": "Degree name: for finding endings while reading"
+	},
+	"office.degree.terminal_specimen_blurb": {
+		"message": "Catalogued the ending of an experiment.",
 		"context": "Degree description"
 	},
 	"office.degree.clipboard_clerk": {

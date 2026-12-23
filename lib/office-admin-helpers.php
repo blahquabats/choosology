@@ -732,9 +732,6 @@ function choosology_awards_item_reason(array $item, string $source): string
 	if ($source === 'gift') {
 		return t('office.awards.reason_gift');
 	}
-	if ($source === 'ending_find') {
-		return t('office.awards.reason_ending');
-	}
 	if (strpos($source, 'degree:') === 0) {
 		return t('office.awards.reason_degree');
 	}
@@ -812,7 +809,7 @@ function choosology_awards_collect(mysqli $db, string $uname): array
 	$levels = array_map('intval', array_column($new, 'level', 'achievement_key'));
 	$r = mysqli_query($db, "SELECT item_key, source FROM office_inventory
 		WHERE uname = '$esc' AND acquired_at > '$seenEsc' AND acquired_at <= '$now'
-		AND (source IN ('requirement', 'gift', 'ending_find') OR source LIKE 'degree:%') ORDER BY acquired_at ASC");
+		AND (source IN ('requirement', 'gift') OR source LIKE 'degree:%') ORDER BY acquired_at ASC");
 	while ($r && ($g = mysqli_fetch_assoc($r))) {
 		$item = $catalog[(string) $g['item_key']] ?? null;
 		if ($item === null) {

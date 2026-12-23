@@ -169,7 +169,7 @@ final class OfficeShopAdminTest extends TestCase
 		$this->assertStringContainsString(t('office.degree.field_release'), $degree);
 		$this->assertStringContainsString(t('office.degree.field_release_blurb'), $degree);
 		$this->assertSame($degree, choosology_office_earned_text($rule, ''), 'an unnamed source falls back to the rule');
-		$this->assertSame(t('office.trinket.earned_ending'), choosology_office_earned_text(array(), 'ending_find'));
+		$this->assertStringContainsString(t('office.degree.terminal_specimen'), choosology_office_earned_text(array('unlock_rule' => 'degree:terminal_specimen'), 'ending_find'), 'from before it had a Degree');
 		$this->assertSame(t('office.trinket.earned_shop'), choosology_office_earned_text($rule, 'shop'));
 		$this->assertSame(t('office.trinket.earned_gift'), choosology_office_earned_text(array('unlock_rule' => 'admin'), 'gift'));
 		$req = choosology_office_earned_text(array('req_type' => 'plays', 'req_count' => 5), 'requirement');

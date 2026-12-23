@@ -1188,7 +1188,31 @@ def upgraded_results_analyst(level):
     return cv
 
 
+def upgraded_terminal_specimen(level):
+    mid, lt, dk, _ = METALS[level]
+    cv = trinket_terminal_specimen()
+    cv.box(8, 4, 24, 8, mid)                   # lid and foot in the level's metal
+    cv.hline(9, 23, 5, lt)
+    cv.hline(9, 23, 7, dk)
+    cv.box(6, 26, 26, 29, mid)
+    cv.hline(7, 25, 27, lt)
+    if level >= 3:                             # knob, and a band around the glass
+        cv.box(13, 1, 19, 4, mid)
+        cv.hline(14, 18, 2, lt)
+        cv.hline(8, 24, 24, mid)
+        cv.hline(8, 24, 25, dk)
+    if level == 4:                             # the specimen glows
+        cv.rect(12, 15, 20, 21, (92, 58, 14))
+        cv.hline(13, 19, 17, (255, 224, 130))
+        cv.hline(13, 17, 19, (255, 224, 130))
+        for x, y in ((10, 13), (22, 13), (10, 23), (22, 23)):
+            cv.put(x, y, lt)
+        sparkle(cv, 22, 10)
+    return cv
+
+
 UPGRADED = {
+    "terminal_specimen": upgraded_terminal_specimen,
     "lab_initiate": upgraded_lab_initiate, "screenwright": upgraded_screenwright,
     "field_release": upgraded_field_release, "taskmaster": upgraded_taskmaster,
     "results_analyst": upgraded_results_analyst,

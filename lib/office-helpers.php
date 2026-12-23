@@ -140,7 +140,7 @@ function choosology_office_catalog_defs(): array
 		array('trinket__scribbler', 'Scribbler Pad', 'Pocket note pad trophy.', 'degree:scribbler'),
 		array('trinket__taskmaster', 'Taskmaster Check', 'A finished checklist badge.', 'degree:taskmaster'),
 		array('trinket__results_analyst', 'Results Chart', 'Tiny metrics wall chart.', 'degree:results_analyst'),
-		array('trinket__terminal_specimen', 'Terminal Specimen', 'First catalogued end screen.', 'ending_find'),
+		array('trinket__terminal_specimen', 'Terminal Specimen', 'First catalogued end screen.', 'degree:terminal_specimen'),
 		array('trinket__orientation_complete', 'Orientation Compass', 'Found your way around the lab.', 'degree:orientation_complete'),
 	);
 	foreach ($trinkets as $t) {
@@ -332,7 +332,8 @@ function choosology_office_catalog_map(mysqli $db): array
 				'price' => (int) ($row['price'] ?? 0),
 				'asset_path' => (string) ($row['asset_path'] ?? ''),
 				'sort' => (int) ($row['sort'] ?? 0),
-				'unlock_rule' => (string) ($row['unlock_rule'] ?? ''),
+				/* 'ending_find': an admin-edited Terminal Specimen from before it had a Degree. */
+				'unlock_rule' => ($row['unlock_rule'] ?? '') === 'ending_find' ? 'degree:terminal_specimen' : (string) ($row['unlock_rule'] ?? ''),
 				'req_type' => (string) ($row['req_type'] ?? ''),
 				'req_count' => (int) ($row['req_count'] ?? 0),
 				'thumb_path' => (string) ($row['thumb_path'] ?? ''),
@@ -528,19 +529,6 @@ function choosology_office_sync_milestone_trinkets(mysqli $db, string $uname): v
 			}
 		}
 	}
-
-	/* Ending-find specimen: any row in ending_finds */
-	if (isset($owned['trinket__terminal_specimen'])) {
-		return;
-	}
-	if (!function_exists('choosology_ensure_ending_finds_table')) {
-		require_once __DIR__ . '/ending-helpers.php';
-	}
-	choosology_ensure_ending_finds_table($db);
-	$ef = mysqli_query($db, "SELECT 1 FROM ending_finds WHERE uname = '$escU' LIMIT 1");
-	if ($ef && mysqli_fetch_row($ef)) {
-		choosology_office_grant_item($db, $uname, 'trinket__terminal_specimen', 'ending_find');
-	}
 }
 
 /**
@@ -562,7 +550,7 @@ function choosology_office_on_achievement(mysqli $db, string $uname, string $ach
 }
 
 /**
- * Grant terminal specimen on first ending find.
+ * A member's first ending earns the Specimen Collector Degree, and with it the Terminal Specimen.
  */
 function choosology_office_on_ending_find(mysqli $db, string $uname): void
 {
@@ -570,8 +558,10 @@ function choosology_office_on_ending_find(mysqli $db, string $uname): void
 	if ($uname === '') {
 		return;
 	}
-	choosology_office_ensure_schema($db);
-	choosology_office_grant_item($db, $uname, 'trinket__terminal_specimen', 'ending_find');
+	if (!function_exists('choosology_award_achievement')) {
+		require_once __DIR__ . '/clipboard-helpers.php';
+	}
+	choosology_award_achievement($db, $uname, 'terminal_specimen');
 }
 
 /**
@@ -662,8 +652,8 @@ function choosology_office_item_degree(array $item, array $degrees, array $held)
 /** Pure: one sentence on how an owned item was earned, or '' when that isn't known. */
 function choosology_office_earned_text(array $item, string $source): string
 {
-	/* Older rows may not name a source: the item's own rule says how it is earned. */
-	$how = in_array($source, array('', 'grant'), true) ? (string) ($item['unlock_rule'] ?? '') : $source;
+	/* Older rows may not name a source, or name the ending: the item's own rule says how it is earned. */
+	$how = in_array($source, array('', 'grant', 'ending_find'), true) ? (string) ($item['unlock_rule'] ?? '') : $source;
 	if (strpos($how, 'degree:') === 0) {
 		if (!function_exists('choosology_achievement_catalog')) {
 			require_once __DIR__ . '/clipboard-helpers.php';
@@ -672,7 +662,6 @@ function choosology_office_earned_text(array $item, string $source): string
 		return $degree === null ? '' : t('office.trinket.earned_degree', array('degree' => $degree['label'], 'how' => $degree['blurb']));
 	}
 	switch ($how) {
-		case 'ending_find': return t('office.trinket.earned_ending');
 		case 'shop': return t('office.trinket.earned_shop');
 		case 'gift': return t('office.trinket.earned_gift');
 		case 'requirement':

@@ -142,6 +142,11 @@ function choosology_achievement_builtins(): array
 			'blurb' => t('office.degree.field_release_blurb'),
 			'group' => 'authoring',
 		),
+		'terminal_specimen' => array(
+			'label' => t('office.degree.terminal_specimen'),
+			'blurb' => t('office.degree.terminal_specimen_blurb'),
+			'group' => 'reading',
+		),
 		'clipboard_clerk' => array(
 			'label' => t('office.degree.clipboard_clerk'),
 			'blurb' => t('office.degree.clipboard_clerk_blurb'),

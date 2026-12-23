@@ -169,6 +169,40 @@ final class DegreeLevelsTest extends TestCase
 		$this->assertFalse(choosology_office_catalog_map($this->db)['trinket__taskmaster']['admin_edited']);
 	}
 
+	private function endings(int $n): void
+	{
+		require_once CHOOSOLOGY_ROOT . '/lib/ending-helpers.php';
+		choosology_ensure_ending_finds_table($this->db);
+		mysqli_query($this->db, "DELETE FROM ending_finds WHERE uname = 'testuser'");
+		for ($i = 1; $i <= $n; $i++) {
+			mysqli_query($this->db, "INSERT INTO ending_finds (uname, adv, screen, found_at) VALUES ('testuser', 9999, $i, NOW())");
+		}
+	}
+
+	public function testTheFirstEndingEarnsTheSpecimenAndMoreRaiseIt(): void
+	{
+		choosology_office_on_ending_find($this->db, 'testuser');
+		$this->assertSame(1, choosology_degree_held($this->db, 'testuser')['terminal_specimen']);
+		$this->assertContains('trinket__terminal_specimen', choosology_office_owned_keys($this->db, 'testuser'));
+		$this->endings(50);
+		$item = $this->item(choosology_office_state($this->db, 'testuser'), 'trinket__terminal_specimen');
+		$this->assertSame(3, $item['level']);
+		$this->assertStringContainsString('trinket__terminal_specimen__3.png', $item['asset_url']);
+		$this->endings(0);
+	}
+
+	public function testMembersWhoFoundEndingsBeforeTheDegreeReceiveIt(): void
+	{
+		choosology_office_grant_item($this->db, 'testuser', 'trinket__terminal_specimen', 'ending_find');
+		$this->assertSame(array(), choosology_degree_sync($this->db, 'testuser'));
+		$this->endings(12);
+		$this->assertSame(array('terminal_specimen'), choosology_degree_sync($this->db, 'testuser'));
+		$this->assertSame(2, choosology_degree_held($this->db, 'testuser')['terminal_specimen']);
+		$item = $this->item(choosology_office_state($this->db, 'testuser'), 'trinket__terminal_specimen');
+		$this->assertStringContainsString(t('office.degree.terminal_specimen'), $item['earned']);
+		$this->endings(0);
+	}
+
 	public function testAdminsGrantAndRaiseALevel(): void
 	{
 		$this->assertTrue(choosology_restricted_grant_degree($this->db, 'adminuser', 'testuser', 'field_release', 2)['ok']);

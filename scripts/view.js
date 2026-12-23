@@ -378,6 +378,8 @@ function revealChoices($box, opts)
 
     if (isEnding) {
         checkComments(true);
+        /* An ending can earn a Degree. Announced now, not on load: that would give the ending away. */
+        if (window.ChoosologyAwards) window.ChoosologyAwards.check();
     }
 }
 
