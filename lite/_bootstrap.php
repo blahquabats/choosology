@@ -44,7 +44,7 @@ function choosology_lite_header(array $opts = array()): void
 	$browse = htmlspecialchars(choosology_lite_url('browse.php'), ENT_QUOTES, 'UTF-8');
 	$news = htmlspecialchars(choosology_lite_url('news.php'), ENT_QUOTES, 'UTF-8');
 	$ledger = htmlspecialchars(choosology_lite_url('ledger.php'), ENT_QUOTES, 'UTF-8');
-	$restricted = htmlspecialchars(choosology_lite_url('restricted.php'), ENT_QUOTES, 'UTF-8');
+	$admin = htmlspecialchars(choosology_classic_url('admin'), ENT_QUOTES, 'UTF-8'); /* admin tools are Classic-only */
 	$login = htmlspecialchars(choosology_lite_url('login.php'), ENT_QUOTES, 'UTF-8');
 	$switchClassic = htmlspecialchars(choosology_lite_url('switch.php?to=classic&next=' . rawurlencode(choosology_lite_classic_equivalent())), ENT_QUOTES, 'UTF-8');
 	$user = !empty($_SESSION['user']) ? (string) $_SESSION['user'] : '';
@@ -113,7 +113,7 @@ function choosology_lite_header(array $opts = array()): void
 	if ($user !== '') {
 		echo $nav('ledger', $ledger, t('common.nav.ledger')) . "\n";
 		if (!empty($_SESSION['usertype']) && (int) $_SESSION['usertype'] >= 1) {
-			echo $nav('restricted', $restricted, t('common.nav.admin')) . "\n";
+			echo $nav('admin', $admin, t('common.nav.admin')) . "\n";
 		}
 		echo $nav('login', $login, t('auth.nav.sign_out')) . "\n";
 	} else {

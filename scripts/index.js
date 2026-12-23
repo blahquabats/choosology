@@ -586,15 +586,6 @@ $(function() {
                 });
             }
 
-            /* News admin lives under the top-level Admin hub; carry the item the admin was reading. */
-            $(document).on("click", ".news-admin-desk-link", function() {
-                window.ChoosologyRestrictedFocus = {
-                    view: "news",
-                    kind: $(this).attr("data-desk-kind") || "news",
-                    id: parseInt($(this).attr("data-desk-id"), 10) || 0
-                };
-            });
-
             $(document).on("click", "#newswindow .updates-pager-btn[data-updates-page]", function() {
                 var page = parseInt($(this).attr("data-updates-page"), 10);
                 if (!page || page < 1) {

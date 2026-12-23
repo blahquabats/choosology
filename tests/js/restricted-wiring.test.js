@@ -98,8 +98,7 @@ describe("Admin hub wiring", () => {
     const shell = read("scripts/index.js");
     expect(shell).not.toContain("news-add-form");
     expect(shell).not.toContain("managenews.php");
-    expect(shell).toContain("news-admin-desk-link");
-    expect(read("news.php")).toContain('href="#/admin"');
+    expect(read("news.php")).toContain("news-admin-desk-link");
     expect(read("news.php")).not.toContain('href="#/mystuff/restricted"');
   });
 
@@ -126,20 +125,16 @@ describe("Admin hub wiring", () => {
     expect(read("vised/advsettings.php")).toContain("as_flag_mature");
   });
 
-  test("Lite offers a gated Admin page and Classic guide editor link", () => {
-    const shell = read("lite/_bootstrap.php");
-    const page = read("lite/restricted.php");
-    expect(shell).toContain("restricted.php");
-    expect(shell).toContain("t('common.nav.admin')");
-    expect(page).toContain("choosology_restricted_is_admin");
-    expect(page).toContain("Open mascot and interaction editor in Classic");
-    expect(page).toContain("choosology_classic_url('admin')");
-    expect(page).toContain("Grant Degree");
-    expect(page).toContain("Award DataScrip");
-    expect(page).toContain("Comment review");
-    expect(page).toContain("News desk");
-    expect(page).toContain("choosology_news_admin_save");
-    expect(page).toContain("choosology_restricted_degree_record");
-    expect(read("lite/news.php")).toContain("restricted.php?news=news:");
+  test("Lite has no admin page of its own: its links open Classic's", () => {
+    expect(fs.existsSync(path.join(__dirname, "../../lite/restricted.php"))).toBe(false);
+    expect(read("lite/_bootstrap.php")).toContain("choosology_classic_url('admin')");
+    expect(read("lite/news.php")).toContain("choosology_classic_url('admin/news/' . $newsId)");
+    /* Someone who prefers Lite, or is on a phone, must not be sent straight back. */
+    const { liteTarget } = require("../../scripts/lite-route.js");
+    ["#/admin", "#/admin/news", "#/admin/news/12"].forEach((h) => expect(liteTarget(h)).toBeNull());
+    const routes = read("scripts/routes.js");
+    expect(routes).toContain("this.get('#/admin/news/:id'");
+    expect(read("news.php")).toContain('href="#/admin/news/');
+    expect(read("scripts/restricted.js")).toContain("window.ChoosologyRestrictedFocus");
   });
 });

@@ -82,7 +82,7 @@ choosology_lite_header(array('title' => t('browse.lite_news.title'), 'active' =>
 			<?php } ?>
 			<div class="lite-news-body"><?php echo $bodySafe; ?></div>
 			<?php if ($newsId > 0 && choosology_restricted_is_admin()) { ?>
-				<p><a class="lite-btn" href="<?php echo htmlspecialchars(choosology_lite_url('restricted.php?news=news:' . $newsId), ENT_QUOTES, 'UTF-8'); ?>">Edit in News desk</a></p>
+				<p><a class="lite-btn" href="<?php echo htmlspecialchars(choosology_classic_url('admin/news/' . $newsId), ENT_QUOTES, 'UTF-8'); ?>">Edit in News Desk</a></p>
 			<?php } ?>
 		</article>
 	<?php } ?>

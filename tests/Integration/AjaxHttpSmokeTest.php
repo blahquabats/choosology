@@ -105,10 +105,6 @@ final class AjaxHttpSmokeTest extends TestCase
 		[$code, $body] = $this->httpGet('/mystuff/restricted.php');
 		$this->assertSame(403, $code);
 		$this->assertStringNotContainsString('restricted_news_form', $body);
-
-		[$code, $body] = $this->httpGet('/lite/restricted.php?news=news:0');
-		$this->assertSame(403, $code);
-		$this->assertStringNotContainsString('name="headline"', $body);
 	}
 
 	public function testNewsPageHasNoInlineAdminForAnonymousVisitors(): void

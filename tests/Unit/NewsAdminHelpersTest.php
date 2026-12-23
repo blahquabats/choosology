@@ -67,17 +67,6 @@ final class NewsAdminHelpersTest extends TestCase
 		);
 	}
 
-	public function testParseKey(): void
-	{
-		$this->assertSame(array('kind' => 'news', 'id' => 12), choosology_news_admin_parse_key('news:12'));
-		$this->assertSame(array('kind' => 'update', 'id' => 0), choosology_news_admin_parse_key(' update:0 '));
-		$this->assertNull(choosology_news_admin_parse_key(''));
-		$this->assertNull(choosology_news_admin_parse_key('news'));
-		$this->assertNull(choosology_news_admin_parse_key('memo:4'));
-		$this->assertNull(choosology_news_admin_parse_key('news:-1'));
-		$this->assertNull(choosology_news_admin_parse_key('news:1 OR 1=1'));
-	}
-
 	public function testRawFormFieldsKeepMarkupAndLineBreaks(): void
 	{
 		$body = "<p>It's \"one\" & two.</p>\r\n<p>Three</p>";

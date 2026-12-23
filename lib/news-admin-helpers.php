@@ -2,8 +2,7 @@
 /**
  * Admin writes for `news` posts and one-line `updates` patch notes.
  *
- * Callers enforce the admin gate. Classic Admin and Lite share these
- * rules so the two desks cannot drift.
+ * Callers enforce the admin gate (ajax/restricted.php, for Classic's News Desk).
  */
 
 require_once __DIR__ . '/news-helpers.php';
@@ -19,19 +18,6 @@ function choosology_news_admin_clip(string $text, int $max): string
 		return mb_substr($text, 0, $max, 'UTF-8');
 	}
 	return substr($text, 0, $max);
-}
-
-/**
- * Parse a desk selector such as "news:12" or "update:0" (0 = new item).
- *
- * @return array{kind:string,id:int}|null
- */
-function choosology_news_admin_parse_key(string $key): ?array
-{
-	if (!preg_match('/^(news|update):(\d{1,9})$/', trim($key), $m)) {
-		return null;
-	}
-	return array('kind' => $m[1], 'id' => (int) $m[2]);
 }
 
 /**

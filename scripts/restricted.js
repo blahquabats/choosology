@@ -1057,7 +1057,7 @@
 		if (!root.length) return;
 		state = null;
 		recordUser = "";
-		/* Set by "Edit in News Desk" links before they navigate here. */
+		/* Set by the route: #/admin/news/12 opens that post in the News Desk. */
 		var focus = window.ChoosologyRestrictedFocus || null;
 		window.ChoosologyRestrictedFocus = null;
 		mountDock();

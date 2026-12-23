@@ -94,7 +94,8 @@
                     window.ChoosologyGuide.signal("ledger");
                 }
         });
-        this.get('#/admin', function(context) {
+        /* #/admin/news opens the News Desk, #/admin/news/12 that post in it (scripts/restricted.js reads the focus). */
+        function openAdmin(focus) {
                 if ($("body").attr("data-logged-in") !== "1") {
                     window.location.hash = "#/home";
                     return;
@@ -103,7 +104,17 @@
                     window.location.hash = "#/home";
                     return;
                 }
+                window.ChoosologyRestrictedFocus = focus;
                 showMenuOption("admin");
+        }
+        this.get('#/admin', function() {
+                openAdmin(null);
+        });
+        this.get('#/admin/news', function() {
+                openAdmin({ view: "news", kind: "news", id: 0 });
+        });
+        this.get('#/admin/news/:id', function() {
+                openAdmin({ view: "news", kind: "news", id: parseInt(this.params.id, 10) || 0 });
         });
         this.get('#/search', function(context) {
                 showMenuOption("browse");
