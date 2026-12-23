@@ -102,6 +102,17 @@ function choosology_web_base(bool $reset = false): string
 	return $cached;
 }
 
+/**
+ * A script or stylesheet of ours with its version, e.g. "scripts/index.js?v=t8k2f1": browsers
+ * keep it for a year (.htaccess) and fetch it again as soon as the file changes. Use this for
+ * every one of them, so nobody has to remember to change a number.
+ */
+function choosology_asset(string $path): string
+{
+	$changed = @filemtime(__DIR__ . '/' . $path);
+	return $path . '?v=' . ($changed ? base_convert((string) $changed, 10, 36) : '0');
+}
+
 /** Site-root URL path (leading slash, no trailing slash on base). */
 function choosology_site_url(string $path): string
 {

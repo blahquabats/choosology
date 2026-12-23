@@ -84,9 +84,5 @@
        return $out;
       }
       }
-      function displayScript()
-      {
-         echo "<script>".$this->script."</script>";
-      }
    }
 ?>

@@ -39,7 +39,7 @@ function choosology_lite_header(array $opts = array()): void
 	$title = (string) ($opts['title'] ?? $product);
 	$active = (string) ($opts['active'] ?? '');
 	$pageTitle = $title === $product ? $title : t('common.lite.page_title', array('title' => $title));
-	$css = htmlspecialchars(choosology_site_url('lite/style.css?v=paneltext1'), ENT_QUOTES, 'UTF-8');
+	$css = htmlspecialchars(choosology_site_url(choosology_asset('lite/style.css')), ENT_QUOTES, 'UTF-8');
 	$home = htmlspecialchars(choosology_lite_url('index.php'), ENT_QUOTES, 'UTF-8');
 	$browse = htmlspecialchars(choosology_lite_url('browse.php'), ENT_QUOTES, 'UTF-8');
 	$news = htmlspecialchars(choosology_lite_url('news.php'), ENT_QUOTES, 'UTF-8');
@@ -237,24 +237,3 @@ function choosology_lite_guide_panel(string $feature, string $nextPath): void
 	));
 }
 
-/**
- * Shared opt-out. The graph editor tour itself opens in Classic.
- */
-function choosology_lite_guide_form(string $nextPath = 'index.php'): void
-{
-	global $db;
-	$on = choosology_guide_enabled($db instanceof mysqli ? $db : null);
-	$action = htmlspecialchars(choosology_lite_url('prefs.php'), ENT_QUOTES, 'UTF-8');
-	$next = htmlspecialchars($nextPath, ENT_QUOTES, 'UTF-8');
-	$checked = $on ? ' checked' : '';
-	echo '<fieldset class="lite-panel lite-prefs">' . "\n";
-	echo '<legend>' . th('common.prefs.guide') . '</legend>' . "\n";
-	echo '<p class="lite-muted">' . th('common.prefs.guide_note') . '</p>' . "\n";
-	echo '<form method="post" action="' . $action . '" class="lite-date-form">' . "\n";
-	echo '<input type="hidden" name="next" value="' . $next . '">' . "\n";
-	echo '<input type="hidden" name="guide_enabled" value="0">' . "\n";
-	echo '<label class="lite-radio"><input type="checkbox" name="guide_enabled" value="1"' . $checked . '> ' . th('common.prefs.guide_offer') . '</label> ';
-	echo '<button type="submit" class="lite-btn">' . th('common.prefs.save') . '</button>' . "\n";
-	echo '</form>' . "\n";
-	echo '</fieldset>' . "\n";
-}

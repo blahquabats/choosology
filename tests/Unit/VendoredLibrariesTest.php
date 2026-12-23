@@ -23,16 +23,16 @@ final class VendoredLibrariesTest extends TestCase
 
 	public function testReferencedVendorFilesExist(): void
 	{
-		$seen = 0;
+		$seen = array();
 		foreach (self::PAGES as $page) {
 			$src = (string) file_get_contents(CHOOSOLOGY_ROOT . '/' . $page);
-			preg_match_all('#(?:src|href)=["\'](scripts/vendor/[^"\'?]+)#', $src, $m);
+			preg_match_all('#["\'](scripts/vendor/[^"\'?]+\.(?:js|css))#', $src, $m);
 			foreach ($m[1] as $path) {
-				$seen++;
+				$seen[$path] = true;
 				$this->assertFileExists(CHOOSOLOGY_ROOT . '/' . $path);
 			}
 		}
-		$this->assertSame(11, $seen);
+		$this->assertSame(10, count($seen));
 	}
 
 	public function testJqueryLoadsOnceAndBeforeItsPlugins(): void

@@ -267,10 +267,10 @@ choosology_lite_guide_panel('view', $guideNext);
 	</article>
 </div>
 <?php echo choosology_i18n_script_html(array('reader')); ?>
-<script src="<?php echo htmlspecialchars(choosology_site_url('scripts/i18n.js?v=1'), ENT_QUOTES, 'UTF-8'); ?>"></script>
-<script src="<?php echo htmlspecialchars(choosology_site_url('lite/play.js?v=i18n1'), ENT_QUOTES, 'UTF-8'); ?>"></script>
+<script src="<?php echo htmlspecialchars(choosology_site_url(choosology_asset('scripts/i18n.js')), ENT_QUOTES, 'UTF-8'); ?>"></script>
+<script src="<?php echo htmlspecialchars(choosology_site_url(choosology_asset('lite/play.js')), ENT_QUOTES, 'UTF-8'); ?>"></script>
 <?php
 if ($shareHtml !== '') {
-	echo '<script src="' . htmlspecialchars(choosology_site_url('scripts/share-story.js?v=i18n1'), ENT_QUOTES, 'UTF-8') . '"></script>';
+	echo '<script src="' . htmlspecialchars(choosology_site_url(choosology_asset('scripts/share-story.js')), ENT_QUOTES, 'UTF-8') . '"></script>';
 }
 choosology_lite_footer();

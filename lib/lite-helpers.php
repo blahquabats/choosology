@@ -32,12 +32,6 @@ function choosology_is_lite_path(): bool
 	return strpos($sn, '/lite/') !== false || preg_match('#/lite$#', rtrim($sn, '/')) === 1;
 }
 
-/** True when this request should render Lite chrome. */
-function choosology_is_lite_request(): bool
-{
-	return choosology_is_lite_host() || choosology_is_lite_path();
-}
-
 function choosology_ui_cookie_get(): string
 {
 	if (!isset($_COOKIE[CHOOSOLOGY_UI_COOKIE])) {

@@ -48,6 +48,13 @@ No credentials live in the repository. `lib/site-config.php` merges a per-site c
 - `advscreens` columns other than the owner (`user`) and story (`advused`) have defaults, so a screen can be added by naming only what it needs.
 - Uploaded pictures/resources are written to the filesystem under `storage/pics` (configured via `pics_root` in `connect.local.php`); this dir is git-ignored.
 
+### What a visit downloads
+
+- **Name scripts and stylesheets with `choosology_asset('scripts/x.js')`** (`paths-config.php`): it adds a version that follows the file, and `.htaccess` lets browsers keep versioned files for a year. Never type a `?v=` (a Jest test checks). Libraries under `scripts/vendor/` have theirs in the folder name. Pictures and fonts are rechecked daily, so a changed picture can take a day to reach everyone; give it a new name if that matters.
+- Classic's `index.php` sends visitors only what they need; signed-in members also get messages, Clipboard, office, bookshelf and award scripts (signing in reloads the page). What a few windows need (the graph editor's Konva and MiniColors, the Admin tools) is listed in `$choosology_parts` there and fetched when a window whose `configmenu` entry says `needs: "editor"` first opens (`needPart()`, `scripts/index.js`). Background pictures likewise: `showBackground()` fetches one when a window with its `bgcol` opens.
+- A visitor script may only use the message namespaces `index.php` sends to visitors (a Jest test checks); `vised.php` sends the editor's to people trying it out.
+- `artwork/` holds brand pictures the site doesn't use (logo versions, Facebook images); it is never deployed.
+
 ### When something fails
 
 - `lib/errors.php` (first thing `connect.php` loads) catches what nothing else did, which since PHP 8.1 includes every failed query: a query never returns false, it throws, and `@` doesn't stop that. It logs one line under a six-character reference and answers in the form of the request: a page, a `.site-error` box in a Classic window, or JSON `{ok: 0, error}` with status 500. Members can quote the reference; find it in the error log. Details show only outside production. Catch an exception yourself only when the page can do something better than say so.
@@ -124,7 +131,6 @@ How to use the catalogs:
 - **Removing text:** delete the key; `I18nTest` fails on unused keys.
 - **Text built from stored data** (a type, status or id saved in the database): store the id, not English, and turn it into words at display with a `switch` that names each key literally (the key check reads the source, so a key glued together at run time like `t('x.' . $type)` must also be listed in that file's `_meta.dynamic_prefixes` and covered by a test).
 - **Tests:** assert on the key in source-guard tests and on the catalog text (`choosology_i18n_message('ns.key', 'en')` in PHPUnit, the JSON file or the i18n helper in Jest), not on English typed into the test, so rewording the catalog doesn't break them.
-- **Cache-busting:** bump the `?v=` of any script whose wording moved, to a value not used before.
 
 ### Keeping Classic, Lite, and tests in sync
 
@@ -145,4 +151,4 @@ Shared reader/author logic belongs in `lib/` so Classic and Lite do not diverge.
   - Integration: `bash tests/bin/prepare-test-db.sh` then `./vendor/bin/phpunit --testsuite Integration` (uses DB `choosology_test`; `prepare-test-db.sh` uses `sudo mariadb`, so on Windows create/import `choosology_test` with your local MySQL client instead; or set `CHOOSOLOGY_TEST_DB_ADMIN` to another client command).
   - **Every push** runs everything on GitHub (`.github/workflows/tests.yml`), once on MariaDB 10.11 and once on MySQL 8.0.
   - Workflows (Classic + Lite multi-step, with click/time metrics): `./vendor/bin/phpunit --testsuite Workflow`, or against the running site `php tests/bin/run-workflows.php` (see `tests/README.md`).
-- For a syntax "lint", run `php -l` over the PHP files (all files outside `oldstuff/` currently pass), e.g. `find . -name '*.php' -not -path './oldstuff/*' -exec php -l {} \;`.
+- For a syntax "lint", run `php -l` over the PHP files, e.g. `git ls-files '*.php' | xargs -n 1 php -l`.

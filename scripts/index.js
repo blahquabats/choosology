@@ -80,6 +80,7 @@ var configmenu = {
   },
   tryedit: {
       show: "#editadvwindow",
+      needs: "editor",
       /* Back uses this id as the hash. The Sammy route is #/try, not #/tryedit. */
       id: 'try',
       name: window.i18n.t('common.route.try'),
@@ -145,6 +146,7 @@ var configmenu = {
   },
   admin : {
       show: "#adminwindow",
+      needs: "admin",
       id: 'admin',
       name: window.i18n.t('common.nav.admin'),
       load: "mystuff/restricted.php",
@@ -173,6 +175,7 @@ var configmenu = {
   },
   editadv : {
       show: "#editadvwindow",
+      needs: "editor",
       id: 'editadv',
       name: window.i18n.t('common.route.edit'),
       load: "vised.php",
@@ -192,6 +195,56 @@ var configmenu = {
     // tabs setup
         
 
+
+/* Lay background picture n (its place in #fakebackground) over the one showing, once it has arrived. */
+function showBackground(n)
+{
+    var next = $("#fakebackground img").eq(n);
+    if (!next.length) return;
+    $("#fakebackground").data("wanted", n);
+    if (!next.attr("src")) next.attr("src", next.attr("data-src"));
+    if (!next[0].complete) {
+        next.off("load.background").one("load.background", function () {
+            if ($("#fakebackground").data("wanted") === n) showBackground(n);
+        });
+        return;
+    }
+    if (next.hasClass("is-shown")) return;
+    $("#fakebackground img").removeClass("is-under").filter(".is-shown").removeClass("is-shown").addClass("is-under");
+    next.removeClass("is-under");
+    next[0].offsetWidth; /* starts the fade from clear */
+    next.addClass("is-shown");
+}
+
+/*
+ * Fetch the scripts and styles of a part of the site (window.CHOOSOLOGY_PARTS, index.php) the first
+ * time a window needs them. Returns a promise. Scripts run in the order listed.
+ */
+var partsLoading = {};
+function needPart(name)
+{
+    var files = (window.CHOOSOLOGY_PARTS || {})[name];
+    if (!files) return $.Deferred().resolve().promise();
+    if (partsLoading[name]) return partsLoading[name];
+    var waits = files.map(function (file) {
+        var wait = $.Deferred();
+        var style = /\.css(\?|$)/.test(file);
+        var el = document.createElement(style ? "link" : "script");
+        el.onload = function () { wait.resolve(); };
+        el.onerror = function () { wait.reject(); };
+        if (style) {
+            el.rel = "stylesheet";
+            el.href = choosologyUrl(file);
+        } else {
+            el.async = false;
+            el.src = choosologyUrl(file);
+        }
+        document.head.appendChild(el);
+        return wait;
+    });
+    partsLoading[name] = $.when.apply($, waits).fail(function () { delete partsLoading[name]; }).promise();
+    return partsLoading[name];
+}
 
 function initNewsComments($root) {
     $root = $root || $(document);
@@ -240,11 +293,6 @@ $(function() {
                 window.location.hash = "#/mystuff/" + loc;
             });
             }
-            $("#fakebackground").cycle({
-                speed: 600,
-                timeout: 0,
-                fx: 'fadeout'
-            });
             function choosologyShowLoginReloadSpinner(label) {
                 var pending = label || i18n.t("auth.signin.signing_in");
                 var box = $("#topbox");
@@ -478,9 +526,6 @@ $(function() {
                         return;
                     }
                     choosologyCloseSignupModal();
-                    if (window.ChoosologyClipboard && typeof ChoosologyClipboard.markForceAutoOpenOnNextLoad === "function") {
-                        ChoosologyClipboard.markForceAutoOpenOnNextLoad();
-                    }
                     if (res.draft_id) {
                         /* Open the saved try-out draft in the editor after the reload. */
                         location.hash = "#/edit/" + parseInt(res.draft_id, 10);
@@ -517,9 +562,6 @@ $(function() {
                         /* "2" = wrong name or password, "3" = too many failed attempts (ajax/authentajax.php). */
                         if(response != 2 && response != 3)
                         {
-                            if (window.ChoosologyClipboard && typeof ChoosologyClipboard.markForceAutoOpenOnNextLoad === "function") {
-                                ChoosologyClipboard.markForceAutoOpenOnNextLoad();
-                            }
                             choosologyShowLoginReloadSpinner();
                             if($('#commentsexist').length) reloadScreen($('#screenid').val()); // show interactive comments/rating if you're on a last screen
                         }
@@ -718,6 +760,8 @@ function showMenuOption(which, param)
         return false;
     }
 
+    /* Asked for now, so it arrives while the window slides in. */
+    var ready = needPart(conf.needs);
     var toshow = $(conf.show);
     var toeffect = conf.effect ? conf.effect : "slide";
     var hideconf = null;
@@ -778,15 +822,20 @@ function showMenuOption(which, param)
                         {
                             var url = conf.load;
                             if(param) url = url+"?"+param;
-                            toshow.load(url, function (response, status, xhr) {
+                            ready.done(function () {
                                 if (gen !== menuNavGen) return;
-                                if (status === "error") {
-                                    toshow.html(loadErrorHtml(xhr));
-                                    return;
-                                }
-                                if (which === "news") {
-                                    initNewsComments(toshow);
-                                }
+                                toshow.load(url, function (response, status, xhr) {
+                                    if (gen !== menuNavGen) return;
+                                    if (status === "error") {
+                                        toshow.html(loadErrorHtml(xhr));
+                                        return;
+                                    }
+                                    if (which === "news") {
+                                        initNewsComments(toshow);
+                                    }
+                                });
+                            }).fail(function () {
+                                if (gen === menuNavGen) toshow.html(loadErrorHtml());
                             });
                         }
                     if (which === "mystuff") {
@@ -820,7 +869,7 @@ function showMenuOption(which, param)
             $("#contextlink").slideDown("slow");
         }
         else $("#contextlink").slideUp("slow")
-        $("#fakebackground").cycle(parseInt(conf.bgcol, 10));
+        showBackground(parseInt(conf.bgcol, 10) || 0);
 
         if(conf.darken) $('#backgrounddark').fadeIn(1000);
         else $('#backgrounddark').fadeOut(1000);

@@ -20,3 +20,23 @@
 
     RewriteRule ^ /index.php#/home [R=302,L,NE]
 </IfModule>
+
+# How long browsers keep our own files. Scripts and styles carry their version (?v=, from
+# choosology_asset() in paths-config.php) and libraries have it in their folder name, so
+# those never go stale; pictures and fonts keep their names, so they are checked daily.
+# Uploads (pics/, storage/) and pages are not touched.
+<IfModule mod_headers.c>
+    <If "%{REQUEST_URI} =~ m#/(images|style|scripts|lite|vised)/[^?]+\.(css|js|png|jpe?g|gif|svg|ico|woff2?|ttf)$#">
+        Header set Cache-Control "public, max-age=86400"
+    </If>
+    <If "%{REQUEST_URI} =~ m#/scripts/vendor/[^?]+\.(css|js|png|gif|woff2?)$# || ( %{REQUEST_URI} =~ m#/(style|scripts|lite|vised)/[^?]+\.(css|js)$# && %{QUERY_STRING} =~ m#^v=[0-9a-z]+$# )">
+        Header set Cache-Control "public, max-age=31536000, immutable"
+    </If>
+</IfModule>
+
+# Send text squeezed: about a quarter of the size.
+<IfModule mod_deflate.c>
+    <IfModule mod_filter.c>
+        AddOutputFilterByType DEFLATE text/html text/css text/xml text/plain application/javascript text/javascript application/json image/svg+xml
+    </IfModule>
+</IfModule>

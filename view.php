@@ -25,19 +25,6 @@ require_once("auxfuncs.php");
 require_once __DIR__ . '/lib/play-surface.php';
 require_once __DIR__ . '/lib/choice-blind.php';
 
-function getAdvInfo($id)
-{
-    $q = "select * from advs where id = '$id'";
-    $res = runquery_assoc($q);
-    return $res[0];
-}
-function getScreenInfo($id)
-{
-    $q = "select * from advscreens where id = '$id'";
-    $res = runquery_assoc($q);
-    return $res[0];
-}
-
 $choosologyShareHtml = '';
 $choosologyFollowHtml = '';
 $tryMode = isset($_GET['try']) && (string) $_GET['try'] === '1';
@@ -219,7 +206,7 @@ $out = "
 
     <meta charset='utf-8' />
 
-        <link rel='stylesheet' href='style/view.css?v=paneltext1' />
+        <link rel='stylesheet' href='".choosology_asset('style/view.css')."' />
         <link rel='stylesheet' href='scripts/vendor/jquery-ui-1.14.2/themes/base/jquery-ui.min.css' />
       <style>
         .choice
@@ -285,7 +272,7 @@ $text.
 
 <button type='button' class='theater-exit' id='theater_exit' hidden title='".ta('reader.theater.exit_title')."'>".th('reader.theater.exit')."</button>
 
-    <script src='scripts/view.js?v=errors1'></script>
+    <script src='".choosology_asset('scripts/view.js')."'></script>
 ";
 //<div style='$choicestyling;$box;$border' class='commentsholder'>See comments...</div>
 echo $out;

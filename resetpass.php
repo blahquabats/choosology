@@ -53,7 +53,7 @@ $errorAttr = htmlspecialchars($error, ENT_QUOTES, 'UTF-8');
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<title><?php echo th('auth.reset.page_heading'); ?> — Choosology</title>
-	<link rel="stylesheet" href="<?php echo htmlspecialchars(choosology_site_url('style/choosology.css?v=reset1'), ENT_QUOTES, 'UTF-8'); ?>">
+	<link rel="stylesheet" href="<?php echo htmlspecialchars(choosology_site_url(choosology_asset('style/choosology.css')), ENT_QUOTES, 'UTF-8'); ?>">
 	<style>
 		body.resetpass-page { margin: 0; min-height: 100vh; background: #d8e0d4; font-family: Trebuchet MS, Verdana, sans-serif; }
 		.resetpass-wrap { max-width: 420px; margin: 48px auto; padding: 0 16px; }

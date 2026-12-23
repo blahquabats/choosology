@@ -271,18 +271,6 @@
     "message": "Save",
     "context": "Lite preferences button"
   },
-  "common.prefs.guide": {
-    "message": "Lab guide",
-    "context": "Lite preferences panel"
-  },
-  "common.prefs.guide_note": {
-    "message": "The graph editor tour opens in Classic. This switch applies there and here.",
-    "context": "Lite preferences note"
-  },
-  "common.prefs.guide_offer": {
-    "message": "Offer help the first time I open a tool",
-    "context": "Lite preferences checkbox"
-  },
   "common.stars.none": {
     "message": "No rating yet",
     "context": "Tooltip on empty rating stars"

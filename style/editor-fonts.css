@@ -4,11 +4,7 @@
  */
 @font-face {
 	font-family: 'Eraser';
-	src: url('webfonts/EraserRegular-webfont.eot');
-	src: url('webfonts/EraserRegular-webfont.eot?#iefix') format('embedded-opentype'),
-		url('webfonts/EraserRegular-webfont.woff') format('woff'),
-		url('webfonts/EraserRegular-webfont.ttf') format('truetype'),
-		url('webfonts/EraserRegular-webfont.svg#EraserRegular') format('svg');
+	src: url('webfonts/EraserRegular-webfont.woff') format('woff');
 	font-weight: normal;
 	font-style: normal;
 }

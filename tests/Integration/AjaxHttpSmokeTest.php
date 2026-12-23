@@ -46,6 +46,32 @@ final class AjaxHttpSmokeTest extends TestCase
 		}
 	}
 
+	/** Every script and stylesheet a page names is there, and no page shows its own code. */
+	public function testPagesNameFilesThatExist(): void
+	{
+		ChoosologyTestDb::resetFixtures();
+		$db = ChoosologyTestDb::mysqli();
+		choosology_db_exec($db, "INSERT INTO advs (user, created, title, status, edited, avail, pass, totalwordcount, review_status) VALUES ('testuser', NOW(), 'T', '0', NOW(), 'public', '', 0, 'cleared')");
+		$adv = choosology_db_insert_id();
+		choosology_db_exec($db, "INSERT INTO advscreens (user, name, text, advused) VALUES ('testuser', 's', 'x', ?)", array((string) $adv));
+		choosology_db_exec($db, 'UPDATE advs SET `begin` = ? WHERE id = ?', array(choosology_db_insert_id(), $adv));
+		$seen = array();
+		foreach (array('/index.php', '/home.php', '/browse.php', '/news.php', "/view.php?id=$adv", '/vised.php?try=1', '/resetpass.php', '/lite/index.php', "/lite/view.php?id=$adv") as $page) {
+			[$code, $body] = $this->httpGet($page);
+			$this->assertSame(200, $code, $page);
+			$this->assertStringNotContainsString('<?php', $body, $page);
+			preg_match_all('#<(?:script|link)\b[^>]*?(?:src|href)=["\']([^"\']+\.(?:js|css)[^"\']*)["\']#', $body, $m);
+			foreach ($m[1] as $url) {
+				$seen[ltrim(html_entity_decode($url), '/')] = $page;
+			}
+		}
+		$this->assertArrayHasKey(choosology_asset('scripts/view.js'), $seen);
+		foreach ($seen as $url => $page) {
+			$this->assertFileExists(CHOOSOLOGY_ROOT . '/' . strtok($url, '?'), "$page names $url");
+		}
+		ChoosologyTestDb::resetFixtures();
+	}
+
 	public function testSignupChallengeJson(): void
 	{
 		[$code, $body] = $this->httpGet('/ajax/signupchallenge.php');

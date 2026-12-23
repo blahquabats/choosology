@@ -54,25 +54,24 @@ table {
 
 /* end reset... */
 
-@font-face{ font-family: 'Eraser';
-    src: url('webfonts/EraserRegular-webfont.eot');
-    url('webfonts/EraserRegular-webfont.woff') format('woff'),
-    url('webfonts/EraserRegular-webfont.ttf') format('truetype'),
-    url('webfonts/EraserRegular-webfont.svg#webfont') format('svg'); }
+@font-face
+{
+    font-family: 'Eraser';
+    src: url('webfonts/EraserRegular-webfont.woff') format('woff');
+}
 
-@font-face{ font-family: 'Linecons';
-    src: url('webfonts/linecons.eot');
-    src: url('webfonts/linecons.eot?iefix') format('eot'),
-    url('webfonts/linecons.woff') format('woff'),
-    url('webfonts/linecons.ttf') format('truetype'),
-    url('webfonts/linecons.svg#webfont') format('svg'); }
-    
-@font-face{ font-family: 'ZX Spectrum';
-    src: url('webfonts/zxspectr.ttf');
-    src: url('webfonts/zxspectr.ttf?iefix') format('truetype'),
-    url('webfonts/zxspectr.ttf') format('truetype')
-    
-    }
+@font-face
+{
+    font-family: 'Linecons';
+    src: url('webfonts/linecons.woff') format('woff');
+}
+
+@font-face
+{
+    font-family: 'ZX Spectrum';
+    src: url('webfonts/zxspectr.ttf') format('truetype');
+}
+
 /** ELEMENTS **/
 body
 {
@@ -325,6 +324,25 @@ label.sel:before {
     height:auto;
     overflow: visible;
     padding:0;
+}
+/* One picture shows; the next is laid over it and fades in (showBackground(), scripts/index.js). */
+#fakebackground img
+{
+    position: absolute;
+    top: 0;
+    left: 0;
+    opacity: 0;
+}
+#fakebackground img.is-under
+{
+    z-index: 1;
+    opacity: 1;
+}
+#fakebackground img.is-shown
+{
+    z-index: 2;
+    opacity: 1;
+    transition: opacity 0.6s;
 }
 #backgrounddark
 {

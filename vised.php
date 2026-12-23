@@ -21,6 +21,10 @@ if ($tryMode) {
 //<canvas class='boxcanvas' width= "1000" height="900" id='canvas'></canvas>
 
 ?>
+<?php /* Members have the editor's words from index.php; a visitor trying it gets them here. */
+if (empty($_SESSION['user'])) {
+	echo choosology_i18n_script_html(array('editor', 'resources'));
+} ?>
 <div class='ajaxloader' id = 'visedloader'></div>
 <div class='vised-toolbar'>
 <?php if ($tryMode) { ?>
@@ -62,13 +66,13 @@ var advid = "<?php echo htmlspecialchars((string) $id, ENT_QUOTES, 'UTF-8'); ?>"
 window.choosologyTryDraft = <?php echo $tryMode ? 'true' : 'false'; ?>;
 </script>
 
-    <script src='vised/config.js?v=empty1'></script>
-    <script src='vised/setup.js?v=graph1'></script>
-    <script src='scripts/screen-autosave.js?v=1'></script>
-    <script src='scripts/editor-panels.js?v=empty1'></script>
-    <script src='scripts/publish-check.js?v=empty1'></script>
-    <script src='scripts/adv-settings.js?v=check1'></script>
-    <script src='scripts/screen-editor.js?v=i18n1'></script>
-    <script src='scripts/editor-todos.js?v=2'></script>
-    <script src='vised/vised.js?v=graph1'></script>
+    <script src='<?php echo choosology_asset('vised/config.js'); ?>'></script>
+    <script src='<?php echo choosology_asset('vised/setup.js'); ?>'></script>
+    <script src='<?php echo choosology_asset('scripts/screen-autosave.js'); ?>'></script>
+    <script src='<?php echo choosology_asset('scripts/editor-panels.js'); ?>'></script>
+    <script src='<?php echo choosology_asset('scripts/publish-check.js'); ?>'></script>
+    <script src='<?php echo choosology_asset('scripts/adv-settings.js'); ?>'></script>
+    <script src='<?php echo choosology_asset('scripts/screen-editor.js'); ?>'></script>
+    <script src='<?php echo choosology_asset('scripts/editor-todos.js'); ?>'></script>
+    <script src='<?php echo choosology_asset('vised/vised.js'); ?>'></script>
 

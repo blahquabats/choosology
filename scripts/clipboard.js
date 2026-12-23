@@ -577,16 +577,12 @@
 		}, 450);
 	}
 
-	/** Kept for older callers: whether the Clipboard opens is now decided per visit on the server. */
-	function markForceAutoOpenOnNextLoad() {}
-
 	window.ChoosologyClipboard = {
 		open: open,
 		close: close,
 		post: post,
 		todoItemsHtml: todoItemsHtml,
 		maybeAutoOpen: maybeAutoOpen,
-		markForceAutoOpenOnNextLoad: markForceAutoOpenOnNextLoad,
 		shouldAutoOpen: shouldAutoOpen
 	};
 

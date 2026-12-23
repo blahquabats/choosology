@@ -16,6 +16,25 @@
         'stay' => !empty($_GET['stay']),
         'base' => rtrim(choosology_web_base(), '/'),
     );
+    $choosology_member = !empty($_SESSION['user']);
+    /* What a few windows need and most visits don't: fetched when one is first opened (needPart(), scripts/index.js). */
+    $choosology_parts = array(
+        'editor' => array(
+            choosology_asset('style/editor-panels.css'),
+            'scripts/vendor/minicolors-2.1.12/jquery.minicolors.css',
+            'scripts/vendor/minicolors-2.1.12/jquery.minicolors.min.js',
+            'scripts/vendor/konva-10.3.0/konva.min.js',
+        ),
+    );
+    if (!empty($_SESSION['usertype']) && (int) $_SESSION['usertype'] >= 1) {
+        $choosology_parts['admin'] = array(
+            'scripts/vendor/minicolors-2.1.12/jquery.minicolors.css',
+            'scripts/vendor/minicolors-2.1.12/jquery.minicolors.min.js',
+            choosology_asset('scripts/restricted.js'),
+            choosology_asset('scripts/office-admin.js'),
+            choosology_asset('scripts/degree-admin.js'),
+        );
+    }
     /* Web path to app root (empty when installed at domain root, e.g. "/choosology" in a subfolder). */
     $choosology_web_base = '';
     if (!empty($_SERVER['SCRIPT_NAME'])) {
@@ -43,18 +62,19 @@
     ?>
     <meta charset="utf-8" />
     <script>window.CHOOSOLOGY_UI = <?php echo json_encode($choosology_ui_route); ?>;</script>
-    <script src="scripts/lite-route.js?v=2"></script>
+    <script src="<?php echo choosology_asset('scripts/lite-route.js'); ?>"></script>
     <title>Choosology</title>
     <link rel="stylesheet" href="scripts/vendor/jquery-ui-1.14.2/themes/base/jquery-ui.min.css" />
-    <link rel="stylesheet" href="style/choosology.css?v=errors1" />
-    <link rel="stylesheet" href="style/shelf.css?v=color1" />
-    <link rel="stylesheet" href="style/editor-panels.css?v=check2" />
-    <link rel="stylesheet" href="scripts/vendor/minicolors-2.1.12/jquery.minicolors.css" />
+    <link rel="stylesheet" href="<?php echo choosology_asset('style/choosology.css'); ?>" />
+<?php if ($choosology_member) { ?>
+    <link rel="stylesheet" href="<?php echo choosology_asset('style/shelf.css'); ?>" />
+<?php } ?>
     <script src="scripts/vendor/jquery-3.8.0/jquery.min.js"></script>
     <!-- Migrate keeps the older plugins' APIs working on jQuery 3 (silent in this build). -->
     <script src="scripts/vendor/jquery-migrate-3.6.0/jquery-migrate.min.js"></script>
     <script>
     window.CHOOSOLOGY_BASE = <?php echo json_encode($choosology_web_base, JSON_UNESCAPED_SLASHES); ?>;
+    window.CHOOSOLOGY_PARTS = <?php echo json_encode($choosology_parts, JSON_UNESCAPED_SLASHES); ?>;
     window.CHOOSOLOGY_DATE_FMT = <?php echo json_encode($choosology_date_fmt, JSON_UNESCAPED_SLASHES); ?>;
     window.CHOOSOLOGY_GUIDE = <?php echo $choosology_guide_on ? '1' : '0'; ?>;
     window.CHOOSOLOGY_FIRST_LOGIN = <?php echo !empty($_SESSION['choosology_first_login']) ? '1' : '0'; ?>;
@@ -78,41 +98,39 @@
     <script src="scripts/vendor/jquery-ui-1.14.2/jquery-ui.min.js"></script>
     <script src="scripts/vendor/jquery.cycle-3.0.3/jquery.cycle.all.min.js"></script>
     <script src="scripts/vendor/jquery-dateformat-1.0.3/jquery-dateFormat.min.js"></script>
-    <script src="scripts/vendor/minicolors-2.1.12/jquery.minicolors.min.js"></script>
     <?php /* Messages for scripts (lang/<locale>/<namespace>.json); add namespaces as areas are converted. */ ?>
-    <?php echo choosology_i18n_script_html(array('common', 'auth', 'account', 'reader', 'editor', 'office', 'browse', 'messages', 'resources')); ?>
-    <script src="scripts/i18n.js?v=1"></script>
-    <script src="scripts/lib/choosology-utils.js?v=i18n1"></script>
-    <script src="scripts/toasts.js?v=1"></script>
-    <script src="scripts/choosology.js?v=errors1"></script>
-    <script src="scripts/vendor/konva-10.3.0/konva.min.js"></script>
+    <?php echo choosology_i18n_script_html($choosology_member
+        ? array('common', 'auth', 'account', 'reader', 'editor', 'office', 'browse', 'messages', 'resources')
+        : array('common', 'auth', 'reader', 'browse', 'messages')); ?>
+    <script src="<?php echo choosology_asset('scripts/i18n.js'); ?>"></script>
+    <script src="<?php echo choosology_asset('scripts/lib/choosology-utils.js'); ?>"></script>
+    <script src="<?php echo choosology_asset('scripts/toasts.js'); ?>"></script>
+    <script src="<?php echo choosology_asset('scripts/choosology.js'); ?>"></script>
     <script src="scripts/vendor/sammy-0.7.5/sammy.min.js"></script>
     
-    <script src='scripts/index.js?v=errors1'></script>
-    <script src='scripts/messages.js?v=follow1'></script>
-    <script src='scripts/browse.js?v=1'></script>
-    <script src='scripts/clipboard.js?v=todos2'></script>
-    <script src='scripts/office.js?v=levels1'></script>
-    <script src='scripts/shelf.js?v=color1'></script>
-    <script src='scripts/awards.js?v=levels1'></script>
-    <script src='scripts/guide.js?v=guide2'></script>
-    <script src='scripts/restricted.js?v=levels1'></script>
-    <script src='scripts/office-admin.js?v=3'></script>
-    <script src='scripts/degree-admin.js?v=1'></script>
-    <script src='scripts/routes.js?v=signin1'></script>
-    <script src='scripts/lite-suggest.js?v=i18n1'></script>
-    <script src='scripts/share-story.js?v=i18n1'></script>
-    <script src='scripts/follow.js?v=slips1'></script>
+    <script src='<?php echo choosology_asset('scripts/index.js'); ?>'></script>
+    <script src='<?php echo choosology_asset('scripts/browse.js'); ?>'></script>
+    <script src='<?php echo choosology_asset('scripts/guide.js'); ?>'></script>
+    <script src='<?php echo choosology_asset('scripts/routes.js'); ?>'></script>
+    <script src='<?php echo choosology_asset('scripts/lite-suggest.js'); ?>'></script>
+    <script src='<?php echo choosology_asset('scripts/share-story.js'); ?>'></script>
+    <script src='<?php echo choosology_asset('scripts/follow.js'); ?>'></script>
+<?php if ($choosology_member) { /* Signing in reloads the page, so visitors never need these. */ ?>
+    <script src='<?php echo choosology_asset('scripts/messages.js'); ?>'></script>
+    <script src='<?php echo choosology_asset('scripts/clipboard.js'); ?>'></script>
+    <script src='<?php echo choosology_asset('scripts/office.js'); ?>'></script>
+    <script src='<?php echo choosology_asset('scripts/shelf.js'); ?>'></script>
+    <script src='<?php echo choosology_asset('scripts/awards.js'); ?>'></script>
+<?php } ?>
 
 
 </head>
 <body<?php echo !empty($_SESSION['user']) ? ' data-logged-in="1"' : ''; ?>>
+<?php /* Home's picture; the others are fetched when a window that shows them opens (bgcol in scripts/index.js). */ ?>
 <div class='fakebackground' id = 'fakebackground'>
-<img src='images/bg_default.jpg' id='bg-blue' />
-<img src='images/bg_green.jpg' id='bg-green' />
-<img src='images/bg_red.jpg' id='bg-red' />
-<img src='images/bg_orange.jpg' id='bg-orange' />
-
+<img src='images/bg_default.jpg' id='bg-blue' class='is-shown' alt='' />
+<img data-src='images/bg_green.jpg' id='bg-green' alt='' />
+<img data-src='images/bg_red.jpg' id='bg-red' alt='' />
 </div>
 <div class='fakebackground' id = 'backgrounddark'>
 
