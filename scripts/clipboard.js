@@ -573,7 +573,17 @@
 			return;
 		}
 		window.setTimeout(function () {
-			open({ auto: true });
+			var guide = window.ChoosologyGuide;
+			if (!guide) {
+				open({ auto: true });
+				return;
+			}
+			/* The Lab guide goes first. The Clipboard then waits for the next time the page is opened. */
+			guide.whenDecided(function (speaking) {
+				if (!speaking && shouldAutoOpen()) {
+					open({ auto: true });
+				}
+			});
 		}, 450);
 	}
 

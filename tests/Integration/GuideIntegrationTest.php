@@ -99,4 +99,25 @@ final class GuideIntegrationTest extends TestCase
 		$this->assertNull($again['offer']);
 		$this->assertNull(choosology_guide_signal($db, 'graph_editor', 'classic'));
 	}
+
+	public function testTheUpgradeRewordsStoredLinesButKeepsAnAdminsOwn(): void
+	{
+		$db = ChoosologyTestDb::mysqli();
+		$kept = (string) choosology_db_value($db, "SELECT beats_json FROM guide_interactions WHERE interaction_key = 'first_login_tour'");
+		try {
+			$lines = choosology_guide_reworded_lines();
+			$old = (string) array_key_first($lines);
+			$beats = json_decode($kept, true);
+			$beats[0]['body'] = $old;
+			$beats[1]['body'] = 'Our own words for News.';
+			choosology_db_exec($db, "UPDATE guide_interactions SET beats_json = ? WHERE interaction_key = 'first_login_tour'", array(json_encode($beats)));
+			$this->assertSame(1, choosology_guide_refresh_lines($db));
+			$after = json_decode((string) choosology_db_value($db, "SELECT beats_json FROM guide_interactions WHERE interaction_key = 'first_login_tour'"), true);
+			$this->assertSame($lines[$old], $after[0]['body']);
+			$this->assertSame('Our own words for News.', $after[1]['body']);
+			$this->assertSame(0, choosology_guide_refresh_lines($db));
+		} finally {
+			choosology_db_exec($db, "UPDATE guide_interactions SET beats_json = ? WHERE interaction_key = 'first_login_tour'", array($kept));
+		}
+	}
 }

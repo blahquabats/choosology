@@ -3480,6 +3480,10 @@ color:black;
 
   .vised-toolbar .vised-settings-button
   {
+      display: inline-flex;
+      align-items: center;
+      flex: none;            /* the note beside the buttons gives way, not their labels */
+      white-space: nowrap;
       float: none;
       height: auto;
       min-height: 0;
@@ -3537,6 +3541,8 @@ color:black;
   {
       display: inline-flex;
       align-items: center;
+      flex: none;
+      white-space: nowrap;
       gap: 6px;
       margin-left: 4px;
       color: #14532d;

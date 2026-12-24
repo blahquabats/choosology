@@ -378,4 +378,24 @@ final class GuideHelpersTest extends TestCase
 			),
 		);
 	}
+
+	public function testRewordedLinesReplaceOnlyTheOriginals(): void
+	{
+		$old = array_key_first(choosology_guide_reworded_lines());
+		$new = choosology_guide_reworded_lines()[$old];
+		$beats = array(
+			array('id' => 'home', 'body' => $old, 'body_lite' => 'An admin wrote this.', 'choices' => array('next')),
+			array('id' => 'offer', 'body' => '', 'choices' => array('done')),
+		);
+		$after = choosology_guide_reword_beats($beats);
+		$this->assertSame($new, $after[0]['body']);
+		$this->assertSame('An admin wrote this.', $after[0]['body_lite']);
+		$this->assertSame($beats[1], $after[1]);
+		$this->assertSame($after, choosology_guide_reword_beats($after), 'nothing left to do the second time');
+
+		$seed = json_encode(choosology_guide_interaction_seed(), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+		foreach (choosology_guide_reworded_lines() as $before => $now) {
+			$this->assertStringNotContainsString($before, $seed);
+		}
+	}
 }

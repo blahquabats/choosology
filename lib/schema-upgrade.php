@@ -445,6 +445,10 @@ function choosology_schema_changes(mysqli $db, array $added, array &$log): void
 	choosology_office_seed_catalog($db);
 	require_once __DIR__ . '/guide-helpers.php';
 	choosology_guide_seed_defaults($db);
+	$reworded = choosology_guide_refresh_lines($db);
+	if ($reworded > 0) {
+		$log[] = "lab guide: built-in lines brought up to date ($reworded rows)";
+	}
 }
 
 /** Remember a fact about this database. */

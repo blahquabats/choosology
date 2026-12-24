@@ -12,6 +12,9 @@
 		return "ajax/guide.php";
 	}
 
+	/* The last question sent to the server, until it is answered. */
+	var asking = null;
+
 	function post(payload) {
 		return $.ajax({
 			type: "POST",
@@ -68,7 +71,8 @@
 			$("#guide_panel").remove();
 			return;
 		}
-		post({ action: "signal", feature: feature, surface: "classic" }).done(function (res) {
+		asking = post({ action: "signal", feature: feature, surface: "classic" });
+		asking.done(function (res) {
 			if (!res || !res.ok) {
 				return;
 			}
@@ -115,8 +119,24 @@
 		}
 	});
 
+	/**
+	 * Calls back once the guide knows whether it has something to say, with true when it is
+	 * speaking. Whatever opens by itself asks first, so that it doesn't cover the guide.
+	 */
+	function whenDecided(callback) {
+		var waiting = asking;
+		$.when(waiting).always(function () {
+			if (waiting !== asking) {
+				whenDecided(callback);
+				return;
+			}
+			callback($("#guide_panel").length > 0);
+		});
+	}
+
 	window.ChoosologyGuide = {
 		signal: signal,
+		whenDecided: whenDecided,
 		close: function () {
 			$("#guide_panel").remove();
 			clearHighlight();

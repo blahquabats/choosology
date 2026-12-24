@@ -16,3 +16,4 @@ paths:
 - **Nothing approved:** visitors get a wall of nine cards, members nine without the highlight, and admins a line saying so.
 - **The cards fill themselves** (`choosology_home_reading()`): three top rated for each one just published and each one unrated, different each time, leaving out stories flagged mature or sensitive and the member's own.
 - Lab news is a headline only while it is under `CHOOSOLOGY_HOME_NEWS_DAYS` (90) days old, then a plain link.
+- **The Lab guide's first tour describes Home**, Classic and Lite, so check its wording when Home changes (`clipboard.md`, "Lab guide").

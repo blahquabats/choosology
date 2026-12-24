@@ -253,7 +253,7 @@ function choosology_guide_interaction_seed(): array
 					'role' => 'explain',
 					'pose' => 'explain',
 					'highlight' => 'home',
-					'body' => 'Home is the front of the lab. Featured experiments and recent notes start here.',
+					'body' => 'Home is the front of the lab. Your latest experiments sit here, ready to open. If you have none yet, this is where you start your first. There is something to read below, too.',
 					'choices' => array('next'),
 				),
 				array(
@@ -269,7 +269,7 @@ function choosology_guide_interaction_seed(): array
 					'role' => 'explain',
 					'pose' => 'explain',
 					'highlight' => 'browse',
-					'body' => 'Browse is the catalog of experiments. This is where you start reading.',
+					'body' => 'Browse is the catalog of experiments. Search it when you want something in particular to read.',
 					'choices' => array('next'),
 				),
 				array(
@@ -277,8 +277,8 @@ function choosology_guide_interaction_seed(): array
 					'role' => 'explain',
 					'pose' => 'explain',
 					'highlight' => 'office',
-					'body' => 'My Office is your desk. This is where you start writing a new experiment.',
-					'body_lite' => 'Ledger is your record on this screen. A new experiment is started from My Office in Classic.',
+					'body' => 'My Office is your desk. Your whole bookshelf is in there, with your messages, your Ledger and your Degrees.',
+					'body_lite' => 'Ledger is your record on this screen. The rest of your desk, bookshelf included, is in My Office in Classic.',
 					'choices' => array('next'),
 				),
 				array(
@@ -296,6 +296,61 @@ function choosology_guide_interaction_seed(): array
 			),
 		),
 	);
+}
+
+/**
+ * Built-in lines that were reworded: what the database was given before => what the seed says now.
+ * Add a pair here when changing a seeded line, or only new databases get it.
+ *
+ * @return array<string,string>
+ */
+function choosology_guide_reworded_lines(): array
+{
+	return array(
+		'Home is the front of the lab. Featured experiments and recent notes start here.'
+			=> 'Home is the front of the lab. Your latest experiments sit here, ready to open. If you have none yet, this is where you start your first. There is something to read below, too.',
+		'Browse is the catalog of experiments. This is where you start reading.'
+			=> 'Browse is the catalog of experiments. Search it when you want something in particular to read.',
+		'My Office is your desk. This is where you start writing a new experiment.'
+			=> 'My Office is your desk. Your whole bookshelf is in there, with your messages, your Ledger and your Degrees.',
+		'Ledger is your record on this screen. A new experiment is started from My Office in Classic.'
+			=> 'Ledger is your record on this screen. The rest of your desk, bookshelf included, is in My Office in Classic.',
+	);
+}
+
+/**
+ * Pure: beats with the reworded lines in place. A line an admin has written stays as it is.
+ *
+ * @param list<array<string,mixed>> $beats
+ * @return list<array<string,mixed>>
+ */
+function choosology_guide_reword_beats(array $beats): array
+{
+	$new = choosology_guide_reworded_lines();
+	foreach ($beats as $i => $beat) {
+		foreach (array('body', 'body_lite') as $field) {
+			$line = is_array($beat) ? ($beat[$field] ?? null) : null;
+			if (is_string($line) && isset($new[$line])) {
+				$beats[$i][$field] = $new[$line];
+			}
+		}
+	}
+	return $beats;
+}
+
+/** Bring stored built-in lines up to date. Returns how many interactions changed. */
+function choosology_guide_refresh_lines(mysqli $db): int
+{
+	$changed = 0;
+	foreach (choosology_db_all($db, 'SELECT id, beats_json FROM guide_interactions') as $row) {
+		$beats = json_decode((string) $row['beats_json'], true);
+		$reworded = is_array($beats) ? choosology_guide_reword_beats($beats) : $beats;
+		if ($reworded !== $beats) {
+			$json = json_encode($reworded, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+			$changed += max(0, choosology_db_exec($db, 'UPDATE guide_interactions SET beats_json = ? WHERE id = ?', array($json, (int) $row['id'])));
+		}
+	}
+	return $changed;
 }
 
 function choosology_guide_seed_defaults(mysqli $db): void
