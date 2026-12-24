@@ -28,6 +28,7 @@ This file holds what every change needs. Notes about one area are in `.claude/ru
 | `requests-and-content.md` | reading requests safely, author HTML, cross-site posts, redirects |
 | `story-colors.md` | a story's own colours and "Automatic" text |
 | `text.md` | the message catalogs in full, long documents, the copy review sheet |
+| `write.md` | writing in Lite: the list of screens, one screen at a time, a visitor's draft |
 
 Claude Code shows a note by itself when it reads or edits a file matching the `paths` at the top of that note. Searches, shell edits and other tools don't trigger that, so **open the area's note before planning or changing anything in it**. When a change makes a note wrong or incomplete, correct the note in the same change. Put something here only if every change needs it.
 
@@ -92,7 +93,7 @@ No credentials live in the repository. `lib/site-config.php` merges a per-site c
 When adding or changing features, **update the following in the same change**:
 
 1. **Classic UI** — existing SPA / My Office surfaces as today.
-2. **Lite UI** (`lite/`) — multi-page equivalent at basic fidelity for reader/author flows (Home, News, Browse, View, Ledger, prefs). **Admin / moderation tools are Classic-only** and do not need Lite mirrors; link to Classic `#/admin` instead of duplicating admin chrome in Lite.
+2. **Lite UI** (`lite/`) — multi-page equivalent at basic fidelity for reader/author flows (Home, News, Browse, View, writing, Ledger, prefs). **Admin / moderation tools are Classic-only** and do not need Lite mirrors; link to Classic `#/admin` instead of duplicating admin chrome in Lite.
 3. **User-facing text** — every new or changed string in the catalogs (see "User-facing text"), with a `context` note, in both Classic and Lite.
 4. **Automated tests** — extend or adjust PHPUnit (`tests/Unit`, `tests/Integration`) and Jest (`tests/js`) for new helpers, endpoints, and regressions. Prefer testing shared PHP helpers and Lite URL/preference logic in Unit tests; use Integration/HTTP smoke when request/response contracts change. Run the relevant suites before finishing.
 

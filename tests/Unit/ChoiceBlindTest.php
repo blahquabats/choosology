@@ -18,7 +18,7 @@ final class ChoiceBlindTest extends TestCase
 
 	public function testSettingsSaveTheOptionAndDefaultToOn(): void
 	{
-		$save = file_get_contents(CHOOSOLOGY_ROOT . '/ajax/saveadvmeta.php');
+		$save = file_get_contents(CHOOSOLOGY_ROOT . '/lib/experiment-save.php');
 		$this->assertIsString($save);
 		$this->assertStringContainsString("'choice_blind' => \$choiceBlind", $save);
 		$this->assertStringContainsString("array_key_exists('choice_blind', \$data) ? (empty(\$data['choice_blind']) ? 0 : 1) : 1", $save);

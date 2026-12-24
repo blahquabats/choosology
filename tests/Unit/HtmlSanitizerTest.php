@@ -141,12 +141,13 @@ final class HtmlSanitizerTest extends TestCase
 	public function testEveryAuthorWritePathCleans(): void
 	{
 		$checks = array(
-			'vised/saveadvscreen.php' => array("choosology_post('content')), 'block')", "choosology_post('choice' . \$c)), 'inline')"),
+			'vised/saveadvscreen.php' => array('choosology_screen_save('),
+			'lib/screen-save.php' => array("choosology_html_sanitize(choosology_screen_html_trim_tag_newlines(\$html), 'block')", "'inline')", 'strip_tags('),
+			'lib/write-helpers.php' => array('choosology_screen_save(', 'choosology_try_save_screen(', 'choosology_add_choice_clean('),
 			'lib/try-draft.php' => array("'block')", "'inline')"),
 			'lib/try-draft-save.php' => array("choosology_html_sanitize("),
 			'lib/account-helpers.php' => array("choosology_html_sanitize(\$html, 'bio')"),
-			'ajax/saveadvmeta.php' => array("strip_tags((string) \$data['title'])", 'choosology_css_color_safe(', 'choosology_css_sanitize('),
-			'ajax/newadventure.php' => array("strip_tags((string) \$data['title'])"),
+			'lib/experiment-save.php' => array("strip_tags((string) \$data['title'])", 'strip_tags($title)', 'choosology_css_color_safe(', 'choosology_css_sanitize('),
 			'view.php' => array('choosology_screen_body_html(', 'choosology_choice_label_html(', 'choosology_title_html('),
 			'ajax/screenajax.php' => array('choosology_screen_body_html(', 'choosology_choice_label_html('),
 			'lite/view.php' => array('choosology_screen_body_html(', 'choosology_choice_label_html('),

@@ -53,7 +53,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 				$keepDraft = !empty($form['keep_draft']) || empty($form['draft_offered']);
 				$draftId = choosology_try_draft_keep_after_signup($db, (string) $result['name'], $keepDraft);
 				$landing = $draftId > 0
-					? choosology_lite_url('view.php?id=' . $draftId)
+					? choosology_lite_url('write.php?id=' . $draftId)
 					: choosology_lite_url('index.php');
 				header('Location: ' . $landing);
 				exit;

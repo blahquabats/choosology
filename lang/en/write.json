@@ -1,0 +1,474 @@
+{
+  "_meta": {
+    "namespace": "write",
+    "description": "Writing in Lite, on a phone or in a small window: your experiments, a story as a list of screens, one screen at a time, its choices, its settings, and a visitor’s draft."
+  },
+  "write.menu.screens": {
+    "message": "‹ All screens",
+    "context": "Lite writing pages, menu: back to the list of screens"
+  },
+  "write.menu.experiments": {
+    "message": "‹ Experiments",
+    "context": "Lite writing pages, menu over the list of screens: back to your experiments"
+  },
+  "write.menu.preview": {
+    "message": "Preview",
+    "context": "Lite writing pages, menu: read the story as a reader would"
+  },
+  "write.menu.settings": {
+    "message": "Settings",
+    "context": "Lite writing pages, menu: title, description and who can read it"
+  },
+  "write.menu.todos": {
+    "message": "To-dos ({n})",
+    "context": "Lite writing pages, menu: the story’s to-do list. n = how many are open"
+  },
+  "write.experiments.title": {
+    "message": "Your experiments",
+    "context": "Lite page listing a member’s experiments, with a form for a new one"
+  },
+  "write.experiments.classic": {
+    "message": "Classic View",
+    "context": "Menu over that list: opens My Experiments in Classic"
+  },
+  "write.experiments.comments": {
+    "message": "{n, plural, one {# comment} other {# comments}}",
+    "context": "Under an experiment in that list"
+  },
+  "write.experiments.new": {
+    "message": "Start a new one",
+    "context": "Heading over the form for a new experiment, when there are others"
+  },
+  "write.experiments.start_with": {
+    "message": "Start with",
+    "context": "New experiment form: heading over the choice of a starting structure"
+  },
+  "write.experiments.one_screen": {
+    "message": "One empty screen",
+    "context": "New experiment form: no starting structure"
+  },
+  "write.experiments.start": {
+    "message": "Start writing",
+    "context": "New experiment form: button"
+  },
+  "write.list.title": {
+    "message": "Screens, in reading order",
+    "context": "Heading over the list of a story’s screens"
+  },
+  "write.list.screens": {
+    "message": "{n, plural, one {# screen} other {# screens}}",
+    "context": "Size of a story in screens"
+  },
+  "write.list.screens_empty": {
+    "message": "{n, plural, one {# screen} other {# screens}}, {empty} empty",
+    "context": "Size of a story in screens, and how many have nothing in them yet"
+  },
+  "write.list.carry_on": {
+    "message": "Carry on writing",
+    "context": "Button above the list of screens: opens the next empty screen"
+  },
+  "write.list.carry_on_empty": {
+    "message": "“{screen}” is still empty",
+    "context": "Under “Carry on writing”: the screen it opens"
+  },
+  "write.list.empty": {
+    "message": "Empty",
+    "context": "Tag beside a screen with no words or pictures yet"
+  },
+  "write.list.tag_start": {
+    "message": "Start · {n, plural, one {# word} other {# words}}",
+    "context": "Beside the screen the story begins on, in the list of screens"
+  },
+  "write.list.tag_ending": {
+    "message": "Ending · {n, plural, one {# word} other {# words}}",
+    "context": "Beside a screen with no choices, in the list of screens"
+  },
+  "write.list.tag_words": {
+    "message": "{n, plural, one {# word} other {# words}}",
+    "context": "Beside any other screen, in the list of screens"
+  },
+  "write.list.returns": {
+    "message": "↩ returns to {screen}",
+    "context": "List of screens, after a choice’s words: the choice goes back to an earlier screen"
+  },
+  "write.list.goes": {
+    "message": "→ goes to {screen}",
+    "context": "List of screens, after a choice’s words: the choice goes to a screen listed elsewhere"
+  },
+  "write.list.loose": {
+    "message": "Nothing leads here yet",
+    "context": "Heading over the screens no choice leads to"
+  },
+  "write.list.no_start": {
+    "message": "Screens",
+    "context": "Heading over all the screens when the story has no starting screen"
+  },
+  "write.list.rename_tip": {
+    "message": "Hold a screen’s name to rename it.",
+    "context": "Tip under the list of screens: a long press (or a long click) opens a box for the name"
+  },
+  "write.list.classic": {
+    "message": "Colours, pictures and the screen map are in the {link_start}visual editor{link_end}, in Classic View.",
+    "context": "Under the list of screens. The link opens Classic’s graph editor"
+  },
+  "write.removed.done": {
+    "message": "Removed “{screen}”.",
+    "context": "After removing a screen, with an Undo button"
+  },
+  "write.removed.choices": {
+    "message": "{n, plural, =0 {} one {The choice “{choice}” went with it.} other {The # choices that led to it went with it.}}",
+    "context": "After “Removed …”: choices on other screens that led to the removed one"
+  },
+  "write.removed.undo": {
+    "message": "Undo",
+    "context": "Button: brings a removed screen and the choices to it back"
+  },
+  "write.screen.starts": {
+    "message": "Readers start here.",
+    "context": "Writing a screen: how readers get to it (the first screen)"
+  },
+  "write.screen.no_way_in": {
+    "message": "No choice leads here yet.",
+    "context": "Writing a screen: how readers get to it (they can’t)"
+  },
+  "write.screen.way_in": {
+    "message": "Readers get here from {screen}, by choosing “{choice}”{more, plural, =0 {} one {, and one other way} other {, and # other ways}}.",
+    "context": "Writing a screen: how readers get to it. screen = a link to that screen"
+  },
+  "write.screen.side": {
+    "message": "All screens",
+    "context": "Wide windows: heading (and link) over the list of screens beside the one being written"
+  },
+  "write.screen.name": {
+    "message": "Screen name",
+    "context": "Writing a screen: field"
+  },
+  "write.screen.text": {
+    "message": "What the reader sees",
+    "context": "Writing a screen: label of the box for its words"
+  },
+  "write.screen.placeholder": {
+    "message": "Write what happens here…",
+    "context": "Writing a screen: shown in the empty box"
+  },
+  "write.screen.bold": {
+    "message": "Bold",
+    "context": "Name of the B button"
+  },
+  "write.screen.bold_letter": {
+    "message": "B",
+    "context": "The bold button above a screen’s words"
+  },
+  "write.screen.italic": {
+    "message": "Italic",
+    "context": "Name of the I button"
+  },
+  "write.screen.italic_letter": {
+    "message": "I",
+    "context": "The italic button above a screen’s words"
+  },
+  "write.screen.words": {
+    "message": "{n, plural, one {# word} other {# words}}.",
+    "context": "Under a screen’s words, updated while typing"
+  },
+  "write.screen.unsaved": {
+    "message": "Not saved yet.",
+    "context": "After the word count, once something was changed"
+  },
+  "write.screen.needs_scripts": {
+    "message": "This screen has formatting that can only be edited with scripts turned on. Its name and choices can still be changed.",
+    "context": "Writing a screen in a browser with scripts turned off"
+  },
+  "write.screen.next": {
+    "message": "What can the reader do next?",
+    "context": "Writing a screen: heading over its choices"
+  },
+  "write.screen.choice_added": {
+    "message": "Choice added.",
+    "context": "Back on the screen after adding a choice"
+  },
+  "write.screen.goes_to": {
+    "message": "goes to {screen}",
+    "context": "Under a choice’s words. screen = a link to that screen"
+  },
+  "write.screen.change": {
+    "message": "Change",
+    "context": "Button beside a choice"
+  },
+  "write.screen.change_label": {
+    "message": "Change “{choice}”",
+    "context": "Accessible name of that button"
+  },
+  "write.screen.add_choice": {
+    "message": "+ Add a choice",
+    "context": "Button under a screen’s choices"
+  },
+  "write.screen.eight": {
+    "message": "That’s all eight choices a screen can have.",
+    "context": "In place of “+ Add a choice”"
+  },
+  "write.screen.ending": {
+    "message": "A screen with no choices is an ending.",
+    "context": "Under “+ Add a choice” while there are none"
+  },
+  "write.screen.save": {
+    "message": "Save",
+    "context": "Button: saves the screen, a new name, a changed choice or the settings"
+  },
+  "write.screen.remove": {
+    "message": "Remove this screen",
+    "context": "Button at the end of the page"
+  },
+  "write.screen.gone": {
+    "message": "That screen isn’t there any more.",
+    "context": "Opening a screen that was removed or isn’t yours"
+  },
+  "write.screen.to_screens": {
+    "message": "Back",
+    "context": "Button on that page"
+  },
+  "write.choice.on": {
+    "message": "‹ {screen}",
+    "context": "Adding or changing a choice: link back to the screen it is on"
+  },
+  "write.choice.add_title": {
+    "message": "Add a choice",
+    "context": "Heading"
+  },
+  "write.choice.change_title": {
+    "message": "Change this choice",
+    "context": "Heading"
+  },
+  "write.choice.words": {
+    "message": "What the reader taps",
+    "context": "Adding or changing a choice: the choice’s words"
+  },
+  "write.choice.where": {
+    "message": "Where it goes",
+    "context": "Adding or changing a choice: heading over the two kinds of target"
+  },
+  "write.choice.new": {
+    "message": "A new screen",
+    "context": "Where a choice goes"
+  },
+  "write.choice.old": {
+    "message": "A screen I already have",
+    "context": "Where a choice goes"
+  },
+  "write.choice.new_name": {
+    "message": "Name of the new screen",
+    "context": "Field, when the choice goes to a new screen"
+  },
+  "write.choice.new_hint": {
+    "message": "Leave it blank to use the choice’s words. The screen starts empty.",
+    "context": "Under that field"
+  },
+  "write.choice.which": {
+    "message": "Which screen",
+    "context": "Field, when the choice goes to an existing screen"
+  },
+  "write.choice.option_start": {
+    "message": "{screen} (start)",
+    "context": "A screen in that list: the first one"
+  },
+  "write.choice.option_empty": {
+    "message": "{screen} (empty)",
+    "context": "A screen in that list: nothing written yet"
+  },
+  "write.choice.option_ending": {
+    "message": "{screen} (ending)",
+    "context": "A screen in that list: it has no choices"
+  },
+  "write.choice.old_hint": {
+    "message": "Choosing an earlier screen sends the reader back there.",
+    "context": "Under that list"
+  },
+  "write.choice.add": {
+    "message": "Add choice",
+    "context": "Button"
+  },
+  "write.choice.up": {
+    "message": "Move up",
+    "context": "Button under a choice being changed: puts it before the one above"
+  },
+  "write.choice.down": {
+    "message": "Move down",
+    "context": "Button under a choice being changed"
+  },
+  "write.choice.drop": {
+    "message": "Remove choice",
+    "context": "Button under a choice being changed"
+  },
+  "write.choice.drop_hint": {
+    "message": "Removing a choice leaves the screen it goes to where it is.",
+    "context": "Under those buttons"
+  },
+  "write.saved.title": {
+    "message": "Saved.",
+    "context": "After saving a screen"
+  },
+  "write.saved.with_choices": {
+    "message": "“{screen}” has {words, plural, one {# word} other {# words}} and {n, plural, one {# choice} other {# choices}}.",
+    "context": "After “Saved.”"
+  },
+  "write.saved.ending": {
+    "message": "“{screen}” has {words, plural, one {# word} other {# words}} and no choices, so it’s an ending.",
+    "context": "After “Saved.”"
+  },
+  "write.saved.next": {
+    "message": "Where next?",
+    "context": "Heading over what to do after saving a screen"
+  },
+  "write.saved.write": {
+    "message": "Write “{screen}”",
+    "context": "Button: opens an empty screen"
+  },
+  "write.saved.open": {
+    "message": "Open “{screen}”",
+    "context": "Button: opens a screen that has words already"
+  },
+  "write.saved.after_empty": {
+    "message": "After “{choice}” · still empty",
+    "context": "Under those buttons: the choice that leads there"
+  },
+  "write.saved.after": {
+    "message": "After “{choice}”",
+    "context": "Under those buttons: the choice that leads there"
+  },
+  "write.saved.still_empty": {
+    "message": "Still empty",
+    "context": "Under those buttons, for a screen elsewhere in the story"
+  },
+  "write.saved.first_choice": {
+    "message": "Give the reader something to do here",
+    "context": "Button after saving a screen with no choices: adds one"
+  },
+  "write.saved.another_choice": {
+    "message": "Add another choice here",
+    "context": "Button after saving a screen that has choices"
+  },
+  "write.saved.or": {
+    "message": "Or",
+    "context": "Heading over the other buttons after saving"
+  },
+  "write.saved.read": {
+    "message": "Read it from here, as a reader would",
+    "context": "Button: previews the story from this screen"
+  },
+  "write.saved.back": {
+    "message": "Back to all screens",
+    "context": "Button"
+  },
+  "write.saved.stay": {
+    "message": "Stay on “{screen}”",
+    "context": "Button: back to the screen just saved"
+  },
+  "write.clash.title": {
+    "message": "Not saved yet.",
+    "context": "Saving a screen that was saved somewhere else after it was opened"
+  },
+  "write.clash.text": {
+    "message": "“{screen}” was saved somewhere else after you opened it here. Nothing has been overwritten.",
+    "context": "After “Not saved yet.”"
+  },
+  "write.clash.mine": {
+    "message": "Yours, from this page",
+    "context": "Heading over what was typed here"
+  },
+  "write.clash.same_text": {
+    "message": "Same words, with a new name.",
+    "context": "Under that heading when only the name was changed here"
+  },
+  "write.clash.nothing": {
+    "message": "Nothing in it.",
+    "context": "In place of a version with no words"
+  },
+  "write.clash.keep_mine": {
+    "message": "Keep mine",
+    "context": "Button: saves what was typed here over the saved one"
+  },
+  "write.clash.saved": {
+    "message": "The saved one",
+    "context": "Heading over what is saved now"
+  },
+  "write.clash.keep_saved": {
+    "message": "Keep the saved one",
+    "context": "Button: drops what was typed here"
+  },
+  "write.clash.keep_both": {
+    "message": "Keep both",
+    "context": "Button"
+  },
+  "write.clash.keep_both_hint": {
+    "message": "Yours goes under the saved text, for you to sort out",
+    "context": "Under “Keep both”"
+  },
+  "write.settings.title": {
+    "message": "Settings",
+    "context": "Lite page: a story’s title, description and who can read it"
+  },
+  "write.settings.save_publish": {
+    "message": "Save and publish",
+    "context": "Save button on that page while Public is picked"
+  },
+  "write.settings.saved": {
+    "message": "Settings saved.",
+    "context": "On the list of screens after saving them"
+  },
+  "write.settings.check_empty_note": {
+    "message": "Readers who get here find nothing to read.",
+    "context": "Publish warning in Lite, under its “Empty screens” heading"
+  },
+  "write.settings.classic": {
+    "message": "Colours, fonts, pictures and tags stay as they are. They’re in {link_start}Classic’s editor{link_end}.",
+    "context": "Under the Save button on that page"
+  },
+  "write.try.bar": {
+    "message": "Try writing one",
+    "context": "Title bar over a visitor’s draft"
+  },
+  "write.try.intro": {
+    "message": "A story here is a set of screens joined by choices. Tap a screen to write it, then give the reader something to do.",
+    "context": "Lite, visitor’s draft: over the list of screens"
+  },
+  "write.try.count": {
+    "message": "Your draft: {n} of {max} screens",
+    "context": "Lite, visitor’s draft: heading over the list of screens"
+  },
+  "write.try.keep": {
+    "message": "Keep it",
+    "context": "Lite, visitor’s draft: heading"
+  },
+  "write.try.keep_text": {
+    "message": "This draft lasts as long as your visit. Apply for lab access before you go and it comes with you, as a private experiment.",
+    "context": "Lite, visitor’s draft: under “Keep it”"
+  },
+  "write.try.apply": {
+    "message": "Apply for lab access",
+    "context": "Lite, visitor’s draft: button to the sign-up page"
+  },
+  "write.error_expired": {
+    "message": "This page had been open too long to save. Nothing you typed is lost: press the button again.",
+    "context": "A form sent after the visit it belongs to ended"
+  },
+  "write.error_name": {
+    "message": "A screen needs a name.",
+    "context": "Renaming a screen to nothing"
+  },
+  "write.error_choice_gone": {
+    "message": "That choice isn’t there any more.",
+    "context": "Changing a choice that was removed somewhere else"
+  },
+  "write.error_target": {
+    "message": "Pick the screen it goes to.",
+    "context": "Saving a choice without a screen"
+  },
+  "write.error_start": {
+    "message": "The story starts on this screen, so it can’t be removed.",
+    "context": "Removing the first screen"
+  },
+  "write.error_undo": {
+    "message": "That can’t be undone any more.",
+    "context": "Undo after removing a screen, too late"
+  }
+}

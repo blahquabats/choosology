@@ -97,8 +97,8 @@ choosology_lite_header(array('title' => t('editor.lite_structure.title_named', a
 	<legend><?php echo th('editor.lite_structure.legend'); ?></legend>
 	<p class="lite-meta"><?php echo th('editor.lite_structure.meta', array('title' => $title)); ?></p>
 	<pre class="lite-ascii"><?php echo htmlspecialchars($ascii, ENT_QUOTES, 'UTF-8'); ?></pre>
-	<p class="lite-muted"><?php echo th('editor.lite_structure.classic_only'); ?></p>
 	<p>
+		<a class="lite-btn" href="<?php echo htmlspecialchars(choosology_lite_url('write.php?id=' . $id), ENT_QUOTES, 'UTF-8'); ?>"><?php echo th('editor.lite_structure.write'); ?></a>
 		<a class="lite-btn" href="<?php echo htmlspecialchars($viewUrl, ENT_QUOTES, 'UTF-8'); ?>"><?php echo th('editor.lite_structure.back'); ?></a>
 		<a class="lite-btn" href="<?php echo htmlspecialchars($classicEdit, ENT_QUOTES, 'UTF-8'); ?>"><?php echo th('editor.lite_structure.open_editor'); ?></a>
 	</p>

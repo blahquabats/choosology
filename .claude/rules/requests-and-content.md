@@ -6,7 +6,7 @@ paths:
   - "vised/save*.php"
   - "lib/{request-helpers,html-sanitizer,choosology-core}.php"
   - "scripts/clean_author_content.php"
-  - "lite/{login,prefs,switch,account,rate,structure}.php"
+  - "lite/{login,prefs,switch,account,rate,structure,write,screen,story-settings}.php"
 ---
 
 # Request input, author content and links between pages

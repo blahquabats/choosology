@@ -22,11 +22,13 @@ describe("liteTarget", () => {
     ["#/try/play", "lite/try.php"],
     ["#/mystuff/ledger", "lite/ledger.php"],
     ["#/signin", "lite/login.php"],
+    ["#/edit/12", "lite/write.php?id=12"],
+    ["#/mystuff/experiments", "lite/write.php"],
   ])("%s -> %s", (hash, target) => {
     expect(liteTarget(hash)).toBe(target);
   });
 
-  test.each(["#/edit/12", "#/mystuff", "#/mystuff/experiments", "#/admin"])("%s stays in Classic", (hash) => {
+  test.each(["#/mystuff", "#/mystuff/furnishings", "#/admin"])("%s stays in Classic", (hash) => {
     expect(liteTarget(hash)).toBeNull();
   });
 });
@@ -48,7 +50,8 @@ describe("decide", () => {
     expect(decide({ pref: "classic" }, "#/view/5", desktop)).toBeNull();
   });
   test("Classic-only pages stay even for phones", () => {
-    expect(decide({ pref: "classic" }, "#/edit/9", phone)).toBeNull();
+    expect(decide({ pref: "classic" }, "#/admin", phone)).toBeNull();
+    expect(decide({ pref: "classic" }, "#/edit/9", phone)).toBe("/lite/write.php?id=9");
   });
 });
 

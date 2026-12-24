@@ -4,7 +4,7 @@
  * Goes to the matching Lite page when the visitor prefers Lite, or is on a phone and
  * has not explicitly chosen Classic (cookie choosology_ui=classic, set by Lite's
  * "Classic view" link or by saving the Interface setting). ?stay=1 always stays.
- * Classic-only pages (editor, My Office, admin) stay in Classic.
+ * Classic-only pages (My Office, admin) stay in Classic.
  *
  * Reads window.CHOOSOLOGY_UI = { pref: "classic"|"lite", explicitClassic: bool, stay: bool, base: "" }.
  */
@@ -24,6 +24,8 @@
 			return "lite/author.php?user=" + encodeURIComponent(name);
 		}
 		if (/^#\/try\b/.test(h)) return "lite/try.php";
+		if ((m = h.match(/^#\/edit\/(\d+)/))) return "lite/write.php?id=" + m[1];
+		if (/^#\/mystuff\/experiments\b/.test(h)) return "lite/write.php";
 		if (/^#\/signin\b/.test(h)) return "lite/login.php";
 		if (/^#\/about\b/.test(h)) return "lite/about.php";
 		if (/^#\/terms\b/.test(h)) return "lite/terms.php";

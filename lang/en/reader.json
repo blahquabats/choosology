@@ -324,9 +324,9 @@
 		"message": "← Back to editor",
 		"context": "Classic preview stamp: return to the graph editor"
 	},
-	"reader.preview.edit_in_classic": {
-		"message": "Edit in Classic",
-		"context": "Lite preview stamp: editing happens in Classic"
+	"reader.preview.write_screen": {
+		"message": "Write on this screen",
+		"context": "Lite, link in the preview stamp (or alone over a visitor's draft): opens the screen being read, to write in"
 	},
 	"reader.unavailable.title": {
 		"message": "Not available",

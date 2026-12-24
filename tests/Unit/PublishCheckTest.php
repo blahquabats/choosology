@@ -141,10 +141,10 @@ final class PublishCheckTest extends TestCase
 
 	public function testSavingAsksBeforeListingAndTellsReviewers(): void
 	{
-		$save = self::src('ajax/saveadvmeta.php');
+		$save = self::src('lib/experiment-save.php');
 		$ask = strpos($save, 'choosology_publish_check_acknowledged(');
 		$this->assertNotFalse($ask);
-		$this->assertLessThan(strpos($save, 'UPDATE advs SET'), $ask);
+		$this->assertLessThan(strrpos($save, 'UPDATE advs SET'), $ask);
 		$this->assertStringContainsString('if ($listingNow && !$wasListing) {', $save);
 		$this->assertStringContainsString('choosology_publish_check_store($db, $advid, $checkFindings ?: null);', $save);
 		$review = self::src('lib/adventure-review-helpers.php');

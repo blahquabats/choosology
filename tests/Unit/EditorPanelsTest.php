@@ -90,7 +90,7 @@ final class EditorPanelsTest extends TestCase
 
 	public function testServerBacksThePanelChecks(): void
 	{
-		$save = (string) file_get_contents(CHOOSOLOGY_ROOT . '/ajax/saveadvmeta.php');
+		$save = (string) file_get_contents(CHOOSOLOGY_ROOT . '/lib/experiment-save.php');
 		$this->assertStringContainsString("if (\$beginRaw === '' && \$avail !== 'none')", $save, 'sharing needs a starting screen');
 		$this->assertStringContainsString("'field' => 'title'", $save);
 		$this->assertStringContainsString("'field' => 'begin'", $save);

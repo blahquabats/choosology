@@ -119,7 +119,7 @@ describe("Admin hub wiring", () => {
     expect(helpers).toContain("choosology_adventure_review_on_avail_change");
     expect(helpers).toContain("choosology_adventure_discovery_sql");
     expect(helpers).toContain("accept_restricted");
-    expect(read("ajax/saveadvmeta.php")).toContain("choosology_adventure_review_on_avail_change");
+    expect(read("lib/experiment-save.php")).toContain("choosology_adventure_review_on_avail_change");
     expect(read("vised/advsettings.php")).toContain("as_flag_mature");
   });
 

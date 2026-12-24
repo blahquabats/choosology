@@ -134,14 +134,14 @@ if (!empty($adv['pic']) && function_exists('choosology_adv_pic_usable_for_displa
 
 if (!empty($tryMode)) {
 	$structureUrl = '';
-	$classicEdit = '';
+	$writeUrl = choosology_lite_url('screen.php?try=1&screen=' . (int) $sid);
 	$startUrl = choosology_lite_url('view.php?try=1');
 	$returnUrl = ($from !== '' && $from !== '0')
 		? choosology_lite_url('view.php?try=1&screen=' . rawurlencode((string) $from))
 		: '';
 } else {
 $structureUrl = choosology_lite_url('structure.php?id=' . $id);
-$classicEdit = choosology_classic_url('edit/' . $id);
+$writeUrl = choosology_lite_url('screen.php?id=' . $id . '&screen=' . (int) $sid);
 $startUrl = choosology_lite_url('view.php?id=' . $id);
 $returnUrl = $from > 0
 	? choosology_lite_url('view.php?id=' . $id . '&screen=' . $from)
@@ -178,9 +178,11 @@ choosology_lite_guide_panel('view', $guideNext);
 <div class="lite-read" style="<?php echo htmlspecialchars($read['background'], ENT_QUOTES, 'UTF-8'); ?>">
 	<article class="lite-read-sheet" style="<?php echo htmlspecialchars($read['panel'], ENT_QUOTES, 'UTF-8'); ?>">
 		<?php
-		if (empty($tryMode) && $classicEdit !== '') {
+		if (empty($tryMode)) {
 			require_once dirname(__DIR__) . '/lib/story-preview.php';
-			echo choosology_story_preview_html($adv, $sessionUser, $classicEdit, 'lite');
+			echo choosology_story_preview_html($adv, $sessionUser, $writeUrl, 'lite');
+		} else {
+			echo '<p class="lite-preview"><a class="lite-preview-edit" href="' . htmlspecialchars($writeUrl, ENT_QUOTES, 'UTF-8') . '">' . th('reader.preview.write_screen') . '</a></p>';
 		}
 		?>
 		<header class="lite-read-head">

@@ -61,7 +61,7 @@ function choosology_story_preview_html(array $adv, string $viewer, string $editU
 		return htmlspecialchars($s, ENT_QUOTES, 'UTF-8');
 	};
 	$cls = $ui === 'lite' ? 'lite-preview' : 'view-preview';
-	$editLabel = th($ui === 'lite' ? 'reader.preview.edit_in_classic' : 'reader.preview.back_to_editor');
+	$editLabel = th($ui === 'lite' ? 'reader.preview.write_screen' : 'reader.preview.back_to_editor');
 	return '<div class="' . $cls . '" role="status">'
 		. '<span class="' . $cls . '-tag">' . th('reader.preview.tag') . '</span>'
 		. '<span class="' . $cls . '-state"><strong>' . $h($p['state']) . '</strong> · ' . $h($p['note']) . '</span>'

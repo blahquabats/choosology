@@ -154,17 +154,17 @@
     "message": "edited {date}",
     "context": "Lite home, after the title of one of your experiments"
   },
-  "browse.lite_home.yours_note": {
-    "message": "Titles open in the editor, in Classic View.",
-    "context": "Lite home, under your experiments: the editor has no Lite version"
-  },
   "browse.lite_home.carry_on": {
     "message": "Carry on with {title}",
-    "context": "Lite home button: opens the last edited experiment in the editor"
+    "context": "Lite home button: opens the last edited experiment to write in"
+  },
+  "browse.lite_home.all_yours": {
+    "message": "All your experiments, or a new one",
+    "context": "Lite home button: opens the list of your experiments"
   },
   "browse.lite_home.first_go": {
-    "message": "Start one in Classic View",
-    "context": "Lite home button, signed in with nothing written yet: opens Classic's My Experiments, where the New binder is"
+    "message": "Start one",
+    "context": "Lite home button, signed in with nothing written yet: opens the form for a new experiment"
   },
   "browse.lite_home.follow": {
     "message": "New from careers you follow",

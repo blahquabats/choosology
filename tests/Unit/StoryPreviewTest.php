@@ -42,7 +42,7 @@ final class StoryPreviewTest extends TestCase
 	{
 		$html = choosology_story_preview_html($this->adv('public'), 'Ada', '/index.php#/edit/42?a=1&b=2', 'lite');
 		$this->assertStringContainsString('class="lite-preview"', $html);
-		$this->assertStringContainsString('href="/index.php#/edit/42?a=1&amp;b=2">Edit in Classic</a>', $html);
+		$this->assertStringContainsString('href="/index.php#/edit/42?a=1&amp;b=2">Write on this screen</a>', $html);
 	}
 
 	public function testAuthorPreviewIsTheAuthorOnly(): void

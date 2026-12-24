@@ -11,7 +11,6 @@ global $db;
 $user = (string) ($_SESSION['user'] ?? '');
 $h = static fn($text): string => htmlspecialchars((string) $text, ENT_QUOTES, 'UTF-8');
 $url = static fn(string $path): string => htmlspecialchars(choosology_lite_url($path), ENT_QUOTES, 'UTF-8');
-$classic = static fn(string $path): string => htmlspecialchars(choosology_classic_url($path), ENT_QUOTES, 'UTF-8');
 
 /* The same choices as Classic Home (lib/home-helpers.php): the open story is one an admin approved. */
 $ready = choosology_daily_ready($db);
@@ -59,24 +58,23 @@ choosology_lite_header(array('title' => t('browse.lite_home.title'), 'active' =>
 	<ul class="lite-list">
 		<?php foreach ($binders as $b) { ?>
 		<li>
-			<a href="<?php echo $classic('edit/' . $b['id']); ?>"><?php echo $h($b['title']); ?></a>
+			<a href="<?php echo $url('write.php?id=' . $b['id']); ?>"><?php echo $h($b['title']); ?></a>
 			<span class="lite-muted"> <?php echo th('browse.lite_home.yours_edited', array('date' => nicedatetime((string) $b['adv']['edited'], 'date'))); ?></span>
 			<a href="<?php echo $url('view.php?id=' . $b['id']); ?>"><?php echo $b['draft'] ? th('editor.shelf.preview') : th('editor.shelf.read'); ?></a>
 			<?php if ($b['comment']) { ?>· <a href="<?php echo $url('comments.php?id=' . $b['id']); ?>"><?php echo th('reader.view.comments_link', array('n' => (int) $b['comment']['n'])); ?></a><?php } ?>
 		</li>
 		<?php } ?>
 	</ul>
-	<p class="lite-meta"><?php echo th('browse.lite_home.yours_note'); ?></p>
 	<p class="lite-btn-row">
-		<a class="lite-btn" href="<?php echo $classic('edit/' . $binders[0]['id']); ?>"><?php echo th('browse.lite_home.carry_on', array('title' => $binders[0]['title'])); ?></a>
-		<a class="lite-btn" href="<?php echo $classic('mystuff/experiments'); ?>"><?php echo th('browse.home.whole_shelf'); ?></a>
+		<a class="lite-btn" href="<?php echo $url('write.php?id=' . $binders[0]['id']); ?>"><?php echo th('browse.lite_home.carry_on', array('title' => $binders[0]['title'])); ?></a>
+		<a class="lite-btn" href="<?php echo $url('write.php'); ?>"><?php echo th('browse.lite_home.all_yours'); ?></a>
 	</p>
 </fieldset>
 <?php } else { ?>
 <fieldset class="lite-panel">
 	<legend><?php echo th('browse.home.first_title'); ?></legend>
 	<p><?php echo th('browse.home.first_text'); ?></p>
-	<p class="lite-btn-row"><a class="lite-btn" href="<?php echo $classic('mystuff/experiments'); ?>"><?php echo th('browse.lite_home.first_go'); ?></a></p>
+	<p class="lite-btn-row"><a class="lite-btn" href="<?php echo $url('write.php#new'); ?>"><?php echo th('browse.lite_home.first_go'); ?></a></p>
 </fieldset>
 <?php } ?>
 

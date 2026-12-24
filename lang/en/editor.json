@@ -1391,26 +1391,6 @@
     "message": "Try it yourself",
     "context": "Lite page title; also the name of the feature: build a draft without an account"
   },
-  "editor.try.intro": {
-    "message": "Build a small adventure without an account. The draft stays in this browser session. It is not written to the lab.",
-    "context": "Lite Try-it-yourself page"
-  },
-  "editor.try.how": {
-    "message": "Open the visual editor, add a few screens, and connect them. Then preview the draft in the normal play view. Eight screens is the ceiling — the same limit as one screen’s outgoing choices.",
-    "context": "Lite Try-it-yourself page"
-  },
-  "editor.try.open_editor": {
-    "message": "Open the visual editor",
-    "context": "Lite button (opens Classic's graph editor)"
-  },
-  "editor.try.preview": {
-    "message": "Preview this draft",
-    "context": "Lite button"
-  },
-  "editor.try.keep": {
-    "message": "{link_start}Apply for lab access{link_end} when you want to keep this draft.",
-    "context": "Lite Try-it-yourself page"
-  },
   "editor.try.signed_in": {
     "message": "Try it yourself is only for visitors who are not signed in.",
     "context": "A signed-in member opened Try it yourself"
@@ -1475,9 +1455,9 @@
     "message": "{title} · ASCII map of active screens",
     "context": "Lite structure page, under the heading"
   },
-  "editor.lite_structure.classic_only": {
-    "message": "Editing the graph requires Classic.",
-    "context": "Lite structure page"
+  "editor.lite_structure.write": {
+    "message": "Write in it",
+    "context": "Lite structure page button: the list of screens, where each can be written"
   },
   "editor.lite_structure.back": {
     "message": "← Back to play",

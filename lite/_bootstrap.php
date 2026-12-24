@@ -31,7 +31,9 @@ function choosology_lite_bootstrap(): void
 }
 
 /**
- * @param array{title?:string,active?:string,guide_feature?:string,head_html?:string} $opts
+ * "compact" (the writing pages, lib/write-helpers.php): only a title bar and a short menu of its own.
+ *
+ * @param array{title?:string,active?:string,guide_feature?:string,head_html?:string,compact?:array{bar:string,menu:array,wide:bool}} $opts
  */
 function choosology_lite_header(array $opts = array()): void
 {
@@ -48,8 +50,9 @@ function choosology_lite_header(array $opts = array()): void
 	$login = htmlspecialchars(choosology_lite_url('login.php'), ENT_QUOTES, 'UTF-8');
 	$switchClassic = htmlspecialchars(choosology_lite_url('switch.php?to=classic&next=' . rawurlencode(choosology_lite_classic_equivalent())), ENT_QUOTES, 'UTF-8');
 	$user = !empty($_SESSION['user']) ? (string) $_SESSION['user'] : '';
+	$compact = $opts['compact'] ?? null;
 	$scripFmt = '';
-	if ($user !== '') {
+	if ($user !== '' && !$compact) {
 		if (!function_exists('choosology_datascrip_format_html')) {
 			require_once dirname(__DIR__) . '/lib/datascrip-helpers.php';
 		}
@@ -92,8 +95,17 @@ function choosology_lite_header(array $opts = array()): void
 	echo '<link rel="stylesheet" href="' . $css . '">' . "\n";
 	echo '</head>' . "\n";
 	echo '<body>' . "\n";
-	echo '<div class="lite-wrap">' . "\n";
+	echo '<div class="lite-wrap' . (!empty($compact['wide']) ? ' lite-wrap--wide' : '') . '">' . "\n";
 	echo '<div class="lite-win">' . "\n";
+	if ($compact) {
+		echo '<div class="lite-titlebar"><span class="lite-titlebar-name">' . htmlspecialchars($compact['bar'], ENT_QUOTES, 'UTF-8') . '</span><span class="lite-titlebar-sys" aria-hidden="true">_ □ ×</span></div>' . "\n";
+		echo '<nav class="lite-menubar lite-menubar--compact" aria-label="' . ta('common.lite.menu_label') . '">' . "\n";
+		foreach ($compact['menu'] as [$label, $href]) {
+			echo '<a href="' . $href . '">' . htmlspecialchars($label, ENT_QUOTES, 'UTF-8') . '</a>' . "\n";
+		}
+		echo '</nav>' . "\n" . '<div class="lite-inner write-page">' . "\n";
+		return;
+	}
 	echo '<div class="lite-titlebar"><span>' . th('common.lite.titlebar') . '</span><span class="lite-titlebar-sys" aria-hidden="true">_ □ ×</span></div>' . "\n";
 	echo '<div class="lite-inner">' . "\n";
 	echo '<div class="lite-brand-row">' . "\n";
@@ -180,6 +192,13 @@ function choosology_lite_classic_equivalent(): string
 			break;
 		case 'try.php':
 			$route = '#/try';
+			break;
+		case 'write.php':
+			$route = $id > 0 ? '#/edit/' . $id : '#/mystuff/experiments';
+			break;
+		case 'screen.php':
+		case 'story-settings.php':
+			$route = $id > 0 ? '#/edit/' . $id : '#/try';
 			break;
 		case 'login.php':
 			$route = '#/signin';
