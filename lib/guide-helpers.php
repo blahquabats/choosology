@@ -848,6 +848,36 @@ function choosology_guide_arm_first_login(mysqli $db, array $userRow): void
 }
 
 /**
+ * A visitor became a member: what the guide told them goes with them, so it doesn't start again.
+ * Try writing's tour stands for the editor's own, which has the same first steps: finished, turned
+ * down or never answered, it stays that way; part-way, it goes on from there.
+ *
+ * @param string $from the visitor's subject key, taken before their session changed its id
+ */
+function choosology_guide_carry_over(mysqli $db, string $from, string $name): void
+{
+	$to = 'u:' . $name;
+	if (strncmp($from, 's:', 2) !== 0 || $from === 's:none' || $name === '') {
+		return;
+	}
+	choosology_db_exec($db, 'INSERT IGNORE INTO guide_seen (subject_key, feature_key, surface, first_seen_at)
+		SELECT ?, feature_key, surface, first_seen_at FROM guide_seen WHERE subject_key = ?', array($to, $from));
+	choosology_db_exec($db, 'INSERT IGNORE INTO guide_progress (subject_key, interaction_key, status, beat_id, snooze_until, updated_at)
+		SELECT ?, interaction_key, status, beat_id, snooze_until, updated_at FROM guide_progress WHERE subject_key = ?', array($to, $from));
+	choosology_db_exec($db, 'DELETE FROM guide_seen WHERE subject_key = ?', array($from));
+	choosology_db_exec($db, 'DELETE FROM guide_progress WHERE subject_key = ?', array($from));
+
+	$tour = choosology_guide_load_progress($db, $to)['first_try_writing'] ?? null;
+	if ($tour === null) {
+		return;
+	}
+	choosology_guide_mark_seen($db, $to, 'graph_editor', 'classic');
+	$status = $tour['status'] === 'offered' ? 'completed' : $tour['status'];
+	$beat = in_array($tour['beat_id'], array('explain', 'grow'), true) ? $tour['beat_id'] : 'settings';
+	choosology_guide_save_progress($db, $to, 'first_graph_editor', $status, $beat, $tour['snooze_until']);
+}
+
+/**
  * @param array<string, mixed> $beat
  * @return list<string>
  */

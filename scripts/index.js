@@ -492,8 +492,8 @@ $(function() {
                     }
                     choosologyCloseSignupModal();
                     if (res.draft_id) {
-                        /* Open the saved try-out draft in the editor after the reload. */
-                        location.hash = "#/edit/" + parseInt(res.draft_id, 10);
+                        /* The reload opens the saved draft. Not location.hash: this page would open it first, as a visitor. */
+                        window.history.replaceState(null, "", "#/edit/" + parseInt(res.draft_id, 10));
                     }
                     choosologyShowLoginReloadSpinner();
                 }).fail(function(xhr, status, err) {

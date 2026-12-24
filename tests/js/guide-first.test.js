@@ -18,6 +18,7 @@ describe("the Lab guide before the Clipboard", () => {
     window.eval(read("scripts/guide.js"));
   });
   const tick = () => new Promise((r) => setTimeout(r, 20)); /* $.when() answers a moment later */
+  afterEach(() => { window.jQuery(window).off("hashchange.guide"); window.CHOOSOLOGY_FIRST_LOGIN = 0; window.location.hash = ""; });
   const speaks = { ok: 1, offer: { html: "<div id='guide_panel' data-feature='first_login'></div>" } };
 
   test("nothing asked: decided at once, and quiet", () => {
@@ -85,6 +86,30 @@ describe("the Lab guide before the Clipboard", () => {
     window.jQuery(window).trigger("hashchange");
     expect(window.visedGlowStart).toHaveBeenLastCalledWith(false);
     expect(speaking()).toBeUndefined();
+  });
+
+  test("a new member's tour waits for Home, and so does the Clipboard", async () => {
+    window.CHOOSOLOGY_FIRST_LOGIN = 1;
+    window.location.hash = "#/edit/12";
+    await tick();
+    expect(sent.length).toBe(0);
+    const decided = jest.fn();
+    window.ChoosologyGuide.whenDecided(decided);
+    expect(decided).toHaveBeenCalledWith(true);
+    window.location.hash = "#/home";
+    await tick();
+    await tick();
+    expect(sent.length).toBe(1);
+    sent[0].resolve({ ok: 1, offer: null });
+    window.ChoosologyGuide.whenDecided(decided);
+    await tick();
+    expect(decided).toHaveBeenLastCalledWith(false);
+  });
+
+  test("after signing up, the draft is opened once, by the reload", () => {
+    const js = read("scripts/index.js");
+    const at = js.slice(js.indexOf("if (res.draft_id)"));
+    expect(at.slice(0, at.indexOf("choosologyShowLoginReloadSpinner"))).toMatch(/history\.replaceState\(null, "", "#\/edit\/"/);
   });
 
   test("the Clipboard asks before opening by itself", () => {

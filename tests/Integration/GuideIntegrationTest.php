@@ -163,4 +163,36 @@ final class GuideIntegrationTest extends TestCase
 		choosology_guide_respond($db, 'first_try_writing', 'decline');
 		$this->assertNull(choosology_guide_signal($db, 'screen_editor', 'classic'), 'turned down: no tips either');
 	}
+
+	/** @return array{status:string,beat_id:string}|null how the editor's own tour stands for a new member */
+	private function editorTourAfterSignup(?string $status, string $beat): ?array
+	{
+		$db = ChoosologyTestDb::mysqli();
+		choosology_db_exec($db, 'DELETE FROM guide_seen');
+		choosology_db_exec($db, 'DELETE FROM guide_progress');
+		if ($status !== null) {
+			choosology_guide_mark_seen($db, 's:abc', 'try_writing', 'classic');
+			choosology_guide_mark_seen($db, 's:abc', 'screen_editor', 'classic');
+			choosology_guide_save_progress($db, 's:abc', 'first_try_writing', $status, $beat, null);
+		}
+		choosology_guide_carry_over($db, 's:abc', 'testuser');
+		$this->assertSame(0, (int) choosology_db_value($db, "SELECT COUNT(*) FROM guide_progress WHERE subject_key = 's:abc'"));
+		return choosology_guide_load_progress($db, 'u:testuser')['first_graph_editor'] ?? null;
+	}
+
+	public function testWhatAVisitorWasToldGoesWithTheirNewAccount(): void
+	{
+		$db = ChoosologyTestDb::mysqli();
+		foreach (array('offered' => 'offer', 'completed' => 'keep', 'dismissed' => 'offer') as $status => $beat) {
+			$this->assertNotNull($this->editorTourAfterSignup($status, $beat));
+			$this->assertNull(choosology_guide_signal($db, 'graph_editor', 'classic'), $status . ': not offered again');
+		}
+		$this->editorTourAfterSignup('in_progress', 'keep');
+		$this->assertSame('settings', choosology_guide_signal($db, 'graph_editor', 'classic')['beat']['id'], 'only the step a visitor has no use for');
+		$this->editorTourAfterSignup('in_progress', 'explain');
+		$this->assertSame('explain', choosology_guide_signal($db, 'graph_editor', 'classic')['beat']['id']);
+		$this->assertTrue(choosology_guide_has_seen($db, 'u:testuser', 'screen_editor', 'classic'));
+		$this->assertNull($this->editorTourAfterSignup(null, ''));
+		$this->assertSame('offer', choosology_guide_signal($db, 'graph_editor', 'classic')['beat']['id'], 'never tried writing: the whole tour');
+	}
 }

@@ -834,7 +834,10 @@ body[data-logged-in="1"] #logoutsubmit a
 .home-choice { padding: 10px 14px; font-size: 16px; line-height: 1.35; overflow-wrap: break-word; }
 .home-choice + .home-choice { border-top: 1px solid rgba(120, 120, 120, 0.45); }
 .home-choice:hover { box-shadow: inset 5px 0 0 #604b91; }
-.home .home-story-foot { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; color: #3d5166; }
+.home .home-facts { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 14px; font-size: 13px; line-height: 1.35; color: #3d5166; }
+.home .home-bar .home-facts { margin-top: 2px; }
+.home-facts .home-card-length { margin-top: 0; }
+.home-open .home-bar { min-height: 56px; } /* the two headings side by side */
 .home-author { color: #302454; }
 
 /* Cards: a story's binder colour on the edge, as on the bookshelf. */

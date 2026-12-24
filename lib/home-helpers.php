@@ -206,15 +206,22 @@ function choosology_home_story_html(array $story, bool $today, bool $another): s
 	if ($choices === '') {
 		$choices = '<a class="home-choice" href="#/view/' . $id . '"' . $style($story['read']['choice']) . '>' . th('browse.home.start_reading') . '</a>';
 	}
-	$length = choosology_story_metrics_html($story['adv'], 'classic');
 	return '<section class="home-story" data-story="' . $id . '" aria-labelledby="home_story_title">'
 		. '<header class="home-bar"><div><p class="home-bar-small">' . ($today ? th('browse.home.daily') : th('browse.home.also_picked')) . '</p>'
-		. '<h2 id="home_story_title">' . $h($story['title']) . '</h2></div>'
+		. '<h2 id="home_story_title">' . $h($story['title']) . '</h2>'
+		. choosology_home_facts_html($story) . '</div>'
 		. ($another ? '<button type="button" class="home-btn" data-home-another>' . th('browse.home.another') . '</button>' : '') . '</header>'
 		. '<div class="home-page"' . $style($story['read']['background']) . '>'
 		. '<div class="home-page-text"' . $style($story['read']['panel']) . '><div' . $style($story['read']['text']) . '>' . $story['text'] . '</div></div>'
 		. '<a class="home-page-more" href="#/view/' . $id . '" hidden>' . th('browse.home.keep_reading') . '</a>'
-		. '<nav class="home-choices"' . $style($story['read']['panel']) . ' aria-label="' . ta('reader.choices.label') . '">' . $choices . '</nav></div>'
-		. '<p class="home-story-foot"><span>' . th('browse.home.byline', array(), array('author' => choosology_author_byline_html($story['user'], 'classic', 'home-author'))) . '</span>'
-		. ($length !== '' ? '<span class="home-card-length">' . $length . '</span>' : '') . '</p></section>';
+		. '<nav class="home-choices"' . $style($story['read']['panel']) . ' aria-label="' . ta('reader.choices.label') . '">' . $choices . '</nav></div></section>';
+}
+
+/** The line under an open story's title: who wrote it, how long it takes and its shape. */
+function choosology_home_facts_html(array $story, bool $yours = false): string
+{
+	$length = choosology_story_metrics_html($story['adv'], 'classic');
+	return '<p class="home-facts"><span>'
+		. ($yours ? th('browse.home.daily_yours') : th('browse.home.byline', array(), array('author' => choosology_author_byline_html($story['user'], 'classic', 'home-author')))) . '</span>'
+		. ($length !== '' ? '<span class="home-card-length">' . $length . '</span>' : '') . '</p>';
 }

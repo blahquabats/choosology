@@ -101,14 +101,13 @@ $footNews = $news === null
 	<div class="home-read<?php echo $story ? ' home-read--daily' : ''; ?>">
 		<?php if ($story) {
 			$colors = choosology_shelf_colors_for($story['adv']);
-			$length = choosology_story_metrics_html($story['adv'], 'classic');
 			?>
 		<section class="home-daily" style="--spine: <?php echo $colors['spine']; ?>; --band: <?php echo $colors['band']; ?>" aria-labelledby="home_daily_title">
 			<p class="home-daily-label"><?php echo th('browse.home.daily'); ?></p>
 			<h2 id="home_daily_title"><?php echo $h($story['title']); ?></h2>
-			<p class="home-card-by"><?php echo $yours ? th('browse.home.daily_yours') : th('browse.home.byline', array(), array('author' => choosology_author_byline_html($story['user'], 'classic', 'home-author'))); ?></p>
+			<?php echo choosology_home_facts_html($story, $yours); ?>
 			<?php if ($story['excerpt'] !== '') { ?><blockquote><?php echo $h($story['excerpt']); ?></blockquote><?php } ?>
-			<div class="home-daily-go"><a class="home-go" href="#/view/<?php echo $story['id']; ?>"><?php echo th('browse.home.start_reading'); ?></a><?php if ($length !== '') { ?><span class="home-card-length"><?php echo $length; ?></span><?php } ?></div>
+			<div class="home-daily-go"><a class="home-go" href="#/view/<?php echo $story['id']; ?>"><?php echo th('browse.home.start_reading'); ?></a></div>
 		</section>
 		<?php } ?>
 		<section aria-labelledby="home_read_title">

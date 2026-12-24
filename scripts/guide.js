@@ -105,6 +105,9 @@
 				return;
 			}
 			quiet[feature] = true;
+			if (feature === "first_login") {
+				window.CHOOSOLOGY_FIRST_LOGIN = 0;
+			}
 			clearFeature(res.feature || feature);
 		});
 	}
@@ -125,6 +128,9 @@
 			}
 			$panel.remove();
 			clearHighlight();
+			if (key === "first_login_tour") {
+				window.CHOOSOLOGY_FIRST_LOGIN = 0;
+			}
 			if (res && res.goto) {
 				var dest = String(res.goto);
 				if (dest.charAt(0) === "#") {
@@ -139,9 +145,7 @@
 	});
 
 	$(function () {
-		if (window.CHOOSOLOGY_FIRST_LOGIN === 1 || window.CHOOSOLOGY_FIRST_LOGIN === "1") {
-			signal("first_login");
-		}
+		startTourAtHome();
 	});
 
 	/** What a tip was about has closed: take it away and carry on with the tour it interrupted. */
@@ -154,8 +158,21 @@
 		}
 	}
 
+	/* A new member's tour of the side buttons starts on Home, whenever they get there: someone who
+	   signed up while writing is taken to their draft first. */
+	function tourPending() {
+		return enabled() && Number(window.CHOOSOLOGY_FIRST_LOGIN) === 1;
+	}
+
+	function startTourAtHome() {
+		if (tourPending() && /^(#?\/?|#\/home.*)$/.test(window.location.hash) && !$("#guide_panel").length) {
+			signal("first_login");
+		}
+	}
+
 	/* A tour of the editor doesn't follow you out of it. */
 	$(window).on("hashchange.guide", function () {
+		window.setTimeout(startTourAtHome, 0); /* after what's below has cleared the way */
 		if (/^#\/(try$|edit\/)/.test(window.location.hash)) {
 			return;
 		}
@@ -170,7 +187,7 @@
 
 	/**
 	 * Calls back once the guide knows whether it has something to say, with true when it is
-	 * speaking. Whatever opens by itself asks first, so that it doesn't cover the guide.
+	 * speaking, or a new member's tour is still to come. Whatever opens by itself asks first, so that it doesn't cover the guide.
 	 */
 	function whenDecided(callback) {
 		var waiting = asking;
@@ -179,7 +196,7 @@
 				whenDecided(callback);
 				return;
 			}
-			callback($("#guide_panel").length > 0);
+			callback($("#guide_panel").length > 0 || tourPending());
 		});
 	}
 

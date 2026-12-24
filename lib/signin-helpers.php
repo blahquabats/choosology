@@ -140,6 +140,8 @@ function choosology_signin_start_session(mysqli $db, array $row, array $opts = a
 	if ($name === '') {
 		return;
 	}
+	require_once __DIR__ . '/guide-helpers.php';
+	$visitor = choosology_guide_subject_key(); /* before the session changes its id */
 	if (session_status() === PHP_SESSION_ACTIVE) {
 		@session_regenerate_id(true);
 	}
@@ -155,8 +157,8 @@ function choosology_signin_start_session(mysqli $db, array $row, array $opts = a
 		choosology_record_visit($db, $row);
 	}
 
-	if (!function_exists('choosology_guide_arm_first_login')) {
-		require_once __DIR__ . '/guide-helpers.php';
+	if (!empty($opts['first_visit'])) {
+		choosology_guide_carry_over($db, $visitor, $name);
 	}
 	choosology_guide_arm_first_login($db, $row);
 
