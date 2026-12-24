@@ -379,7 +379,31 @@ function choosology_screen_body_html($stored): string
 	if (function_exists('choosology_omit_unreachable_pic_images')) {
 		$html = choosology_omit_unreachable_pic_images($html);
 	}
-	return $html;
+	return choosology_screen_line_breaks($html);
+}
+
+/**
+ * Pure: older screens were typed as plain text, so their line breaks are bare newlines. They
+ * become <br>, except beside a tag that already breaks the line, and nowhere in a screen made
+ * of paragraphs: there, newlines only lay out the source.
+ */
+function choosology_screen_line_breaks(string $html): string
+{
+	if (strpbrk($html, "\r\n") === false || preg_match('/<p\b/i', $html)) {
+		return $html;
+	}
+	$breaks = '(?:p|div|ul|ol|li|table|tbody|thead|tr|td|th|h[1-6]|blockquote|pre|hr|br|center)';
+	$out = '';
+	$lines = preg_split('/\r\n|\r|\n/', $html);
+	foreach ($lines as $i => $line) {
+		if ($i > 0) {
+			$before = rtrim($lines[$i - 1]);
+			$given = preg_match("~</?$breaks\b[^>]*>$~i", $before) || preg_match("~^</?$breaks\b~i", ltrim($line));
+			$out .= ($given ? '' : '<br>') . "\n";
+		}
+		$out .= $line;
+	}
+	return $out;
 }
 
 /** A choice's stored label (the part before "|Q-D-|"), ready to show. */

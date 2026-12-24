@@ -1534,6 +1534,22 @@ a.login-signup-link {
 	right: 0;
 }
 
+/* On a phone a hint opens along the bottom of the screen: beside its mark it would hang off the
+   edge, which makes the whole page slide sideways even while it is hidden. */
+@media (max-width: 640px) {
+	.hint .hint-text {
+		position: fixed;
+		left: 8px;
+		right: 8px;
+		top: auto;
+		bottom: 8px;
+		width: auto;
+		max-width: none;
+		padding: 8px 10px;
+		font-size: 14px;
+	}
+}
+
 /* Preview stamp: the author viewing their own experiment (lib/story-preview.php). */
 .lite-preview {
 	display: flex;

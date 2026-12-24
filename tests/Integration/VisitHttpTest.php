@@ -1,0 +1,103 @@
+<?php
+declare(strict_types=1);
+
+use PHPUnit\Framework\TestCase;
+
+/** Being signed in, moving between Classic and Lite, and reading comments, through the site itself. */
+final class VisitHttpTest extends TestCase
+{
+	private mysqli $db;
+	private WorkflowHttpClient $client;
+
+	protected function setUp(): void
+	{
+		$base = ChoosologyTestServer::base();
+		ChoosologyTestDb::resetFixtures();
+		$this->db = ChoosologyTestDb::mysqli();
+		choosology_db_exec($this->db, 'DELETE FROM signin_failures');
+		$this->client = new WorkflowHttpClient($base);
+	}
+
+	protected function tearDown(): void
+	{
+		ChoosologyTestDb::resetFixtures();
+	}
+
+	private function signIn(string $who, string $next = ''): array
+	{
+		return $this->client->postForm('/lite/login.php', array('action' => 'login', 'logname' => $who, 'logpass' => 'testpass', 'next' => $next));
+	}
+
+	/** A public story: a first screen with bare line breaks, and an ending. */
+	private function story(): array
+	{
+		choosology_db_exec($this->db, "INSERT INTO advs (user, created, title, status, edited, avail, pass, totalwordcount, review_hold) VALUES ('testuser', NOW(), 'Tides', '0', NOW(), 'public', '', 9, 0)");
+		$adv = choosology_db_insert_id();
+		choosology_db_exec($this->db, "INSERT INTO advscreens (user, advused, name, text) VALUES ('testuser', ?, 'start', 'One line.\nAnother line.')", array($adv));
+		$first = choosology_db_insert_id();
+		choosology_db_exec($this->db, "INSERT INTO advscreens (user, advused, name, text) VALUES ('testuser', ?, 'drowned', 'The end.')", array($adv));
+		$end = choosology_db_insert_id();
+		choosology_db_exec($this->db, 'UPDATE advs SET begin = ? WHERE id = ?', array($first, $adv));
+		return array($adv, $first, $end);
+	}
+
+	public function testEveryPageSaysWhetherTheServerSeesAMember(): void
+	{
+		$this->assertSame('0', $this->client->request('GET', '/home.php')['headers']['x-choosology-member'] ?? null);
+		$this->signIn('testuser');
+		$this->assertSame('1', $this->client->request('GET', '/home.php')['headers']['x-choosology-member'] ?? null);
+		$this->client->clearCookies();
+		$this->assertSame('0', $this->client->request('GET', '/home.php')['headers']['x-choosology-member'] ?? null);
+	}
+
+	public function testSigningInOnLiteLeavesTheMembersViewAlone(): void
+	{
+		$res = $this->signIn('testuser', '/lite/comments.php?id=5');
+		$this->assertStringEndsWith('/lite/comments.php?id=5', $res['headers']['location'] ?? '');
+		$this->assertSame('classic', choosology_db_value($this->db, "SELECT ui_mode FROM users WHERE name = 'testuser'"));
+		$this->assertStringNotContainsString('choosology_ui_save_preference', (string) file_get_contents(CHOOSOLOGY_ROOT . '/lite/signup.php'));
+		$this->client->clearCookies();
+		$form = $this->client->request('GET', '/lite/login.php?next=' . rawurlencode('comments.php?id=5'))['body'];
+		$this->assertStringContainsString('name="next" value="/lite/comments.php?id=5"', $form);
+		$form = $this->client->request('GET', '/lite/login.php?next=' . rawurlencode('//evil.example/x.php'))['body'];
+		$this->assertStringContainsString('name="next" value="/lite/index.php"', $form);
+	}
+
+	public function testAStoryOpensAtAScreenAndKeepsItsLineBreaks(): void
+	{
+		list($adv, $first, $end) = $this->story();
+		$start = $this->client->request('GET', '/view.php?id=' . $adv)['body'];
+		$this->assertStringContainsString("One line.<br>\nAnother line.", $start);
+		$this->assertStringContainsString("data-story='$adv' data-screen='$first' data-from='0'", $start);
+		$this->assertStringContainsString("data-story='$adv' data-screen='$end' data-from='$first'", $this->client->request('GET', "/view.php?id=$adv&screen=$end&from=$first")['body']);
+		$lite = $this->client->request('GET', '/lite/view.php?id=' . $adv)['body'];
+		$this->assertStringContainsString("One line.<br>\nAnother line.", $lite);
+		$this->assertStringContainsString('CHOOSOLOGY_SHARED = {"classic":"/index.php#/view/' . $adv . '"}', $lite, 'a shared link can go on to Classic');
+		$part = $this->client->request('GET', "/lite/view.php?id=$adv&screen=$end")['body'];
+		$this->assertStringNotContainsString('CHOOSOLOGY_SHARED', $part, 'moving about in Lite stays in Lite');
+		$this->assertStringContainsString(rawurlencode("#/view/$adv/$end"), $part, 'Switch to Classic View keeps the place');
+	}
+
+	public function testCommentsHaveAPageForTheAuthorAndForReadersWhoReachedAnEnding(): void
+	{
+		list($adv, $first, $end) = $this->story();
+		$board = array('adv', $adv);
+		$this->assertSame('', choosology_comment_add($this->db, $board, $end, 'adminuser', 'Glub.'));
+
+		foreach (array('/storycomments.php?id=', '/lite/comments.php?id=') as $page) {
+			$this->client->clearCookies();
+			$seen = $this->client->request('GET', $page . $adv);
+			$this->assertStringNotContainsString('Glub.', $seen['body'], $page . ' would give an ending away');
+			$this->assertStringContainsString(t('messages.comments.finish_first'), html_entity_decode($seen['body'], ENT_QUOTES | ENT_HTML5));
+			$this->assertStringContainsString(t('reader.unavailable.browse_all'), $this->client->request('GET', $page . '999999999')['body'], $page);
+			$this->signIn('testuser');
+			$seen = $this->client->request('GET', $page . $adv);
+			$this->assertSame(200, $seen['code'], $page);
+			$this->assertStringNotContainsString(t('messages.comments.finish_first'), $seen['body'], 'the author reads them all');
+		}
+		$this->assertStringContainsString('Glub.', $seen['body']);
+		$this->assertStringContainsString('drowned', $seen['body'], 'says which ending');
+		$xml = $this->client->request('GET', '/ajax/fetchcomments.php?name=adv' . $adv)['body'];
+		$this->assertStringContainsString('CAending', $xml);
+	}
+}

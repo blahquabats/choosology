@@ -16,6 +16,7 @@
  *   database         main app database name (default 'choosology'); test DBs are never overridden
  *   pics_root, pics_universal, web_base   see paths-config.php
  *   mail_redirect_to non-production only: send every outgoing email to this address instead
+ *   session_dir      where sign-ins are kept (default: beside this file; see session-helpers.php)
  *   staging_key      staging only: visitors need ?staging_key=<value> once (sets a cookie)
  */
 

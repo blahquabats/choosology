@@ -234,7 +234,7 @@ function checkSendMessage($user, $board, $screen = 0)
 		$advTitle = choosology_message_story_title($adv['title'] ?? '');
 		$title = choosology_message_subject(t('messages.system.adv_comment_subject', array('name' => $user)));
 		$body = '<p>' . th('messages.system.adv_comment_body', array('name' => $user, 'title' => $advTitle)) . '</p>';
-		$body .= '<p><a href="#/view/' . $advid . '">' . th('messages.system.open_experiment') . '</a>';
+		$body .= '<p><a href="#/view/' . $advid . '/comments">' . th('messages.system.read_comments') . '</a>';
 		if ($screenQ !== '') {
 			$body .= ' · <a href="view.php?id=' . $advid . $screenQ . '">' . th('messages.system.open_screen') . '</a>';
 		}

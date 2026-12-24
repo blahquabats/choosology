@@ -164,6 +164,10 @@ if (empty($tryMode)) {
 	require_once dirname(__DIR__) . '/lib/follow-helpers.php';
 	$followHtml = choosology_follow_button_html($db, $sessionUser, $owner, 'lite', '', $guideNext);
 	$headHtml = choosology_preview_meta_html(choosology_story_preview_meta($adv, (int) $id));
+	/* Shared links are Lite's, for link previews. On a computer the reader goes on to Classic. */
+	if (!isset($_GET['screen'])) {
+		$headHtml .= choosology_lite_shared_link_html($db, (int) $id);
+	}
 	if (choosology_story_is_shareable($adv)) {
 		$shareHtml = choosology_share_button_html((int) $id, $title, 'lite-share');
 	}
@@ -204,6 +208,7 @@ choosology_lite_guide_panel('view', $guideNext);
 					}
 					$liteTodoOpen = choosology_clipboard_open_todo_counts($db, $sessionUser)[(int) $id] ?? 0;
 					?>· <a href="<?php echo htmlspecialchars($structureUrl, ENT_QUOTES, 'UTF-8'); ?>"><?php echo th('reader.view.structure_link'); ?></a>
+				· <a href="<?php echo htmlspecialchars(choosology_lite_url('comments.php?id=' . (int) $id), ENT_QUOTES, 'UTF-8'); ?>"><?php echo th('reader.view.comments_link', array('n' => (int) choosology_db_value($db, 'SELECT COUNT(*) FROM comments WHERE whichboard = ?', array('adv' . (int) $id)))); ?></a>
 				· <a href="<?php echo htmlspecialchars($structureUrl . '#todos', ENT_QUOTES, 'UTF-8'); ?>"><?php echo th('reader.view.todos_link', array('count' => $liteTodoOpen)); ?></a>
 				<?php } ?>
 				<?php } ?>

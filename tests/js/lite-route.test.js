@@ -2,7 +2,7 @@
  * Classic -> Lite routing (scripts/lite-route.js): phones and Lite-preferring visitors go
  * to the matching Lite page unless they explicitly chose Classic or the URL says ?stay=1.
  */
-const { liteTarget, decide } = require("../../scripts/lite-route.js");
+const { liteTarget, decide, sharedTarget, liteHere } = require("../../scripts/lite-route.js");
 
 const phone = { matchMedia: (q) => ({ matches: q.includes("pointer: coarse") }), screen: { width: 390, height: 844 }, navigator: {} };
 const desktop = { matchMedia: () => ({ matches: false }), screen: { width: 1920, height: 1080 }, navigator: {} };
@@ -12,6 +12,7 @@ describe("liteTarget", () => {
     ["", "lite/index.php"],
     ["#/home", "lite/index.php"],
     ["#/view/1166", "lite/view.php?id=1166"],
+    ["#/view/1166/comments", "lite/comments.php?id=1166"],
     ["#/view/12/34", "lite/view.php?id=12&screen=34"],
     ["#/viewadv/42", "lite/view.php?id=42"],
     ["#/browse", "lite/browse.php"],
@@ -48,5 +49,29 @@ describe("decide", () => {
   });
   test("Classic-only pages stay even for phones", () => {
     expect(decide({ pref: "classic" }, "#/edit/9", phone)).toBeNull();
+  });
+});
+
+describe("a shared link (a Lite story page)", () => {
+  const at = (win) => ({ ...win, location: { protocol: "https:", host: "choosology.com" } });
+  const shared = { classic: "/index.php#/view/5" };
+  test("opens Classic on a computer, from outside the site", () => {
+    expect(sharedTarget(shared, "", at(desktop))).toBe("/index.php#/view/5");
+    expect(sharedTarget(shared, "https://forum.example/choosology.com/", at(desktop))).toBe("/index.php#/view/5");
+  });
+  test("stays in Lite on a phone, and for someone moving about in Lite", () => {
+    expect(sharedTarget(shared, "", at(phone))).toBeNull();
+    expect(sharedTarget(shared, "https://choosology.com/lite/browse.php", at(desktop))).toBeNull();
+    expect(sharedTarget(undefined, "", at(desktop))).toBeNull();
+  });
+});
+
+describe("the Lite button", () => {
+  const place = { story: "5", screen: "77", from: "70", depth: 2 };
+  test("keeps the reader's place in a story", () => {
+    expect(liteHere("#/view/5", place)).toBe("lite/view.php?id=5&screen=77&from=70");
+    expect(liteHere("#/view/6", place)).toBe("lite/view.php?id=6");
+    expect(liteHere("#/browse", place)).toBe("lite/browse.php");
+    expect(liteHere("#/view/5", null)).toBe("lite/view.php?id=5");
   });
 });

@@ -158,7 +158,21 @@
 		});
 	}
 
+	/* Lite opens on the page the reader is on, not Lite's Home. */
+	function wireSwitch() {
+		document.addEventListener('click', function (e) {
+			var a = e.target && e.target.closest ? e.target.closest('a[href*="lite/switch.php?to=lite"]') : null;
+			var route = window.choosologyLiteRoute;
+			var page = a && route ? route.liteHere(window.location.hash, window.history && window.history.state) : null;
+			if (page) {
+				var base = ((window.CHOOSOLOGY_UI && window.CHOOSOLOGY_UI.base) || '') + '/';
+				a.href = a.href.split('&next=')[0] + '&next=' + encodeURIComponent(base + page);
+			}
+		});
+	}
+
 	function boot() {
+		wireSwitch();
 		wireLiteBtnDismiss();
 		maybeSuggest();
 	}

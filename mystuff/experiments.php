@@ -135,7 +135,7 @@ $hidden = static function (bool $hide): string {
 						'date' => nicedatetime((string) $comment['date'], 'date'),
 					)); ?></p>
 					<p class="folio-quote"><?php echo nl2br($esc(choosology_comment_plain((string) $comment['text'])), false); ?></p>
-					<a href="#/view/<?php echo $id; ?>"><?php echo th('editor.shelf.comments_all', array('n' => (int) $comment['n'])); ?></a>
+					<a href="#/view/<?php echo $id; ?>/comments"><?php echo th('editor.shelf.comments_all', array('n' => (int) $comment['n'])); ?></a>
 					<?php } else { ?>
 					<p class="folio-quote"><?php echo $b['draft'] ? th('editor.shelf.comments_draft') : th('editor.shelf.comments_none'); ?></p>
 					<?php } ?>

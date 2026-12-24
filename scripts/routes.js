@@ -1,3 +1,11 @@
+    /* Coming back to a story, or refreshing part-way: the screen it was left on (scripts/view.js). */
+    function storyPlaceParam(id) {
+        var at = window.history && window.history.state;
+        return at && at.story === String(id) && at.screen
+            ? "&screen=" + encodeURIComponent(at.screen) + "&from=" + encodeURIComponent(at.from || 0)
+            : "";
+    }
+
     $(document).ready(function(){
 
         (function($) {
@@ -45,7 +53,7 @@
                     window.location.hash = "#/home";
                     return;
                 }
-                showMenuOption("tryplay", "try=1");
+                showMenuOption("tryplay", "try=1" + storyPlaceParam("try"));
         });
         this.get('#/try', function(context) {
                 if ($("body").attr("data-logged-in") === "1") {
@@ -133,9 +141,19 @@
             $('#backgrounddark').fadeIn(1000);
                 showMenuOption("viewadv", "id="+this.params['id']);
         });
-        this.get('#/view/:id', function(context) {
+        /* Every comment on a story in one place. */
+        this.get('#/view/:id/comments', function() {
             $('#backgrounddark').fadeIn(1000);
-                showMenuOption("viewadv", "id="+this.params['id']);
+                showMenuOption("storycomments", "id=" + encodeURIComponent(this.params['id']));
+        });
+        this.get('#/view/:id', function(context) {
+                /* view.js tidied the address, or stepped within the story: it's already open. */
+                if (activemenu === "viewadv" && $("#story_here").attr("data-story") === String(this.params['id'])) {
+                    followStoryHistory();
+                    return;
+                }
+            $('#backgrounddark').fadeIn(1000);
+                showMenuOption("viewadv", "id=" + this.params['id'] + storyPlaceParam(this.params['id']));
         });
         /* A choice taken on Home: the story from that screen on. */
         this.get('#/view/:id/:screen', function(context) {

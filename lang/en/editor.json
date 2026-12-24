@@ -248,8 +248,8 @@
     "context": "Open binder, sticky note: who wrote the newest comment and when"
   },
   "editor.shelf.comments_all": {
-    "message": "{n, plural, one {See it on the story} other {See all # comments}}",
-    "context": "Open binder, sticky note: link to the story page and its comments"
+    "message": "{n, plural, one {Open the comment} other {See all # comments}}",
+    "context": "Open binder, sticky note: link to the page with every comment"
   },
   "editor.shelf.comments_draft": {
     "message": "Comments arrive here once it's published.",

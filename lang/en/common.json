@@ -51,6 +51,10 @@
     "message": "Network error",
     "context": "Shown when a request fails and the server gave no reason"
   },
+  "common.signed_out_away": {
+    "message": "You were signed out while you were away. Sign in to carry on.",
+    "context": "Pop-up after the page notices that the sign-in has ended; the sign-in box is open"
+  },
   "common.not_signed_in": {
     "message": "Not signed in.",
     "context": "Error from the server when a signed-in action is tried without being signed in"
@@ -97,6 +101,10 @@
   },
   "common.route.about": {
     "message": "About",
+    "context": "Page name (used in 'Back to …')"
+  },
+  "common.route.comments": {
+    "message": "Comments",
     "context": "Page name (used in 'Back to …')"
   },
   "common.route.terms": {

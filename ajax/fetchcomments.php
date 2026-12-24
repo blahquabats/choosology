@@ -39,6 +39,12 @@ if ($posting && choosology_post('action') === 'add') {
 $found = choosology_comment_board_open($db, $board, $user)
 	? choosology_comment_page($db, $board, $screen, $page)
 	: array('total' => 0, 'rows' => array());
+/* The page with every comment (screen 0) says which ending each was left at. */
+$showEnding = false;
+if ($board[0] === 'adv' && $screen === 0) {
+	$adv = choosology_db_one($db, 'SELECT * FROM advs WHERE id = ?', array($board[1]));
+	$showEnding = $adv !== null && choosology_comment_can_read_all($db, $adv, $user, $isAdmin);
+}
 $stars = choosology_comment_author_stars($db, array_column($found['rows'], 'author'));
 
 $xml = static function (string $s): string { return htmlspecialchars($s, ENT_XML1 | ENT_QUOTES, 'UTF-8'); };
@@ -50,7 +56,7 @@ echo '<id>' . $xml($name) . '</id>';
 $number = ($page - 1) * CHOOSOLOGY_COMMENTS_PER_PAGE;
 foreach ($found['rows'] as $row) {
 	$own = $user !== '' && strcasecmp($user, (string) $row['author']) === 0;
-	$html = choosology_comment_html($row, ++$number, $stars[mb_strtolower((string) $row['author'])] ?? 0, $own || $isAdmin, $name);
+	$html = choosology_comment_html($row, ++$number, $stars[mb_strtolower((string) $row['author'])] ?? 0, $own || $isAdmin, $name, $showEnding);
 	echo '<comments>' . $xml($html) . '</comments>';
 }
 if (!$found['rows']) {

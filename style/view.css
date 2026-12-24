@@ -1317,3 +1317,6 @@ body.choosology-theater .theater-exit[hidden]
     font-style: italic;
     opacity: 0.8;
 }
+
+/* Paragraphs, as the editor and Lite show them (style/choosology.css resets every margin). */
+.adv-play-text p + p { margin-top: 1em; }

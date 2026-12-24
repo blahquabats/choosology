@@ -113,7 +113,7 @@ foreach ($metrics as $m) {
 							<td><?php echo $title; ?></td>
 							<td><?php echo $avail; ?></td>
 							<td><?php echo (int) $m['play_starts']; ?></td>
-							<td><?php echo (int) $m['comments']; ?></td>
+							<td><?php echo (int) $m['comments'] > 0 ? '<a class="ms-office-link" href="#/view/' . $id . '/comments">' . (int) $m['comments'] . '</a>' : '0'; ?></td>
 							<td><?php echo (int) $m['rating_count']; ?></td>
 							<td><?php echo htmlspecialchars((string) $m['rating'], ENT_QUOTES, 'UTF-8'); ?></td>
 							<td><?php echo (int) $m['ending_finds']; ?></td>

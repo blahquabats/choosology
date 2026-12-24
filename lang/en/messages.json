@@ -286,6 +286,10 @@
     "message": "Open experiment",
     "context": "Link in a CLIC notice"
   },
+  "messages.system.read_comments": {
+    "message": "Read the comments",
+    "context": "Link in a CLIC notice about a new comment"
+  },
   "messages.system.open_screen": {
     "message": "Open screen",
     "context": "Link in a CLIC notice: the screen the comment was left on"
@@ -373,6 +377,30 @@
   "messages.comments.heading": {
     "message": "Comments",
     "context": "Heading over the comments on an experiment"
+  },
+  "messages.comments.on_story": {
+    "message": "Comments on {title}",
+    "context": "Heading of the page with every comment on one story (Classic and Lite)"
+  },
+  "messages.comments.open_story": {
+    "message": "Open the story",
+    "context": "Button on that page"
+  },
+  "messages.comments.finish_first": {
+    "message": "Comments can give an ending away. Reach one first, then come back.",
+    "context": "That page, for a reader who has not finished the story"
+  },
+  "messages.comments.at_ending": {
+    "message": "at “{ending}”",
+    "context": "Beside a comment on that page: the ending it was left at"
+  },
+  "messages.comments.add_label": {
+    "message": "Your comment",
+    "context": "Lite: label of the comment box"
+  },
+  "messages.comments.sign_in_to_add": {
+    "message": "Sign in to add a comment",
+    "context": "Lite: link under the comments, signed out"
   },
   "messages.comments.placeholder": {
     "message": "Enter your comment here...",

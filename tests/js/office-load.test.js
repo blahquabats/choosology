@@ -17,7 +17,7 @@ describe("My Office loading", () => {
     const from = js.indexOf("var officeRequest = null;");
     const code = js.slice(from, js.indexOf("\n}\n", from) + 3);
     window.ChoosologyOffice = office;
-    openOffice = new Function("$", "window", "ChoosologyOffice", "loadErrorHtml", code + "return openOffice;")(window.$, window, office, () => "<b>failed</b>");
+    openOffice = new Function("$", "window", "ChoosologyOffice", "loadErrorHtml", "signInChanged", code + "return openOffice;")(window.$, window, office, () => "<b>failed</b>", () => false);
   });
   const panel = () => document.querySelector(".office-panel");
   const room = "<div class='ms-room-page'></div>";

@@ -32,8 +32,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 	);
 	if ($attempt['status'] === 'ok') {
 		choosology_signin_start_session($db, $attempt['user'], array('remember' => !empty($_POST['rememberlogin'])));
-		/* Sync Lite preference when signing in from Lite. */
-		choosology_ui_save_preference($db, 'lite');
 		$next = choosology_safe_redirect_path(choosology_post('next'));
 		if ($next === '') {
 			$next = choosology_lite_url('index.php');
@@ -63,7 +61,7 @@ choosology_lite_header(array(
 		<?php if ($error !== '') { ?><p class="lite-error"><?php echo htmlspecialchars($error, ENT_QUOTES, 'UTF-8'); ?></p><?php } ?>
 		<form class="lite-form" method="post" action="<?php echo htmlspecialchars(choosology_lite_url('login.php'), ENT_QUOTES, 'UTF-8'); ?>">
 			<input type="hidden" name="action" value="login">
-			<input type="hidden" name="next" value="<?php echo htmlspecialchars(choosology_lite_url('index.php'), ENT_QUOTES, 'UTF-8'); ?>">
+			<input type="hidden" name="next" value="<?php echo htmlspecialchars(choosology_lite_url(choosology_safe_lite_page(choosology_post('next') !== '' ? choosology_post('next') : choosology_get('next'))), ENT_QUOTES, 'UTF-8'); ?>">
 			<label for="logname"><?php echo th('auth.signin.user_or_email'); ?></label>
 			<input type="text" id="logname" name="logname" autocomplete="username" required maxlength="100"
 				value="<?php echo htmlspecialchars(choosology_post('logname'), ENT_QUOTES, 'UTF-8'); ?>">

@@ -28,6 +28,10 @@
 		"message": "Structure (ASCII)",
 		"context": "Lite play view, author's own experiment only: link to a text diagram of the experiment's screens"
 	},
+	"reader.view.comments_link": {
+		"message": "{n, plural, =0 {Comments} one {# comment} other {# comments}}",
+		"context": "Author's own story (Classic sidebar, Lite story page and Lite Home): opens every comment on it"
+	},
 	"reader.view.todos_link": {
 		"message": "{count, plural, =0 {To-dos} other {To-dos (#)}}",
 		"context": "Lite play view, author's own experiment only: link to this experiment's to-do list on the structure page; # is how many are still open"
@@ -124,9 +128,9 @@
 		"message": "Readers rate here; your preview isn't counted",
 		"context": "Classic end-screen panel heading, shown to the experiment's author instead"
 	},
-	"reader.ending.comments_in_classic": {
-		"message": "Comments are available in {link_start}Classic view{link_end}.",
-		"context": "Lite end screen: comments are only in Classic. link_start/link_end wrap the link text"
+	"reader.ending.comments_lite": {
+		"message": "Read or add a comment",
+		"context": "Lite end screen: link to the comments left at this ending"
 	},
 	"reader.suggest.more_by": {
 		"message": "More by {author}",

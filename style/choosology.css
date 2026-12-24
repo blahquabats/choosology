@@ -799,6 +799,7 @@ body[data-logged-in="1"] #logoutsubmit a
     overflow-wrap: break-word;
 }
 .home-page-text img, .home-page-text video, .home-page-text iframe { max-width: 100%; height: auto; }
+.home .home-page-text p + p { margin-top: 0.8em; }
 .home-page-text.is-long { -webkit-mask-image: linear-gradient(#000 78%, transparent); mask-image: linear-gradient(#000 78%, transparent); }
 .home-page-more
 {
@@ -10728,3 +10729,9 @@ label.restricted-check input
 .daily-admin-row .restricted-actions { flex: 0 0 auto; margin: 0; }
 .daily-admin-title { font-weight: 700; overflow-wrap: anywhere; }
 .daily-admin-why { font-size: 13px; color: #8a2c1d; }
+
+/* Every comment on one story (storycomments.php). */
+.story-comments { box-sizing: border-box; max-width: 760px; margin: 24px auto; padding: 22px 28px 28px; background: #fbfcfe; border: 1px solid #b5c6da; color: #263747; }
+.story-comments h2 { font-size: 24px; line-height: 1.2; color: #0d2137; overflow-wrap: anywhere; }
+.story-comments-links { display: flex; gap: 10px; margin: 12px 0 18px; }
+.CAending { margin-left: 8px; font-size: 13px; color: #4a5f73; }

@@ -14,6 +14,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/i18n.php';
 require_once __DIR__ . '/db-helpers.php';
 require_once __DIR__ . '/adventure-review-helpers.php';
+require_once __DIR__ . '/html-sanitizer.php';
 
 const CHOOSOLOGY_COMMENT_MAX = 500;
 const CHOOSOLOGY_COMMENTS_PER_PAGE = 20;
@@ -32,6 +33,19 @@ function choosology_comment_board_open(mysqli $db, array $board, string $user): 
 	}
 	$adv = choosology_db_one($db, 'SELECT * FROM advs WHERE id = ?', array($board[1]));
 	return $adv !== null && choosology_adventure_can_view($adv, $user);
+}
+
+/**
+ * Whether $user may read every comment on a story in one place: its author, an admin, or a
+ * reader who has reached an ending (comments sit at the endings because they give them away).
+ */
+function choosology_comment_can_read_all(mysqli $db, array $adv, string $user, bool $isAdmin): bool
+{
+	$id = (int) $adv['id'];
+	return choosology_adventure_can_view($adv, $user) && ($isAdmin
+		|| ($user !== '' && strcasecmp((string) $adv['user'], $user) === 0)
+		|| !empty($_SESSION['ending_finds'][$id])
+		|| ($user !== '' && choosology_db_value($db, 'SELECT screen FROM ending_finds WHERE uname = ? AND adv = ? LIMIT 1', array($user, $id)) !== null));
 }
 
 /** Pure: what a member typed, as it is stored. */
@@ -116,8 +130,8 @@ function choosology_comment_page(mysqli $db, array $board, int $screen, int $pag
 	$total = (int) choosology_db_value($db, "SELECT COUNT(*) FROM comments c WHERE $where", $params);
 	$rows = $total === 0 ? array() : choosology_db_all(
 		$db,
-		"SELECT c.id, c.author, c.text, DATE_FORMAT(c.date, '%b %e, %Y') AS day, u.name AS member, u.pic
-		 FROM comments c LEFT JOIN users u ON u.name = c.author
+		"SELECT c.id, c.author, c.text, DATE_FORMAT(c.date, '%b %e, %Y') AS day, u.name AS member, u.pic, s.name AS ending
+		 FROM comments c LEFT JOIN users u ON u.name = c.author LEFT JOIN advscreens s ON c.whichscreen > 0 AND s.id = c.whichscreen
 		 WHERE $where ORDER BY c.date DESC, c.id DESC LIMIT ? OFFSET ?",
 		array_merge($params, array(CHOOSOLOGY_COMMENTS_PER_PAGE, (max(1, $page) - 1) * CHOOSOLOGY_COMMENTS_PER_PAGE))
 	);
@@ -149,8 +163,14 @@ function choosology_comment_author_stars(mysqli $db, array $names): array
 	return array_map(static function (float $n): int { return (int) round($n); }, $stars);
 }
 
-/** One comment as Classic's comments box shows it. */
-function choosology_comment_html(array $row, int $number, int $stars, bool $canDelete, string $board): string
+/** Pure: the ending a comment was left at, by name; '' when it has none. */
+function choosology_comment_ending(array $row): string
+{
+	return choosology_title_text($row['ending'] ?? '');
+}
+
+/** One comment as Classic's comments box shows it; $where names the ending, on the page with all of them. */
+function choosology_comment_html(array $row, int $number, int $stars, bool $canDelete, string $board, bool $where = false): string
 {
 	$esc = static function (string $s): string { return htmlspecialchars($s, ENT_QUOTES, 'UTF-8'); };
 	$name = (string) $row['author'];
@@ -165,6 +185,9 @@ function choosology_comment_html(array $row, int $number, int $stars, bool $canD
 		: "<a class='CAusername' href='#/author/" . rawurlencode($name) . "'>" . $esc($name) . "</a> (<div class='mstar'></div> " . $stars . ')';
 	$html = "<div class='CAbyline'><span class='CAbyline-main'>" . $number . '. ' . $avatar . $who
 		. " <span class='CAdate'>" . $esc((string) $row['day']) . '</span></span>';
+	if ($where && choosology_comment_ending($row) !== '') {
+		$html .= "<span class='CAending'>" . th('messages.comments.at_ending', array('ending' => choosology_comment_ending($row))) . '</span>';
+	}
 	if ($canDelete) {
 		$html .= "<div class='CAbylineopts'><a onclick=\"deleteCAComment('" . (int) $row['id'] . "', '" . $esc($board) . "')\">" . th('messages.comments.delete') . '</a></div>';
 	}

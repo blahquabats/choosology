@@ -65,6 +65,8 @@ return [
 ];
 ```
 
+Both sites keep their sign-ins in a folder of their own beside these files (`sessions-<site dir>`), made by itself on the first visit; `'session_dir'` in the config moves it. If the error log says `cannot use the session folder`, sign-ins still work but end after about 24 idle minutes.
+
 ### 4. Local deploy settings
 `cp deploy/deploy.conf.example deploy/deploy.local.conf` (git-ignored) and set `DEPLOY_SSH` (e.g. `choosology.com` if you used the ssh config above), `PHP_BIN` (e.g. `/usr/local/bin/php-8.3`), and the two directory names. Then `deploy/deploy.sh check`.
 

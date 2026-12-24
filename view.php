@@ -28,6 +28,7 @@ require_once __DIR__ . '/lib/choice-blind.php';
 $choosologyShareHtml = '';
 $choosologyFollowHtml = '';
 $choosologyDailyHtml = '';
+$choosologyCommentsHtml = '';
 $tryMode = isset($_GET['try']) && (string) $_GET['try'] === '1';
 if ($tryMode) {
 	require_once __DIR__ . '/lib/try-draft.php';
@@ -88,6 +89,12 @@ if ((int) ($_SESSION['usertype'] ?? 0) >= 1 && (string) $adv['avail'] === 'publi
 	$choosologyDailyHtml = "<button type='button' class='choice view-sidebar-action' onclick=\"location.hash='#/admin/daily/" . (int) $id . "'\">Adventure of the Day&hellip;</button>";
 }
 $isAuthorPreview = empty($tryMode) && choosology_story_is_author_preview($adv, (string) ($_SESSION['user'] ?? ''));
+/* Readers meet comments at the endings; the author reads them all in one place. */
+if ($isAuthorPreview) {
+	$commentCount = (int) choosology_db_value($db, 'SELECT COUNT(*) FROM comments WHERE whichboard = ?', array('adv' . (int) $id));
+	$choosologyCommentsHtml = "<button type='button' class='choice view-sidebar-action' onclick=\"location.hash='#/view/" . (int) $id . "/comments'\">"
+		. th('reader.view.comments_link', array('n' => $commentCount)) . '</button>';
+}
 
 /* A screen that is not part of this story (or was deleted) falls back to the start. */
 $screen = null;
@@ -116,6 +123,12 @@ if ($screen === null) {
 /* Count a play start once per adventure per PHP session (initial load / begin screen). */
 /* A choice taken on Home opens the story at its second screen: that is a start too. */
 $openedFrom = empty($tryMode) && (string) $sid !== (string) ($adv['begin'] ?? '') ? (int) $adv['begin'] : 0;
+/* Back to a story, or a refresh part-way: the screen it was reached from (scripts/view.js). */
+$cameFrom = trim((string) ($_GET['from'] ?? ''));
+if ($openedFrom > 0 && ctype_digit($cameFrom)
+	&& choosology_db_value($db, 'SELECT id FROM advscreens WHERE id = ? AND advused = ?', array((int) $cameFrom, (string) $id)) !== null) {
+	$openedFrom = (int) $cameFrom;
+}
 $isBeginLoad = empty($_GET['screen']) || (string) ($_GET['screen'] ?? '') === (string) ($adv['begin'] ?? '') || $openedFrom > 0;
 if ($isBeginLoad && empty($isAuthorPreview)) {
 	if (session_status() === PHP_SESSION_NONE) {
@@ -237,10 +250,10 @@ choosology_title_html($adv['title'] ?? '').
 ".($choosologyReadTime !== '' ? "<p class='view-sidebar-readtime'>" . $choosologyReadTime . "</p>" : "")."
 </div>
 <div class='view-sidebar-nav' role='navigation' aria-label='".ta('reader.nav.label')."'>
-<div class='choice view-sidebar-action".(choosology_play_show_start_over($sid, $adv['begin'] ?? '') ? '' : ' is-opening-screen')."' id='firstscreen' data-begin='".htmlspecialchars((string) ($adv['begin'] ?? ''), ENT_QUOTES, 'UTF-8')."' onclick=\"goToScreen('".$adv['begin']."', $sid,1,this)\">
+<div class='choice view-sidebar-action".(choosology_play_show_start_over($sid, $adv['begin'] ?? '') ? '' : ' is-opening-screen')."' id='firstscreen' data-begin='".htmlspecialchars((string) ($adv['begin'] ?? ''), ENT_QUOTES, 'UTF-8')."' onclick=\"goToScreen('".$adv['begin']."', 0,1,this)\">
     ".th('reader.nav.start_over')."
 </div>
-<div class='choice view-sidebar-action' id='lastscreen'".($openedFrom > 0 ? " style='display:block' onclick=\"goToScreen($openedFrom, ".(int) $sid.", 1, this)\"" : "").">
+<div class='choice view-sidebar-action' id='lastscreen'".($openedFrom > 0 ? " style='display:block' onclick=\"previousScreen($openedFrom, ".(int) $sid.", this)\"" : "").">
     ".th('reader.nav.previous')."
 </div>
 <button type='button' class='choice view-sidebar-action' id='theater_toggle' aria-pressed='false' title='".ta('reader.theater.enter_title')."'>
@@ -249,9 +262,10 @@ choosology_title_html($adv['title'] ?? '').
 ".$choosologyShareHtml."
 ".$choosologyFollowHtml."
 ".$choosologyDailyHtml."
+".$choosologyCommentsHtml."
 </div>
 </div>
-<div class='viewcol2'>
+<div class='viewcol2' id='story_here' data-story='$id' data-screen='$sid' data-from='$openedFrom'>
 <br/>
 <div class='text'><span id='innards'> 
 <div class='realinnards adv-play-text' style='$box;$border;'>".

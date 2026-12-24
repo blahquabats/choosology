@@ -101,4 +101,5 @@ else
 	$name = '';
 }
 
-?>
+require_once __DIR__ . '/lib/session-helpers.php';
+choosology_session_send_state();

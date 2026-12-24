@@ -115,7 +115,7 @@ final class MessagesIntegrationTest extends TestCase
 		$this->assertSame(t('messages.system.adv_comment_subject', array('name' => 'adminuser')), $row['title']);
 		$this->assertSame('adminuser commented on your experiment', $row['title']);
 		$this->assertStringContainsString('<strong>adminuser</strong> left a comment on <em>Tom &amp; Jerry Lab</em>.', $row['body']);
-		$this->assertStringContainsString('>Open experiment</a>', $row['body']);
+		$this->assertStringContainsString('<a href="#/view/' . $adv . '/comments">Read the comments</a>', $row['body']);
 		$this->assertStringContainsString('view.php?id=' . $adv . '&screen=7">Open screen</a>', $row['body']);
 		$this->assertSame('system', $row['message_type']);
 	}

@@ -161,6 +161,21 @@ var configmenu = {
       hidefoot: 1,
       showback: 1
   },
+  storycomments : {
+      show: "#viewwindow",
+      id: 'storycomments',
+      name: window.i18n.t('common.route.comments'),
+      load: "storycomments.php",
+      bgtop: 0,
+      bgleft: -125,
+      bgcolor: "#D2DCD3",
+      bgcol: 1,
+      effect: "slide",
+      direction: "down",
+      darken: 1,
+      hidefoot: 1,
+      showback: 1
+  },
   editadv : {
       show: "#editadvwindow",
       needs: "editor",
@@ -616,8 +631,9 @@ function openOffice(loc, fresh)
     ChoosologyOffice.setPendingHotspot(hotspot === "office" ? null : hotspot);
     if (officeRequest) return;
     if (!room) $panel.html("<div class='ajaxloader'></div>");
-    officeRequest = $.ajax({ url: "mystuff/office.php", dataType: "html" }).done(function (html) {
+    officeRequest = $.ajax({ url: "mystuff/office.php", dataType: "html" }).done(function (html, status, xhr) {
         officeRequest = null;
+        if (signInChanged(xhr)) return;
         $panel.html(html);
         ChoosologyOffice.mount($panel.find(".ms-room-page")[0]);
     }).fail(function (xhr) {
@@ -631,6 +647,37 @@ function windowMotion(conf)
 {
     return { effect: conf.effect, direction: conf.direction, duration: configmenu.duration, easing: "cubic-bezier(0, 0.55, 0.45, 1)" };
 }
+
+/**
+ * A window arrived for a visitor on a member's page (the sign-in ended while they were away,
+ * or in another tab), or the other way round. The page starts again as what it really is.
+ */
+function signInChanged(xhr)
+{
+    var member = xhr && xhr.getResponseHeader ? xhr.getResponseHeader("X-Choosology-Member") : null;
+    var here = document.body.getAttribute("data-logged-in") === "1" ? "1" : "0";
+    if (!member || member === here) return false;
+    if (here === "1") {
+        try { sessionStorage.setItem("choosology_signed_out", "1"); } catch (e) { /* the page still starts again */ }
+    }
+    window.choosologyReload();
+    return true;
+}
+window.choosologyReload = function () { window.location.reload(); };
+
+/** After that: say why, with the sign-in box open. */
+function explainSignedOut()
+{
+    var was = null;
+    try {
+        was = sessionStorage.getItem("choosology_signed_out");
+        sessionStorage.removeItem("choosology_signed_out");
+    } catch (e) { /* no storage, no message */ }
+    if (was !== "1" || document.body.getAttribute("data-logged-in") === "1") return;
+    if (typeof window.choosologyOpenSignIn === "function") window.choosologyOpenSignIn();
+    showAlert(window.i18n.t("common.signed_out_away"));
+}
+$(function () { window.setTimeout(explainSignedOut, 600); });
 
 function showMenuOption(which, param)
 {
@@ -715,7 +762,7 @@ function showMenuOption(which, param)
                     ready.done(function () {
                         if (gen !== menuNavGen) return;
                         toshow.load(url, function (response, status, xhr) {
-                            if (gen !== menuNavGen) return;
+                            if (gen !== menuNavGen || signInChanged(xhr)) return;
                             if (status === "error") {
                                 toshow.html(loadErrorHtml(xhr));
                                 return;

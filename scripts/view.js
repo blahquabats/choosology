@@ -96,6 +96,7 @@ function finishScreenNav()
 {
     screenNavBusy = false;
     document.body.classList.remove("choosology-screen-loading");
+    followStoryHistory();
 }
 
 function abortScreenNav()
@@ -114,9 +115,11 @@ function slideCurrentScreen(direction, complete)
 function paintLoadedScreen(response, screenid, fromscreen)
 {
     clearSelectedChoicePending();
-    $("#lastscreen").off().prop("onclick", null).fadeIn(400); /* view.php gives it one when a story opens part-way */
+    $("#lastscreen").off().prop("onclick", null); /* view.php gives it one when a story opens part-way */
+    if (Number(fromscreen) > 0) $("#lastscreen").fadeIn(400);
+    else $("#lastscreen").stop(true, true).hide(); /* the first screen has nothing before it */
     $("#lastscreen").on("click", function () {
-        goToScreen(fromscreen, screenid, 1, this);
+        previousScreen(fromscreen, screenid, this);
     });
     var beginId = $("#firstscreen").attr("data-begin");
     if (beginId !== undefined) {
@@ -143,7 +146,72 @@ function screenAjaxData(screenid, fromscreen)
     return data;
 }
 
-function goToScreen(screenid, fromscreen, reverse, selected)
+/**
+ * Each screen is a step in the browser's history, so Back and Forward move through the story
+ * and a refresh stays put. The address stays the story's own (#/view/12): copied from the
+ * address bar, it starts a friend at the beginning. history.state holds the place, and
+ * scripts/routes.js reads it when the story is opened again.
+ */
+var storyDepth = 0;
+
+function storyPlace()
+{
+    var st = window.history && window.history.state;
+    return st && st.story ? st : null;
+}
+
+function rememberStoryStart()
+{
+    var here = document.getElementById("story_here");
+    if (!here || !window.history || !window.history.replaceState) return;
+    var story = here.getAttribute("data-story");
+    var was = storyPlace();
+    storyDepth = was && was.story === story ? was.depth : 0;
+    window.history.replaceState({
+        story: story,
+        screen: here.getAttribute("data-screen"),
+        from: here.getAttribute("data-from"),
+        depth: storyDepth
+    }, "", story === "try" ? "#/try/play" : "#/view/" + story);
+}
+
+/* depth given: the browser already moved there. Otherwise this is a new step. */
+function rememberStoryStep(screenid, fromscreen, depth)
+{
+    var was = storyPlace();
+    if (!was || !window.history.pushState) return;
+    storyDepth = depth === undefined ? was.depth + 1 : depth;
+    if (depth === undefined) {
+        window.history.pushState({ story: was.story, screen: String(screenid), from: String(fromscreen || 0), depth: storyDepth }, "", window.location.hash);
+    }
+}
+
+/* The story's own "previous screen" is the browser's Back, while there is a step to go back to. */
+function previousScreen(screenid, fromscreen, selected)
+{
+    var at = storyPlace();
+    if (at && at.depth > 0 && String(at.from) === String(screenid)) {
+        if (!screenNavBusy) window.history.back();
+        return;
+    }
+    goToScreen(screenid, fromscreen, 1, selected);
+}
+
+/* Back or Forward was pressed: show the screen that step stands for. */
+function followStoryHistory()
+{
+    var at = storyPlace();
+    var here = document.getElementById("story_here");
+    if (!at || !here || !$("#viewwindow").is(":visible") || at.story !== here.getAttribute("data-story")) return;
+    if (at.screen === here.getAttribute("data-screen")) {
+        storyDepth = at.depth;
+        return;
+    }
+    if (screenNavBusy) return; /* finishScreenNav() catches up */
+    goToScreen(at.screen, at.from, at.depth < storyDepth, null, at.depth);
+}
+
+function goToScreen(screenid, fromscreen, reverse, selected, depth)
 {
     if (screenNavBusy) return;
     screenNavBusy = true;
@@ -170,6 +238,8 @@ function goToScreen(screenid, fromscreen, reverse, selected)
         slideCurrentScreen(hideDirection, function () {
             if (gen !== screenNavGen) return;
             paintLoadedScreen(response, screenid, fromscreen);
+            $("#story_here").attr({ "data-screen": screenid, "data-from": fromscreen || 0 });
+            rememberStoryStep(screenid, fromscreen, depth);
             slideCurrentScreen(showDirection, function () {
                 if (gen !== screenNavGen) return;
                 finishScreenNav();
@@ -396,6 +466,8 @@ if (choicesUnblinded($(".choicecontainer"))) {
     revealChoices($(".choicecontainer"), { animate: false, flair: false, force: true });
 }
 initTheaterMode();
+rememberStoryStart();
+$(window).off("popstate.story").on("popstate.story", followStoryHistory);
 
 /**
  * Theater mode: expand the adventure play surface to fill the viewport.

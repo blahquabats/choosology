@@ -80,5 +80,7 @@ if (session_status() === PHP_SESSION_NONE) {
 	if (choosology_request_is_https()) {
 		ini_set('session.cookie_secure', '1');
 	}
+	require_once __DIR__ . '/lib/session-helpers.php';
+	choosology_session_prepare();
 	session_start();
 }

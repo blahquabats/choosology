@@ -120,7 +120,7 @@ $footNews = $news === null
 		<span class="home-foot-grow"><?php
 		$fresh = array_values(array_filter($binders, static fn(array $b): bool => $b['fresh']))[0] ?? null;
 		if ($fresh) {
-			echo th('browse.home.new_comment', array('title' => $fresh['title']), array('link_start' => '<a href="#/view/' . $fresh['id'] . '">', 'link_end' => '</a>'));
+			echo th('browse.home.new_comment', array('title' => $fresh['title']), array('link_start' => '<a href="#/view/' . $fresh['id'] . '/comments">', 'link_end' => '</a>'));
 		} elseif ($isAdmin && !$story) {
 			echo 'No Adventure of the Day is approved. <a href="#/admin/daily">Choose some</a>.';
 		} elseif (!$binders) {

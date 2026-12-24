@@ -50,7 +50,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 				!empty($form['newsletter'])
 			);
 			if (!empty($result['ok'])) {
-				choosology_ui_save_preference($db, 'lite');
 				$keepDraft = !empty($form['keep_draft']) || empty($form['draft_offered']);
 				$draftId = choosology_try_draft_keep_after_signup($db, (string) $result['name'], $keepDraft);
 				$landing = $draftId > 0

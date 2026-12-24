@@ -62,6 +62,7 @@ choosology_lite_header(array('title' => t('browse.lite_home.title'), 'active' =>
 			<a href="<?php echo $classic('edit/' . $b['id']); ?>"><?php echo $h($b['title']); ?></a>
 			<span class="lite-muted"> <?php echo th('browse.lite_home.yours_edited', array('date' => nicedatetime((string) $b['adv']['edited'], 'date'))); ?></span>
 			<a href="<?php echo $url('view.php?id=' . $b['id']); ?>"><?php echo $b['draft'] ? th('editor.shelf.preview') : th('editor.shelf.read'); ?></a>
+			<?php if ($b['comment']) { ?>· <a href="<?php echo $url('comments.php?id=' . $b['id']); ?>"><?php echo th('reader.view.comments_link', array('n' => (int) $b['comment']['n'])); ?></a><?php } ?>
 		</li>
 		<?php } ?>
 	</ul>

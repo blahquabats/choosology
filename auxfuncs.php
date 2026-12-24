@@ -7,10 +7,10 @@ require_once __DIR__ . DIRECTORY_SEPARATOR . 'lib' . DIRECTORY_SEPARATOR . 'endi
 require_once __DIR__ . DIRECTORY_SEPARATOR . 'lib' . DIRECTORY_SEPARATOR . 'clipboard-helpers.php';
 require_once __DIR__ . DIRECTORY_SEPARATOR . 'lib' . DIRECTORY_SEPARATOR . 'hints.php';
 require_once __DIR__ . DIRECTORY_SEPARATOR . 'messagesfunc.php';
-require_once("authent.php");
-require_once("comments.php");
-require_once("buildadvflag.php");
-require_once("icondefs.php");
+require_once __DIR__ . DIRECTORY_SEPARATOR . 'authent.php';
+require_once __DIR__ . DIRECTORY_SEPARATOR . 'comments.php';
+require_once __DIR__ . DIRECTORY_SEPARATOR . 'buildadvflag.php';
+require_once __DIR__ . DIRECTORY_SEPARATOR . 'icondefs.php';
 function runquery($query, $database=null)
 {
     global $db;

@@ -347,7 +347,7 @@ function choosology_try_screen_payload(array $draft, string $screenId): array
 	}
 	$screen = $draft['screens'][$screenId] ?? choosology_try_blank_screen('1', t('editor.try.start_name'), CHOOSOLOGY_START_SCREEN_X, CHOOSOLOGY_START_SCREEN_Y, '');
 	$text = choosology_screen_body_html($screen['text'] ?? '');
-	$body = nl2br($text) . "<br/><div class='spacebox'>&emsp;</div>";
+	$body = $text . "<br/><div class='spacebox'>&emsp;</div>";
 	$bgColor = (string) ($screen['screenbgcolor'] ?? '');
 	if ($bgColor === '') {
 		$bgColor = (string) ($adv['bg'] ?? '#FFFFFF');

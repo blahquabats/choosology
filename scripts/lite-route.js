@@ -13,6 +13,7 @@
 		var h = String(hash || "");
 		var m;
 		if (h === "" || h === "#" || h === "#/" || /^#\/home\b/.test(h)) return "lite/index.php";
+		if ((m = h.match(/^#\/view\/(\d+)\/comments\b/))) return "lite/comments.php?id=" + m[1];
 		if ((m = h.match(/^#\/(?:view|viewadv)\/(\d+)(?:\/(\d+))?/))) return "lite/view.php?id=" + m[1] + (m[2] ? "&screen=" + m[2] : "");
 		if (/^#\/(?:browse|search)\b/.test(h)) return "lite/browse.php";
 		if ((m = h.match(/^#\/news\/(\d+)/))) return "lite/news.php?id=" + m[1];
@@ -49,13 +50,31 @@
 		return t ? (cfg.base || "") + "/" + t : null;
 	}
 
-	var api = { liteTarget: liteTarget, isPhone: isPhone, decide: decide };
+	/* A shared link (a Lite story page) opened from outside the site, on a computer: Classic. */
+	function sharedTarget(shared, referrer, win) {
+		if (!shared || !shared.classic || isPhone(win)) return null;
+		var here = win.location.protocol + "//" + win.location.host + "/";
+		return String(referrer || "").indexOf(here) === 0 ? null : shared.classic;
+	}
+
+	/* The Lite page for where the reader is now, part-way through a story included. */
+	function liteHere(hash, place) {
+		var t = liteTarget(hash);
+		var m = String(hash || "").match(/^#\/view\/(\d+)$/);
+		return t && m && place && place.story === m[1] && place.screen
+			? t + "&screen=" + encodeURIComponent(place.screen) + "&from=" + encodeURIComponent(place.from || 0)
+			: t;
+	}
+
+	var api = { liteTarget: liteTarget, isPhone: isPhone, decide: decide, sharedTarget: sharedTarget, liteHere: liteHere };
 	if (typeof module !== "undefined" && module.exports) {
 		module.exports = api;
 		return;
 	}
 	root.choosologyLiteRoute = api;
-	var dest = decide(root.CHOOSOLOGY_UI, root.location.hash, root);
+	var dest = root.CHOOSOLOGY_SHARED
+		? sharedTarget(root.CHOOSOLOGY_SHARED, root.document.referrer, root)
+		: decide(root.CHOOSOLOGY_UI, root.location.hash, root);
 	if (dest) {
 		root.location.replace(dest);
 	}

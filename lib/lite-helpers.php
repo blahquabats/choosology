@@ -116,6 +116,20 @@ function choosology_classic_url(string $hash = ''): string
 }
 
 /**
+ * For the head of a Lite story page: someone who follows a shared link on a computer, and
+ * hasn't chosen Lite, goes on to the same story in Classic (sharedTarget() in
+ * scripts/lite-route.js). Without scripts, and for link previews, the page stays as it is.
+ */
+function choosology_lite_shared_link_html(mysqli $db, int $id): string
+{
+	if (choosology_ui_preferred_mode($db) === 'lite') {
+		return '';
+	}
+	return '<script>window.CHOOSOLOGY_SHARED = ' . json_encode(array('classic' => choosology_classic_url('view/' . $id)), JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) . ';</script>'
+		. '<script src="' . htmlspecialchars(choosology_site_url(choosology_asset('scripts/lite-route.js')), ENT_QUOTES, 'UTF-8') . '"></script>' . "\n";
+}
+
+/**
  * Rewrite img tags in adventure HTML for Lite: force max dimensions, prefer lazy loading.
  */
 function choosology_lite_constrain_html_images(string $html): string
@@ -281,10 +295,8 @@ function choosology_lite_ending_panel_html(mysqli $db, int $advid, int $screenid
 	}
 	$html .= choosology_lite_rating_form_html($db, $advid, $screenid, isset($_GET['from']) ? (int) $_GET['from'] : 0);
 	$html .= choosology_story_end_suggestions_html($db, $advid, choosology_story_author($db, $advid), 'lite');
-	$html .= '<p class="lite-muted">' . th('reader.ending.comments_in_classic', array(), array(
-		'link_start' => '<a href="' . htmlspecialchars(choosology_classic_url('view/' . $advid), ENT_QUOTES, 'UTF-8') . '">',
-		'link_end' => '</a>',
-	)) . '</p>';
+	$html .= '<p><a href="' . htmlspecialchars(choosology_lite_url('comments.php?id=' . $advid . '&screen=' . $screenid), ENT_QUOTES, 'UTF-8') . '">'
+		. th('reader.ending.comments_lite') . '</a></p>';
 	$html .= '</fieldset>';
 	return $html;
 }

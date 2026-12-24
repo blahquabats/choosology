@@ -330,7 +330,7 @@
 	function renderSinceVisit(sv) {
 		var lines = [];
 		(sv.comments || []).forEach(function (c) {
-			lines.push("<li>" + TH("office.clip.on_title", { title: titleText(c.title) }, { link: '<a class="clip-link" href="#/view/' + esc(String(c.id)) + '">' + TH("office.clip.new_comments", { count: c.count }) + "</a>" }) + "</li>");
+			lines.push("<li>" + TH("office.clip.on_title", { title: titleText(c.title) }, { link: '<a class="clip-link" href="#/view/' + esc(String(c.id)) + '/comments">' + TH("office.clip.new_comments", { count: c.count }) + "</a>" }) + "</li>");
 		});
 		(sv.ratings || []).forEach(function (r) {
 			lines.push("<li>" + TH("office.clip.on_title", { title: titleText(r.title) }, { link: '<a class="clip-link" href="#/view/' + esc(String(r.id)) + '">' + TH("office.clip.new_ratings", { count: r.count }) + "</a>" }) + "</li>");
