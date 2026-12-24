@@ -80,12 +80,12 @@ a:visited { color: #000060; }
 
 .lite-inner { padding: 0.55rem 0.65rem 0.75rem; }
 
+/* Name and account on the first line; what this is, and the way to Classic, under them. */
 .lite-brand-row {
-	display: flex;
-	flex-wrap: wrap;
-	justify-content: space-between;
-	gap: 0.4rem;
-	align-items: flex-start;
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr);
+	gap: 0.35rem 0.75rem;
+	align-items: start;
 	margin-bottom: 0.35rem;
 }
 
@@ -168,6 +168,11 @@ a:visited { color: #000060; }
 }
 
 @media (max-width: 560px) {
+	.lite-tag,
+	.lite-mode {
+		grid-column: 1 / -1;
+	}
+
 	.lite-mode {
 		align-items: flex-start;
 		text-align: left;
@@ -210,8 +215,25 @@ a:visited { color: #000060; }
 
 .lite-userbox {
 	font-size: 0.85rem;
-	margin: 0 0 0.55rem;
+	margin: 0.15rem 0 0;
 	color: var(--lite-muted);
+	text-align: right;
+	overflow-wrap: anywhere;
+}
+
+.lite-userbox-links {
+	margin-left: 0.6rem;
+	white-space: nowrap;
+}
+
+@media (max-width: 560px) {
+	.lite-userbox-links {
+		display: block;
+		margin-left: 0;
+		white-space: normal;
+	}
+
+	.lite-userbox-links a { white-space: nowrap; }
 }
 
 .lite-userbox strong { color: var(--lite-ink); }
@@ -1638,7 +1660,14 @@ button.lite-btn--small {
 }
 
 /* Home (lite/index.php): the open story and the Adventure of the Day. */
-.lite-home-hello { margin: 0 0 0.65rem; }
+.lite-home-hello {
+	display: flex;
+	align-items: center;
+	gap: 0.75rem;
+	margin: 0 0 0.65rem;
+}
+.lite-home-hello p { margin: 0; }
+.lite-home-hello .lite-btn { flex: none; }
 .lite-home-title { margin: 0; font-size: 1.15rem; }
 .lite-home-read { margin: 0.5rem 0 0; }
 .lite-home-long { max-height: 16rem; max-height: 10lh; overflow: hidden; }

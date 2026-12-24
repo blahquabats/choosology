@@ -174,10 +174,6 @@
     "message": "Mark as read",
     "context": "Button in that panel: clears it (and the matching CLIC notices)"
   },
-  "browse.lite_home.sign_in": {
-    "message": "Sign in",
-    "context": "Lite home button for visitors"
-  },
   "browse.feed.news": {
     "message": "News",
     "context": "Badge on a news post in the feed"

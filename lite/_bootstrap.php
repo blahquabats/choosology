@@ -109,12 +109,22 @@ function choosology_lite_header(array $opts = array()): void
 	echo '<div class="lite-titlebar"><span>' . th('common.lite.titlebar') . '</span><span class="lite-titlebar-sys" aria-hidden="true">_ □ ×</span></div>' . "\n";
 	echo '<div class="lite-inner">' . "\n";
 	echo '<div class="lite-brand-row">' . "\n";
-	echo '<div><p class="lite-brand">' . th('common.lite.brand') . '</p>';
+	echo '<p class="lite-brand">' . th('common.lite.brand') . '</p>' . "\n";
+	/* Who is signed in, and the way in or out: top right on every page. */
+	$loginHere = $active === 'login' ? ' aria-current="page"' : '';
+	if ($user !== '') {
+		echo '<p class="lite-userbox"><span>' . th('auth.nav.signed_in_as', array('name' => $user))
+			. ($scripFmt !== '' ? ' <span class="lite-scrip">' . $scripFmt . choosology_hint('datascrip') . '</span>' : '') . '</span>'
+			. ' <span class="lite-userbox-links"><a href="' . htmlspecialchars(choosology_lite_url('account.php'), ENT_QUOTES, 'UTF-8') . '">' . th('auth.nav.my_account') . '</a>'
+			. ' · <a href="' . $login . '"' . $loginHere . '>' . th('auth.nav.sign_out') . '</a></span></p>' . "\n";
+	} else {
+		echo '<p class="lite-userbox"><a class="lite-btn lite-mode-btn" href="' . $login . '"' . $loginHere . '>' . th('auth.nav.sign_in') . '</a></p>' . "\n";
+	}
 	$termsUrl = htmlspecialchars(choosology_lite_url('terms.php'), ENT_QUOTES, 'UTF-8');
 	$privacyUrl = htmlspecialchars(choosology_lite_url('privacy.php'), ENT_QUOTES, 'UTF-8');
 	echo '<p class="lite-tag">' . th('common.lite.tagline');
 	echo ' <span class="lite-legal"><a href="' . $termsUrl . '">' . th('common.footer.terms') . '</a> · <a href="' . $privacyUrl . '">' . th('common.footer.privacy') . '</a></span>';
-	echo '</p></div>' . "\n";
+	echo '</p>' . "\n";
 	echo '<div class="lite-mode"><p class="lite-mode-note">' . th('common.lite.mode_note') . '</p>'
 		. '<a class="lite-btn lite-mode-btn" href="' . $switchClassic . '" title="' . ta('common.lite.switch_classic_title') . '">' . th('common.lite.switch_classic') . '</a></div>' . "\n";
 	echo '</div>' . "\n";
@@ -127,9 +137,6 @@ function choosology_lite_header(array $opts = array()): void
 		if (!empty($_SESSION['usertype']) && (int) $_SESSION['usertype'] >= 1) {
 			echo $nav('admin', $admin, t('common.nav.admin')) . "\n";
 		}
-		echo $nav('login', $login, t('auth.nav.sign_out')) . "\n";
-	} else {
-		echo $nav('login', $login, t('auth.nav.sign_in')) . "\n";
 	}
 	echo '</nav>' . "\n";
 	if (is_array($guideOffer)) {
@@ -139,12 +146,6 @@ function choosology_lite_header(array $opts = array()): void
 		));
 	}
 	if ($user !== '') {
-		echo '<p class="lite-userbox">' . th('auth.nav.signed_in_as', array('name' => $user));
-		if ($scripFmt !== '') {
-			echo ' <span class="lite-scrip">' . $scripFmt . choosology_hint('datascrip') . '</span>';
-		}
-		echo '<br><a href="' . htmlspecialchars(choosology_lite_url('account.php'), ENT_QUOTES, 'UTF-8') . '">' . th('auth.nav.my_account') . '</a>';
-		echo '</p>' . "\n";
 		/* "Degree granted": new Degrees and office items granted automatically, shown once. */
 		global $db;
 		if ($db instanceof mysqli) {

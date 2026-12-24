@@ -51,7 +51,10 @@ choosology_lite_header(array('title' => t('browse.lite_home.title'), 'active' =>
 
 <?php } ?>
 <?php if ($user === '') { ?>
-<p class="lite-home-hello"><?php echo $story ? th('browse.home.hello_story') : th('browse.home.hello'); ?></p>
+<div class="lite-home-hello">
+	<p><?php echo $story ? th('browse.home.hello_story') : th('browse.home.hello'); ?></p>
+	<a class="lite-btn" href="<?php echo $url('about.php'); ?>"><?php echo th('browse.home.about'); ?></a>
+</div>
 <?php } elseif ($binders) { ?>
 <fieldset class="lite-panel">
 	<legend><?php echo th('browse.lite_home.yours'); ?></legend>
@@ -132,8 +135,6 @@ choosology_lite_header(array('title' => t('browse.lite_home.title'), 'active' =>
 	<p><?php echo th('browse.home.try_note'); ?></p>
 	<p class="lite-btn-row">
 		<a class="lite-btn" href="<?php echo $url('try.php'); ?>"><?php echo th('browse.home.try'); ?></a>
-		<a class="lite-btn" href="<?php echo $url('login.php'); ?>"><?php echo th('browse.lite_home.sign_in'); ?></a>
-		<a class="lite-btn" href="<?php echo $url('about.php'); ?>"><?php echo th('browse.home.about'); ?></a>
 	</p>
 </fieldset>
 <?php } ?>
