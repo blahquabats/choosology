@@ -8,15 +8,15 @@
 		"context": "Classic My Information: small label above the title (paper-folder styling)"
 	},
 	"account.page.title_classic": {
-		"message": "My Information",
+		"message": "My Personnel File",
 		"context": "Classic account page title"
 	},
 	"account.page.title_lite": {
-		"message": "My Account",
+		"message": "My Personnel File",
 		"context": "Lite account page title"
 	},
 	"account.error.sign_in": {
-		"message": "Please sign in to view your information.",
+		"message": "Please sign in to view your account information.",
 		"context": "Classic account page opened while signed out"
 	},
 	"account.error.load_failed": {
@@ -36,7 +36,7 @@
 		"context": "Lite account page: no email address recorded"
 	},
 	"account.facts.member_since": {
-		"message": "Lab member since {date}",
+		"message": "Choosology member since {date}",
 		"context": "Lite account page. date = sign-up date in the member's date format"
 	},
 	"account.facts.experiments": {
@@ -52,11 +52,11 @@
 		"context": "Lite account page"
 	},
 	"account.id.heading": {
-		"message": "Lab ID",
+		"message": "Personnel ID",
 		"context": "Classic: card with the profile photo and name"
 	},
 	"account.id.choose_title": {
-		"message": "Choose a profile image from your library",
+		"message": "Choose a profile image from your resource library",
 		"context": "Tooltip on the profile photo"
 	},
 	"account.id.no_image": {
@@ -72,7 +72,7 @@
 		"context": "Classic: button removing the profile photo"
 	},
 	"account.id.photo_hint": {
-		"message": "Click the photo to choose one from your library.",
+		"message": "Click the image to choose one from your resource library.",
 		"context": "Classic: hint under the profile card"
 	},
 	"account.id.email": {
@@ -100,11 +100,11 @@
 		"context": "Lite: images can only be uploaded in Classic"
 	},
 	"account.bio.heading": {
-		"message": "Bio blurb",
+		"message": "Tell people about yourself if you wish",
 		"context": "Field for the short biography on the public profile"
 	},
 	"account.bio.count": {
-		"message": "{count}/400 characters, not counting formatting. Shown on your public profile.",
+		"message": "{count}/400 characters. Make it appropriate for public consumption!",
 		"context": "Classic, under the bio. count = live character count"
 	},
 	"account.bio.hint_lite": {
@@ -128,7 +128,7 @@
 		"context": "Classic: settings card heading"
 	},
 	"account.display.show_restricted": {
-		"message": "Show restricted adventures when browsing",
+		"message": "Show restricted adventures",
 		"context": "Checkbox: include experiments marked restricted (mature or sensitive) in Browse"
 	},
 	"account.display.date_format": {
@@ -148,23 +148,23 @@
 		"context": "Choice between the Classic and Lite layouts"
 	},
 	"account.display.ui_classic": {
-		"message": "Classic",
+		"message": "Modern Classic",
 		"context": "Interface option: the full, graphical layout"
 	},
 	"account.display.ui_lite_named": {
-		"message": "Lite (Instrument Panel)",
+		"message": "Choosology 3.1 (throwback style)",
 		"context": "Classic page: interface option for the lean layout"
 	},
 	"account.display.ui_lite_this": {
-		"message": "Lite (this layout)",
+		"message": "Choosology 3.1 (this layout)",
 		"context": "Lite page: interface option for the layout being used"
 	},
 	"account.display.ui_hint_classic": {
-		"message": "Lite is a lean multi-page layout that works better on slow links and small screens. Choosing Lite saves your preference and opens it after you save.",
+		"message": "Choosology 3.1 is a retro-style, low-bandwidth option better suited to poor connections and/or small screens. Upon saving, your preference is updated and the view switches immediately.",
 		"context": "Classic page, under the interface choice"
 	},
 	"account.display.ui_hint_lite": {
-		"message": "Choosing Classic saves your preference and opens Classic after you save.",
+		"message": "Choosing Modern Classic saves your preference and switches immediately upon saving.",
 		"context": "Lite page, under the interface choice"
 	},
 	"account.help.heading": {
@@ -180,7 +180,7 @@
 		"context": "Classic checkbox. Clipboard = the floating summary panel"
 	},
 	"account.help.clipboard_lite": {
-		"message": "Open my clipboard (in Classic) by itself when I come back after a few days away",
+		"message": "Open my clipboard by itself when I come back after a few days away (Modern Classic view only)",
 		"context": "Lite checkbox; the clipboard only exists in Classic"
 	},
 	"account.bulletin.heading": {
@@ -188,11 +188,11 @@
 		"context": "Settings for the optional email digest"
 	},
 	"account.bulletin.opt_in": {
-		"message": "Send me the Lab bulletin: an occasional email written from my own activity",
+		"message": "Send me the Lab Bulletin, a customized email digest",
 		"context": "Checkbox turning the email digest on"
 	},
 	"account.bulletin.carries": {
-		"message": "What it carries (a section with nothing new is left out):",
+		"message": "What it includes (sections with nothing new are left out):",
 		"context": "Before the list of bulletin sections"
 	},
 	"account.bulletin.how_often": {
@@ -208,7 +208,7 @@
 		"context": "Bulletin section checkbox"
 	},
 	"account.bulletin.section_notes": {
-		"message": "Lab notes and application updates",
+		"message": "News and application updates",
 		"context": "Bulletin section checkbox. Lab notes = site news"
 	},
 	"account.bulletin.section_picks": {
@@ -248,7 +248,7 @@
 		"context": "Classic: hint under the password fields"
 	},
 	"account.password.keep_hint_lite": {
-		"message": "Leave these empty to keep your current password.",
+		"message": "Leave these blank to keep your current password.",
 		"context": "Lite: hint above the password fields"
 	},
 	"account.password.error_fields": {
@@ -272,7 +272,7 @@
 		"context": "Classic: save button"
 	},
 	"account.save.button_lite": {
-		"message": "Save my account",
+		"message": "Save information",
 		"context": "Lite: save button"
 	},
 	"account.save.saving": {
@@ -296,7 +296,7 @@
 		"context": "Server error: database problem"
 	},
 	"account.save.unsaved_guard": {
-		"message": "You have unsaved changes on My Information. Leave without saving?",
+		"message": "You have unsaved changes. Leave without saving?",
 		"context": "Classic: confirmation when leaving the page with unsaved changes"
 	},
 	"account.error.not_found": {
@@ -348,7 +348,7 @@
 		"context": "Lite: section heading"
 	},
 	"account.remove.warn": {
-		"message": "This cannot be undone. Your account, login, uploaded images, ratings, and experiments will be removed from browse, search, and play. A placeholder stays so other people’s activity still has a target. Your comments stay visible as “[deleted]” by “[deleted user]”.",
+		"message": "This cannot be undone. Your account, login, uploaded images, ratings, and experiments will be removed from browse, search, and play. Other users’ comments will still be visible to them, but the context won’t be there. Your comments will stay visible as “[deleted]” by “[deleted user]”.",
 		"context": "Account removal warning. [deleted] and [deleted user] are what other people will see; keep them in English unless the site shows translated placeholders"
 	},
 	"account.remove.password": {
@@ -384,11 +384,11 @@
 		"context": "Server error"
 	},
 	"account.remove.error_failed": {
-		"message": "Could not remove the account. Nothing was changed.",
+		"message": "Could not remove the account due to a technical error—nothing was changed.",
 		"context": "Server error: database problem"
 	},
 	"account.remove.error_confirm": {
-		"message": "Confirm that this cannot be undone.",
+		"message": "Please confirm that this cannot be undone.",
 		"context": "Server error: the confirmation was missing"
 	}
 }

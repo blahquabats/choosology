@@ -144,10 +144,6 @@ function choosology_lite_header(array $opts = array()): void
 			echo ' <span class="lite-scrip">' . $scripFmt . choosology_hint('datascrip') . '</span>';
 		}
 		echo '<br><a href="' . htmlspecialchars(choosology_lite_url('account.php'), ENT_QUOTES, 'UTF-8') . '">' . th('auth.nav.my_account') . '</a>';
-		echo ' · ' . th('auth.nav.office_in_classic', array(), array(
-			'link_start' => '<a href="' . htmlspecialchars(choosology_classic_url('mystuff'), ENT_QUOTES, 'UTF-8') . '">',
-			'link_end' => '</a>',
-		));
 		echo '</p>' . "\n";
 		/* "Degree granted": new Degrees and office items granted automatically, shown once. */
 		global $db;

@@ -85,6 +85,7 @@ No credentials live in the repository. `lib/site-config.php` merges a per-site c
 
 - PHP: `t('reader.x', ['name' => $v])` plain text, `th(...)` element content, `ta(...)` attribute values. Scripts: `i18n.t(key, params)` / `i18n.th(...)`.
 - Whole sentences with named placeholders and `{n, plural, one {…} other {…}}`, never glued fragments. Every English entry has a `context` note saying where it shows.
+- **The owner reviews new wording as it is added:** before finishing a change, list its new and reworded messages for them (where each shows, and the exact text) and ask. Don't leave them for the copy review sheet.
 - Same meaning, new wording: edit the message. New meaning: a new key, and delete the old one. `tests/Unit/I18nTest.php` fails on unknown or unused keys.
 - `text.md` has the rest: which catalog to use, text from stored data, long documents, the copy review sheet.
 
