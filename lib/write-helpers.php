@@ -20,6 +20,7 @@ require_once __DIR__ . '/screen-choice-add.php';
 require_once __DIR__ . '/try-draft.php';
 require_once __DIR__ . '/try-draft-save.php';
 require_once __DIR__ . '/story-metrics.php';
+require_once __DIR__ . '/lite-helpers.php';
 
 const CHOOSOLOGY_WRITE_CHOICES = 8;
 
