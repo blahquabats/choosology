@@ -22,18 +22,17 @@ const CHOOSOLOGY_SETTINGS_PARTIAL = array('title', 'description', 'tags', 'avail
 function choosology_experiment_create(mysqli $db, string $user, string $title): array
 {
 	/* Titles are plain text; styling comes from the experiment's title settings. */
-	$title = trim(strip_tags($title));
+	$title = trim($title);
 	if ($title === '') {
 		return array('ok' => 0, 'error' => t('editor.experiments.name_required'));
 	}
-	$title = choosology_text_clip($title, 255);
 
 	try {
 		$newAdvId = choosology_db_transaction($db, static function () use ($db, $user, $title): int {
 			choosology_db_must(
 				$db,
 				"INSERT INTO advs (user, created, edited, title, totalwordcount, avail) VALUES (?, NOW(), NOW(), ?, 0, 'none')",
-				array($user, $title)
+				array($user, choosology_plain_store($title, 255))
 			);
 			$advid = choosology_db_insert_id();
 			choosology_db_must(
@@ -41,7 +40,7 @@ function choosology_experiment_create(mysqli $db, string $user, string $title): 
 				"INSERT INTO advscreens (user, title, name, text, screenbgcolor, screenboxcolor, screenbordercolor, screenborderwidth,
 					use_defaults, created, advused, xpos, ypos, deleted, wordcount)
 				 VALUES (?, '', ?, '', '#ffffff', '#ccddff', '#9999cc', 2, 1, NOW(), ?, ?, ?, 0, 0)",
-				array($user, choosology_text_clip($title, 60), (string) $advid, CHOOSOLOGY_START_SCREEN_X, CHOOSOLOGY_START_SCREEN_Y)
+				array($user, choosology_plain_store($title, 60), (string) $advid, CHOOSOLOGY_START_SCREEN_X, CHOOSOLOGY_START_SCREEN_Y)
 			);
 			choosology_db_must($db, 'UPDATE advs SET `begin` = ? WHERE id = ?', array((string) choosology_db_insert_id(), $advid));
 			return $advid;
@@ -76,27 +75,25 @@ function choosology_experiment_settings_save(mysqli $db, string $user, int $advi
 	$given = $data;
 	if ($partial) {
 		/* The checks below look at these whether or not the form had them. */
-		$data += array('title' => $own['title'], 'description' => $own['description'], 'tags' => $own['tags'], 'begin' => $own['begin'], 'avail' => $own['avail'],
+		$data += array('title' => choosology_plain_text($own['title']), 'description' => choosology_plain_text($own['description']), 'tags' => choosology_plain_text($own['tags']), 'begin' => $own['begin'], 'avail' => $own['avail'],
 			'content_flags' => $own['content_flags']);
 	}
 
-	/* Title, notes and tags are plain text (lib/html-sanitizer.php); older rows are cleaned when shown. */
-	$title = isset($data['title']) ? trim(strip_tags((string) $data['title'])) : '';
+	/* Title, notes and tags are plain text, kept as typed (choosology_plain_store()). */
+	$title = trim((string) ($data['title'] ?? ''));
 	if ($title === '') {
 		return array('ok' => 0, 'error' => t('editor.settings.error_title'), 'field' => 'title');
 	}
-	$title = choosology_text_clip($title, 255);
+	$title = choosology_plain_store($title, 255);
+	$description = choosology_plain_store((string) ($data['description'] ?? ''), 275);
 
-	$description = isset($data['description']) ? trim(strip_tags((string) $data['description'])) : '';
-	$description = choosology_text_clip($description, 275);
-
-	$tags = isset($data['tags']) ? trim(strip_tags((string) $data['tags'])) : '';
+	$tags = trim((string) ($data['tags'] ?? ''));
 	$tagParts = array_values(array_filter(array_map('trim', explode(',', $tags)), static function ($x) {
 		return $x !== '';
 	}));
 	$tagParts = array_slice($tagParts, 0, 10);
 	$tagParts = array_map(static function ($x) {
-		return choosology_text_clip($x, 50);
+		return choosology_plain_store($x, 50);
 	}, $tagParts);
 	$tags = implode(',', $tagParts); /* ten of 50: always fits */
 

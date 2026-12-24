@@ -94,7 +94,7 @@ final class WriteHttpTest extends TestCase
 
 		$this->post("$at&choice=new", array('words' => 'Row <fast> & far', 'to' => 'new', 'newname' => 'Harbour', 'op' => 'put'));
 		[$label, $harbour] = explode('|Q-D-|', $this->screen($start)['choice1']);
-		$this->assertSame('Row &lt;fast&gt; &amp; far', $label);
+		$this->assertSame('Row &#60;fast&#62; &amp; far', $label);
 		$this->assertSame('Harbour', $this->screen((int) $harbour)['name']);
 		$list = $this->get("/lite/write.php?id=$adv");
 		$this->assertStringContainsString('“Harbour” is still empty', $list);
@@ -146,7 +146,7 @@ final class WriteHttpTest extends TestCase
 		$list = "/lite/write.php?id=$adv";
 		$choice = $this->screen($start)['choice1'];
 		$end = (int) explode('|Q-D-|', $choice)[1];
-		[, , $to] = $this->post($list, array('op' => 'rename', 'screen' => $end, 'name' => ' The  far <b>shore</b> '));
+		[, , $to] = $this->post($list, array('op' => 'rename', 'screen' => $end, 'name' => ' The  far shore '));
 		$this->assertStringEndsWith("#s$end", $to);
 		$this->assertSame('The far shore', $this->screen($end)['name']);
 		$this->assertStringContainsString('needs a name', $this->post($list, array('op' => 'rename', 'screen' => $end, 'name' => ' '))[1]);

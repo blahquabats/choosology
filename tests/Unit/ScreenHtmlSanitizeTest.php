@@ -38,7 +38,7 @@ final class ScreenHtmlSanitizeTest extends TestCase
 
 	public function testDecode(): void
 	{
-		$this->assertSame('A & B', decode('A &amp; B'));
-		$this->assertSame('plain', decode('<b>plain</b>', 1));
+		$this->assertSame('A & B', choosology_plain_text('A &amp; B'));
+		$this->assertSame('plain', choosology_plain_text('<b>plain</b>'));
 	}
 }

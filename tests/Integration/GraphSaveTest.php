@@ -62,7 +62,7 @@ final class GraphSaveTest extends TestCase
 		$this->assertSame(1, $this->save(array("box_$a" => self::box(array('1' => "$say|Q-D-|$b", '2' => "a < b & c|Q-D-|$b", '3' => "<b>Go</b><script>x()</script>|Q-D-|$b"))))['ok']);
 		$row = $this->row($a);
 		$this->assertSame("$say|Q-D-|$b", $row['choice1']);
-		$this->assertSame("a &lt; b &amp; c|Q-D-|$b", $row['choice2']);
+		$this->assertSame("a &#60; b &amp; c|Q-D-|$b", $row['choice2']);
 		$this->assertSame("<b>Go</b>|Q-D-|$b", $row['choice3']);
 		$this->assertSame('', $row['choice4']);
 	}

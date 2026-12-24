@@ -551,7 +551,7 @@ function choosology_clipboard_owned_adv_title(mysqli $db, string $uname, int $ad
 /** A stored screen name as plain text ('' when it has none). */
 function choosology_clipboard_screen_name(string $stored): string
 {
-	return trim(html_entity_decode(strip_tags($stored), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+	return choosology_plain_text($stored);
 }
 
 /**
@@ -695,8 +695,7 @@ function choosology_clipboard_delete_todo(mysqli $db, string $uname, int $id): b
 }
 
 /**
- * Title HTML for the clipboard. Uses decode() with tags kept, the same call
- * Classic home featured titles use, so stored font markup renders.
+ * Title HTML for the clipboard, with the font markup older titles have.
  */
 function choosology_clipboard_title_html(string $stored): string
 {

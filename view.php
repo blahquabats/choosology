@@ -74,7 +74,7 @@ if (!is_array($adv) || !choosology_adventure_can_view($adv, (string) ($_SESSION[
 	choosology_classic_story_unavailable((int) $id);
 }
 if (choosology_story_is_shareable($adv)) {
-	$choosologyShareHtml = choosology_share_button_html((int) $id, trim(decode((string) ($adv['title'] ?? ''), 1)), 'choice view-sidebar-action view-share');
+	$choosologyShareHtml = choosology_share_button_html((int) $id, choosology_plain_text($adv['title'] ?? ''), 'choice view-sidebar-action view-share');
 }
 
 /* The author previewing their own experiment sees a "Preview" stamp with its state and a way back to the editor. */

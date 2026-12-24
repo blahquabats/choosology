@@ -131,7 +131,7 @@ function choosology_author_public_profile(mysqli $db, string $name): ?array
 	);
 	if ($listRes) {
 		while ($row = mysqli_fetch_assoc($listRes)) {
-			$title = trim(decode((string) ($row['title'] ?? ''), 1));
+			$title = choosology_plain_text($row['title'] ?? '');
 			$experiments[] = array(
 				'id' => (int) ($row['id'] ?? 0),
 				'title' => $title,

@@ -54,7 +54,7 @@ function buildAdvFlag(array $r, $user, $mini = 0, $applyBrowseAdvTone = false, s
         
         $titleText = choosology_title_text($r['advtitle']);
         $title = htmlspecialchars($titleText !== '' ? $titleText : t('browse.card.untitled', array('id' => (int) $id)), ENT_QUOTES, 'UTF-8');
-        $descText = trim(decode($r['description'] ?? '', 1));
+        $descText = choosology_plain_text($r['description'] ?? '');
         $descHtml = $descText !== '' ? htmlspecialchars($descText, ENT_QUOTES, 'UTF-8') : '';
         if($avail !=='public')
         {

@@ -83,7 +83,7 @@ if ($isOwner) {
 	$todoScreens = choosology_clipboard_adv_screens($db, $sessionUser, $id);
 }
 
-$title = trim(decode((string) ($adv['title'] ?? ''), 1));
+$title = choosology_plain_text($adv['title'] ?? '');
 if ($title === '') {
 	$title = t('reader.view.untitled', array('id' => $id));
 }

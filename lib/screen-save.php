@@ -30,11 +30,11 @@ function choosology_screen_save(mysqli $db, string $user, int $sid, string $name
 
 	/* Only what the editor's formatting can produce is kept (lib/html-sanitizer.php). */
 	$set = array(
-		'text' => choosology_html_sanitize(choosology_screen_html_trim_tag_newlines($html), 'block'),
-		'name' => choosology_text_clip(trim(strip_tags($plainBreaks($name))), 60),
+		'text' => choosology_author_html(choosology_screen_html_trim_tag_newlines($html), 'block'),
+		'name' => choosology_plain_store($plainBreaks($name), 60),
 	);
 	foreach ($choices as $c => $choice) {
-		$label = str_replace('|Q-D-|', '', choosology_html_sanitize($plainBreaks($choice[0]), 'inline'));
+		$label = str_replace('|Q-D-|', '', choosology_author_html($plainBreaks($choice[0]), 'inline'));
 		$set['choice' . (int) $c] = $label . '|Q-D-|' . preg_replace('/\D/', '', $choice[1]);
 	}
 

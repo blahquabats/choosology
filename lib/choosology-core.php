@@ -38,16 +38,6 @@ function nicedatetime($date, $mode = 'datetime')
 	return choosology_format_user_date($date, (string) $mode);
 }
 
-function decode($str, $strip = 0)
-{
-	$str = (string) ($str ?? '');
-	$str = html_entity_decode($str);
-	if ($strip) {
-		$str = strip_tags($str);
-	}
-	return html_entity_decode($str);
-}
-
 /** Choice payload delimiter used in advscreens.choice1..8 ("label|Q-D-|targetId"). */
 function choosology_choice_delimiter(): string
 {
@@ -295,7 +285,8 @@ function choosology_title_plain_sql(string $alias = 'a'): string
 	foreach (array('&amp;' => '&', '&lt;' => '<', '&gt;' => '>', '&quot;' => '"', '&#039;' => "\\'", '&#39;' => "\\'", '&nbsp;' => ' ') as $entity => $char) {
 		$sql = "REPLACE($sql, '$entity', '$char')";
 	}
-	return "TRIM(REGEXP_REPLACE($sql, '<[^>]*>', ''))";
+	/* A "<" the author typed (choosology_plain_store()), once the tags are gone. */
+	return "TRIM(REPLACE(REPLACE(REGEXP_REPLACE($sql, '<[^>]*>', ''), '&#60;', '<'), '&#38;', '&'))";
 }
 
 /** SQL condition: the title readers see contains (or with $start, begins with) $term, taken as plain text. */

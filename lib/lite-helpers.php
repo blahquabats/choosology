@@ -205,9 +205,9 @@ function choosology_lite_ascii_structure(mysqli $db, int $advid): string
 		return ($m[0] ?? substr($s, 0, $max - 1)) . '…';
 	};
 	$labelOf = static function (array $s) use ($cut): string {
-		$name = trim((string) ($s['name'] ?? ''));
+		$name = choosology_plain_text($s['name'] ?? '');
 		if ($name === '') {
-			$name = trim((string) ($s['title'] ?? ''));
+			$name = choosology_plain_text($s['title'] ?? '');
 		}
 		if ($name === '') {
 			$name = t('editor.lite_structure.ascii_screen', array('id' => (int) $s['id']));
@@ -239,7 +239,7 @@ function choosology_lite_ascii_structure(mysqli $db, int $advid): string
 				continue;
 			}
 			$any = true;
-			$clabel = trim(html_entity_decode(strip_tags($parts[0])));
+			$clabel = choosology_choice_label_text($parts[0]);
 			$clabel = $cut($clabel, 24);
 			$target = isset($screens[$tid]) ? $labelOf($screens[$tid]) : ('#' . $tid);
 			$lines[] = '  +-- ' . $clabel . ' --> [' . $target . ']';

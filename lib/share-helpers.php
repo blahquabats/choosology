@@ -54,7 +54,7 @@ function choosology_story_is_shareable(array $adv): bool
 /** Plain-text story description for previews, trimmed to about $max characters. */
 function choosology_story_preview_description(array $adv, int $max = 200): string
 {
-	$text = trim(preg_replace('/\s+/', ' ', decode((string) ($adv['description'] ?? ''), 1)));
+	$text = trim(preg_replace('/\s+/', ' ', choosology_plain_text($adv['description'] ?? '')));
 	if ($text === '') {
 		$text = t('reader.share.default_description');
 	}
@@ -78,7 +78,7 @@ function choosology_story_preview_meta(array $adv, int $advId): array
 	if ((string) ($adv['avail'] ?? '') !== 'public' || (int) ($adv['review_hold'] ?? 0) === 1) {
 		return array();
 	}
-	$title = trim(decode((string) ($adv['title'] ?? ''), 1));
+	$title = choosology_plain_text($adv['title'] ?? '');
 	if ($title === '') {
 		$title = t('reader.view.untitled', array('id' => $advId));
 	}

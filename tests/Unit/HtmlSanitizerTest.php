@@ -138,16 +138,63 @@ final class HtmlSanitizerTest extends TestCase
 		$this->assertSame('#abc', choosology_css_color_or('#abc', ''));
 	}
 
+	/** What an author typed reads back as typed, in every kind of field, however often it is saved. */
+	public function testTypedAngleBracketsAreKept(): void
+	{
+		foreach (array('I <3 you', 'The <door> opens', '5<6 and 7>2', '<-- left', '<b>not bold</b>', 'Type &lt; or &amp;lt;', 'Tom & "Jerry"', "it's a<b", '</p>', '&#60;') as $typed) {
+			$html = '<p>' . htmlspecialchars($typed, ENT_NOQUOTES) . ' <b>x</b></p>';
+			foreach (array('block' => 'choosology_screen_body_html', 'inline' => 'choosology_choice_label_html') as $profile => $read) {
+				foreach (array($html, htmlspecialchars($typed, ENT_NOQUOTES)) as $sent) {
+					$stored = choosology_author_html($sent, $profile);
+					$this->assertStringNotContainsString('&lt;', $stored);
+					$shown = $read($stored);
+					$this->assertStringStartsWith($typed, html_entity_decode(strip_tags($shown), ENT_QUOTES, 'UTF-8'), "$profile: $typed");
+					$this->assertSame($stored, choosology_author_html($shown, $profile), 'saved again from the editor');
+					$this->assertSame($stored, choosology_author_html($stored, $profile), 'saved again as stored');
+				}
+			}
+			$stored = choosology_plain_store($typed, 255);
+			$this->assertSame($typed, choosology_plain_text($stored));
+			$this->assertSame(htmlspecialchars($typed, ENT_QUOTES), choosology_plain_text_html($stored));
+			$this->assertSame($typed, choosology_title_text($stored));
+			$this->assertSame($typed, html_entity_decode(strip_tags(choosology_description_html($stored)), ENT_QUOTES, 'UTF-8'));
+			$this->assertStringNotContainsString('<', $stored, 'nothing in it can become a tag');
+		}
+		$this->assertSame(60, mb_strlen(choosology_plain_store(str_repeat('é', 70), 60)));
+		$this->assertSame(str_repeat('a', 55) . '&#60;', choosology_plain_store(str_repeat('a', 55) . '<bcd', 60));
+		$this->assertSame(str_repeat('a', 58), choosology_plain_store(str_repeat('a', 58) . '<b', 60), 'never half of a stored "<"');
+	}
+
+	/** Stories from the site's first years are stored encoded, once or twice; they read as they always did. */
+	public function testOldEncodedStoriesStillRead(): void
+	{
+		$html = '<div style="text-align: center"><b>Bold</b> &amp; <font color="red">red</font>, 1 &lt; 2</div>';
+		foreach (array($html, htmlspecialchars($html), htmlspecialchars(htmlspecialchars($html))) as $stored) {
+			$this->assertSame($html, choosology_screen_body_html($stored));
+		}
+		foreach (array('<i>Go</i> &amp; see', htmlspecialchars('<i>Go</i> &amp; see'), htmlspecialchars(htmlspecialchars('<i>Go</i> &amp; see'))) as $stored) {
+			$this->assertSame('<i>Go</i> &amp; see', choosology_choice_label_html($stored));
+		}
+		$title = "<font size='5'>Bob's & Co</font>";
+		foreach (array($title, htmlspecialchars($title, ENT_QUOTES), htmlspecialchars(htmlspecialchars($title, ENT_QUOTES), ENT_QUOTES)) as $stored) {
+			$this->assertSame("Bob's & Co", choosology_plain_text($stored));
+			$this->assertSame("Bob's & Co", choosology_title_text($stored));
+		}
+		$this->assertSame('<p>Said &lt;quietly&gt;.</p>', choosology_screen_body_html('<p>Said &lt;quietly&gt;.</p>'), 'saved this year, before "<" was stored as a number');
+		$bad = htmlspecialchars(htmlspecialchars('<p onclick="x()">a<script>alert(1)</script></p>'));
+		$this->assertSame('<p>a</p>', choosology_screen_body_html($bad));
+	}
+
 	public function testEveryAuthorWritePathCleans(): void
 	{
 		$checks = array(
 			'vised/saveadvscreen.php' => array('choosology_screen_save('),
-			'lib/screen-save.php' => array("choosology_html_sanitize(choosology_screen_html_trim_tag_newlines(\$html), 'block')", "'inline')", 'strip_tags('),
+			'lib/screen-save.php' => array("choosology_author_html(choosology_screen_html_trim_tag_newlines(\$html), 'block')", "'inline')", 'choosology_plain_store('),
 			'lib/write-helpers.php' => array('choosology_screen_save(', 'choosology_try_save_screen(', 'choosology_add_choice_clean('),
 			'lib/try-draft.php' => array("'block')", "'inline')"),
-			'lib/try-draft-save.php' => array("choosology_html_sanitize("),
+			'lib/try-draft-save.php' => array("choosology_author_html("),
 			'lib/account-helpers.php' => array("choosology_html_sanitize(\$html, 'bio')"),
-			'lib/experiment-save.php' => array("strip_tags((string) \$data['title'])", 'strip_tags($title)', 'choosology_css_color_safe(', 'choosology_css_sanitize('),
+			'lib/experiment-save.php' => array('choosology_plain_store($title, 255)', "choosology_plain_store((string) (\$data['description']", 'choosology_css_color_safe(', 'choosology_css_sanitize('),
 			'view.php' => array('choosology_screen_body_html(', 'choosology_choice_label_html(', 'choosology_title_html('),
 			'ajax/screenajax.php' => array('choosology_screen_body_html(', 'choosology_choice_label_html('),
 			'lite/view.php' => array('choosology_screen_body_html(', 'choosology_choice_label_html('),

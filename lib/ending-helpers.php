@@ -272,12 +272,7 @@ function choosology_discovered_ending_tabs(mysqli $db, int $advid, int $currentS
 	$titles = array();
 	if ($r) {
 		while ($row = mysqli_fetch_assoc($r)) {
-			$name = (string) ($row['name'] ?? '');
-			if (function_exists('decode')) {
-				$name = trim(decode($name, 1));
-			} else {
-				$name = trim(strip_tags($name));
-			}
+			$name = choosology_plain_text($row['name'] ?? '');
 			if ($name === '') {
 				$name = t('reader.ending.untitled');
 			}

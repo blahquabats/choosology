@@ -38,7 +38,7 @@ function choosology_story_suggestions(mysqli $db, array $excludeIds = array(), i
 	);
 	$out = array();
 	while ($res && ($row = mysqli_fetch_assoc($res))) {
-		$title = trim(decode((string) ($row['title'] ?? ''), 1));
+		$title = choosology_plain_text($row['title'] ?? '');
 		$pic = '';
 		$picId = trim((string) ($row['pic'] ?? ''));
 		if ($picId !== '' && function_exists('getPicUrl') && function_exists('choosology_adv_pic_usable_for_display')

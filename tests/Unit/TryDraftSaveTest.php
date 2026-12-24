@@ -45,7 +45,7 @@ final class TryDraftSaveTest extends TestCase
 	{
 		$map = array('1' => 501, '2' => 502);
 		$this->assertSame('Go north|Q-D-|502', choosology_try_draft_remap_choice('Go north|Q-D-|2', $map));
-		$this->assertSame('Fish & chips|Q-D-|501', choosology_try_draft_remap_choice('Fish &amp; chips|Q-D-|1', $map));
+		$this->assertSame('Fish &amp; chips|Q-D-|501', choosology_try_draft_remap_choice('Fish &amp; chips|Q-D-|1', $map));
 	}
 
 	public function testRemapChoiceDropsMissingTargetsAndEmptyLabels(): void

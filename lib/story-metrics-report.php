@@ -16,7 +16,7 @@ function choosology_story_metrics_report(mysqli $db, bool $save): array
 	$ids = array();
 	$res = mysqli_query($db, "SELECT id, title FROM advs WHERE avail IN ('public', 'restricted') ORDER BY id");
 	while ($res && ($row = mysqli_fetch_assoc($res))) {
-		$ids[(int) $row['id']] = trim(decode((string) ($row['title'] ?? ''), 1));
+		$ids[(int) $row['id']] = choosology_plain_text($row['title'] ?? '');
 	}
 	$length = array_fill_keys(array_keys(choosology_story_length_bands()), 0);
 	$shape = array_fill_keys(array_merge(array_keys(choosology_story_shape_bands()), array('Looping')), 0);

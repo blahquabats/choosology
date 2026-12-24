@@ -20,18 +20,10 @@ require_once __DIR__ . '/../auxfuncs.php';
 
 $apply = in_array('--apply', $argv, true);
 
-/** Plain text: entities undone until stable, then tags removed. */
-function clean_plain($v): string
+/** A plain field as it is stored now (lib/html-sanitizer.php). */
+function clean_plain($v, int $max): string
 {
-	$s = (string) ($v ?? '');
-	for ($i = 0; $i < 4; $i++) {
-		$d = html_entity_decode($s, ENT_QUOTES | ENT_HTML5, 'UTF-8');
-		if ($d === $s) {
-			break;
-		}
-		$s = $d;
-	}
-	return trim(strip_tags($s));
+	return choosology_plain_store(choosology_plain_text($v), $max);
 }
 
 function clean_choice($v): string
@@ -44,7 +36,7 @@ function clean_choice($v): string
 	if (count($parts) < 2) {
 		return $v;
 	}
-	$label = choosology_html_sanitize(htmlspecialchars_decode(htmlspecialchars_decode($parts[0])), 'inline');
+	$label = choosology_author_html(choosology_stored_html($parts[0]), 'inline');
 	return str_replace('|Q-D-|', '', $label) . '|Q-D-|' . preg_replace('/\D/', '', $parts[1]);
 }
 
@@ -58,15 +50,15 @@ function clean_color($v): ?string
 
 $jobs = array(
 	array('advscreens', 'id', array(
-		'text' => static fn($v) => choosology_html_sanitize(htmlspecialchars_decode(htmlspecialchars_decode((string) $v)), 'block'),
-		'name' => 'clean_plain',
+		'text' => static fn($v) => choosology_author_html(choosology_stored_html($v), 'block'),
+		'name' => static fn($v) => clean_plain($v, 60),
 		'choice1' => 'clean_choice', 'choice2' => 'clean_choice', 'choice3' => 'clean_choice', 'choice4' => 'clean_choice',
 		'choice5' => 'clean_choice', 'choice6' => 'clean_choice', 'choice7' => 'clean_choice', 'choice8' => 'clean_choice',
 		'screenbgcolor' => 'clean_color', 'screenboxcolor' => 'clean_color', 'screenbordercolor' => 'clean_color',
 	)),
 	array('advs', 'id', array(
-		'title' => 'clean_plain', 'description' => 'clean_plain',
-		'tags' => static fn($v) => implode(',', array_filter(array_map('trim', explode(',', clean_plain($v))), 'strlen')),
+		'title' => static fn($v) => clean_plain($v, 255), 'description' => static fn($v) => clean_plain($v, 275),
+		'tags' => static fn($v) => implode(',', array_filter(array_map(static fn($tag) => clean_plain($tag, 50), explode(',', choosology_plain_text($v))), 'strlen')),
 		'bg' => 'clean_color', 'box' => 'clean_color', 'border' => 'clean_color',
 		'textcolor' => 'clean_color', 'linkcolor' => 'clean_color',
 		'titlestyle' => static fn($v) => choosology_css_decl_safe(htmlspecialchars_decode((string) $v)),

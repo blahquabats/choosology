@@ -85,7 +85,7 @@ function choosology_message_reply_subject(string $subject): string
 /** An experiment title as plain text for a notice (stored titles may hold entities or old markup). */
 function choosology_message_story_title($title): string
 {
-	$plain = trim(strip_tags(html_entity_decode((string) $title, ENT_QUOTES | ENT_HTML5, 'UTF-8')));
+	$plain = choosology_plain_text($title);
 	return $plain !== '' ? $plain : t('messages.system.untitled');
 }
 

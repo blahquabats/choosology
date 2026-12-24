@@ -180,7 +180,7 @@ function choosology_try_apply_boxes(array $draft, array $boxes): array
 		$box = $boxes[$key];
 		$screens[$newId] = choosology_try_blank_screen(
 			$newId,
-			trim((string) ($box['title'] ?? t('editor.graph.new_screen_default'))),
+			choosology_plain_store((string) ($box['title'] ?? t('editor.graph.new_screen_default')), 60),
 			(int) ($box['x'] ?? 100),
 			(int) ($box['y'] ?? 100)
 		);
@@ -206,7 +206,7 @@ function choosology_try_apply_boxes(array $draft, array $boxes): array
 		}
 		$screens[$id]['xpos'] = (string) (int) ($box['x'] ?? $screens[$id]['xpos'] ?? 0);
 		$screens[$id]['ypos'] = (string) (int) ($box['y'] ?? $screens[$id]['ypos'] ?? 0);
-		$title = trim((string) ($box['title'] ?? ''));
+		$title = choosology_plain_store((string) ($box['title'] ?? ''), 60);
 		if ($title !== '') {
 			$screens[$id]['name'] = $title;
 		}
@@ -229,7 +229,8 @@ function choosology_try_apply_boxes(array $draft, array $boxes): array
 					$raw = str_replace($temp, $real, $raw);
 				}
 			}
-			$screens[$id]['choice' . $n] = $raw;
+			$cut = (int) strrpos($raw, '|Q-D-|');
+			$screens[$id]['choice' . $n] = choosology_author_html(substr($raw, 0, $cut), 'inline') . substr($raw, $cut);
 			$n++;
 		}
 	}
@@ -253,12 +254,12 @@ function choosology_try_save_screen(array $draft, string $id, string $name, stri
 	if (!isset($draft['screens'][$id]) || !is_array($draft['screens'][$id])) {
 		return array('ok' => 0, 'error' => t('editor.try.screen_missing'), 'draft' => $draft);
 	}
-	$name = trim(strip_tags($name));
+	$name = choosology_plain_store($name, 60);
 	if ($name !== '') {
 		$draft['screens'][$id]['name'] = $name;
 	}
 	/* Same as choosology_screen_html_trim_tag_newlines(): no blank lines between editor paragraphs. */
-	$draft['screens'][$id]['text'] = choosology_html_sanitize((string) preg_replace('/>[ \t]*\r?\n[ \t\r\n]*</', '><', $text), 'block');
+	$draft['screens'][$id]['text'] = choosology_author_html((string) preg_replace('/>[ \t]*\r?\n[ \t\r\n]*</', '><', $text), 'block');
 	$draft['screens'][$id]['edited'] = date('Y-m-d H:i:s');
 	foreach ($choiceLabels as $slot => $label) {
 		$slot = (string) $slot;
@@ -271,7 +272,7 @@ function choosology_try_save_screen(array $draft, string $id, string $name, stri
 		if ($target === '') {
 			continue;
 		}
-		$draft['screens'][$id][$slot] = trim(str_replace('|Q-D-|', '', choosology_html_sanitize((string) $label, 'inline'))) . '|Q-D-|' . $target;
+		$draft['screens'][$id][$slot] = trim(str_replace('|Q-D-|', '', choosology_author_html((string) $label, 'inline'))) . '|Q-D-|' . $target;
 	}
 	return array('ok' => 1, 'error' => '', 'draft' => $draft);
 }

@@ -84,16 +84,14 @@ function getAdv($advid)
     $q = "select * from advs where id = '$advid'";
     $advres = runquery_assoc($q);
     if(!$advres) return false;
+    require_once __DIR__ . '/lib/graph-save.php';
     $sq = "select * from advscreens where advused = '$advid'";
     $screenres = runquery_assoc($sq);
     $orderedscreens = array();
     if(!$screenres) return array($advres[0], null);
     foreach($screenres as $sr)
     {
-        $orderedscreens[$sr['id']] = array_map(function ($v) {
-            $s = $v === null ? '' : (string) $v;
-            return html_entity_decode(html_entity_decode($s));
-        }, $sr);
+        $orderedscreens[$sr['id']] = choosology_graph_screen($sr);
     }
     return array($advres[0], $orderedscreens);
 }
@@ -457,7 +455,7 @@ function choosology_omit_unreachable_pic_images(string $html): string
 	}, $html);
 }
 
-/* decode(), sanitize helpers: lib/choosology-core.php */
+/* Author text (saving, reading, cleaning): lib/html-sanitizer.php */
 
 /** The stars for a story. $card: its row from choosology_story_cards_details(), when it is one of a list. */
 function assembleRating($which, $readonly=true, $smallrat = 0, ?array $card = null)

@@ -279,11 +279,11 @@ function choosology_adventure_review_pending(mysqli $db, int $limit = 100): arra
 		}
 		$out[] = array(
 			'id' => (int) ($row['id'] ?? 0),
-			'title' => (string) ($row['title'] ?? ''),
+			'title' => choosology_plain_text($row['title'] ?? ''),
 			'user' => (string) ($row['user'] ?? ''),
 			'avail' => (string) ($row['avail'] ?? ''),
-			'description' => (string) ($row['description'] ?? ''),
-			'tags' => (string) ($row['tags'] ?? ''),
+			'description' => choosology_plain_text($row['description'] ?? ''),
+			'tags' => choosology_plain_text($row['tags'] ?? ''),
 			'content_flags' => $flags,
 			'publish_check' => json_decode((string) ($row['publish_check'] ?? ''), true)['findings'] ?? array(),
 			'review_status' => (string) ($row['review_status'] ?? ''),
@@ -322,7 +322,7 @@ function choosology_adventure_review_delete(mysqli $db, int $advid): array
 		error_log('[choosology] removing experiment ' . $advid . ' failed: ' . $e->getMessage());
 		return array('ok' => false, 'error' => 'Could not remove experiment.');
 	}
-	return array('ok' => true, 'title' => (string) $row['title'], 'owner' => (string) $row['user']);
+	return array('ok' => true, 'title' => choosology_plain_text($row['title']), 'owner' => (string) $row['user']);
 }
 
 /**
@@ -360,7 +360,7 @@ function choosology_adventure_review_moderate(
 		return array('ok' => false, 'error' => 'Experiment is not awaiting review.');
 	}
 
-	$title = (string) ($row['title'] ?? 'Untitled');
+	$title = choosology_plain_text($row['title'] ?? 'Untitled');
 	$owner = (string) ($row['user'] ?? '');
 
 	if ($action === 'accept') {

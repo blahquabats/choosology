@@ -97,7 +97,7 @@ choosology_lite_header(array('title' => t('browse.lite_browse.title'), 'active' 
 		<ul class="lite-list">
 			<?php foreach ($rows as $row) {
 				$id = (int) ($row['aid'] ?? 0);
-				$title = trim(decode((string) ($row['title'] ?? ''), 1));
+				$title = choosology_plain_text($row['title'] ?? '');
 				if ($title === '') {
 					$title = t('browse.card.untitled', array('id' => $id));
 				}

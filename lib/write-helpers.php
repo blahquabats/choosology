@@ -60,7 +60,7 @@ function choosology_write_open(mysqli $db, string $user, int $id): ?array
 /** Pure: a screen's name as plain text. */
 function choosology_write_name(array $screen): string
 {
-	$name = trim(html_entity_decode(strip_tags((string) ($screen['name'] ?? '')), ENT_QUOTES, 'UTF-8'));
+	$name = choosology_plain_text($screen['name'] ?? '');
 	return $name !== '' ? $name : t('editor.lite_structure.ascii_screen', array('id' => (int) $screen['id']));
 }
 
@@ -81,15 +81,10 @@ function choosology_write_choices(array $story, array $screen): array
 		$parts = explode(choosology_choice_delimiter(), (string) ($screen['choice' . $i] ?? ''), 2);
 		$target = (int) ($parts[1] ?? 0);
 		if ($target > 0 && isset($story['screens'][$target])) {
-			$out[$i] = array('label' => $parts[0], 'text' => choosology_write_plain_label($parts[0]), 'target' => $target);
+			$out[$i] = array('label' => $parts[0], 'text' => choosology_choice_label_text($parts[0]), 'target' => $target);
 		}
 	}
 	return $out;
-}
-
-function choosology_write_plain_label(string $label): string
-{
-	return trim(html_entity_decode(strip_tags(choosology_choice_label_html($label)), ENT_QUOTES, 'UTF-8'));
 }
 
 /**
@@ -175,7 +170,7 @@ function choosology_write_version(array $screen): string
  */
 function choosology_write_as_plain(string $html): ?string
 {
-	$html = htmlspecialchars_decode(htmlspecialchars_decode($html)); /* older screens are stored encoded */
+	$html = choosology_stored_html($html);
 	if (preg_match('/<(?!\/?(?:p|br)\s*\/?>)[a-z!\/]/i', $html)) {
 		return null;
 	}
@@ -199,13 +194,13 @@ function choosology_write_save_screen(mysqli $db, array $story, int $sid, string
 	if (!isset($story['screens'][$sid])) {
 		return t('editor.screen.error_missing');
 	}
-	if (trim(strip_tags($name)) === '') {
+	if (trim($name) === '') {
 		$name = choosology_write_name($story['screens'][$sid]);
 	}
 	if ($story['id'] !== 0) {
 		return choosology_screen_save($db, $story['user'], $sid, $name, $html);
 	}
-	$res = choosology_try_save_screen(choosology_try_draft_get(true), (string) $sid, choosology_text_clip($name, 60), $html);
+	$res = choosology_try_save_screen(choosology_try_draft_get(true), (string) $sid, $name, $html);
 	if ($res['ok']) {
 		choosology_try_draft_store($res['draft']);
 	}
@@ -248,7 +243,7 @@ function choosology_write_columns(mysqli $db, array $story, array $changes): boo
 
 function choosology_write_rename(mysqli $db, array $story, int $sid, string $name): string
 {
-	$name = choosology_text_clip(trim((string) preg_replace('/\s+/u', ' ', strip_tags($name))), 60);
+	$name = choosology_plain_store((string) preg_replace('/\s+/u', ' ', $name), 60);
 	if (!isset($story['screens'][$sid])) {
 		return t('editor.screen.error_missing');
 	}
@@ -274,7 +269,7 @@ function choosology_write_put_choice(mysqli $db, array $story, int $sid, int $sl
 		return array('error' => t('write.error_choice_gone'));
 	}
 	/* Words left as they were keep the formatting they have. */
-	$label = $had !== null && trim($words) === $had['text'] ? $had['label'] : htmlspecialchars($words, ENT_NOQUOTES, 'UTF-8');
+	$label = $had !== null && trim($words) === $had['text'] ? choosology_choice_label_html($had['label']) : htmlspecialchars($words, ENT_NOQUOTES, 'UTF-8');
 	$clean = choosology_add_choice_clean($label, $newName);
 	if (!$clean['ok']) {
 		return array('error' => $clean['error']);

@@ -255,7 +255,7 @@
                 if (currinfo['screens'][choicescreen[1]]) choicescreen = currinfo['screens'][choicescreen[1]];
                 else continue;
                 if(choicescreen['deleted'] == "1") continue;
-                var cstext=decodeEntities(choicescreen['name']);
+                var cstext=choicescreen['name'];
                 var cx = choicescreen['xpos'] || x+220;
                 var cy = choicescreen['ypos'] || (count*60)-60+y;
                 
@@ -278,6 +278,12 @@
         //updateConnections(box1);
     }
     
+    /* Card names are plain text; choice labels are HTML (choosology_graph_screen() in lib/graph-save.php). */
+    function visedLabelText(html)
+    {
+        return new DOMParser().parseFromString(String(html || ""), "text/html").body.textContent;
+    }
+
     function countConns(box)
     {
         var c = 0;
@@ -506,7 +512,7 @@
         if (newtitle === null) return false; /* Cancel */
         var newname = "new"+existing+"_"+box1;
         var box2 = newname;
-        var linktext = newtitle;
+        var linktext = i18n.escapeHtml(newtitle);
         makeRect(newname, box.x(), box.y(), newtitle);    
         boxgroups[newname].opacity(.5);
 
@@ -765,7 +771,7 @@
     }
     function statusPillCopy(which) {
         var raw = (menubox && menubox.title) ? String(menubox.title) : i18n.t("editor.graph.this_screen");
-        raw = raw.replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim();
+        raw = raw.replace(/\s+/g, " ").trim();
         if (!raw) raw = i18n.t("editor.graph.this_screen");
         if (raw.length > 32) raw = raw.slice(0, 31) + "\u2026";
         if (which === "connect_to") {
@@ -1287,8 +1293,8 @@
             return false;
         }
         
-        connto[b1][b2] = [b2, boxgroups[b2].title];
-        connfrom[b2][b1] = [b1, boxgroups[b2].title];
+        connto[b1][b2] = [b2, i18n.escapeHtml(boxgroups[b2].title)];
+        connfrom[b2][b1] = [b1, i18n.escapeHtml(boxgroups[b2].title)];
         updateConnectionDots(b1);
         updateConnectionDots(b2);
         lineOrPath(b1, b2);
@@ -1505,7 +1511,7 @@
             for (var i in connto[boxid])
             {
                 toname = connto[boxid][i][0];
-                var tolink = strip_tags(decodeEntities(connto[boxid][i][1]));
+                var tolink = visedLabelText(connto[boxid][i][1]);
 
                 thisline = lines[boxid][toname];
                 thisline.stroke(config.to_color);
@@ -1547,7 +1553,7 @@
             for (var i in connfrom[boxid])
             {
                 fromname = connfrom[boxid][i][0];
-                var fromlink = strip_tags(decodeEntities(connfrom[boxid][i][1]));
+                var fromlink = visedLabelText(connfrom[boxid][i][1]);
 
                 thisline = lines[fromname][boxid];
                 thisline.stroke(config.from_color);
@@ -1955,7 +1961,7 @@ function drawPath(box1, box2)
     function visedBoxTitle(name)
     {
         var raw = (boxgroups[name] && boxgroups[name].title) ? String(boxgroups[name].title) : "screen";
-        raw = raw.replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim() || "screen";
+        raw = raw.replace(/\s+/g, " ").trim() || "screen";
         return raw.length > 32 ? raw.slice(0, 31) + "\u2026" : raw;
     }
 
@@ -2001,7 +2007,7 @@ function drawPath(box1, box2)
     function visedUndoLabel(rec)
     {
         if (rec.type === "delete") {
-            var t = String(rec.title || i18n.t("editor.graph.screen_word")).replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim() || i18n.t("editor.graph.screen_word");
+            var t = String(rec.title || i18n.t("editor.graph.screen_word")).replace(/\s+/g, " ").trim() || i18n.t("editor.graph.screen_word");
             if (t.length > 32) t = t.slice(0, 31) + "\u2026";
             return i18n.t("editor.toolbar.undo_delete", { title: t });
         }

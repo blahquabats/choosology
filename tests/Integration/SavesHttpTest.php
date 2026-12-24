@@ -239,6 +239,47 @@ final class SavesHttpTest extends TestCase
 		$this->assertStringNotContainsString("id='logoutsubmit'", $this->send('/index.php?stay=1', null, 'text/plain')[1], 'the old password no longer works');
 	}
 
+	/** Typed "<door>" and "<3" come back as typed in every editor, and what old stories hold still reads. */
+	public function testTypedAngleBracketsSurviveEveryEditor(): void
+	{
+		[$adv, $screen] = $this->experiment('Me <3 <you>');
+		$this->assertSame('Me <3 <you>', choosology_plain_text($this->row('SELECT title FROM advs WHERE id = ?', array($adv))['title']));
+		$add = $this->json('/ajax/addchoicescreen.php', array('screen' => $screen, 'label' => 'Open &lt;door&gt;', 'name' => 'The <door>'));
+		$save = array('sid' => $screen, 'content' => '<p>A &lt;door&gt; &amp; 1 &lt; 2</p>', 'screenlabel' => 'Hall <1>', 'choice1' => 'Open &lt;<b>door</b>&gt;', 'choice1id' => $add['screen_id'] ?? $add['id']);
+		$this->assertSame('ok', $this->form('/vised/saveadvscreen.php', $save));
+		$next = (int) $save['choice1id'];
+
+		$editor = $this->send("/vised/screeneditor.php?screenid=$screen", null, 'text/plain')[1];
+		$this->assertStringContainsString('&lt;p&gt;A &amp;lt;door&amp;gt; &amp;amp; 1 &amp;lt; 2&lt;/p&gt;', $editor);
+		$this->assertStringContainsString('value="Hall &lt;1&gt;"', $editor);
+		$this->assertStringContainsString('Open &lt;<b>door</b>&gt;', $editor);
+
+		/* The graph gets names as text and labels as HTML, and saving it unchanged changes nothing. */
+		$graph = $this->json('/ajax/loadadvstructure.php?advid=' . $adv, array())[1];
+		$this->assertSame(array('Hall <1>', 'The <door>', "Open &lt;<b>door</b>&gt;|Q-D-|$next"), array($graph[$screen]['name'], $graph[$next]['name'], $graph[$screen]['choice1']));
+		$before = $this->row('SELECT name, text, choice1 FROM advscreens WHERE id = ?', array($screen));
+		$box = array('title' => $graph[$screen]['name'], 'x' => 10, 'y' => 10, 'connections' => array(1 => $graph[$screen]['choice1'], 2 => 'To &lt;there&gt;|Q-D-|_box_' . $screen));
+		$this->assertSame(1, $this->json('/vised/saveadv.php', array('advid' => $adv, 'boxes' => array("box_$screen" => $box, "new1_box_$screen" => array('title' => 'Loft <3>', 'x' => 1, 'y' => 1))))['ok']);
+		$after = $this->row('SELECT name, text, choice1, choice2 FROM advscreens WHERE id = ?', array($screen));
+		$this->assertSame($before, array_intersect_key($after, $before));
+		$this->assertSame('To <there>', choosology_choice_label_text(explode('|Q-D-|', $after['choice2'])[0]));
+		$this->assertSame('Loft <3>', choosology_plain_text($this->row('SELECT name FROM advscreens WHERE advused = ? ORDER BY id DESC LIMIT 1', array((string) $adv))['name']));
+
+		$lite = $this->send("/lite/view.php?id=$adv", null, 'text/plain')[1];
+		$this->assertStringContainsString('A &lt;door&gt; &amp; 1 &lt; 2', $lite);
+		$this->assertStringContainsString('Open &lt;<b>door</b>&gt;', $lite);
+		$this->assertStringContainsString('Me &lt;3 &lt;you&gt;', $lite);
+		choosology_db_exec($this->db, "UPDATE advs SET avail = 'public', published = NOW() WHERE id = ?", array($adv));
+		$this->assertStringContainsString('Me &lt;3 &lt;you&gt;', $this->form('/searchadv.php', array('searchval' => '<3 <y')));
+
+		/* An old, twice-encoded screen: opened and saved from the graph and Lite, it keeps its look. */
+		$old = htmlspecialchars(htmlspecialchars('<div align="center"><i>Old</i> &amp; <font color="red">red</font></div>'));
+		choosology_db_exec($this->db, 'UPDATE advscreens SET text = ?, choice1 = ? WHERE id = ?', array($old, '&amp;lt;i&amp;gt;Go&amp;lt;/i&amp;gt;|Q-D-|' . $next, $screen));
+		$graph = $this->json('/ajax/loadadvstructure.php?advid=' . $adv, array())[1];
+		$this->assertSame("<i>Go</i>|Q-D-|$next", $graph[$screen]['choice1']);
+		$this->assertStringContainsString('<div align="center"><i>Old</i> &amp; <font color="red">red</font></div>', $this->send("/lite/screen.php?id=$adv&screen=$screen", null, 'text/plain')[1]);
+	}
+
 	public function testMessagesArriveAsTyped(): void
 	{
 		$subject = 'Tom & "Jerry" C:\\new 100%';

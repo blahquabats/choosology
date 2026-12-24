@@ -110,7 +110,7 @@ function choosology_bulletin_time($stored): ?int
 /** Plain text of a stored title (titles are stored as HTML). */
 function choosology_bulletin_title(string $stored): string
 {
-	$t = trim(html_entity_decode(strip_tags(decode($stored, 1)), ENT_QUOTES, 'UTF-8'));
+	$t = choosology_plain_text($stored);
 	return $t === '' ? t('bulletin.untitled') : $t;
 }
 

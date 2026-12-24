@@ -37,7 +37,7 @@ $h = static function ($s): string {
 };
 /* Stored plain fields, as the author typed them (older rows may hold tags or entities). */
 $plain = static function ($s): string {
-	return html_entity_decode(strip_tags((string) $s), ENT_QUOTES, 'UTF-8');
+	return choosology_plain_text($s);
 };
 $avail = (string) ($adv['avail'] ?? 'none');
 if (!in_array($avail, array('none', 'private', 'public', 'restricted'), true)) {

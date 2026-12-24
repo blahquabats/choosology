@@ -61,7 +61,7 @@ function choosology_try_draft_remap_choice(string $raw, array $idMap): string
 	if ($label === '' || $target === '' || !isset($idMap[$target])) {
 		return '';
 	}
-	return html_entity_decode($label) . '|Q-D-|' . (int) $idMap[$target];
+	return $label . '|Q-D-|' . (int) $idMap[$target];
 }
 
 function choosology_try_draft_word_count(string $html): int
@@ -118,7 +118,7 @@ function choosology_try_draft_save_as_experiment(mysqli $db, string $user, array
 			if ($name === '') {
 				$name = t('editor.graph.new_screen_default');
 			}
-			$text = choosology_html_sanitize((string) ($screen['text'] ?? ''), 'block');
+			$text = choosology_author_html((string) ($screen['text'] ?? ''), 'block');
 			$words[$oldId] = choosology_try_draft_word_count($text);
 			$escName = mysqli_real_escape_string($db, $name);
 			$escText = mysqli_real_escape_string($db, $text);

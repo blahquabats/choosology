@@ -46,7 +46,7 @@ function choosology_publish_check_declared(array $contentFlags): array
 /** Pure: stored or typed markup as the words a reader sees. */
 function choosology_publish_check_plain(string $html): string
 {
-	$text = htmlspecialchars_decode(htmlspecialchars_decode($html));
+	$text = choosology_stored_html($html);
 	/* Tags that split words become spaces; styling inside a word just goes. */
 	$text = preg_replace('#</?(?:p|br|div|li|ul|ol|td|th|tr|table|h[1-6]|blockquote|hr|img)\b[^>]*>#i', ' ', $text) ?? $text;
 	$text = html_entity_decode(strip_tags($text), ENT_QUOTES | ENT_HTML5, 'UTF-8');
@@ -61,7 +61,7 @@ function choosology_publish_check_plain(string $html): string
 function choosology_publish_check_screen_empty(string $html): bool
 {
 	return choosology_publish_check_plain($html) === ''
-		&& !preg_match('/<(?:img|video|audio|iframe|svg|object|embed)\b/i', htmlspecialchars_decode(htmlspecialchars_decode($html)));
+		&& !preg_match('/<(?:img|video|audio|iframe|svg|object|embed)\b/i', choosology_stored_html($html));
 }
 
 /**

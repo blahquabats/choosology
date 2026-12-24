@@ -16,7 +16,7 @@ require_once __DIR__ . '/html-sanitizer.php';
 /** A choice label and new screen label as they will be stored, or an error. */
 function choosology_add_choice_clean(string $label, string $name): array
 {
-	$label = trim(str_replace('|Q-D-|', '', choosology_html_sanitize(trim($label), 'inline')));
+	$label = trim(str_replace('|Q-D-|', '', choosology_author_html(trim($label), 'inline')));
 	/* Non-breaking spaces count as blank (trim() alone keeps them). */
 	$labelText = trim(str_replace("\u{a0}", ' ', html_entity_decode(strip_tags($label), ENT_QUOTES, 'UTF-8')));
 	if ($labelText === '') {
@@ -25,14 +25,14 @@ function choosology_add_choice_clean(string $label, string $name): array
 	if (mb_strlen($labelText) > 200) {
 		return array('ok' => false, 'error' => t('editor.screen.error_choice_long'), 'field' => 'label');
 	}
-	$name = trim(str_replace("\u{a0}", ' ', html_entity_decode(strip_tags($name), ENT_QUOTES, 'UTF-8')));
+	$name = trim(str_replace("\u{a0}", ' ', $name));
 	if ($name === '') {
 		$name = $labelText;
 	}
 	if (mb_strlen($name) > 60) {
 		$name = rtrim(mb_substr($name, 0, 59)) . '…';
 	}
-	return array('ok' => true, 'label' => $label, 'name' => $name);
+	return array('ok' => true, 'label' => $label, 'name' => choosology_plain_store($name, 60));
 }
 
 /** The first empty choice slot (1-8) of a screen row, or 0 when all eight are used. */

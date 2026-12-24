@@ -89,7 +89,7 @@ if ($isBeginLoad && !$isAuthorPreview) {
 }
 }
 
-$title = trim(decode((string) ($adv['title'] ?? ''), 1));
+$title = choosology_plain_text($adv['title'] ?? '');
 if ($title === '') {
 	$title = t('reader.view.untitled', array('id' => $id));
 }

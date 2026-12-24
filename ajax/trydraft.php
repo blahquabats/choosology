@@ -43,7 +43,8 @@ if (choosology_try_visitor_is_logged_in()) {
 
 if ($op === 'load') {
 	$draft = choosology_try_draft_get(true);
-	echo json_encode(array($draft['adv'], $draft['screens']), $jsonFlags);
+	require_once __DIR__ . '/../lib/graph-save.php';
+	echo json_encode(array($draft['adv'], array_map('choosology_graph_screen', $draft['screens'])), $jsonFlags);
 	exit;
 }
 

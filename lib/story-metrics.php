@@ -52,7 +52,7 @@ function choosology_story_shape_bands(): array
 
 function choosology_story_text_words(string $html): int
 {
-	$text = htmlspecialchars_decode(htmlspecialchars_decode($html));
+	$text = choosology_stored_html($html);
 	$text = preg_replace('/<[^>]*>/', ' ', $text);
 	$text = html_entity_decode((string) $text, ENT_QUOTES | ENT_HTML5, 'UTF-8');
 	$text = str_replace("\xC2\xA0", ' ', $text);

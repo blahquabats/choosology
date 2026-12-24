@@ -360,22 +360,62 @@ function choosology_html_sanitize(string $html, string $profile = 'block'): stri
 	return $out;
 }
 
-/**
- * Plain-text fields shown as text (titles, descriptions, tags, screen labels).
- * Older rows may hold entities or a few tags; both come out as plain text,
- * escaped for HTML.
+/*
+ * How author text is stored. The site's first years saved it entity-encoded, most of it twice
+ * ("&amp;lt;p&amp;gt;"), and those rows are still there, so reading undoes that encoding. A "<" the
+ * author typed must come through the same reading as a "<", not as the start of a tag: it is stored
+ * as a number ("&#60;"), which the old encoding never used.
+ *   Rich text (screens, choice labels): choosology_author_html() saves, choosology_stored_html() reads.
+ *   Plain fields (titles, notes, tags, screen names): choosology_plain_store() saves exactly what was
+ *   typed, choosology_plain_text() reads.
  */
-function choosology_plain_text_html($value): string
+
+/** Pure: HTML an author wrote, cleaned and as it is stored. Doing it twice changes nothing. */
+function choosology_author_html(string $html, string $profile): string
 {
-	$text = html_entity_decode(strip_tags((string) ($value ?? '')), ENT_QUOTES | ENT_HTML5, 'UTF-8');
-	return htmlspecialchars($text, ENT_QUOTES, 'UTF-8');
+	$html = (string) preg_replace('/&amp;(?=#?\w+;)/', '&#38;', choosology_html_sanitize($html, $profile));
+	return strtr($html, array('&lt;' => '&#60;', '&gt;' => '&#62;', '&quot;' => '&#34;'));
 }
 
-/** A screen's stored text, ready to show: legacy entity encoding undone, then cleaned. */
+/** Pure: stored rich text as HTML, not yet cleaned. Text with real tags in it was never encoded. */
+function choosology_stored_html($stored): string
+{
+	$html = (string) ($stored ?? '');
+	for ($i = 0; $i < 2 && !preg_match('#</?[a-z][^<>]*>#i', $html); $i++) {
+		/* Not htmlspecialchars_decode(): that also decodes "&#60;". */
+		$html = strtr($html, array('&amp;' => '&', '&lt;' => '<', '&gt;' => '>', '&quot;' => '"', '&#039;' => "'", '&#39;' => "'"));
+	}
+	return $html;
+}
+
+/** Pure: what was typed into a plain field, as it is stored, in at most $max characters. For typed text only, once. */
+function choosology_plain_store(string $typed, int $max): string
+{
+	$typed = mb_substr(mb_scrub(trim($typed), 'UTF-8'), 0, $max, 'UTF-8');
+	do {
+		$out = str_replace('<', '&#60;', (string) preg_replace('/&(?=#?\w+;)/', '&#38;', $typed));
+		$over = mb_strlen($out, 'UTF-8') - $max;
+		$typed = $over > 0 ? mb_substr($typed, 0, -1, 'UTF-8') : $typed;
+	} while ($over > 0);
+	return rtrim($out);
+}
+
+/** Pure: a stored plain field as text, not escaped. Tags in it are old formatting, and go. */
+function choosology_plain_text($stored): string
+{
+	return trim(html_entity_decode(strip_tags(choosology_stored_html($stored)), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+}
+
+/** The same, escaped for HTML. */
+function choosology_plain_text_html($value): string
+{
+	return htmlspecialchars(choosology_plain_text($value), ENT_QUOTES, 'UTF-8');
+}
+
+/** A screen's stored text, ready to show. */
 function choosology_screen_body_html($stored): string
 {
-	$html = htmlspecialchars_decode(htmlspecialchars_decode((string) ($stored ?? '')));
-	$html = choosology_html_sanitize($html, 'block');
+	$html = choosology_html_sanitize(choosology_stored_html($stored), 'block');
 	if (function_exists('choosology_omit_unreachable_pic_images')) {
 		$html = choosology_omit_unreachable_pic_images($html);
 	}
@@ -409,20 +449,22 @@ function choosology_screen_line_breaks(string $html): string
 /** A choice's stored label (the part before "|Q-D-|"), ready to show. */
 function choosology_choice_label_html($stored): string
 {
-	return choosology_html_sanitize(htmlspecialchars_decode(htmlspecialchars_decode((string) ($stored ?? ''))), 'inline');
+	return choosology_html_sanitize(choosology_stored_html($stored), 'inline');
+}
+
+/** The same as plain text, not escaped. */
+function choosology_choice_label_text($stored): string
+{
+	return trim(html_entity_decode(strip_tags(choosology_choice_label_html($stored)), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
 }
 
 /** An experiment title as HTML: older titles keep their inline font markup, nothing else. */
 function choosology_title_html($stored): string
 {
-	return choosology_html_sanitize(decode((string) ($stored ?? '')), 'title');
+	return choosology_html_sanitize(choosology_stored_html($stored), 'title');
 }
 
-/**
- * An experiment title as plain text (not yet escaped): entities decoded first, then
- * markup dropped. Older titles are stored encoded ("&lt;font size=..."), so stripping
- * tags before decoding, as choosology_plain_text_html() does, would show the markup.
- */
+/** An experiment title as plain text (not yet escaped), without the markup older ones hold. */
 function choosology_title_text($stored): string
 {
 	return trim(html_entity_decode(strip_tags(choosology_title_html($stored)), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
@@ -431,7 +473,7 @@ function choosology_title_text($stored): string
 /** Experiment notes (advs.description) as HTML: text, line breaks, simple formatting and links. */
 function choosology_description_html($stored): string
 {
-	return choosology_html_sanitize(decode((string) ($stored ?? '')), 'bio');
+	return choosology_html_sanitize(choosology_stored_html($stored), 'bio');
 }
 
 /**

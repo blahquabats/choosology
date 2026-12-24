@@ -14,7 +14,7 @@ $h = static function ($s): string {
 	return htmlspecialchars((string) $s, ENT_QUOTES, 'UTF-8');
 };
 $plain = static function ($s): string {
-	return trim(html_entity_decode(strip_tags((string) $s), ENT_QUOTES, 'UTF-8'));
+	return choosology_plain_text($s);
 };
 
 $tryEditor = choosology_get('try') === '1';

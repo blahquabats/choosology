@@ -11,46 +11,6 @@ function count(array)
 return c;
 }
 
-function strip_tags(input, allowed) {
-  if (typeof ChoosologyUtils !== "undefined" && ChoosologyUtils.stripTags) {
-    return ChoosologyUtils.stripTags(input, allowed);
-  }
-  allowed = (((allowed || '') + '')
-    .toLowerCase()
-    .match(/<[a-z][a-z0-9]*>/g) || [])
-    .join(''); // making sure the allowed arg is a string containing only tags in lowercase (<a><b><c>)
-  var tags = /<\/?([a-z][a-z0-9]*)\b[^>]*>/gi,
-    commentsAndPhpTags = /<!--[\s\S]*?-->|<\?(?:php)?[\s\S]*?\?>/gi;
-  return input.replace(commentsAndPhpTags, '')
-    .replace(tags, function($0, $1) {
-      return allowed.indexOf('<' + $1.toLowerCase() + '>') > -1 ? $0 : '';
-    });
-}
-var decodeEntities = (function () {
-        //create a new html document (doesn't execute script tags in child elements)
-        var doc = document.implementation.createHTMLDocument("");
-        var element = doc.createElement('div');
-
-        function getText(str) {
-            element.innerHTML = str;
-            str = element.textContent;
-            element.textContent = '';
-            return str;
-        }
-
-        function decodeHTMLEntities(str) {
-            if (str && typeof str === 'string') {
-                var x = getText(str);
-                while (str !== x) {
-                    str = x;
-                    x = getText(x);
-                }
-                return x;
-            }
-        }
-        return decodeHTMLEntities;
-    })();
-
 function nicedatetime(datetime)
 {
     var when = datetime instanceof Date ? datetime : new Date(datetime);
@@ -369,14 +329,6 @@ function loadComments(name, page, screen)
     $("#CAcommentsholder"+name).text(window.i18n.t('messages.comments.load_failed'));
 });
 
-}
-
-function decodeEntities(input) 
-{
-    var y = document.createElement('textarea');
-    y.innerHTML = input;
-    y.innerHTML = y.value;
-    return y.value.replace(/(<([^>]+)>)/ig,"");
 }
 
 function choosologyUrlSafeGlobal(path) {

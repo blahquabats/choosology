@@ -27,8 +27,8 @@ if ($story === null) {
 
 $adv = $story['adv'];
 $form = array(
-	'title' => choosology_publish_check_plain((string) $adv['title']),
-	'description' => choosology_publish_check_plain((string) $adv['description']),
+	'title' => choosology_plain_text($adv['title']),
+	'description' => choosology_plain_text($adv['description']),
 	'avail' => $story['avail'] === 'restricted' ? 'public' : $story['avail'],
 );
 $error = '';

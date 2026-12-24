@@ -23,6 +23,24 @@ const CHOOSOLOGY_GRAPH_CHOICES = 8;
 /** Cards can't be dragged further out than this. */
 const CHOOSOLOGY_GRAPH_COORD_MAX = 1000000;
 
+/**
+ * Pure: a stored screen as the graph uses it: its name as plain text, its choice labels as clean HTML.
+ *
+ * @param array<string,mixed> $row
+ * @return array<string,string>
+ */
+function choosology_graph_screen(array $row): array
+{
+	$row = array_map('strval', array_map(static fn($v) => $v ?? '', $row));
+	$row['name'] = choosology_plain_text($row['name']);
+	$row['text'] = choosology_stored_html($row['text']);
+	for ($i = 1; $i <= CHOOSOLOGY_GRAPH_CHOICES; $i++) {
+		$parts = explode('|Q-D-|', $row['choice' . $i] ?? '', 2);
+		$row['choice' . $i] = isset($parts[1]) ? choosology_choice_label_html($parts[0]) . '|Q-D-|' . $parts[1] : '';
+	}
+	return $row;
+}
+
 /** Pure: a card position as a whole number, or $fallback when it isn't a number. */
 function choosology_graph_coord($value, int $fallback): int
 {
@@ -35,8 +53,8 @@ function choosology_graph_coord($value, int $fallback): int
 /** Pure: a new screen's name as it is stored (plain text, up to the column's 60 characters). */
 function choosology_graph_screen_name($title): string
 {
-	$name = is_scalar($title) ? trim(strip_tags((string) $title)) : '';
-	return $name === '' ? t('editor.graph.new_screen_default') : mb_substr($name, 0, 60);
+	$name = is_scalar($title) ? choosology_plain_store((string) $title, 60) : '';
+	return $name === '' ? t('editor.graph.new_screen_default') : $name;
 }
 
 /**
@@ -63,7 +81,7 @@ function choosology_graph_choice($raw, array $newIds, array $known): string
 		return '';
 	}
 	/* The same cleaning as a label saved from the screen editor. */
-	$label = str_replace('|Q-D-|', '', choosology_html_sanitize(substr($raw, 0, $cut), 'inline'));
+	$label = str_replace('|Q-D-|', '', choosology_author_html(substr($raw, 0, $cut), 'inline'));
 	return $label . '|Q-D-|' . $id;
 }
 

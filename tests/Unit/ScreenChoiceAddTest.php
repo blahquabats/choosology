@@ -12,7 +12,7 @@ final class ScreenChoiceAddTest extends TestCase
 		$this->assertTrue($r['ok']);
 		$this->assertSame('Open <b>the</b> door9', $r['label']);
 		$this->assertSame('Open the door9', $r['name']);
-		$this->assertSame('Hall', choosology_add_choice_clean('Go', ' <i>Hall</i> ')['name']);
+		$this->assertSame('The <hall>', choosology_plain_text(choosology_add_choice_clean('Go', ' The <hall> ')['name']), 'a name is plain text, as typed');
 		$this->assertSame(60, mb_strlen(choosology_add_choice_clean('Go', str_repeat('n', 80))['name']));
 		$empty = choosology_add_choice_clean(' <p>&nbsp;</p> ', 'x');
 		$this->assertFalse($empty['ok']);

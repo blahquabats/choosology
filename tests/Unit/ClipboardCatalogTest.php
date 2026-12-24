@@ -34,10 +34,6 @@ final class ClipboardCatalogTest extends TestCase
 			'<font color="#ffccff">blah blah adventure</font>',
 			choosology_clipboard_title_html($stored)
 		);
-		$this->assertSame(
-			decode($stored),
-			choosology_clipboard_title_html($stored)
-		);
 		$this->assertSame('Untitled', choosology_clipboard_title_html('   '));
 	}
 

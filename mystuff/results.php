@@ -35,7 +35,7 @@ foreach ($metrics as $m) {
 		continue;
 	}
 	if ($q !== '') {
-		$hay = strtolower((string) ($m['title'] ?? ''));
+		$hay = strtolower(choosology_plain_text($m['title'] ?? ''));
 		if (strpos($hay, strtolower($q)) === false) {
 			continue;
 		}
@@ -93,7 +93,7 @@ foreach ($metrics as $m) {
 					</thead>
 					<tbody>
 					<?php foreach ($filtered as $m) {
-						$title = htmlspecialchars(strip_tags(html_entity_decode((string) $m['title'])), ENT_QUOTES, 'UTF-8');
+						$title = choosology_plain_text_html($m['title']);
 						$availRaw = (string) $m['avail'];
 						$availLabels = array(
 							'public' => t('office.results.status_public'),

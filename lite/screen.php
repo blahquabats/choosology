@@ -161,7 +161,7 @@ $mine = null; /* what was typed, while the page is shown again */
 $clash = false;
 if ($posted) {
 	/* The box sends "text" only when something in it was changed; without scripts "plain" comes instead. */
-	$typedName = choosology_text_clip(trim(strip_tags(choosology_post('name'))), 60);
+	$typedName = choosology_text_clip(trim(choosology_post('name')), 60);
 	$text = null;
 	if (choosology_request_value('post', 'text') !== null) {
 		$text = choosology_post('text');
@@ -170,7 +170,7 @@ if ($posted) {
 		$plain = trim(str_replace("\r", '', choosology_post('plain')));
 		$text = $was !== null && $plain !== $was ? choosology_write_from_plain($plain) : null;
 	}
-	$mine = array('name' => $typedName !== '' ? $typedName : $name, 'text' => $text === null ? null : choosology_html_sanitize($text, 'block'));
+	$mine = array('name' => $typedName !== '' ? $typedName : $name, 'text' => $text === null ? null : choosology_author_html($text, 'block'));
 	$keep = choosology_post('keep');
 
 	if ($error === '' && choosology_post('seen') !== choosology_write_version($screen)) {
