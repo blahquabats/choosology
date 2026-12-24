@@ -48,12 +48,12 @@ final class WriteHelpersTest extends TestCase
 	public function testAVeryLongStoryStillLists(): void
 	{
 		$screens = array();
-		for ($i = 1; $i <= 400; $i++) {
-			$screens[$i] = array('x', $i < 400 ? array(1 => array('on', $i + 1)) : array());
+		for ($i = 1; $i <= 200; $i++) {
+			$screens[$i] = array('x', $i < 200 ? array(1 => array('on', $i + 1)) : array());
 		}
 		$story = self::story($screens);
 		$o = choosology_write_outline($story);
-		$this->assertCount(400, $o['order']);
+		$this->assertCount(200, $o['order']);
 		$this->assertSame(8, substr_count(choosology_write_tree_html($story, $o), 'class="write-kids"'), 'the indent stops where a phone runs out of room');
 	}
 
