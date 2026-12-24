@@ -61,6 +61,9 @@
                     return;
                 }
                 showMenuOption("tryedit", "try=1");
+                if (window.ChoosologyGuide) {
+                    window.ChoosologyGuide.signal("try_writing");
+                }
         });
       
         this.get(/\#\/news\/?(.*)/, function(context) {

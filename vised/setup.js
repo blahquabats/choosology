@@ -317,7 +317,7 @@ var visedRingActions = [];
      * lib/choosology-core.php): a card placed at x = 57i + offsetX + 2,
      * y = 57j + offsetY + 2 sits exactly inside three cells, border to line.
      */
-    var visedGridStart = window.CHOOSOLOGY_START_SCREEN || { x: 37, y: 149 };
+    var visedGridStart = window.CHOOSOLOGY_START_SCREEN || { x: 94, y: 206 };
     var visedGridOffsetX = (((visedGridStart.x - 2) % VISED_GRID) + VISED_GRID) % VISED_GRID;
     var visedGridOffsetY = (((visedGridStart.y - 2) % VISED_GRID) + VISED_GRID) % VISED_GRID;
     var visedGrid = new Konva.Shape({
@@ -490,6 +490,31 @@ var visedRingActions = [];
         fn: function () { startDisconnect(menubox); }
     }));
     groupMenuRoot.add(ringGroup);
+
+    /* From the ring's middle to the outside of its buttons. */
+    var VISED_RING_REACH = 134;
+
+    /**
+     * Pure: how far the graph has to slide for a ring opened at x, y (in the visible part of the
+     * graph, view = {w, h}) to be all there. The to-do panel, when it's open, is in its
+     * bottom-right corner and lies on top (panel = {w, h}).
+     */
+    function visedRingShift(x, y, view, panel) {
+        var gap = 8;
+        var reach = VISED_RING_REACH + gap;
+        function within(at, size) {
+            return Math.max(reach, Math.min(at, size - reach)); /* no room for both ends: show the start */
+        }
+        var tx = within(x, view.w);
+        var ty = within(y, view.h);
+        if (panel && tx + reach > view.w - panel.w && ty + reach > view.h - panel.h) {
+            var left = view.w - panel.w - reach;
+            var up = view.h - panel.h - reach;
+            if (left >= reach && (tx - left <= ty - up || up < reach)) tx = left;
+            else if (up >= reach) ty = up;
+        }
+        return { x: Math.round(tx - x), y: Math.round(ty - y) };
+    }
     graphPan.add(bgrect);
     bgrect.moveToBottom();
 

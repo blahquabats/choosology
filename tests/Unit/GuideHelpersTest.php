@@ -206,7 +206,7 @@ final class GuideHelpersTest extends TestCase
 
 		$done = choosology_guide_apply_choice($interaction, array(
 			'status' => 'in_progress',
-			'beat_id' => 'explain',
+			'beat_id' => 'settings',
 		), 'done', $now);
 		$this->assertSame('completed', $done['status']);
 		$this->assertTrue($done['finished']);

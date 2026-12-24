@@ -31,6 +31,8 @@ final class GuideIntegrationTest extends TestCase
 		$this->assertIsArray($advanced['offer']);
 		$this->assertStringContainsString('Each box is a screen', $advanced['offer']['beat']['text']);
 
+		$this->assertSame('grow', choosology_guide_respond($db, 'first_graph_editor', 'next')['offer']['beat']['id']);
+		$this->assertSame('settings', choosology_guide_respond($db, 'first_graph_editor', 'next')['offer']['beat']['id']);
 		$done = choosology_guide_respond($db, 'first_graph_editor', 'done');
 		$this->assertTrue($done['ok']);
 		$this->assertNull($done['offer']);
@@ -119,5 +121,46 @@ final class GuideIntegrationTest extends TestCase
 		} finally {
 			choosology_db_exec($db, "UPDATE guide_interactions SET beats_json = ? WHERE interaction_key = 'first_login_tour'", array($kept));
 		}
+	}
+
+	public function testAnUneditedTourGetsItsNewStepsAndAnEditedOneKeepsItsOwn(): void
+	{
+		$db = ChoosologyTestDb::mysqli();
+		$get = static fn(): string => (string) choosology_db_value($db, "SELECT beats_json FROM guide_interactions WHERE interaction_key = 'first_graph_editor'");
+		$set = static fn(string $json) => choosology_db_exec($db, "UPDATE guide_interactions SET beats_json = ? WHERE interaction_key = 'first_graph_editor'", array($json));
+		$kept = $get();
+		try {
+			$before = choosology_guide_former_beats()['first_graph_editor'];
+			$set(json_encode($before));
+			$this->assertSame(1, choosology_guide_refresh_lines($db));
+			$this->assertSame(array('offer', 'explain', 'grow', 'settings'), array_column(json_decode($get(), true), 'id'));
+			$before[1]['body'] = 'Our own words.';
+			$set(json_encode($before));
+			$this->assertSame(0, choosology_guide_refresh_lines($db));
+		} finally {
+			$set($kept);
+		}
+	}
+
+	public function testVisitorsGetTheTryWritingTourAndTipsOnlyIfTheyWantThem(): void
+	{
+		$db = ChoosologyTestDb::mysqli();
+		$this->assertNull(choosology_guide_signal($db, 'try_writing', 'classic'), 'members have the editor\'s own tour');
+		$_SESSION['user'] = '';
+		$offer = choosology_guide_signal($db, 'try_writing', 'classic');
+		$this->assertIsArray($offer);
+		$this->assertStringContainsString('the editor', $offer['beat']['text']);
+		$step = choosology_guide_respond($db, 'first_try_writing', 'accept')['offer'];
+		$this->assertSame('start_card', $step['beat']['highlight']);
+		$tip = choosology_guide_signal($db, 'screen_editor', 'classic');
+		$this->assertIsArray($tip);
+		$this->assertStringContainsString('A screen with no choices is an ending', $tip['beat']['text']);
+		$this->assertSame('explain', choosology_guide_signal($db, 'try_writing', 'classic')['beat']['id'], 'the tour goes on where it was');
+
+		choosology_db_exec($db, 'DELETE FROM guide_seen');
+		choosology_db_exec($db, 'DELETE FROM guide_progress');
+		choosology_guide_signal($db, 'try_writing', 'classic');
+		choosology_guide_respond($db, 'first_try_writing', 'decline');
+		$this->assertNull(choosology_guide_signal($db, 'screen_editor', 'classic'), 'turned down: no tips either');
 	}
 }

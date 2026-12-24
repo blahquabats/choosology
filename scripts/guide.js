@@ -14,6 +14,11 @@
 
 	/* The last question sent to the server, until it is answered. */
 	var asking = null;
+	/* The tour a tip took the place of: resume() goes back to it. */
+	var interrupted = "";
+	/* Features with nothing to say on this page. */
+	var quiet = {};
+	var glowing = false;
 
 	function post(payload) {
 		return $.ajax({
@@ -31,12 +36,23 @@
 
 	function clearHighlight() {
 		$(".guide-target").removeClass("guide-target");
+		if (glowing && window.visedGlowStart) {
+			window.visedGlowStart(false);
+		}
+		glowing = false;
 	}
 
 	function applyHighlight(target) {
 		clearHighlight();
 		target = String(target || "");
 		if (!target) {
+			return;
+		}
+		if (target === "start_card") { /* drawn by the graph editor; it says when it's ready */
+			glowing = true;
+			if (window.visedGlowStart) {
+				window.visedGlowStart(true);
+			}
 			return;
 		}
 		var $el = $('[data-guide-target="' + target.replace(/"/g, "") + '"]');
@@ -46,6 +62,7 @@
 	}
 
 	function paint(html) {
+		var before = String($("#guide_panel").attr("data-feature") || "");
 		$("#guide_panel").remove();
 		clearHighlight();
 		if (!html) {
@@ -53,12 +70,16 @@
 		}
 		$("body").append(html);
 		applyHighlight($("#guide_panel").attr("data-highlight"));
+		if (before && before !== $("#guide_panel").attr("data-feature")) {
+			interrupted = before;
+		}
 	}
 
 	function clearFeature(feature) {
 		var $panel = $("#guide_panel");
 		if ($panel.length && String($panel.attr("data-feature") || "") === String(feature || "")) {
 			$panel.remove();
+			clearHighlight();
 		}
 	}
 
@@ -71,6 +92,9 @@
 			$("#guide_panel").remove();
 			return;
 		}
+		if (quiet[feature]) {
+			return;
+		}
 		asking = post({ action: "signal", feature: feature, surface: "classic" });
 		asking.done(function (res) {
 			if (!res || !res.ok) {
@@ -80,6 +104,7 @@
 				paint(res.offer.html);
 				return;
 			}
+			quiet[feature] = true;
 			clearFeature(res.feature || feature);
 		});
 	}
@@ -119,6 +144,30 @@
 		}
 	});
 
+	/** What a tip was about has closed: take it away and carry on with the tour it interrupted. */
+	function resume(feature) {
+		var tour = interrupted;
+		clearFeature(feature);
+		interrupted = "";
+		if (tour) {
+			signal(tour);
+		}
+	}
+
+	/* A tour of the editor doesn't follow you out of it. */
+	$(window).on("hashchange.guide", function () {
+		if (/^#\/(try$|edit\/)/.test(window.location.hash)) {
+			return;
+		}
+		interrupted = "";
+		["try_writing", "graph_editor", "screen_editor"].forEach(clearFeature);
+	});
+	$(document).on("choosology:vised-screens", function () {
+		if (glowing && window.visedGlowStart) {
+			window.visedGlowStart(true);
+		}
+	});
+
 	/**
 	 * Calls back once the guide knows whether it has something to say, with true when it is
 	 * speaking. Whatever opens by itself asks first, so that it doesn't cover the guide.
@@ -137,6 +186,7 @@
 	window.ChoosologyGuide = {
 		signal: signal,
 		whenDecided: whenDecided,
+		resume: resume,
 		close: function () {
 			$("#guide_panel").remove();
 			clearHighlight();

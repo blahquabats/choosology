@@ -29,12 +29,12 @@ if (empty($_SESSION['user'])) {
 <div class='vised-toolbar'>
 <?php if ($tryMode) { ?>
 	<span class='fakebutton vised-settings-button' id='vised_try_save'><?php echo th('editor.toolbar.try_save'); ?></span>
-	<a class='fakebutton vised-settings-button' id='vised_try_preview' href='#/try/play'><?php echo th('editor.toolbar.try_preview'); ?></a>
+	<a class='fakebutton vised-settings-button' id='vised_try_preview' data-guide-target='try_preview' href='#/try/play'><?php echo th('editor.toolbar.try_preview'); ?></a>
 	<span class='fakebutton vised-settings-button vised-undo-button is-disabled' id='vised_undo' role='button' tabindex='0' aria-disabled='true'><?php echo th('editor.toolbar.undo'); ?></span>
 	<label class='vised-snap' title='<?php echo ta('editor.toolbar.snap_title'); ?>'><input type='checkbox' id='vised_snap'> <?php echo th('editor.toolbar.snap'); ?></label>
 	<p class='try-draft-note'><?php echo th('editor.toolbar.try_note'); ?></p>
 <?php } else { ?>
-	<span class='fakebutton vised-settings-button' id='vised_opensettings'><?php echo th('editor.toolbar.settings'); ?></span>
+	<span class='fakebutton vised-settings-button' id='vised_opensettings' data-guide-target='settings'><?php echo th('editor.toolbar.settings'); ?></span>
 	<span class='fakebutton vised-settings-button vised-undo-button is-disabled' id='vised_undo' role='button' tabindex='0' aria-disabled='true'><?php echo th('editor.toolbar.undo'); ?></span>
 	<?php /* Shown by vised.js once it knows there is only the starting screen. */ ?>
 	<span class='vised-structure' id='vised_structure' title='<?php echo ta('editor.toolbar.structure_hint'); ?>' hidden>

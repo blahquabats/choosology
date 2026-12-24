@@ -50,6 +50,43 @@ describe("the Lab guide before the Clipboard", () => {
     expect(decided).toHaveBeenCalledWith(false);
   });
 
+  const panel = (feature, highlight) => ({ ok: 1, offer: { html: `<div id='guide_panel' data-feature='${feature}' data-highlight='${highlight || ""}'></div>` } });
+  const speaking = () => (document.getElementById("guide_panel") || { dataset: {} }).dataset.feature;
+
+  test("a tip takes the tour's place while its panel is open, then the tour goes on", () => {
+    window.ChoosologyGuide.signal("try_writing");
+    sent[0].resolve(panel("try_writing"));
+    window.ChoosologyGuide.signal("screen_editor");
+    sent[1].resolve(panel("screen_editor"));
+    expect(speaking()).toBe("screen_editor");
+    window.ChoosologyGuide.resume("screen_editor");
+    expect(speaking()).toBeUndefined();
+    sent[2].resolve(panel("try_writing"));
+    expect(speaking()).toBe("try_writing");
+    window.ChoosologyGuide.resume("screen_editor");
+    expect(sent.length).toBe(3);
+  });
+
+  test("a feature with nothing to say is asked about once a page", () => {
+    window.ChoosologyGuide.signal("screen_editor");
+    sent[0].resolve({ ok: 1, offer: null });
+    window.ChoosologyGuide.signal("screen_editor");
+    expect(sent.length).toBe(1);
+  });
+
+  test("points at the first card, also when the graph is drawn later, and stops on leaving", () => {
+    window.visedGlowStart = undefined;
+    window.ChoosologyGuide.signal("try_writing");
+    sent[0].resolve(panel("try_writing", "start_card"));
+    window.visedGlowStart = jest.fn();
+    window.jQuery(document).trigger("choosology:vised-screens");
+    expect(window.visedGlowStart).toHaveBeenLastCalledWith(true);
+    window.location.hash = "#/browse";
+    window.jQuery(window).trigger("hashchange");
+    expect(window.visedGlowStart).toHaveBeenLastCalledWith(false);
+    expect(speaking()).toBeUndefined();
+  });
+
   test("the Clipboard asks before opening by itself", () => {
     const js = read("scripts/clipboard.js");
     const auto = js.slice(js.indexOf("function maybeAutoOpen"), js.indexOf("window.ChoosologyClipboard ="));

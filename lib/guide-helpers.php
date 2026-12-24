@@ -39,6 +39,14 @@ function choosology_guide_feature_registry(): array
 			'label' => 'the graph editor',
 			'surfaces' => array('classic'),
 		),
+		'try_writing' => array(
+			'label' => 'the editor',
+			'surfaces' => array('classic'),
+		),
+		'screen_editor' => array(
+			'label' => 'the screen editor',
+			'surfaces' => array('classic'),
+		),
 		'ledger' => array(
 			'label' => 'the Ledger',
 			'surfaces' => array('classic', 'lite'),
@@ -231,7 +239,98 @@ function choosology_guide_interaction_seed(): array
 					'id' => 'explain',
 					'role' => 'explain',
 					'pose' => 'explain',
-					'body' => 'Each box is a screen. Draw a choice from one screen to the next, then open a screen to write what the reader sees.',
+					'highlight' => 'start_card',
+					'body' => 'Each box is a screen. Click one and a ring of tools opens around it. Edit is where you write what the reader sees.',
+					'choices' => array('next'),
+				),
+				array(
+					'id' => 'grow',
+					'role' => 'explain',
+					'pose' => 'explain',
+					'highlight' => 'start_card',
+					'body' => 'New, on the same ring, adds another screen and a choice that leads to it. That is how a story branches. Connect joins two screens you already have.',
+					'choices' => array('next'),
+				),
+				array(
+					'id' => 'settings',
+					'role' => 'explain',
+					'pose' => 'explain',
+					'highlight' => 'settings',
+					'body' => 'Experiment settings holds the title, the colours and who can see it. Nobody but you can until you publish.',
+					'choices' => array('done'),
+				),
+			),
+		),
+		array(
+			'key' => 'first_try_writing',
+			'title' => 'Try writing, for visitors',
+			'event_key' => 'feature_first_seen',
+			'feature_key' => 'try_writing',
+			'surface' => 'classic',
+			'audience' => 'anonymous',
+			'mascot_key' => '',
+			'frequency' => 'once',
+			'priority' => 100,
+			'enabled' => 1,
+			'beats' => array(
+				array(
+					'id' => 'offer',
+					'role' => 'offer_help',
+					'pose' => 'offer',
+					'body' => '',
+					'choices' => array('accept', 'later', 'decline'),
+				),
+				array(
+					'id' => 'explain',
+					'role' => 'explain',
+					'pose' => 'explain',
+					'highlight' => 'start_card',
+					'body' => 'Each box is a screen. Click one and a ring of tools opens around it. Edit is where you write what the reader sees.',
+					'choices' => array('next'),
+				),
+				array(
+					'id' => 'grow',
+					'role' => 'explain',
+					'pose' => 'explain',
+					'highlight' => 'start_card',
+					'body' => 'New, on the same ring, adds another screen and a choice that leads to it. That is how a story branches. Connect joins two screens you already have.',
+					'choices' => array('next'),
+				),
+				array(
+					'id' => 'preview',
+					'role' => 'explain',
+					'pose' => 'explain',
+					'highlight' => 'try_preview',
+					'body' => 'Preview plays your draft the way a reader will see it. Look as often as you like.',
+					'choices' => array('next'),
+				),
+				array(
+					'id' => 'keep',
+					'role' => 'explain',
+					'pose' => 'explain',
+					'highlight' => 'apply',
+					'body' => 'This draft lasts as long as your visit. Apply for lab access before you go and it comes with you, as a private experiment.',
+					'choices' => array('done'),
+				),
+			),
+		),
+		array(
+			'key' => 'first_screen_editor',
+			'title' => 'First time a screen is opened',
+			'event_key' => 'feature_first_seen',
+			'feature_key' => 'screen_editor',
+			'surface' => 'classic',
+			'audience' => 'both',
+			'mascot_key' => '',
+			'frequency' => 'once',
+			'priority' => 100,
+			'enabled' => 1,
+			'beats' => array(
+				array(
+					'id' => 'explain',
+					'role' => 'explain',
+					'pose' => 'explain',
+					'body' => 'Write what the reader sees up here. The choices are below it: give each one its words, or add a choice to a new screen. A screen with no choices is an ending.',
 					'choices' => array('done'),
 				),
 			),
@@ -338,13 +437,47 @@ function choosology_guide_reword_beats(array $beats): array
 	return $beats;
 }
 
-/** Bring stored built-in lines up to date. Returns how many interactions changed. */
+/**
+ * Built-in tours that gained steps: the steps the database was given before. A tour still exactly
+ * like that gets the seed's steps; one an admin has edited keeps its own.
+ *
+ * @return array<string, list<array<string,mixed>>>
+ */
+function choosology_guide_former_beats(): array
+{
+	return array(
+		'first_graph_editor' => array(
+				array(
+					'id' => 'offer',
+					'role' => 'offer_help',
+					'pose' => 'offer',
+					'body' => '',
+					'choices' => array('accept', 'later', 'decline'),
+				),
+				array(
+					'id' => 'explain',
+					'role' => 'explain',
+					'pose' => 'explain',
+					'body' => 'Each box is a screen. Draw a choice from one screen to the next, then open a screen to write what the reader sees.',
+					'choices' => array('done'),
+				),
+		),
+	);
+}
+
+/** Bring stored built-in lines and steps up to date. Returns how many interactions changed. */
 function choosology_guide_refresh_lines(mysqli $db): int
 {
 	$changed = 0;
-	foreach (choosology_db_all($db, 'SELECT id, beats_json FROM guide_interactions') as $row) {
+	$former = choosology_guide_former_beats();
+	$seed = array_column(choosology_guide_interaction_seed(), 'beats', 'key');
+	foreach (choosology_db_all($db, 'SELECT id, interaction_key, beats_json FROM guide_interactions') as $row) {
 		$beats = json_decode((string) $row['beats_json'], true);
 		$reworded = is_array($beats) ? choosology_guide_reword_beats($beats) : $beats;
+		$key = (string) $row['interaction_key'];
+		if (isset($former[$key]) && $beats == $former[$key]) {
+			$reworded = $seed[$key];
+		}
 		if ($reworded !== $beats) {
 			$json = json_encode($reworded, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
 			$changed += max(0, choosology_db_exec($db, 'UPDATE guide_interactions SET beats_json = ? WHERE id = ?', array($json, (int) $row['id'])));
@@ -1348,6 +1481,14 @@ function choosology_guide_signal(mysqli $db, string $feature, string $surface): 
 	$already = choosology_guide_has_seen($db, $subject, $feature, $surface);
 	$progress = choosology_guide_load_progress($db, $subject);
 	$userName = !empty($_SESSION['user']) ? trim((string) $_SESSION['user']) : '';
+	/* Whoever turned down the tour of the editor doesn't want tips inside it either. */
+	if ($feature === 'screen_editor') {
+		foreach (array('first_try_writing', 'first_graph_editor') as $tour) {
+			if (in_array((string) ($progress[$tour]['status'] ?? ''), array('dismissed', 'snoozed'), true)) {
+				return null;
+			}
+		}
+	}
 	$picked = choosology_guide_select_interaction($interactions, array(
 		'event' => $event,
 		'feature' => $feature,

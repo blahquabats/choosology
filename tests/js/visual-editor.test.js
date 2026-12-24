@@ -81,3 +81,33 @@ describe("Visual editor status pill and icon ring", () => {
     expect(vised).toContain("if(mode.nomenu == 1) return false;");
   });
 });
+
+describe("room for the ring", () => {
+  const setup = fs.readFileSync(path.join(__dirname, "../../vised/setup.js"), "utf8").replace(/\r\n/g, "\n");
+  const from = setup.indexOf("    function visedRingShift");
+  const shift = new Function("VISED_RING_REACH", setup.slice(from, setup.indexOf("\n    }\n", from) + 6) + "return visedRingShift;")(134);
+  const view = { w: 930, h: 680 };
+
+  test("nothing moves when it is all in view", () => {
+    expect(shift(400, 300, view, null)).toEqual({ x: 0, y: 0 });
+  });
+  test("a card at an edge brings the graph in", () => {
+    expect(shift(104, 47, view, null)).toEqual({ x: 38, y: 95 });
+    expect(shift(900, 670, view, null)).toEqual({ x: -112, y: -132 });
+  });
+  test("clear of the to-do panel in the corner, by the shorter way", () => {
+    expect(shift(780, 400, view, { w: 270, h: 180 })).toEqual({ x: 0, y: -42 });
+    expect(shift(540, 530, view, { w: 270, h: 180 })).toEqual({ x: -22, y: 0 });
+  });
+  test("the first card's own ring needs no moving, and clears the status box", () => {
+    const php = fs.readFileSync(path.join(__dirname, "../../lib/choosology-core.php"), "utf8");
+    const at = (k) => Number(php.match(new RegExp("START_SCREEN_" + k + " = (\\d+)"))[1]);
+    const x = at("X") + 84, y = at("Y") + 27;
+    expect(shift(x, y, view, null)).toEqual({ x: 0, y: 0 });
+    expect(y - 134).toBeGreaterThan(85);
+  });
+  test("choice boxes don't restyle the page they are in", () => {
+    const js = fs.readFileSync(path.join(__dirname, "../../scripts/screen-editor.js"), "utf8");
+    expect(js.slice(js.indexOf("inline: true"))).toMatch(/content_style: ""/);
+  });
+});

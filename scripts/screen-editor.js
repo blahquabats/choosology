@@ -80,6 +80,7 @@
             inline: true,
             /* Inline editors use the page's styles; "default" would be read as a file name here. */
             content_css: [url(cfg.contentCss)],
+            content_style: "", /* and its body {} rule would restyle the whole site */
             plugins: "lists link wordcount",
             toolbar: "fontfamily | bold italic underline forecolor backcolor | removeformat",
             menubar: false,

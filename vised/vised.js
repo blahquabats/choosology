@@ -657,6 +657,7 @@
                 if (window.choosologyTryDraft) screenUrl += "&try=1";
                 es.load(screenUrl, function (response, status) {
                     if (status !== "error" && window.ChoosologyScreenEditor) window.ChoosologyScreenEditor.init();
+                    if (status !== "error" && window.ChoosologyGuide) window.ChoosologyGuide.signal("screen_editor");
                 });
                 resetView();
             });
@@ -667,6 +668,7 @@
     {
         var es = $("#editscreenwindow");
         var bg = boxgroups["box_"+boxid];
+        if (window.ChoosologyGuide) window.ChoosologyGuide.resume("screen_editor");
         if (window.tinymce && typeof tinymce.remove === "function") {
             try { tinymce.remove(); } catch (e) { /* ignore */ }
         }
@@ -946,6 +948,11 @@
         }
         if (typeof layerScene !== "undefined" && layerScene) layerScene.batchDraw();
         return !!visedTodoHalo;
+    };
+
+    /* The Lab guide points at the first screen (scripts/guide.js). */
+    window.visedGlowStart = function (on) {
+        return window.visedHighlightScreen(currinfo['adv'] && currinfo['adv']['begin'], on);
     };
 
     /* The part of the stage the author can see: the container clips the fixed-size stage. */
@@ -1396,12 +1403,49 @@
         menuup = 3;
         //d.getMilliseconds();
         //alert(xmid);
-        
+        visedMakeRoomForRing(xmid, ymid);
+    }
+
+    var visedRingTimer = null;
+
+    /*
+     * The ring is never under the status box, which steps aside while they'd overlap, nor cut off
+     * at an edge: the graph slides to show all of it. Not at once: a second click on the card,
+     * which opens the screen, has to find the card where it was.
+     */
+    function visedMakeRoomForRing(x, y)
+    {
+        var at = { x: graphPan.x() + x, y: graphPan.y() + y };
+        var reach = VISED_RING_REACH;
+        statusPill.visible(at.x - reach > statusPill.x() + statusPillBg.width() || at.y - reach > statusPill.y() + statusPillBg.height());
+        layers['bg'].batchDraw();
+        window.clearTimeout(visedRingTimer);
+        visedRingTimer = window.setTimeout(function () {
+            if (!menuup) return;
+            var panel = document.getElementById("vised_todo_panel");
+            var open = panel && !panel.hidden && panel.offsetWidth ? { w: panel.offsetWidth + 14, h: panel.offsetHeight + 14 } : null;
+            var by = visedRingShift(graphPan.x() + x, graphPan.y() + y, visedViewSize(), open);
+            if (!by.x && !by.y) return;
+            new Konva.Tween({
+                node: graphPan,
+                x: graphPan.x() + by.x,
+                y: graphPan.y() + by.y,
+                duration: 0.25,
+                easing: Konva.Easings.EaseInOut,
+                onUpdate: refreshPanReadout,
+                onFinish: function () { refreshPanReadout(); layerScene.batchDraw(); }
+            }).play();
+        }, 420);
     }
     
     function closeMenu()
     {
         if(menubox) menubox.setDraggable(true);
+        window.clearTimeout(visedRingTimer);
+        if (!statusPill.visible()) {
+            statusPill.show();
+            layers['bg'].batchDraw();
+        }
         layers['menu'].hide();
         if (typeof layerScene !== 'undefined' && layerScene) {
             layerScene.batchDraw();
@@ -1873,6 +1917,8 @@ function drawPath(box1, box2)
     {
         window.clearTimeout(visedQuietTimer);
         visedQuietTimer = null;
+        window.clearTimeout(visedRingTimer);
+        window.visedGlowStart = null;
         visedCloseUndoSlip();
         $(window).off("hashchange.visedquiet hashchange.visedundoslip");
         $(document).off("keydown.visedmode change.visedstructure click.visedstructure click.visedundo keydown.visedundo click.visedbar keydown.advsettings .visedTodos");

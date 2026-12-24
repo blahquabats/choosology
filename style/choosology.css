@@ -321,6 +321,13 @@ label.sel:before {
     color: #333333;
 }
 
+.vised-settings-button.guide-target, #opensignup.guide-target
+{
+    outline: 3px solid #c4a35a;
+    outline-offset: 3px;
+    box-shadow: 0 0 0 6px rgba(196, 163, 90, 0.45) !important;
+}
+
 .navbutton.guide-target
 {
     outline: 4px solid #c4a35a;
@@ -8566,6 +8573,25 @@ body.clipboard-modal-open
 {
     pointer-events: auto;
 }
+/* In the editor the guide stands under the side buttons: the to-do panel, the messages and the
+   screen editor's own buttons are all at the bottom right. */
+.guide-panel--classic:is([data-feature="try_writing"], [data-feature="graph_editor"], [data-feature="screen_editor"])
+{
+    left: 10px;
+    right: auto;
+    bottom: 12px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    width: 212px;
+}
+/* The Clipboard lies on top of everything (.clip-modal), so what the guide says about it goes above. */
+.guide-panel--classic[data-feature="clipboard"]
+{
+    left: 28px;
+    right: auto;
+    z-index: 6560;
+}
 .guide-portrait
 {
     flex: 0 0 auto;
@@ -8649,6 +8675,11 @@ body.clipboard-modal-open
         width: 64px;
         height: 78px;
     }
+}
+
+@media (max-height: 860px)
+{
+    .guide-panel--classic:is([data-feature="try_writing"], [data-feature="graph_editor"], [data-feature="screen_editor"]) .guide-portrait { display: none; }
 }
 
 /* ---- Top-level Admin hub ---- */

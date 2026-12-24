@@ -194,7 +194,7 @@ $liteBtnDismissed = choosology_lite_btn_dismissed();
 	        echo "<span class='msg-login-as'>" . th('auth.strip.visitor') . "</span><span class='visitor-sep' aria-hidden='true'>&middot;</span>";
 	        echo "<button type='button' class='login-signup-link visitor-signin' id='visitor_signin' aria-expanded='false' aria-controls='loginbox-inner'>" . th('auth.strip.sign_in') . "</button>";
 	        echo "<span class='visitor-sep' aria-hidden='true'>&middot;</span>";
-	        echo "<span class='login-signup-apply'><button type='button' class='login-signup-link' id='opensignup'>" . th('auth.strip.apply') . "</button>" . choosology_hint('lab_access', '', 'right') . "</span>";
+	        echo "<span class='login-signup-apply'><button type='button' class='login-signup-link' id='opensignup' data-guide-target='apply'>" . th('auth.strip.apply') . "</button>" . choosology_hint('lab_access', '', 'right') . "</span>";
 	        echo "</div>\n";
 	        echo "<div id='loginbox-inner' class='loginbox-inner loginbox-drop' hidden>\n";
 	        echo "<label class='loginbox-field' for='loginuser'><span class='loginbox-label'>" . th('auth.signin.user_name') . "</span><input type='text' name='logname' id='loginuser' autocomplete='username' /></label>\n";

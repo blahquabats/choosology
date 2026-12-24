@@ -7,8 +7,8 @@ require_once __DIR__ . '/date-format-helpers.php';
 require_once __DIR__ . '/html-sanitizer.php';
 
 /** Where a new experiment's starting screen sits on the graph editor canvas. */
-const CHOOSOLOGY_START_SCREEN_X = 37;
-const CHOOSOLOGY_START_SCREEN_Y = 149;
+const CHOOSOLOGY_START_SCREEN_X = 94;
+const CHOOSOLOGY_START_SCREEN_Y = 206;
 
 /**
  * Legacy password digest: md5("cYo" . password).
