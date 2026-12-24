@@ -135,8 +135,8 @@ final class RequestSafetyTest extends TestCase
 		}
 		sort($raw);
 		/* Pages moved so far; the list only grows. */
-		foreach (array('ajax/authentajax.php', 'ajax/screenajax.php', 'lite/guide.php', 'lite/login.php', 'lite/prefs.php', 'lite/switch.php', 'searchadv.php', 'vised/advsettings.php', 'vised/screeneditor.php', 'ajax/addchoicescreen.php', 'lite/bulletin.php', 'lite/structure.php', 'mystuff/ledger.php', 'mystuff/experiments.php', 'ajax/shelf.php', 'vised/saveadv.php', 'ajax/fetchcomments.php', 'ratjax.php',
-			'ajax/deleteadventure.php', 'ajax/deleteresource.php', 'ajax/messages.php', 'ajax/newadventure.php', 'ajax/passwordreset.php', 'ajax/saveadvmeta.php', 'ajax/saveresource.php', 'ajax/uploadresource.php', 'vised/saveadvscreen.php', 'lite/write.php', 'lite/screen.php', 'lite/story-settings.php', 'lite/try.php') as $page) {
+		foreach (array('ajax/authentajax.php', 'ajax/screenajax.php', 'lite/guide.php', 'lite/login.php', 'lite/prefs.php', 'lite/switch.php', 'searchadv.php', 'vised/advsettings.php', 'vised/screeneditor.php', 'ajax/addchoicescreen.php', 'lite/bulletin.php', 'mystuff/ledger.php', 'mystuff/experiments.php', 'ajax/shelf.php', 'vised/saveadv.php', 'ajax/fetchcomments.php', 'ratjax.php',
+			'ajax/deleteadventure.php', 'ajax/deleteresource.php', 'ajax/messages.php', 'ajax/newadventure.php', 'ajax/passwordreset.php', 'ajax/saveadvmeta.php', 'ajax/saveresource.php', 'ajax/uploadresource.php', 'vised/saveadvscreen.php', 'lite/write.php', 'lite/screen.php', 'lite/story-settings.php', 'lite/story-todos.php', 'lite/try.php') as $page) {
 			$this->assertContains($page, $raw);
 		}
 	}

@@ -479,7 +479,6 @@ button.lite-btn:active {
 	margin-top: 0.15rem;
 }
 
-.lite-inline-form { display: inline; }
 
 .lite-form .lite-check {
 	display: flex;
@@ -639,19 +638,6 @@ button.lite-btn:active {
 		min-height: 44px;
 		box-sizing: border-box;
 	}
-}
-
-.lite-ascii {
-	font-family: var(--lite-mono);
-	font-size: 0.75rem;
-	line-height: 1.3;
-	white-space: pre;
-	overflow-x: auto;
-	background: #000080;
-	color: #c0c0c0;
-	padding: 0.55rem;
-	border: 1px inset #808080;
-	margin: 0 0 0.5rem;
 }
 
 .lite-choices-reveal {
@@ -1619,44 +1605,10 @@ a.login-signup-link {
 	margin: 0.2rem 0;
 }
 
-/* Structure page: the owner's to-do list for the experiment. */
 .lite-btn--small,
 button.lite-btn--small {
 	padding: 0.1rem 0.45rem;
 	font-size: 0.8rem;
-}
-
-.lite-todo {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: baseline;
-	justify-content: space-between;
-	gap: 0.35rem 0.75rem;
-}
-
-.lite-todo-text {
-	flex: 1 1 12rem;
-	min-width: 0;
-	overflow-wrap: anywhere;
-}
-
-.lite-todo.is-done .lite-todo-text {
-	color: var(--lite-muted, #555);
-}
-
-.lite-todo-actions {
-	display: inline-flex;
-	gap: 0.35rem;
-	white-space: nowrap;
-}
-
-.lite-todo-screen {
-	display: inline-block;
-	margin-left: 0.35rem;
-	padding: 0 0.35rem;
-	border: 1px solid var(--lite-darkshadow, #000);
-	background: var(--lite-face, #c0c0c0);
-	font-size: 0.78rem;
 }
 
 /* Home (lite/index.php): the open story and the Adventure of the Day. */
@@ -1846,6 +1798,23 @@ p.write-note { margin-bottom: 0.75rem; }
 }
 
 .write-rename input[type="text"] { grid-column: 1 / -1; }
+
+/* A story's to-dos */
+.write-todo {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.4rem 0.75rem;
+	padding: 0.5rem 0;
+	border-bottom: 1px solid var(--lite-face);
+}
+
+.write-todo > div { flex: 1 1 12rem; min-width: 0; overflow-wrap: anywhere; }
+.write-todo del { color: var(--lite-muted); }
+.write-todo form { display: flex; gap: 0.4rem; }
+.write-todo .write-btn { width: auto; }
+.write-todo-add { margin-top: 0.75rem; }
 
 /* Forms */
 .write-form label:not(.write-radio),

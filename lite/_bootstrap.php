@@ -100,8 +100,9 @@ function choosology_lite_header(array $opts = array()): void
 	if ($compact) {
 		echo '<div class="lite-titlebar"><span class="lite-titlebar-name">' . htmlspecialchars($compact['bar'], ENT_QUOTES, 'UTF-8') . '</span><span class="lite-titlebar-sys" aria-hidden="true">_ □ ×</span></div>' . "\n";
 		echo '<nav class="lite-menubar lite-menubar--compact" aria-label="' . ta('common.lite.menu_label') . '">' . "\n";
-		foreach ($compact['menu'] as [$label, $href]) {
-			echo '<a href="' . $href . '">' . htmlspecialchars($label, ENT_QUOTES, 'UTF-8') . '</a>' . "\n";
+		foreach ($compact['menu'] as $item) {
+			[$label, $href] = $item;
+			echo '<a href="' . $href . '"' . (!empty($item[2]) ? ' aria-current="page"' : '') . '>' . htmlspecialchars($label, ENT_QUOTES, 'UTF-8') . '</a>' . "\n";
 		}
 		echo '</nav>' . "\n" . '<div class="lite-inner write-page">' . "\n";
 		return;
@@ -195,6 +196,7 @@ function choosology_lite_classic_equivalent(): string
 			break;
 		case 'screen.php':
 		case 'story-settings.php':
+		case 'story-todos.php':
 			$route = $id > 0 ? '#/edit/' . $id : '#/try';
 			break;
 		case 'login.php':

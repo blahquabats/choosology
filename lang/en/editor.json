@@ -1,7 +1,7 @@
 {
   "_meta": {
     "namespace": "editor",
-    "description": "Writing experiments: My Experiments, the graph editor and its toolbar, the screen editor, Experiment settings, the image chooser, starting structures, Try it yourself, and the Lite structure page. Some defaults (screen names, 'Choice 1') are saved into the author's experiment."
+    "description": "Writing experiments: My Experiments, the graph editor and its toolbar, the screen editor, Experiment settings, the image chooser, starting structures, Try it yourself, and the Lite to-do page. Some defaults (screen names, 'Choice 1') are saved into the author's experiment."
   },
   "editor.experiments.sign_in": {
     "message": "Please sign in to view your experiments.",
@@ -345,7 +345,7 @@
   },
   "editor.todos.screen_label": {
     "message": "Screen",
-    "context": "Label of the to-do screen picker (editor panel and Lite structure page): which screen the to-do is about, chosen before typing it"
+    "context": "Label of the to-do screen picker (editor panel and Lite to-do page): which screen the to-do is about, chosen before typing it"
   },
   "editor.todos.screen_whole": {
     "message": "Whole experiment",
@@ -1427,69 +1427,33 @@
     "message": "Invalid draft.",
     "context": "Server error"
   },
-  "editor.lite_structure.title": {
-    "message": "Structure",
-    "context": "Lite page title: text diagram of an experiment's screens"
-  },
-  "editor.lite_structure.title_named": {
-    "message": "Structure · {title}",
-    "context": "Lite page title"
-  },
   "editor.lite_structure.error": {
     "message": "Error",
     "context": "Lite panel heading for an error"
   },
-  "editor.lite_structure.no_id": {
-    "message": "No experiment specified.",
-    "context": "Lite structure page error"
-  },
-  "editor.lite_structure.author_only": {
-    "message": "Only this experiment's author can see its structure. If that's you, sign in first.",
-    "context": "Lite structure page opened by anyone but the experiment's author, signed in or not"
-  },
-  "editor.lite_structure.legend": {
-    "message": "Structure (read-only)",
-    "context": "Lite structure page heading"
-  },
-  "editor.lite_structure.meta": {
-    "message": "{title} · ASCII map of active screens",
-    "context": "Lite structure page, under the heading"
-  },
-  "editor.lite_structure.write": {
-    "message": "Write in it",
-    "context": "Lite structure page button: the list of screens, where each can be written"
-  },
-  "editor.lite_structure.back": {
-    "message": "← Back to play",
-    "context": "Lite structure page button"
-  },
-  "editor.lite_structure.open_editor": {
-    "message": "Open graph editor in Classic →",
-    "context": "Lite structure page button for the author"
-  },
   "editor.lite_structure.todos_legend": {
     "message": "To-dos for this experiment",
-    "context": "Lite structure page, the experiment's author only: heading of its to-do list (the same list as the Classic editor's panel and the Clipboard)"
+    "context": "Lite to-do page, the experiment's author only: heading of its to-do list (the same list as the Classic editor's panel and the Clipboard)"
   },
   "editor.lite_structure.todos_empty": {
     "message": "Nothing on this list yet.",
-    "context": "Lite structure page: the experiment's to-do list is empty"
+    "context": "Lite to-do page: the experiment's to-do list is empty"
   },
   "editor.lite_structure.todos_on_screen": {
     "message": "on “{screen}”",
-    "context": "Lite structure page: after a to-do, the screen it's about; {screen} is the screen's label"
+    "context": "Lite to-do page: after a to-do, the screen it's about; {screen} is the screen's label"
   },
   "editor.lite_structure.todos_done": {
     "message": "Done",
-    "context": "Lite structure page: button marking a to-do done"
+    "context": "Lite to-do page: button marking a to-do done"
   },
   "editor.lite_structure.todos_undone": {
     "message": "Not done",
-    "context": "Lite structure page: button putting a done to-do back on the list"
+    "context": "Lite to-do page: button putting a done to-do back on the list"
   },
   "editor.lite_structure.todos_remove": {
     "message": "Remove",
-    "context": "Lite structure page: button removing a to-do"
+    "context": "Lite to-do page: button removing a to-do"
   },
   "editor.lite_structure.todos_remove_label": {
     "message": "Remove “{task}”",
@@ -1497,43 +1461,23 @@
   },
   "editor.lite_structure.todos_add_label": {
     "message": "New to-do",
-    "context": "Lite structure page: label of the field for a new to-do"
+    "context": "Lite to-do page: label of the field for a new to-do"
   },
   "editor.lite_structure.todos_add": {
     "message": "Add to-do",
-    "context": "Lite structure page: button adding the typed to-do"
+    "context": "Lite to-do page: button adding the typed to-do"
   },
   "editor.lite_structure.todos_note": {
     "message": "The same list is pinned to the corner of the Classic graph editor and shows in the Clipboard.",
-    "context": "Lite structure page: note under the to-do list"
+    "context": "Lite to-do page: note under the to-do list"
   },
   "editor.lite_structure.todos_need_text": {
     "message": "Type a to-do first.",
-    "context": "Lite structure page: Add to-do with an empty field"
+    "context": "Lite to-do page: Add to-do with an empty field"
   },
   "editor.lite_structure.todos_failed": {
     "message": "That didn't save. Try again.",
-    "context": "Lite structure page: adding, marking or removing a to-do failed"
-  },
-  "editor.lite_structure.todos_expired": {
-    "message": "This page was open too long to save from. Try again.",
-    "context": "Lite structure page: the form's session token didn't match (an old tab, or signed in elsewhere)"
-  },
-  "editor.lite_structure.ascii_screen": {
-    "message": "Screen {id}",
-    "context": "Text diagram: a screen with no label"
-  },
-  "editor.lite_structure.ascii_end": {
-    "message": "[end]",
-    "context": "Text diagram: marks an ending screen"
-  },
-  "editor.lite_structure.ascii_no_choices": {
-    "message": "(no outgoing choices)",
-    "context": "Text diagram: a screen whose choices lead nowhere"
-  },
-  "editor.lite_structure.ascii_legend": {
-    "message": "* = begin",
-    "context": "Text diagram key: the star marks the starting screen"
+    "context": "Lite to-do page: adding, marking or removing a to-do failed"
   },
   "editor.try.screen_missing": {
     "message": "Screen could not be found.",
@@ -1554,21 +1498,5 @@
   "editor.graph.screen_word": {
     "message": "screen",
     "context": "Stand-in for a deleted screen with no label, inside 'Undo delete “screen”'"
-  },
-  "editor.lite_structure.ascii_no_experiment": {
-    "message": "(no experiment)",
-    "context": "Text diagram error"
-  },
-  "editor.lite_structure.ascii_not_found": {
-    "message": "(experiment not found)",
-    "context": "Text diagram error"
-  },
-  "editor.lite_structure.ascii_load_failed": {
-    "message": "(unable to load screens)",
-    "context": "Text diagram error"
-  },
-  "editor.lite_structure.ascii_no_screens": {
-    "message": "(no screens)",
-    "context": "Text diagram: experiment with no screens"
   }
 }

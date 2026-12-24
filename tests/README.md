@@ -61,7 +61,7 @@ php tests/bin/run-workflows.php --only=lite_login_browse_play_ending,classic_log
 | `lite_login_ledger` | Lite | Login → DataScrip Ledger (glyph image) |
 | `classic_login_ledger` | Classic | AJAX login → My Office Ledger fragment |
 | `mode_switch_roundtrip` | Both | Lite login → Classic switch → Lite switch |
-| `lite_structure_inspect` | Lite | Login → play → ASCII structure (author only; refused for other readers) → back |
+| `lite_screens_inspect` | Lite | Login → play → All Screens (author only; refused for other readers) → back |
 
 For the CLI report, seed a public branching adventure first if needed (`php scripts/seed_demo_metrics.php`). Default credentials: `labtester` / `labpass`.
 

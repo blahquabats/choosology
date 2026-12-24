@@ -137,7 +137,7 @@
   },
   "write.screen.side": {
     "message": "All screens",
-    "context": "Wide windows: heading (and link) over the list of screens beside the one being written"
+    "context": "Wide windows: heading (and link) over the list of screens beside the one being written. Also a link in Lite's reader, on the author's own story"
   },
   "write.screen.name": {
     "message": "Screen name",

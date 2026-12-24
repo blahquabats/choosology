@@ -39,7 +39,7 @@ $_SESSION['write_at'][$story['id']] = $sid;
 
 $name = choosology_write_name($screen);
 $choices = choosology_write_choices($story, $screen);
-$menu = choosology_write_menu($db, $story, true);
+$menu = choosology_write_menu($db, $story, 'screen');
 $bar = $id === 0 ? t('write.try.bar') : $story['title'];
 $error = '';
 $posted = ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST';

@@ -55,7 +55,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
 }
 
 $action = $h(choosology_lite_url('story-settings.php?id=' . $id));
-choosology_write_header(t('write.settings.title'), $story['title'], choosology_write_menu($db, $story, true));
+choosology_write_header(t('write.settings.title'), $story['title'], choosology_write_menu($db, $story, 'settings'));
 
 if ($check !== null) {
 	$mature = (bool) array_intersect(array('strong', 'sexual'), array_column($check['findings'], 'category'));

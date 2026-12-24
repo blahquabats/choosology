@@ -1,6 +1,6 @@
 <?php
 /**
- * Choosology Lite: preference plumbing, URLs, ASCII structure, light ending panel.
+ * Choosology Lite: preference plumbing, URLs, light ending panel.
  */
 
 require_once __DIR__ . '/db-helpers.php';
@@ -159,98 +159,6 @@ function choosology_lite_constrain_html_images(string $html): string
 		},
 		$html
 	) ?? $html;
-}
-
-/**
- * Build a read-only ASCII map of adventure structure (active screens + choices).
- *
- * @return string plain text (escape on output)
- */
-function choosology_lite_ascii_structure(mysqli $db, int $advid): string
-{
-	if ($advid < 1) {
-		return t('editor.lite_structure.ascii_no_experiment');
-	}
-	$esc = (int) $advid;
-	$advR = mysqli_query($db, "SELECT `begin`, title FROM advs WHERE id=$esc LIMIT 1");
-	$adv = $advR ? mysqli_fetch_assoc($advR) : null;
-	if (!$adv) {
-		return t('editor.lite_structure.ascii_not_found');
-	}
-	$begin = (int) ($adv['begin'] ?? 0);
-	$sr = mysqli_query(
-		$db,
-		"SELECT id, name, title, choice1, choice2, choice3, choice4, choice5, choice6, choice7, choice8
-		 FROM advscreens
-		 WHERE advused='$esc' AND IFNULL(deleted,0) NOT IN (1,'1')
-		 ORDER BY id ASC"
-	);
-	if (!$sr) {
-		return t('editor.lite_structure.ascii_load_failed');
-	}
-	$screens = array();
-	while ($row = mysqli_fetch_assoc($sr)) {
-		$screens[(int) $row['id']] = $row;
-	}
-	if (!$screens) {
-		return t('editor.lite_structure.ascii_no_screens');
-	}
-
-	/* Shorten by characters, not bytes, so a cut never splits an accented letter. */
-	$cut = static function (string $s, int $max): string {
-		if (preg_match('/^.{' . ($max + 1) . '}/us', $s) !== 1) {
-			return $s;
-		}
-		preg_match('/^.{' . ($max - 1) . '}/us', $s, $m);
-		return ($m[0] ?? substr($s, 0, $max - 1)) . '…';
-	};
-	$labelOf = static function (array $s) use ($cut): string {
-		$name = choosology_plain_text($s['name'] ?? '');
-		if ($name === '') {
-			$name = choosology_plain_text($s['title'] ?? '');
-		}
-		if ($name === '') {
-			$name = t('editor.lite_structure.ascii_screen', array('id' => (int) $s['id']));
-		}
-		return $cut($name, 28);
-	};
-
-	$delim = choosology_choice_delimiter();
-	$lines = array();
-	$lines[] = t('reader.view.untitled', array('id' => $advid));
-	$lines[] = '';
-
-	foreach ($screens as $id => $s) {
-		$mark = ($id === $begin) ? ' *' : '';
-		$ending = choosology_screen_is_ending($s, $begin) ? ' ' . t('editor.lite_structure.ascii_end') : '';
-		$lines[] = '[' . $labelOf($s) . ']' . $mark . $ending;
-		$any = false;
-		for ($i = 1; $i <= 8; $i++) {
-			$raw = (string) ($s['choice' . $i] ?? '');
-			if ($raw === '') {
-				continue;
-			}
-			$parts = explode($delim, $raw);
-			if (empty($parts[0]) || empty($parts[1])) {
-				continue;
-			}
-			$tid = (int) $parts[1];
-			if ($tid === $begin) {
-				continue;
-			}
-			$any = true;
-			$clabel = choosology_choice_label_text($parts[0]);
-			$clabel = $cut($clabel, 24);
-			$target = isset($screens[$tid]) ? $labelOf($screens[$tid]) : ('#' . $tid);
-			$lines[] = '  +-- ' . $clabel . ' --> [' . $target . ']';
-		}
-		if (!$any && !choosology_screen_is_ending($s, $begin)) {
-			$lines[] = '  ' . t('editor.lite_structure.ascii_no_choices');
-		}
-		$lines[] = '';
-	}
-	$lines[] = t('editor.lite_structure.ascii_legend');
-	return implode("\n", $lines);
 }
 
 /**

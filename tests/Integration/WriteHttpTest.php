@@ -189,6 +189,36 @@ final class WriteHttpTest extends TestCase
 		$this->assertSame($before, choosology_db_one($this->db, $kept, array($adv)));
 	}
 
+	public function testAStorysToDosAreInsideItsWritingPages(): void
+	{
+		[$adv, $start] = $this->story('Tide', 'quick');
+		$at = "/lite/story-todos.php?id=$adv";
+		$page = $this->get($at);
+		$this->assertMatchesRegularExpression('/story-todos\.php\?id=' . $adv . '" aria-current="page">To-dos \(0\)/', $page);
+		$this->assertStringContainsString("write.php?id=$adv\">", $page);
+		$this->assertStringNotContainsString('browse.php', $page);
+		$this->assertStringContainsString("story-todos.php?id=$adv", $this->get("/lite/write.php?id=$adv"));
+
+		$preview = $this->get("/lite/view.php?id=$adv");
+		$this->assertStringContainsString("story-todos.php?id=$adv", $preview);
+		$this->assertDoesNotMatchRegularExpression('/browse\.php"[^>]*aria-current/', $preview, 'your own story is not Browse');
+		$this->assertStringContainsString('Type a to-do first.', $this->post($at, array('op' => 'add', 'body' => ' '))[1]);
+		$this->assertSame(303, $this->post($at, array('op' => 'add', 'body' => 'Fix the <lamp>', 'screen' => $start))[0]);
+		$page = $this->get($at);
+		$this->assertStringContainsString('Fix the &lt;lamp&gt;', $page);
+		$this->assertStringContainsString("screen.php?id=$adv&amp;screen=$start", $page);
+		$this->assertStringContainsString('To-dos (1)', $page);
+		preg_match('/name="todo" value="(\d+)"/', $page, $m);
+		$this->post($at, array('op' => 'done', 'todo' => $m[1]));
+		$this->assertStringContainsString('To-dos (0)', $this->get($at));
+		$this->post($at, array('op' => 'remove', 'todo' => $m[1]));
+		$this->assertStringContainsString('Nothing on this list yet.', $this->get($at));
+
+		$this->post('/lite/login.php', array('logname' => 'adminuser', 'logpass' => 'testpass'), 'adminuser');
+		$this->assertStringContainsString('write.php?id=' . $adv, $this->send($at, array('op' => 'add', 'body' => 'x'), 'adminuser')[2]);
+		$this->assertStringContainsString('login.php?next=story-todos.php', $this->send($at, null, 'nobody')[2]);
+	}
+
 	public function testAVisitorWritesADraftOfUpToEightScreens(): void
 	{
 		$n = (int) choosology_db_value($this->db, 'SELECT COUNT(*) FROM advscreens');

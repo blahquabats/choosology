@@ -61,7 +61,7 @@ function choosology_write_open(mysqli $db, string $user, int $id): ?array
 function choosology_write_name(array $screen): string
 {
 	$name = choosology_plain_text($screen['name'] ?? '');
-	return $name !== '' ? $name : t('editor.lite_structure.ascii_screen', array('id' => (int) $screen['id']));
+	return $name !== '' ? $name : t('editor.todos.screen_unnamed', array('id' => (int) $screen['id']));
 }
 
 function choosology_write_is_empty(array $screen): bool
@@ -378,7 +378,7 @@ function choosology_write_undo(mysqli $db, array $story): bool
 	return choosology_write_columns($db, $story, $changes);
 }
 
-/* ---- Pages (lite/write.php, lite/screen.php, lite/story-settings.php) ---- */
+/* ---- Pages (lite/write.php, screen.php, story-settings.php, story-todos.php) ---- */
 
 /** Address of the list of screens ($screen 0) or of one screen, as HTML attribute text. */
 function choosology_write_url(array $story, int $screen = 0, string $more = ''): string
@@ -418,18 +418,23 @@ function choosology_write_token_field(): string
 /**
  * Page header: the story's name in the title bar and one short menu, so a phone's screen is for writing.
  *
- * @param array<int,array{0:string,1:string}> $menu label, href (HTML attribute text)
+ * @param list<array{0:string,1:string,2?:bool}> $menu label, href (HTML attribute text), whether it is this page
  */
 function choosology_write_header(string $title, string $bar, array $menu, bool $wide = false): void
 {
 	choosology_lite_header(array('title' => $title, 'compact' => array('bar' => $bar, 'menu' => $menu, 'wide' => $wide)));
 }
 
-/** The menu over a member's story, or a visitor's draft. $in: the page is one of the story's screens. */
-function choosology_write_menu(mysqli $db, array $story, bool $in): array
+/**
+ * The menu over a member's story, or a visitor's draft. $page: which page it is on ('screens' the
+ * list, 'screen' one of them, 'settings', 'todos').
+ *
+ * @return list<array{0:string,1:string,2?:bool}> label, href, whether it is this page
+ */
+function choosology_write_menu(mysqli $db, array $story, string $page): array
 {
 	$url = static fn(string $path): string => htmlspecialchars(choosology_lite_url($path), ENT_QUOTES, 'UTF-8');
-	$menu = array($in
+	$menu = array($page !== 'screens'
 		? array(t('write.menu.screens'), choosology_write_url($story))
 		: ($story['id'] === 0 ? array(t('common.nav.home'), $url('index.php')) : array(t('write.menu.experiments'), $url('write.php'))));
 	$menu[] = array(t('write.menu.preview'), choosology_write_read_url($story));
@@ -437,12 +442,12 @@ function choosology_write_menu(mysqli $db, array $story, bool $in): array
 		$menu[] = array(t('auth.nav.sign_in'), $url('login.php'));
 		return $menu;
 	}
-	if (!$in) {
-		$menu[] = array(t('write.menu.settings'), $url('story-settings.php?id=' . $story['id']));
+	if ($page !== 'screen') {
+		$menu[] = array(t('write.menu.settings'), $url('story-settings.php?id=' . $story['id']), $page === 'settings');
 	}
 	require_once __DIR__ . '/clipboard-helpers.php';
 	$open = choosology_clipboard_open_todo_counts($db, $story['user'])[$story['id']] ?? 0;
-	$menu[] = array(t('write.menu.todos', array('n' => (int) $open)), $url('structure.php?id=' . $story['id'] . '#todos'));
+	$menu[] = array(t('write.menu.todos', array('n' => (int) $open)), $url('story-todos.php?id=' . $story['id']), $page === 'todos');
 	return $menu;
 }
 

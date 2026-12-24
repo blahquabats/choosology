@@ -100,35 +100,15 @@ final class ClipboardTodosTest extends TestCase
 		$this->assertContains(choosology_i18n_message('office.editor_change.todos', 'en'), $texts);
 	}
 
-	public function testLiteStructureIsShownOnlyToTheAuthor(): void
+	public function testLiteLinksToTheWritingPagesOnlyInTheAuthorsOwnView(): void
 	{
-		$page = self::src('lite/structure.php');
-		$gate = strpos($page, 'if (!$isOwner) {');
-		$this->assertNotFalse($gate);
-		$this->assertLessThan(strpos($page, 'choosology_lite_ascii_structure('), $gate);
-		$refusal = substr($page, $gate, strpos($page, 'exit;', $gate) - $gate);
-		$this->assertStringContainsString('http_response_code(403);', $refusal);
-		$this->assertStringContainsString("th('editor.lite_structure.author_only')", $refusal);
-		/* The story page links to it only in the author's own view. */
 		$view = self::src('lite/view.php');
 		$author = strpos($view, 'if (!empty($isAuthorPreview)) {');
 		$this->assertNotFalse($author);
-		$this->assertLessThan(strpos($view, "th('reader.view.structure_link')"), $author);
-		$this->assertSame(1, substr_count($view, "th('reader.view.structure_link')"));
-	}
-
-	public function testLiteStructurePageCarriesTheOwnersList(): void
-	{
-		$page = self::src('lite/structure.php');
-		$this->assertStringContainsString("define('CHOOSOLOGY_RAW_REQUEST', true);", $page);
-		$this->assertStringContainsString('$isOwner = $sessionUser !== \'\' && $sessionUser === $owner;', $page);
-		$this->assertStringContainsString("hash_equals(\$todoToken, choosology_post('token'))", $page);
-		$this->assertStringContainsString("choosology_clipboard_list_todos(\$db, \$sessionUser, \$id)", $page);
-		$this->assertStringContainsString("<?php if (\$isOwner) {", $page);
-		$this->assertStringContainsString("'#todos', true, 303", $page);
-		$this->assertStringContainsString("choosology_post_int('screen')", $page);
-		$this->assertStringContainsString('<select id="lite_todo_screen" name="screen">', $page);
-		$view = self::src('lite/view.php');
+		foreach (array("'write.php?id='", "'story-todos.php?id='") as $link) {
+			$this->assertSame(1, substr_count($view, $link));
+			$this->assertLessThan(strpos($view, $link), $author);
+		}
 		$this->assertStringContainsString("th('reader.view.todos_link', array('count' => \$liteTodoOpen))", $view);
 	}
 }

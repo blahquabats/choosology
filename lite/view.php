@@ -133,14 +133,12 @@ if (!empty($adv['pic']) && function_exists('choosology_adv_pic_usable_for_displa
 }
 
 if (!empty($tryMode)) {
-	$structureUrl = '';
 	$writeUrl = choosology_lite_url('screen.php?try=1&screen=' . (int) $sid);
 	$startUrl = choosology_lite_url('view.php?try=1');
 	$returnUrl = ($from !== '' && $from !== '0')
 		? choosology_lite_url('view.php?try=1&screen=' . rawurlencode((string) $from))
 		: '';
 } else {
-$structureUrl = choosology_lite_url('structure.php?id=' . $id);
 $writeUrl = choosology_lite_url('screen.php?id=' . $id . '&screen=' . (int) $sid);
 $startUrl = choosology_lite_url('view.php?id=' . $id);
 $returnUrl = $from > 0
@@ -172,7 +170,8 @@ if (empty($tryMode)) {
 		$shareHtml = choosology_share_button_html((int) $id, $title, 'lite-share');
 	}
 }
-choosology_lite_header(array('title' => $title, 'active' => 'browse', 'head_html' => $headHtml));
+/* Reading your own story isn't browsing. */
+choosology_lite_header(array('title' => $title, 'active' => $isAuthorPreview || !empty($tryMode) ? '' : 'browse', 'head_html' => $headHtml));
 choosology_lite_guide_panel('view', $guideNext);
 ?>
 <div class="lite-read" style="<?php echo htmlspecialchars($read['background'], ENT_QUOTES, 'UTF-8'); ?>">
@@ -209,9 +208,9 @@ choosology_lite_guide_panel('view', $guideNext);
 						require_once dirname(__DIR__) . '/lib/clipboard-helpers.php';
 					}
 					$liteTodoOpen = choosology_clipboard_open_todo_counts($db, $sessionUser)[(int) $id] ?? 0;
-					?>· <a href="<?php echo htmlspecialchars($structureUrl, ENT_QUOTES, 'UTF-8'); ?>"><?php echo th('reader.view.structure_link'); ?></a>
+					?>· <a href="<?php echo htmlspecialchars(choosology_lite_url('write.php?id=' . $id), ENT_QUOTES, 'UTF-8'); ?>"><?php echo th('write.screen.side'); ?></a>
 				· <a href="<?php echo htmlspecialchars(choosology_lite_url('comments.php?id=' . (int) $id), ENT_QUOTES, 'UTF-8'); ?>"><?php echo th('reader.view.comments_link', array('n' => (int) choosology_db_value($db, 'SELECT COUNT(*) FROM comments WHERE whichboard = ?', array('adv' . (int) $id)))); ?></a>
-				· <a href="<?php echo htmlspecialchars($structureUrl . '#todos', ENT_QUOTES, 'UTF-8'); ?>"><?php echo th('reader.view.todos_link', array('count' => $liteTodoOpen)); ?></a>
+				· <a href="<?php echo htmlspecialchars(choosology_lite_url('story-todos.php?id=' . $id), ENT_QUOTES, 'UTF-8'); ?>"><?php echo th('reader.view.todos_link', array('count' => $liteTodoOpen)); ?></a>
 				<?php } ?>
 				<?php } ?>
 			</p>

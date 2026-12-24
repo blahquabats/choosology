@@ -70,9 +70,9 @@ final class WorkflowPathsTest extends TestCase
 		$this->assertSame('both', $result['mode']);
 	}
 
-	public function testLiteStructureInspect(): void
+	public function testLiteScreensInspect(): void
 	{
-		$result = ChoosologyWorkflows::run('lite_structure_inspect', array(
+		$result = ChoosologyWorkflows::run('lite_screens_inspect', array(
 			'base' => $this->base,
 			'fixture' => $this->fixture,
 		));

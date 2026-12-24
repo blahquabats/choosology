@@ -104,7 +104,7 @@ final class ChoosologyWorkflows
 			'lite_login_ledger',
 			'classic_login_ledger',
 			'mode_switch_roundtrip',
-			'lite_structure_inspect',
+			'lite_screens_inspect',
 		);
 	}
 
@@ -145,8 +145,8 @@ final class ChoosologyWorkflows
 				case 'mode_switch_roundtrip':
 					$result = array_merge($result, self::modeSwitchRoundtrip($client, $user, $pass));
 					break;
-				case 'lite_structure_inspect':
-					$result = array_merge($result, self::liteStructureInspect($client, $user, $pass, $opts));
+				case 'lite_screens_inspect':
+					$result = array_merge($result, self::liteScreensInspect($client, $user, $pass, $opts));
 					break;
 				default:
 					$result['error'] = 'Unknown workflow: ' . $name;
@@ -404,7 +404,7 @@ final class ChoosologyWorkflows
 	 * @param array<string,mixed> $opts
 	 * @return array<string,mixed>
 	 */
-	private static function liteStructureInspect(WorkflowHttpClient $client, string $user, string $pass, array $opts): array
+	private static function liteScreensInspect(WorkflowHttpClient $client, string $user, string $pass, array $opts): array
 	{
 		$fixture = $opts['fixture'] ?? null;
 		if (!is_array($fixture)) {
@@ -417,27 +417,27 @@ final class ChoosologyWorkflows
 			'/lite/login.php',
 			array('action' => 'login', 'logname' => $user, 'logpass' => $pass, 'next' => '/lite/view.php?id=' . $advid),
 			1,
-			'struct_login',
+			'screens_login',
 			'Lite login into experiment'
 		);
-		$view = $client->followRedirect($login, 0, 'struct_view', 'Experiment view');
+		$view = $client->followRedirect($login, 0, 'screens_view', 'Experiment view');
 		if ($view['code'] !== 200) {
-			$view = $client->request('GET', '/lite/view.php?id=' . $advid, null, array(), 1, 'struct_view_direct', 'Open experiment');
+			$view = $client->request('GET', '/lite/view.php?id=' . $advid, null, array(), 1, 'screens_view_direct', 'Open experiment');
 		}
 		$assertions['view_ok'] = $view['code'] === 200;
 
-		$struct = $client->request('GET', '/lite/structure.php?id=' . $advid, null, array(), 1, 'struct_open', 'Open ASCII structure');
-		/* The map is the author's alone: anyone else gets no link and a refusal without it. */
-		$linked = str_contains($view['body'], 'structure.php?id=' . $advid);
+		$list = $client->request('GET', '/lite/write.php?id=' . $advid, null, array(), 1, 'screens_open', 'Open All Screens');
+		/* The list is the author's alone: anyone else gets no link and a refusal without it. */
+		$linked = str_contains($view['body'], 'write.php?id=' . $advid);
 		if ((string) ($fixture['user'] ?? '') === $user) {
-			$assertions['structure_linked'] = $linked;
-			$assertions['structure_ok'] = $struct['code'] === 200 && str_contains($struct['body'], 'lite-ascii');
+			$assertions['screens_linked'] = $linked;
+			$assertions['screens_ok'] = $list['code'] === 200 && str_contains($list['body'], 'id="screens"');
 		} else {
-			$assertions['structure_not_linked'] = !$linked;
-			$assertions['structure_refused'] = $struct['code'] === 403 && !str_contains($struct['body'], 'lite-ascii');
+			$assertions['screens_not_linked'] = !$linked;
+			$assertions['screens_refused'] = $list['code'] === 404 && !str_contains($list['body'], 'id="screens"');
 		}
 
-		$back = $client->request('GET', '/lite/view.php?id=' . $advid, null, array(), 1, 'struct_back_play', 'Back to play');
+		$back = $client->request('GET', '/lite/view.php?id=' . $advid, null, array(), 1, 'screens_back_play', 'Back to play');
 		$assertions['back_ok'] = $back['code'] === 200;
 
 		return array(
