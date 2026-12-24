@@ -87,6 +87,42 @@ final class SchemaUpgradeTest extends TestCase
 		$this->assertSame(0, $this->indexes('users')['users_name']);
 	}
 
+	/** Leftovers of accounts removed by earlier versions go; nobody else's writing does. */
+	public function testLeftoversOfRemovedAccountsAreErasedOnce(): void
+	{
+		$add = function (string $user, string $pass, string $title, string $avail): int {
+			choosology_db_exec($this->db, "INSERT IGNORE INTO users (name, pass, email, authent, joined) VALUES (?, ?, '', '', NOW())", array($user, $pass));
+			choosology_db_exec($this->db, "INSERT INTO clipboard_pad (uname, body, updated_at) VALUES (?, 'words', NOW()) ON DUPLICATE KEY UPDATE body = 'words'", array($user));
+			choosology_db_exec($this->db, "INSERT INTO clipboard_todos (uname, body, created_at) VALUES (?, 'words', NOW())", array($user));
+			if ($title === '') {
+				return 0;
+			}
+			choosology_db_exec($this->db, "INSERT INTO advs (user, created, edited, title, tags, avail, totalwordcount) VALUES (?, NOW(), NOW(), ?, 'words', ?, 0)", array($user, $title, $avail));
+			$id = choosology_db_insert_id();
+			foreach (array((string) $id, ":$id:") as $story) {
+				choosology_db_exec($this->db, "INSERT INTO advscreens (user, name, text, choice1, advused) VALUES (?, 'x', 'words', 'words|Q-D-|1', ?)", array($user, $story));
+			}
+			return $id;
+		};
+		$add('gone-first', bin2hex(random_bytes(16)), '[deleted]', 'removed');
+		$add('gone-later', '!removed-' . bin2hex(random_bytes(16)), '', '');
+		/* A real member with no email, a story someone titled "[deleted]", and one hidden long ago under another meaning. */
+		$add('testuser', '', '[deleted]', 'none');
+		$add('old-member', bin2hex(random_bytes(16)), 'An old story', 'removed');
+
+		$r = choosology_schema_upgrade($this->db, 'x', true);
+		$this->assertTrue($r['ok'], $r['error']);
+		$this->assertStringContainsString('leftover writing erased', implode("\n", $r['log']));
+		$left = array();
+		foreach (array('gone-first', 'gone-later', 'testuser', 'old-member') as $who) {
+			$left[$who] = (int) choosology_db_value($this->db, "SELECT (SELECT COUNT(*) FROM clipboard_pad WHERE uname = ?) + (SELECT COUNT(*) FROM clipboard_todos WHERE uname = ?)
+				+ (SELECT COUNT(*) FROM advs WHERE user = ? AND tags = 'words') + (SELECT COUNT(*) FROM advscreens WHERE user = ? AND (text <> '' OR choice1 <> ''))", array($who, $who, $who, $who));
+		}
+		$this->assertSame(array('gone-first' => 0, 'gone-later' => 0, 'testuser' => 5, 'old-member' => 5), $left);
+		$this->assertSame(1, (int) choosology_db_value($this->db, "SELECT COUNT(*) FROM advs WHERE user = 'gone-first'"), 'the empty row stays');
+		$this->assertSame(array(), choosology_schema_upgrade($this->db, 'x', true)['log'], 'nothing left the second time');
+	}
+
 	public function testAFailedUpgradeIsNotRetriedOnEveryRequest(): void
 	{
 		$want = choosology_schema_fingerprint();

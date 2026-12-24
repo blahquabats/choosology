@@ -426,6 +426,13 @@ function choosology_schema_changes(mysqli $db, array $added, array &$log): void
 			WHERE IFNULL(review_hold, 0) = 0 AND (avail IN ('public', 'restricted') OR published IS NOT NULL)", 'advs: already published, marked announced');
 	}
 
+	/* Accounts removed before their choice labels, tags, old screens, notepad and to-dos went too. */
+	require_once __DIR__ . '/account-removal.php';
+	$erased = choosology_account_erase_leftovers($db);
+	if ($erased > 0) {
+		$log[] = "removed accounts: leftover writing erased ($erased rows)";
+	}
+
 	/* Built-in rows. */
 	require_once __DIR__ . '/office-helpers.php';
 	choosology_office_seed_catalog($db);

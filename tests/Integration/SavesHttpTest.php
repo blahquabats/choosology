@@ -213,6 +213,11 @@ final class SavesHttpTest extends TestCase
 		choosology_db_exec($this->db, "UPDATE advscreens SET $secret WHERE id = ?", array($otherScreen));
 		choosology_db_exec($this->db, "INSERT INTO comments (whichboard, author, text, date) VALUES ('news1', 'testuser', 'mine', NOW()), ('news1', 'adminuser', 'theirs', NOW())");
 		choosology_db_exec($this->db, "INSERT INTO pics (filename, imagename, cat, size, uploaded, user, type) VALUES ('a.png', 'a', '', '', NOW(), 'testuser', 'image/png'), ('b.png', 'b', '', '', NOW(), 'adminuser', 'image/png')");
+		foreach (array('testuser', 'adminuser') as $who) {
+			choosology_db_exec($this->db, "INSERT INTO clipboard_pad (uname, body, updated_at) VALUES (?, 'notes', NOW()) ON DUPLICATE KEY UPDATE body = 'notes'", array($who));
+			choosology_db_exec($this->db, "INSERT INTO clipboard_todos (uname, adv_id, body, created_at) VALUES (?, 0, 'a', NOW()), (?, 9, 'b', NOW())", array($who, $who));
+		}
+		$this->json('/ajax/messages.php', array('action' => 'send', 'to' => 'adminuser', 'title' => 'Bye', 'body' => 'Leaving'));
 		$this->assertSame(0, $this->json('/ajax/removeaccount.php', array('password' => 'wrong', 'confirm' => 1))['ok']);
 		$this->assertSame('Mine', $this->row('SELECT title FROM advs WHERE id = ?', array($adv))['title']);
 		$this->assertSame(1, $this->json('/ajax/removeaccount.php', array('password' => 'testpass', 'confirm' => 1))['ok']);
@@ -222,6 +227,9 @@ final class SavesHttpTest extends TestCase
 		$this->assertStringNotContainsString('secret', (string) json_encode($left), 'nothing they wrote is left in their experiments');
 		$this->assertSame(0, (int) $left[0]['bgpic']);
 		$this->assertSame('secret|Q-D-|1', $this->row('SELECT choice1 FROM advscreens WHERE id = ?', array($otherScreen))['choice1']);
+		$this->assertSame(array('adminuser'), array_column(choosology_db_all($this->db, 'SELECT uname FROM clipboard_pad'), 'uname'));
+		$this->assertSame(array('adminuser', 'adminuser'), array_column(choosology_db_all($this->db, 'SELECT uname FROM clipboard_todos'), 'uname'));
+		$this->assertNotNull($this->row("SELECT id FROM messages WHERE from_user = 'testuser' AND to_user = 'adminuser' AND title = 'Bye'"), "the other person's copy stays");
 		$this->assertSame('Theirs', $this->row('SELECT title FROM advs WHERE id = ?', array($other))['title']);
 		$this->assertSame(array('[deleted]', 'theirs'), array_column(choosology_db_all($this->db, "SELECT text FROM comments WHERE whichboard = 'news1' ORDER BY id"), 'text'));
 		$this->assertSame(array('b.png'), array_column(choosology_db_all($this->db, 'SELECT filename FROM pics'), 'filename'));

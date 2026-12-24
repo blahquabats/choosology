@@ -40,6 +40,7 @@ function choosology_account_remove(mysqli $db, string $username, string $passwor
 			choosology_db_must($db, 'DELETE FROM ratings WHERE who = ?', array($username));
 			choosology_follow_remove_account($db, $username);
 			choosology_account_remove_experiments($db, $username);
+			choosology_account_erase_clipboard($db, $username);
 			/* Not a hash of anything: no password can match it (choosology_password_verify()). */
 			choosology_db_must(
 				$db,
@@ -84,23 +85,56 @@ function choosology_account_remove_pics(mysqli $db, string $username): array
 	return array_values(array_unique(array_filter($files)));
 }
 
-/** Erase what the member wrote in their experiments; the empty rows stay, so other people's activity has a target. */
 function choosology_account_remove_experiments(mysqli $db, string $username): void
 {
 	foreach (choosology_db_all($db, 'SELECT id FROM advs WHERE user = ?', array($username)) as $adv) {
-		choosology_db_must(
-			$db,
-			"UPDATE advs SET title = '[deleted]', description = '', tags = '', publish_check = NULL, avail = 'removed', pic = '', bgpic = 0, review_hold = 1
-			 WHERE id = ?",
-			array((int) $adv['id'])
-		);
-		/* Very old screens name their story as ":12:". */
-		choosology_db_must(
-			$db,
-			"UPDATE advscreens SET name = '[deleted]', title = '', text = '', choice1 = '', choice2 = '', choice3 = '', choice4 = '',
-				choice5 = '', choice6 = '', choice7 = '', choice8 = ''
-			 WHERE advused IN (?, ?) AND user = ?",
-			array((string) $adv['id'], ':' . $adv['id'] . ':', $username)
-		);
+		choosology_account_erase_experiment($db, (int) $adv['id'], $username);
 	}
+}
+
+/**
+ * Erase what the member wrote in one experiment; the empty rows stay, so other people's activity
+ * has a target. Returns how many rows changed.
+ */
+function choosology_account_erase_experiment(mysqli $db, int $advid, string $username): int
+{
+	$changed = choosology_db_must(
+		$db,
+		"UPDATE advs SET title = '[deleted]', description = '', tags = '', publish_check = NULL, avail = 'removed', pic = '', bgpic = 0, review_hold = 1
+		 WHERE id = ? AND user = ?",
+		array($advid, $username)
+	);
+	/* Very old screens name their story as ":12:". */
+	return $changed + choosology_db_must(
+		$db,
+		"UPDATE advscreens SET name = '[deleted]', title = '', text = '', choice1 = '', choice2 = '', choice3 = '', choice4 = '',
+			choice5 = '', choice6 = '', choice7 = '', choice8 = ''
+		 WHERE advused IN (?, ?) AND user = ?",
+		array((string) $advid, ':' . $advid . ':', $username)
+	);
+}
+
+/** Erase the member's notepad and to-do lists, which only they ever saw. Returns how many rows went. */
+function choosology_account_erase_clipboard(mysqli $db, string $username): int
+{
+	return choosology_db_must($db, 'DELETE FROM clipboard_pad WHERE uname = ?', array($username))
+		+ choosology_db_must($db, 'DELETE FROM clipboard_todos WHERE uname = ?', array($username));
+}
+
+/**
+ * Erase what earlier versions left behind when an account was removed (run by the database upgrade;
+ * does nothing the second time). An account counts as removed only by the mark a removal leaves:
+ * its password, or an experiment that is both 'removed' and titled "[deleted]".
+ */
+function choosology_account_erase_leftovers(mysqli $db): int
+{
+	$changed = 0;
+	foreach (choosology_db_all($db, "SELECT id, user FROM advs WHERE avail = 'removed' AND title = '[deleted]'") as $adv) {
+		$changed += choosology_account_erase_experiment($db, (int) $adv['id'], (string) $adv['user']);
+	}
+	$gone = choosology_db_all($db, "SELECT name FROM users WHERE pass LIKE '!removed-%' UNION SELECT user FROM advs WHERE avail = 'removed' AND title = '[deleted]'");
+	foreach ($gone as $account) {
+		$changed += choosology_account_erase_clipboard($db, (string) $account['name']);
+	}
+	return $changed;
 }
