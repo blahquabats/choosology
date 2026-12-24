@@ -84,14 +84,23 @@ function choosology_account_remove_pics(mysqli $db, string $username): array
 	return array_values(array_unique(array_filter($files)));
 }
 
+/** Erase what the member wrote in their experiments; the empty rows stay, so other people's activity has a target. */
 function choosology_account_remove_experiments(mysqli $db, string $username): void
 {
 	foreach (choosology_db_all($db, 'SELECT id FROM advs WHERE user = ?', array($username)) as $adv) {
 		choosology_db_must(
 			$db,
-			"UPDATE advs SET title = '[deleted]', description = '', avail = 'removed', pic = '', review_hold = 1 WHERE id = ?",
+			"UPDATE advs SET title = '[deleted]', description = '', tags = '', publish_check = NULL, avail = 'removed', pic = '', bgpic = 0, review_hold = 1
+			 WHERE id = ?",
 			array((int) $adv['id'])
 		);
-		choosology_db_must($db, "UPDATE advscreens SET name = '[deleted]', title = '', text = '' WHERE advused = ?", array((string) $adv['id']));
+		/* Very old screens name their story as ":12:". */
+		choosology_db_must(
+			$db,
+			"UPDATE advscreens SET name = '[deleted]', title = '', text = '', choice1 = '', choice2 = '', choice3 = '', choice4 = '',
+				choice5 = '', choice6 = '', choice7 = '', choice8 = ''
+			 WHERE advused IN (?, ?) AND user = ?",
+			array((string) $adv['id'], ':' . $adv['id'] . ':', $username)
+		);
 	}
 }

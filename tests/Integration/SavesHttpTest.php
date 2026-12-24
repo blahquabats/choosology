@@ -204,16 +204,24 @@ final class SavesHttpTest extends TestCase
 	public function testRemovingAnAccountBlanksItsOwnThingsOnly(): void
 	{
 		[$adv, $screen] = $this->experiment('Mine');
-		choosology_db_exec($this->db, "UPDATE advscreens SET text = 'secret' WHERE id = ?", array($screen));
+		$secret = "text = 'secret', choice1 = 'secret|Q-D-|1', choice8 = 'secret|Q-D-|2'";
+		choosology_db_exec($this->db, "UPDATE advscreens SET $secret WHERE id = ?", array($screen));
+		choosology_db_exec($this->db, "INSERT INTO advscreens SET user = 'testuser', name = 'secret', advused = ?, $secret", array(":$adv:"));
+		choosology_db_exec($this->db, "UPDATE advs SET description = 'secret', tags = 'secret', publish_check = '{\"secret\":1}', bgpic = 7 WHERE id = ?", array($adv));
 		$this->signIn('adminuser');
-		[$other] = $this->experiment('Theirs', 'adminuser');
+		[$other, $otherScreen] = $this->experiment('Theirs', 'adminuser');
+		choosology_db_exec($this->db, "UPDATE advscreens SET $secret WHERE id = ?", array($otherScreen));
 		choosology_db_exec($this->db, "INSERT INTO comments (whichboard, author, text, date) VALUES ('news1', 'testuser', 'mine', NOW()), ('news1', 'adminuser', 'theirs', NOW())");
 		choosology_db_exec($this->db, "INSERT INTO pics (filename, imagename, cat, size, uploaded, user, type) VALUES ('a.png', 'a', '', '', NOW(), 'testuser', 'image/png'), ('b.png', 'b', '', '', NOW(), 'adminuser', 'image/png')");
 		$this->assertSame(0, $this->json('/ajax/removeaccount.php', array('password' => 'wrong', 'confirm' => 1))['ok']);
 		$this->assertSame('Mine', $this->row('SELECT title FROM advs WHERE id = ?', array($adv))['title']);
 		$this->assertSame(1, $this->json('/ajax/removeaccount.php', array('password' => 'testpass', 'confirm' => 1))['ok']);
 		$this->assertSame(array('title' => '[deleted]', 'avail' => 'removed'), $this->row('SELECT title, avail FROM advs WHERE id = ?', array($adv)));
-		$this->assertSame('', $this->row('SELECT text FROM advscreens WHERE id = ?', array($screen))['text']);
+		$left = array($this->row('SELECT * FROM advs WHERE id = ?', array($adv)), choosology_db_all($this->db, "SELECT * FROM advscreens WHERE user = 'testuser'"));
+		$this->assertCount(2, $left[1]);
+		$this->assertStringNotContainsString('secret', (string) json_encode($left), 'nothing they wrote is left in their experiments');
+		$this->assertSame(0, (int) $left[0]['bgpic']);
+		$this->assertSame('secret|Q-D-|1', $this->row('SELECT choice1 FROM advscreens WHERE id = ?', array($otherScreen))['choice1']);
 		$this->assertSame('Theirs', $this->row('SELECT title FROM advs WHERE id = ?', array($other))['title']);
 		$this->assertSame(array('[deleted]', 'theirs'), array_column(choosology_db_all($this->db, "SELECT text FROM comments WHERE whichboard = 'news1' ORDER BY id"), 'text'));
 		$this->assertSame(array('b.png'), array_column(choosology_db_all($this->db, 'SELECT filename FROM pics'), 'filename'));
