@@ -52,6 +52,31 @@ describe("Home", () => {
     expect(document.querySelector(".home-page-more").hidden).toBe(false);
   });
 
+  test("cards with no room are left out whole, and come back when there is room", () => {
+    document.body.innerHTML = '<div class="home"><div class="home-wall">' + '<a class="home-card"></a>'.repeat(6) + "</div></div>";
+    const home = document.querySelector(".home");
+    const wall = document.querySelector(".home-wall");
+    let room = 250;
+    const shown = () => wall.querySelectorAll(".home-card:not([hidden])").length;
+    Object.defineProperty(home, "clientHeight", { value: 600 });
+    Object.defineProperty(wall, "clientHeight", { get: () => room });
+    Object.defineProperty(wall, "scrollHeight", { get: () => shown() * 60 });
+    window.ChoosologyHome.init();
+    expect(shown()).toBe(4);
+    room = 1000;
+    window.ChoosologyHome.fit(home);
+    expect(shown()).toBe(6);
+    room = 10;
+    window.ChoosologyHome.fit(home);
+    expect(shown()).toBe(2);
+  });
+
+  test("while its window is closed (no height), every card stays", () => {
+    document.body.innerHTML = '<div class="home"><div class="home-wall">' + '<a class="home-card"></a>'.repeat(6) + "</div></div>";
+    window.ChoosologyHome.init();
+    expect(document.querySelectorAll(".home-card:not([hidden])").length).toBe(6);
+  });
+
   test("a first experiment opens the editor by its name", () => {
     document.body.innerHTML = '<div class="home"><form data-home-first><input value="The Pond"><button type="submit"></button></form></div>';
     window.ChoosologyHome.init();

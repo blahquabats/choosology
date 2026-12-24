@@ -8,9 +8,40 @@ require_once __DIR__ . '/i18n.php';
 require_once __DIR__ . '/comment-helpers.php';
 
 /**
- * @return list<int>
+ * Pure: the screens a reader can get to from the first one, the first included.
+ *
+ * @param array<int,array<string,mixed>> $screens live screens by id
+ * @return array<int,true>
  */
-function choosology_adventure_ending_ids(mysqli $db, int $advid): array
+function choosology_screens_within_reach(array $screens, int $begin): array
+{
+	$seen = array();
+	$next = isset($screens[$begin]) ? array($begin) : array();
+	$delim = choosology_choice_delimiter();
+	while ($next) {
+		$id = array_pop($next);
+		if (isset($seen[$id])) {
+			continue;
+		}
+		$seen[$id] = true;
+		for ($i = 1; $i <= 8; $i++) {
+			$parts = explode($delim, (string) ($screens[$id]['choice' . $i] ?? ''));
+			$target = (int) ($parts[1] ?? 0);
+			if (!empty($parts[0]) && isset($screens[$target])) {
+				$next[] = $target;
+			}
+		}
+	}
+	return $seen;
+}
+
+/**
+ * Every ending of a story => whether a reader can get to it. A screen nothing leads to has no
+ * choices either, so it looks like an ending, but nobody can find it.
+ *
+ * @return array<int,bool>
+ */
+function choosology_adventure_endings(mysqli $db, int $advid): array
 {
 	$advid = max(0, $advid);
 	if ($advid < 1) {
@@ -21,7 +52,6 @@ function choosology_adventure_ending_ids(mysqli $db, int $advid): array
 	if ($br && ($row = mysqli_fetch_assoc($br))) {
 		$begin = (string) ($row['begin'] ?? '');
 	}
-	$ids = array();
 	$sr = mysqli_query(
 		$db,
 		'SELECT * FROM advscreens WHERE advused = ' . $advid . ' AND IFNULL(deleted, 0) NOT IN (1, \'1\')'
@@ -29,14 +59,24 @@ function choosology_adventure_ending_ids(mysqli $db, int $advid): array
 	if (!$sr) {
 		return array();
 	}
+	$screens = array();
 	while ($screen = mysqli_fetch_assoc($sr)) {
+		$screens[(int) $screen['id']] = $screen;
+	}
+	$reach = choosology_screens_within_reach($screens, (int) $begin);
+	$endings = array();
+	foreach ($screens as $id => $screen) {
 		if (choosology_screen_is_ending($screen, $begin)) {
-			$ids[] = (int) ($screen['id'] ?? 0);
+			$endings[$id] = isset($reach[$id]);
 		}
 	}
-	return array_values(array_filter($ids, static function ($id) {
-		return $id > 0;
-	}));
+	return $endings;
+}
+
+/** @return list<int> */
+function choosology_adventure_ending_ids(mysqli $db, int $advid): array
+{
+	return array_keys(choosology_adventure_endings($db, $advid));
 }
 
 /** Whether $user wrote the experiment $advid. */
@@ -51,7 +91,8 @@ function choosology_ending_viewer_is_author(mysqli $db, int $advid, string $user
 }
 
 /**
- * Record that the current visitor found an ending; return progress for the UI.
+ * Record that the current visitor found an ending; return progress for the UI. "total" is the
+ * endings a reader can get to, plus any this one found before the story changed.
  *
  * @return array{found:int,more:bool,total:int}
  */
@@ -59,9 +100,7 @@ function choosology_record_ending_find(mysqli $db, int $advid, int $screenid): a
 {
 	$advid = max(0, $advid);
 	$screenid = max(0, $screenid);
-	$endingIds = choosology_adventure_ending_ids($db, $advid);
-	$total = count($endingIds);
-	$endingSet = array_fill_keys($endingIds, true);
+	$endingSet = choosology_adventure_endings($db, $advid);
 
 	if (session_status() === PHP_SESSION_NONE) {
 		@session_start();
@@ -124,8 +163,10 @@ function choosology_record_ending_find(mysqli $db, int $advid, int $screenid): a
 		$sid = (int) $sid;
 		if (isset($endingSet[$sid])) {
 			$found++;
+			$endingSet[$sid] = true;
 		}
 	}
+	$total = count(array_filter($endingSet));
 
 	return array(
 		'found' => $found,
@@ -135,11 +176,13 @@ function choosology_record_ending_find(mysqli $db, int $advid, int $screenid): a
 }
 
 /**
- * One progress line for an ending. Does not mention how many outcomes exist.
+ * One progress line for an ending. Does not mention how many outcomes exist, until there are
+ * none left to find.
  *
  * Majority still unmapped: fewer than half mapped.
  * About half: at least half mapped, but under three quarters.
- * Nearly all: three quarters or more mapped, including every outcome.
+ * Nearly all: three quarters or more mapped, but not every one.
+ * Every: all of them.
  */
 function choosology_ending_outcome_note(int $found, int $total): string
 {
@@ -151,6 +194,9 @@ function choosology_ending_outcome_note(int $found, int $total): string
 	}
 	if ($found > $total) {
 		$found = $total;
+	}
+	if ($found === $total) {
+		return t('reader.ending.outcome_all');
 	}
 	if ($found * 2 < $total) {
 		return t('reader.ending.outcome_few');

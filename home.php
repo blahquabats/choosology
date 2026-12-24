@@ -42,7 +42,7 @@ $footNews = $news === null
 		</section>
 	</div>
 	<?php } else { ?>
-	<section aria-labelledby="home_wall_title">
+	<section class="home-more" aria-labelledby="home_wall_title">
 		<header class="home-bar"><h2 id="home_wall_title"><?php echo th('browse.home.to_try', array(), array('experiments' => choosology_hint('experiments', th('browse.home.experiments_word')))); ?></h2><?php echo $browseAll; ?></header>
 		<?php echo $wall(choosology_home_reading($db, 9)); ?>
 	</section>

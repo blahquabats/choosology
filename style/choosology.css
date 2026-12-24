@@ -701,14 +701,17 @@ body[data-logged-in="1"] #logoutsubmit a
     background-size: auto 80%;
 }
 
-/* Home (home.php, scripts/home.js); its shelf of binders is in style/shelf.css. */
+/* Home (home.php, scripts/home.js); its shelf of binders is in style/shelf.css.
+   It is exactly as tall as its window, so it never scrolls: headings, choices and buttons keep their
+   size, the open page and the excerpt give way, and fit() in home.js leaves out cards that don't
+   fit. Only a window too small for all that scrolls. */
 .home
 {
     display: flex;
     flex-direction: column;
     gap: 12px;
     box-sizing: border-box;
-    min-height: 100%;
+    height: 100%;
     max-width: 1400px;
     margin: 0 auto;
     padding: 16px 22px 14px;
@@ -717,6 +720,8 @@ body[data-logged-in="1"] #logoutsubmit a
 }
 .home h1, .home h2, .home p, .home blockquote { margin: 0; }
 .home [hidden] { display: none !important; }
+.home > * { flex: 0 0 auto; }
+.home > .home-open, .home > .home-read, .home > .home-more { flex: 1 1 0; }
 .home a:focus-visible, .home button:focus-visible { outline: 3px solid #2874a6; outline-offset: 2px; }
 
 .home-hello { display: flex; align-items: center; gap: 22px; }
@@ -774,11 +779,11 @@ body[data-logged-in="1"] #logoutsubmit a
 .home-go--write:hover { background: #175336; }
 
 /* The open story: the opening page in its author's colours, choices ready to take. */
-.home-open { flex: 1; display: grid; grid-template-columns: minmax(0, 11fr) minmax(0, 8fr); gap: 16px; }
+.home-open { display: grid; grid-template: minmax(min-content, 1fr) / minmax(0, 11fr) minmax(0, 8fr); gap: 16px; }
 .home-story { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .home-page
 {
-    flex: 1;
+    flex: 1 1 0;
     position: relative;
     display: flex;
     flex-direction: column;
@@ -790,7 +795,8 @@ body[data-logged-in="1"] #logoutsubmit a
 .home-page-text
 {
     position: relative;
-    max-height: clamp(180px, calc(100vh - 570px), 640px); /* the whole of Home fits the window */
+    flex: 1 1 90px;                 /* from here up to all of it (fit() sets --all) */
+    max-height: var(--all, none);
     overflow: hidden;
     box-sizing: border-box;
     padding: 16px 20px;
@@ -803,6 +809,7 @@ body[data-logged-in="1"] #logoutsubmit a
 .home-page-text.is-long { -webkit-mask-image: linear-gradient(#000 78%, transparent); mask-image: linear-gradient(#000 78%, transparent); }
 .home-page-more
 {
+    flex: 0 0 auto;
     align-self: center;
     margin-top: -34px;
     z-index: 1;
@@ -816,7 +823,7 @@ body[data-logged-in="1"] #logoutsubmit a
     text-decoration: none;
 }
 .home-page-more:hover { background: #f4f0fb; }
-.home-choices { display: flex; flex-direction: column; box-sizing: border-box; }
+.home-choices { flex: 0 0 auto; display: flex; flex-direction: column; box-sizing: border-box; }
 .home-choice { padding: 10px 14px; font-size: 16px; line-height: 1.35; overflow-wrap: break-word; }
 .home-choice + .home-choice { border-top: 1px solid rgba(120, 120, 120, 0.45); }
 .home-choice:hover { box-shadow: inset 5px 0 0 #604b91; }
@@ -825,7 +832,9 @@ body[data-logged-in="1"] #logoutsubmit a
 
 /* Cards: a story's binder colour on the edge, as on the bookshelf. */
 .home section > .home-bar + .home-wall { margin-top: 9px; }
-.home-wall { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 10px; }
+.home-wall { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); grid-auto-rows: minmax(min-content, 1fr); gap: 10px; }
+.home-more, .home-beside, .home-read > section { display: flex; flex-direction: column; min-width: 0; }
+:is(.home-more, .home-beside, .home-read > section) > .home-wall { flex: 1 1 0; min-height: 0; }
 .home-card
 {
     position: relative;
@@ -868,8 +877,7 @@ body[data-logged-in="1"] #logoutsubmit a
 .home-card-length { margin-top: auto; font: 12px/1.35 Consolas, "Courier New", Courier, monospace; color: #1b5c3d; }
 
 /* Beside the open story: one card a line, filling its height. */
-.home-beside { display: flex; flex-direction: column; min-width: 0; }
-.home-beside .home-wall { flex: 1; grid-template-columns: minmax(0, 1fr); grid-auto-rows: 1fr; gap: 7px; }
+.home-beside .home-wall { grid-template-columns: minmax(0, 1fr); gap: 7px; }
 .home-beside .home-card { min-height: 0; padding-block: 5px; gap: 1px; justify-content: center; }
 .home-beside .home-card-by { display: none; }
 .home-beside .home-card-title { font-size: 15px; }
@@ -877,9 +885,7 @@ body[data-logged-in="1"] #logoutsubmit a
 .home-beside .home-card-length { margin-top: 0; }
 
 /* Members: the Adventure of the Day, then more to read. */
-.home-read { flex: 1; display: grid; gap: 14px; align-items: stretch; }
-.home-read > section { display: flex; flex-direction: column; }
-.home-read .home-wall { flex: 1; grid-auto-rows: 1fr; }
+.home-read { display: grid; grid-template-rows: minmax(min-content, 1fr); gap: 14px; }
 .home-read--daily { grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); }
 .home-daily
 {
@@ -897,7 +903,9 @@ body[data-logged-in="1"] #logoutsubmit a
 .home-daily::before { width: 22px; }
 .home .home-daily-label { font-size: 15px; font-weight: 700; color: #604b91; }
 .home-daily h2 { font-size: 24px; line-height: 1.15; color: #0d2137; overflow-wrap: anywhere; }
-.home-daily blockquote { font-size: 15px; line-height: 1.5; overflow-wrap: anywhere; }
+.home-daily > * { flex: 0 0 auto; }
+.home-daily blockquote { flex: 1 1 23px; max-height: var(--all, none); overflow: hidden; font-size: 15px; line-height: 1.5; overflow-wrap: anywhere; }
+.home-daily blockquote.is-cut { display: -webkit-box; -webkit-box-orient: vertical; }
 .home-daily-go { margin-top: auto; padding-top: 6px; display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; }
 .home-daily .home-card-length { margin-top: 0; }
 
@@ -926,11 +934,31 @@ body[data-logged-in="1"] #logoutsubmit a
 
 @media (max-width: 900px)
 {
-    .home { padding: 12px 14px; }
-    .home-open, .home-read > section { display: flex; flex-direction: column; }
-.home-read .home-wall { flex: 1; grid-auto-rows: 1fr; }
-.home-read--daily { grid-template-columns: minmax(0, 1fr); }
+    /* One column: as long as it needs to be. */
+    .home { height: auto; min-height: 100%; padding: 12px 14px; }
+    .home > .home-open, .home > .home-read, .home > .home-more { flex: 1 0 auto; }
+    .home-open, .home-read, .home-read--daily { grid-template: none / minmax(0, 1fr); }
+    .home-page-text { flex: none; max-height: 420px; }
+    .home-daily blockquote { flex: none; }
     .home-foot { flex-wrap: wrap; }
+}
+
+/* A short window (a small laptop's): closer together, so the story keeps some room. */
+@media (max-height: 800px) and (min-width: 901px)
+{
+    .home { gap: 8px; padding-block: 10px 8px; }
+    .home-logo { width: 150px; }
+    .home-page { gap: 8px; padding: 10px; }
+    .home-page-text { padding: 10px 16px; font-size: 16px; line-height: 1.45; }
+    .home-choice { padding-block: 6px; font-size: 15px; }
+    .home-go { padding-block: 7px; }
+    .home-beside .home-wall { gap: 5px; }
+    .home-beside .home-card { padding-block: 3px; }
+    .home-wall { gap: 8px; }
+    .home-card { min-height: 84px; }
+    .home-daily { gap: 4px; padding-block: 8px; }
+    .home-daily h2 { font-size: 20px; }
+    .home-first { padding-block: 10px 12px; }
 }
 
 /* A card of text: About, Terms, Privacy, author pages. */

@@ -74,6 +74,29 @@ final class EndingsIntegrationTest extends TestCase
 		$this->assertSame(1, (int) $row['c']);
 	}
 
+	public function testAStrandedScreenIsNoEndingToFind(): void
+	{
+		$db = ChoosologyTestDb::mysqli();
+		choosology_db_exec($db, "INSERT INTO advscreens (user, name, text, advused) VALUES ('testuser', 'Nothing leads here', 'x', ?)", array($this->advid));
+		$stranded = choosology_db_insert_id();
+		$this->assertSame(array($this->endId => true, $stranded => false), choosology_adventure_endings($db, $this->advid));
+		$progress = choosology_record_ending_find($db, $this->advid, $this->endId);
+		$this->assertSame(array('found' => 1, 'more' => false, 'total' => 1), $progress);
+		/* Found while something still led to it: it counts on both sides. */
+		$progress = choosology_record_ending_find($db, $this->advid, $stranded);
+		$this->assertSame(array('found' => 2, 'more' => false, 'total' => 2), $progress);
+	}
+
+	public function testTheProgressLineSaysWhenEverythingIsFound(): void
+	{
+		$this->assertSame('', choosology_ending_outcome_note(1, 0));
+		$this->assertSame(t('reader.ending.outcome_few'), choosology_ending_outcome_note(1, 4));
+		$this->assertSame(t('reader.ending.outcome_half'), choosology_ending_outcome_note(2, 4));
+		$this->assertSame(t('reader.ending.outcome_most'), choosology_ending_outcome_note(3, 4));
+		$this->assertSame(t('reader.ending.outcome_all'), choosology_ending_outcome_note(4, 4));
+		$this->assertSame(t('reader.ending.outcome_all'), choosology_ending_outcome_note(1, 1));
+	}
+
 	public function testAuthorPreviewFindIsNotSaved(): void
 	{
 		$db = ChoosologyTestDb::mysqli();

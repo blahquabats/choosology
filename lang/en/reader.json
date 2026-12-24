@@ -110,7 +110,11 @@
 	},
 	"reader.ending.outcome_most": {
 		"message": "Nearly all outcomes have been mapped.",
-		"context": "End-screen panel: the reader has found three quarters or more of the endings"
+		"context": "End-screen panel: the reader has found three quarters or more of the endings, but not all"
+	},
+	"reader.ending.outcome_all": {
+		"message": "Every outcome has been mapped.",
+		"context": "End-screen panel: the reader has found every ending there is to find"
 	},
 	"reader.ending.tabs_label": {
 		"message": "Other endings you have found",
