@@ -19,6 +19,7 @@ This file holds what every change needs. Notes about one area are in `.claude/ru
 | `editor.md` | the graph editor, the screen editor, Experiment settings, structure templates |
 | `experiments.md` | My Experiments, the bookshelf |
 | `front-end.md` | what a visit downloads, window motion, short messages, hints, vendored libraries |
+| `home.md` | Home (Classic and Lite), the Adventure of the Day |
 | `lite.md` | Lite and how visitors are sent there, date formats |
 | `messages.md` | CLIC messages, comments, follows, the Lab bulletin |
 | `office.md` | My Office, Furnishings, trinkets, the Office Shop, Degrees, DataScrip |

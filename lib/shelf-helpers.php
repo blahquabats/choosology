@@ -52,6 +52,12 @@ function choosology_shelf_width(int $words): int
 	return (int) min(CHOOSOLOGY_SHELF_MAX_WIDTH, round(CHOOSOLOGY_SHELF_MIN_WIDTH + 1.1 * sqrt(max(0, $words))));
 }
 
+/** Binder height in px: a little different for each, always the same for one (142 at most, see style/shelf.css). */
+function choosology_shelf_height(int $id): int
+{
+	return 130 + $id * 7 % 12;
+}
+
 /**
  * Lettering for a spine: bigger on a thick one, and as many lines as fit (three at most).
  *
@@ -256,16 +262,17 @@ function choosology_shelf_ranks(array $binders): array
 }
 
 /**
- * Everything the shelf shows, in the member's chosen order.
+ * Everything the shelf shows, in the member's chosen order; with $limit, only that many of the
+ * last edited, last edited first (Home).
  *
  * @return array{sort:string,by_hand:bool,binders:list<array<string,mixed>>}
  */
-function choosology_shelf_for(mysqli $db, string $user): array
+function choosology_shelf_for(mysqli $db, string $user, int $limit = 0): array
 {
 	choosology_story_words_fill($db, $user);
-	$sort = choosology_shelf_sort_or_default((string) choosology_db_value($db, 'SELECT shelf_sort FROM users WHERE name = ? LIMIT 1', array($user)));
+	$sort = $limit > 0 ? 'edited' : choosology_shelf_sort_or_default((string) choosology_db_value($db, 'SELECT shelf_sort FROM users WHERE name = ? LIMIT 1', array($user)));
 
-	$rows = choosology_db_all($db, "SELECT * FROM advs WHERE user = ? AND avail <> 'removed' ORDER BY edited DESC, id DESC", array($user));
+	$rows = choosology_db_all($db, "SELECT * FROM advs WHERE user = ? AND avail <> 'removed' ORDER BY edited DESC, id DESC" . ($limit > 0 ? " LIMIT $limit" : ''), array($user));
 	if (!$rows) {
 		return array('sort' => $sort, 'by_hand' => false, 'binders' => array());
 	}

@@ -114,7 +114,7 @@ function slideCurrentScreen(direction, complete)
 function paintLoadedScreen(response, screenid, fromscreen)
 {
     clearSelectedChoicePending();
-    $("#lastscreen").off().fadeIn(400);
+    $("#lastscreen").off().prop("onclick", null).fadeIn(400); /* view.php gives it one when a story opens part-way */
     $("#lastscreen").on("click", function () {
         goToScreen(fromscreen, screenid, 1, this);
     });

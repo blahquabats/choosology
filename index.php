@@ -33,6 +33,7 @@
             choosology_asset('scripts/restricted.js'),
             choosology_asset('scripts/office-admin.js'),
             choosology_asset('scripts/degree-admin.js'),
+            choosology_asset('scripts/daily-admin.js'),
         );
     }
     /* Web path to app root (empty when installed at domain root, e.g. "/choosology" in a subfolder). */
@@ -94,7 +95,6 @@
     window.CHOOSOLOGY_TINYMCE_BASE = choosologyUrl('scripts/vendor/tinymce-7.6.1');
     </script>
     <!-- Third-party libraries are vendored under scripts/vendor/ (versions and hashes: scripts/vendor/README.md). -->
-    <script src="scripts/vendor/jquery.cycle-3.0.3/jquery.cycle.all.min.js"></script>
     <script src="scripts/vendor/jquery-dateformat-1.0.3/jquery-dateFormat.min.js"></script>
     <?php /* Messages for scripts (lang/<locale>/<namespace>.json); add namespaces as areas are converted. */ ?>
     <?php echo choosology_i18n_script_html($choosology_member
@@ -108,6 +108,7 @@
     <script src="scripts/vendor/sammy-0.7.5/sammy.min.js"></script>
     
     <script src='<?php echo choosology_asset('scripts/index.js'); ?>'></script>
+    <script src='<?php echo choosology_asset('scripts/home.js'); ?>'></script>
     <script src='<?php echo choosology_asset('scripts/browse.js'); ?>'></script>
     <script src='<?php echo choosology_asset('scripts/guide.js'); ?>'></script>
     <script src='<?php echo choosology_asset('scripts/routes.js'); ?>'></script>

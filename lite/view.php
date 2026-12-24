@@ -73,7 +73,8 @@ if (!$screen) {
 /* Play start once per adv per session when on begin; an author's own preview never counts. */
 require_once dirname(__DIR__) . '/lib/story-preview.php';
 $isAuthorPreview = choosology_story_is_author_preview($adv, $sessionUser);
-$isBeginLoad = !isset($_GET['screen']) || (string) ($_GET['screen'] ?? '') === (string) $begin;
+$isBeginLoad = !isset($_GET['screen']) || (string) ($_GET['screen'] ?? '') === (string) $begin
+	|| $from === $begin; /* a choice taken on Home: its first page was read there */
 if ($isBeginLoad && !$isAuthorPreview) {
 	if (!isset($_SESSION['play_counted']) || !is_array($_SESSION['play_counted'])) {
 		$_SESSION['play_counted'] = array();

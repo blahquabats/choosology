@@ -4,7 +4,7 @@ declare(strict_types=1);
 use PHPUnit\Framework\TestCase;
 
 /**
- * jQuery, jQuery Migrate, jQuery Cycle, Sammy, jquery-dateFormat, Konva, MiniColors and TinyMCE are served from
+ * jQuery, jQuery Migrate, Sammy, jquery-dateFormat, Konva, MiniColors and TinyMCE are served from
  * scripts/vendor/, never from a CDN, and every vendored path a page references exists.
  */
 final class VendoredLibrariesTest extends TestCase
@@ -15,7 +15,7 @@ final class VendoredLibrariesTest extends TestCase
 	{
 		foreach (self::PAGES as $page) {
 			$src = (string) file_get_contents(CHOOSOLOGY_ROOT . '/' . $page);
-			foreach (array('jquery', 'jquery-migrate', 'jquery.cycle', 'sammy', 'konva', 'minicolors') as $lib) {
+			foreach (array('jquery', 'jquery-migrate', 'sammy', 'konva', 'minicolors') as $lib) {
 				$this->assertSame(0, preg_match('#https?://[^"\'\s]*' . preg_quote($lib, '#') . '#i', $src), "$page loads $lib from a CDN");
 			}
 		}
@@ -32,7 +32,7 @@ final class VendoredLibrariesTest extends TestCase
 				$this->assertFileExists(CHOOSOLOGY_ROOT . '/' . $path);
 			}
 		}
-		$this->assertSame(8, count($seen));
+		$this->assertSame(7, count($seen));
 	}
 
 	public function testJqueryLoadsOnceAndBeforeItsPlugins(): void

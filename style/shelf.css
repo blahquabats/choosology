@@ -18,6 +18,7 @@
 .ms-room-overlay-panel:has(.shelf-page) { height: min(80vh, 680px); }
 .ms-room-panel-body:has(.shelf-page) { padding: 0; overflow: hidden; min-height: 0; }
 
+.home-shelf { --hand: "Patrick Hand", "Comic Sans MS", "Segoe Print", cursive; }
 .shelf-page
 {
     --hand: "Patrick Hand", "Comic Sans MS", "Segoe Print", cursive;
@@ -102,7 +103,7 @@
     color: #3d2c14;
 }
 
-.shelf-page .binder, .shelf-page .binder-new
+:is(.shelf-page, .home-shelf) .binder, :is(.shelf-page, .home-shelf) .binder-new
 {
     position: relative;
     box-sizing: border-box;
@@ -118,14 +119,14 @@
     justify-content: space-between;
     transition: transform 0.15s ease;
 }
-.shelf-page .binder
+:is(.shelf-page, .home-shelf) .binder
 {
     background:
         linear-gradient(90deg, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0) 28%, rgba(0, 0, 0, 0.26)),
         linear-gradient(var(--band), var(--band)) 0 calc(100% - 23px) / 100% 5px no-repeat,
         var(--spine);
 }
-.shelf-page .binder:hover, .shelf-page .binder:focus-visible { transform: translateY(-6px); }
+:is(.shelf-page, .home-shelf) .binder:hover, :is(.shelf-page, .home-shelf) .binder:focus-visible { transform: translateY(-6px); }
 .shelf-page .binder.is-open { opacity: 0.32; }
 .binder-label
 {
@@ -154,7 +155,7 @@
 .binder-ring { width: 13px; height: 13px; box-sizing: border-box; border: 3px solid #cfc8b8; border-radius: 50%; background: #1d120a; }
 /* A recent comment: a sticky note poking out of the top. */
 .binder-note { position: absolute; top: -8px; right: 5px; width: 13px; height: 12px; background: #ffe873; box-shadow: 0 0 2px rgba(0, 0, 0, 0.5); transform: rotate(4deg); z-index: -1; }
-.shelf-page .binder-new
+:is(.shelf-page, .home-shelf) .binder-new
 {
     --w: 44px;
     --h: 134px;
@@ -166,7 +167,7 @@
     color: #ffe7bd;
     font: 400 24px/1 var(--hand);
 }
-.shelf-page .binder-new:hover { background: rgba(255, 240, 210, 0.24); }
+:is(.shelf-page, .home-shelf) .binder-new:hover { background: rgba(255, 240, 210, 0.24); }
 .binder-new-label { writing-mode: vertical-rl; font-size: 16px; }
 
 .is-organizing .binder { cursor: grab; touch-action: none; user-select: none; }
@@ -298,5 +299,45 @@
 
 @media (prefers-reduced-motion: reduce)
 {
-    .shelf-page .binder { transition: none; }
+    :is(.shelf-page, .home-shelf) .binder { transition: none; }
 }
+
+/* ---- Classic Home: the last few binders, each a link into the editor (home.php) ---- */
+.home-shelf { border: 3px solid #4a2d18; background: #3a2415; }
+.home-shelf-row { position: relative; isolation: isolate; display: flex; align-items: flex-end; gap: 4px; height: 160px; padding: 0 14px; overflow: hidden; }
+.home-shelf .binder, .home-shelf .binder-new { flex: 0 0 var(--w); margin: 0; text-decoration: none; cursor: pointer; }
+.home-shelf .binder-new { margin-right: 10px; }
+.home-shelf a:focus-visible, .home-shelf button:focus-visible { outline: 3px solid #ffd76a; outline-offset: -3px; }
+.home-last
+{
+    flex: 1 1 380px;
+    min-width: 0;
+    max-width: 470px;
+    align-self: center;
+    margin-left: auto;
+    box-sizing: border-box;
+    padding: 11px 18px 13px;
+    background: #fffdf4;
+    border: 1px solid #a88f5f;
+    color: #2d2a24;
+}
+.home .home-last h2 { font: 400 26px/1.15 var(--hand); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.home .home-last p { margin-top: 2px; font-size: 14px; line-height: 1.4; color: #5b5140; }
+.home .home-last-todo { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.home-last-go { display: flex; align-items: center; gap: 14px; margin-top: 8px; }
+.home-last-go a:not(.home-go) { font-size: 15px; color: #302454; }
+.home-plank
+{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 24px;
+    padding: 0 14px;
+    background: #8a5a34;
+    border-top: 2px solid #b27a49;
+    box-sizing: border-box;
+    font: 400 17px/1.2 var(--hand);
+    color: #fff3d9;
+}
+.home-plank a { color: #fff3d9; }

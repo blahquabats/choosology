@@ -6,93 +6,165 @@
     "message": "Choosology",
     "context": "Alt text of the logo on the home page"
   },
-  "browse.home.eyebrow": {
-    "message": "Interactive storytelling laboratory",
-    "context": "Classic home: small label above the welcome"
+  "browse.home.hello": {
+    "message": "Stories where you choose what happens next. Pick one and start reading, or write your own.",
+    "context": "Home, signed out, when no Adventure of the Day is approved: the one line beside the logo"
   },
-  "browse.home.title": {
-    "message": "Welcome to Choosology Labs",
-    "context": "Classic home: main heading"
+  "browse.home.hello_story": {
+    "message": "Stories where you choose what happens next. This one has already started.",
+    "context": "Home, signed out: the one line beside the logo, above a story whose first page is open"
   },
-  "browse.home.sections_label": {
-    "message": "Lab overview, featured experiments, and recent notes",
-    "context": "Accessible name of the home page sections (screen readers only)"
+  "browse.home.daily": {
+    "message": "Adventure of the Day",
+    "context": "Home: small label on the story an admin approved, shown to everyone that day"
   },
-  "browse.home.about_heading": {
-    "message": "About Choosology Labs",
-    "context": "Hidden heading of the intro card (screen readers only)"
+  "browse.home.also_picked": {
+    "message": "Another good one",
+    "context": "Home, signed out: small label on an approved story after \"Start with another\""
   },
-  "browse.home.intro": {
-    "message": "Here at Choosology Labs, we're at the forefront of interactive storytelling technology. Our {choosologists} discover new elements of fiction, efficient exposition, and novel uses for the written word.",
-    "context": "Classic home intro. choosologists = the word 'Choosologists' with a help bubble"
+  "browse.home.another": {
+    "message": "Start with another",
+    "context": "Home, signed out: button that swaps the open story for another approved one"
   },
-  "browse.home.choosologists": {
-    "message": "Choosologists",
-    "context": "The site's word for its members; shown with a help bubble"
+  "browse.home.keep_reading": {
+    "message": "Keep reading",
+    "context": "Home: link over the end of a first page that is longer than its box; opens the story"
+  },
+  "browse.home.start_reading": {
+    "message": "Start reading",
+    "context": "Home: opens the Adventure of the Day"
+  },
+  "browse.home.byline": {
+    "message": "by {author}",
+    "context": "Home, under the open story and the Adventure of the Day. author = linked author name"
+  },
+  "browse.home.or_these": {
+    "message": "Or one of these {experiments}",
+    "context": "Home, signed out: heading of the list beside the open story. experiments = the word 'experiments' with a help bubble"
+  },
+  "browse.home.to_try": {
+    "message": "Some {experiments} to try",
+    "context": "Home, signed out, when no Adventure of the Day is approved: heading of the wall of stories. experiments = the word 'experiments' with a help bubble"
   },
   "browse.home.experiments_word": {
     "message": "experiments",
     "context": "The site's word for stories; shown with a help bubble inside sentences"
   },
-  "browse.home.intro_visitor": {
-    "message": "{link_start}Sign in{link_end} above for your workstation, or browse {experiments} and lab notes below.",
-    "context": "Classic home, signed out. experiments = the word 'experiments' with a help bubble"
+  "browse.home.browse_all": {
+    "message": "{n, plural, one {Browse the only one} other {Browse all {n}}}",
+    "context": "Home button to Browse. n = how many experiments there are to find"
   },
-  "browse.home.intro_member": {
-    "message": "Your workstation is in {link_start}My Office{link_end}, or browse experiments and lab notes below.",
-    "context": "Classic home, signed in"
+  "browse.home.try": {
+    "message": "Try writing one",
+    "context": "Home button for visitors: build a draft without an account"
   },
-  "browse.home.browse": {
-    "message": "Browse experiments",
-    "context": "Home button"
-  },
-  "browse.home.news": {
-    "message": "Read lab notes",
-    "context": "Classic home button: site news"
+  "browse.home.try_note": {
+    "message": "No account needed.",
+    "context": "Home, signed out: beside the \"Try writing one\" button"
   },
   "browse.home.about": {
     "message": "About",
-    "context": "Home button"
+    "context": "Home link to the About page"
   },
-  "browse.home.try": {
-    "message": "Try it yourself",
-    "context": "Home button for visitors: build a draft without an account"
+  "browse.home.news": {
+    "message": "Lab notes",
+    "context": "Home link to News, when nothing was posted lately"
   },
-  "browse.home.featured": {
-    "message": "Newly Featured",
-    "context": "Home: card of experiments an admin picked"
+  "browse.home.latest_note": {
+    "message": "Latest lab note: {note}",
+    "context": "Home, one line at the bottom. note = linked headline of the newest news post or patch note"
   },
-  "browse.home.featured_prev": {
-    "message": "Previous featured experiment",
-    "context": "Slideshow button (screen readers only)"
+  "browse.home.shelf_label": {
+    "message": "Your experiments",
+    "context": "Home, signed in: accessible name of the shelf of binders (screen readers only)"
   },
-  "browse.home.featured_next": {
-    "message": "Next featured experiment",
-    "context": "Slideshow button (screen readers only)"
+  "browse.home.binder_hint": {
+    "message": "Open {title} in the editor",
+    "context": "Home, signed in: tooltip on a binder"
   },
-  "browse.home.featured_none": {
-    "message": "No featured experiments yet.",
-    "context": "Home: nothing featured"
+  "browse.home.last_facts": {
+    "message": "Edited {date} · {screens, plural, one {1 screen} other {{screens} screens}}{empty, plural, =0 {} one {, 1 still empty} other {, {empty} still empty}}",
+    "context": "Home, signed in: under the title of the last edited experiment. empty = screens with no words or picture yet"
   },
-  "browse.home.updates": {
-    "message": "Recent Updates",
-    "context": "Home: card of recent news and patch notes"
+  "browse.home.last_todo": {
+    "message": "Next on its list: {todo}",
+    "context": "Home, signed in: the first open to-do on the last edited experiment's list"
   },
-  "browse.home.updates_none": {
-    "message": "No recent lab notes or patch notes yet.",
-    "context": "Home: no news"
+  "browse.home.open_editor": {
+    "message": "Open the editor",
+    "context": "Home, signed in: main button, opens the last edited experiment"
   },
-  "browse.home.all_notes": {
-    "message": "View all lab notes",
-    "context": "Home: link to News"
+  "browse.home.shelf_plank": {
+    "message": "Your latest. Click a binder to open it in the editor.",
+    "context": "Home, signed in: on the edge of the shelf"
+  },
+  "browse.home.whole_shelf": {
+    "message": "Whole bookshelf",
+    "context": "Home, signed in: link on the shelf edge to My Experiments"
+  },
+  "browse.home.first_title": {
+    "message": "Write your first experiment",
+    "context": "Home, signed in with nothing written yet: heading"
+  },
+  "browse.home.first_text": {
+    "message": "Give it a name and you're in the editor, with a first page ready to fill in. Nobody sees it until you publish.",
+    "context": "Home, signed in with nothing written yet"
+  },
+  "browse.home.first_name": {
+    "message": "What is it called?",
+    "context": "Home, signed in with nothing written yet: placeholder of the name box"
+  },
+  "browse.home.first_name_label": {
+    "message": "Name of your experiment",
+    "context": "Accessible name of that box"
+  },
+  "browse.home.first_go": {
+    "message": "Create and open",
+    "context": "Button beside the name box: makes the experiment and opens the editor"
+  },
+  "browse.home.daily_yours": {
+    "message": "This one is yours!",
+    "context": "Home: in place of the author, when the Adventure of the Day is the member's own"
+  },
+  "browse.home.to_read": {
+    "message": "Something to read",
+    "context": "Home, signed in: heading of the wall of stories"
+  },
+  "browse.home.read_first": {
+    "message": "Or read a few first",
+    "context": "Home, signed in with nothing written yet: heading of the wall of stories"
+  },
+  "browse.home.new_comment": {
+    "message": "{link_start}New comment{link_end} on {title}",
+    "context": "Home, signed in, one line at the bottom: a reader commented in the last two weeks"
+  },
+  "browse.home.see_office": {
+    "message": "Have a look at your office",
+    "context": "Home, signed in with nothing written yet: link to My Office"
   },
   "browse.lite_home.title": {
     "message": "Home",
     "context": "Lite page title"
   },
-  "browse.lite_home.welcome": {
-    "message": "Welcome",
-    "context": "Lite home: first panel heading"
+  "browse.lite_home.yours": {
+    "message": "Your experiments",
+    "context": "Lite home panel, signed in: the last five edited"
+  },
+  "browse.lite_home.yours_edited": {
+    "message": "edited {date}",
+    "context": "Lite home, after the title of one of your experiments"
+  },
+  "browse.lite_home.yours_note": {
+    "message": "Titles open in the editor, in Classic View.",
+    "context": "Lite home, under your experiments: the editor has no Lite version"
+  },
+  "browse.lite_home.carry_on": {
+    "message": "Carry on with {title}",
+    "context": "Lite home button: opens the last edited experiment in the editor"
+  },
+  "browse.lite_home.first_go": {
+    "message": "Start one in Classic View",
+    "context": "Lite home button, signed in with nothing written yet: opens Classic's My Experiments, where the New binder is"
   },
   "browse.lite_home.follow": {
     "message": "New from careers you follow",
@@ -102,37 +174,9 @@
     "message": "Mark as read",
     "context": "Button in that panel: clears it (and the matching CLIC notices)"
   },
-  "browse.lite_home.intro": {
-    "message": "Here at Choosology Labs, {choosologists} discover new elements of fiction through branching {experiments}.",
-    "context": "Lite home intro. Both values are words with help bubbles"
-  },
-  "browse.lite_home.news": {
-    "message": "Lab notes",
-    "context": "Lite home button: site news"
-  },
   "browse.lite_home.sign_in": {
     "message": "Sign in",
     "context": "Lite home button for visitors"
-  },
-  "browse.lite_home.recent": {
-    "message": "Recent lab notes",
-    "context": "Lite home panel"
-  },
-  "browse.lite_home.recent_none": {
-    "message": "No recent notes yet.",
-    "context": "Lite home: no news"
-  },
-  "browse.lite_home.all_notes": {
-    "message": "All lab notes →",
-    "context": "Lite home link"
-  },
-  "browse.lite_home.featured": {
-    "message": "Newly featured",
-    "context": "Lite home panel"
-  },
-  "browse.lite_home.featured_none": {
-    "message": "No featured public experiments yet.",
-    "context": "Lite home: nothing featured"
   },
   "browse.feed.news": {
     "message": "News",

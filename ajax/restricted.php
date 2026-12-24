@@ -11,6 +11,7 @@ require_once __DIR__ . '/../lib/office-admin-helpers.php';
 require_once __DIR__ . '/../lib/guide-admin-helpers.php';
 require_once __DIR__ . '/../lib/news-admin-helpers.php';
 require_once __DIR__ . '/../lib/adventure-review-helpers.php';
+require_once __DIR__ . '/../lib/daily-adventure.php';
 ob_end_clean();
 
 header('Content-Type: application/json; charset=utf-8');
@@ -145,12 +146,20 @@ if ($action === 'moderate_comment') {
 	));
 }
 
-if ($action === 'set_featured') {
-	choosology_restricted_json(choosology_adventure_review_set_featured(
-		$db,
-		(int) ($data['adventure_id'] ?? 0),
-		!empty($data['featured'])
+/* The Adventure of the Day: its approved list, and finding stories to approve (scripts/daily-admin.js). */
+if ($action === 'daily') {
+	choosology_restricted_json(array(
+		'ok' => 1,
+		'today' => choosology_daily_today($db),
+		'approved' => choosology_daily_approved($db),
+		'found' => choosology_daily_find($db, (string) ($data['find'] ?? '')),
 	));
+}
+if ($action === 'daily_approve') {
+	choosology_restricted_json(choosology_daily_approve($db, (int) ($data['adventure_id'] ?? 0), !empty($data['on'])));
+}
+if ($action === 'daily_today') {
+	choosology_restricted_json(choosology_daily_use_today($db, (int) ($data['adventure_id'] ?? 0)));
 }
 
 if ($action === 'moderate_adventure') {

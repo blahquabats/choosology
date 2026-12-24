@@ -12,6 +12,7 @@ describe("liteTarget", () => {
     ["", "lite/index.php"],
     ["#/home", "lite/index.php"],
     ["#/view/1166", "lite/view.php?id=1166"],
+    ["#/view/12/34", "lite/view.php?id=12&screen=34"],
     ["#/viewadv/42", "lite/view.php?id=42"],
     ["#/browse", "lite/browse.php"],
     ["#/news/7", "lite/news.php?id=7"],

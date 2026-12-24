@@ -113,6 +113,13 @@
         this.get('#/admin/news', function() {
                 openAdmin({ view: "news", kind: "news", id: 0 });
         });
+        /* #/admin/daily/12 has that story ready to approve (scripts/daily-admin.js). */
+        this.get('#/admin/daily', function() {
+                openAdmin({ view: "daily", id: 0 });
+        });
+        this.get('#/admin/daily/:id', function() {
+                openAdmin({ view: "daily", id: parseInt(this.params.id, 10) || 0 });
+        });
         this.get('#/admin/news/:id', function() {
                 openAdmin({ view: "news", kind: "news", id: parseInt(this.params.id, 10) || 0 });
         });
@@ -129,6 +136,11 @@
         this.get('#/view/:id', function(context) {
             $('#backgrounddark').fadeIn(1000);
                 showMenuOption("viewadv", "id="+this.params['id']);
+        });
+        /* A choice taken on Home: the story from that screen on. */
+        this.get('#/view/:id/:screen', function(context) {
+            $('#backgrounddark').fadeIn(1000);
+                showMenuOption("viewadv", "id=" + encodeURIComponent(this.params['id']) + "&screen=" + encodeURIComponent(this.params['screen']));
         });
         this.get('#/edit/:id', function(context) {
                 showMenuOption("editadv", "id="+this.params['id']);

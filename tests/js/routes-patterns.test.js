@@ -18,6 +18,8 @@ describe("routes.js path patterns", () => {
       "#/search",
       "#/browse",
       "#/view/:id",
+      "#/view/:id/:screen",
+      "#/admin/daily/:id",
       "#/viewadv/:id",
       "#/edit/:id"
     ].forEach((route) => {

@@ -39,6 +39,7 @@ function choosology_schema_tables(): array
 			publish_check text NULL
 			featured tinyint(1) NOT NULL DEFAULT 0
 			featured_at datetime NULL DEFAULT NULL
+			featured_hash char(40) NOT NULL DEFAULT ''
 			choice_blind tinyint(1) NOT NULL DEFAULT 1
 			play_starts int unsigned NOT NULL DEFAULT 0
 			last_played datetime NULL DEFAULT NULL
@@ -110,6 +111,12 @@ function choosology_schema_tables(): array
 			PRIMARY KEY (id)
 			UNIQUE KEY ending_finds_user_adv_screen (uname, adv, screen)
 			KEY ending_finds_adv_user (adv, uname)",
+		/* The Adventure of the Day each day showed (lib/daily-adventure.php). */
+		'daily_adventures' => "
+			day date NOT NULL
+			adv int unsigned NOT NULL
+			PRIMARY KEY (day)
+			KEY daily_adventures_adv (adv)",
 		'career_follows' => "
 			follower varchar(45) NOT NULL
 			followed varchar(45) NOT NULL

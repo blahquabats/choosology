@@ -10,10 +10,11 @@ describe("Onboarding surfaces", () => {
     const lite = fs.readFileSync(path.join(__dirname, "../../lite/index.php"), "utf8");
     expect(home).toContain('href="#/about"');
     expect(home).toContain('href="#/try"');
-    expect(home).toContain("empty(\$_SESSION['user'])");
+    expect(home.indexOf('href="#/try"')).toBeLessThan(home.indexOf("<?php } else {\n\t$shelf"));
+    expect(home).toContain("if ($user === '')");
     expect(lite).toContain("about.php");
     expect(lite).toContain("try.php");
-    expect(lite).toContain("empty(\$_SESSION['user'])");
+    expect(lite.slice(lite.lastIndexOf("if ($user === '')"))).toContain("try.php");
   });
 
   test("Classic routes expose About and gate Try it yourself", () => {

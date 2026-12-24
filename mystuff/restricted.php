@@ -33,6 +33,7 @@ if (!choosology_restricted_is_admin()) {
 		<button type="button" class="restricted-nav-btn" data-restricted-view="office">Office Shop</button>
 		<button type="button" class="restricted-nav-btn" data-restricted-view="comments">Comment Review <span id="restricted_comment_badge"></span></button>
 		<button type="button" class="restricted-nav-btn" data-restricted-view="adventures">Adventure Review <span id="restricted_adventure_badge"></span></button>
+		<button type="button" class="restricted-nav-btn" data-restricted-view="daily">Adventure of the Day <span id="daily_admin_badge"></span></button>
 	</nav>
 
 	<p class="restricted-global-status" id="restricted_global_status" aria-live="polite"></p>
@@ -345,7 +346,7 @@ if (!choosology_restricted_is_admin()) {
 				<h3 id="restricted_adventures_heading">Adventure Review</h3>
 			</div>
 		</div>
-		<p class="restricted-note">Publishing stays frictionless. Every new public listing enters this queue. Held rows (probation or content flags) stay out of browse until you act. Feature places a queued experiment in the home Newly Featured set.</p>
+		<p class="restricted-note">Publishing stays frictionless. Every new public listing enters this queue. Held rows (probation or content flags) stay out of browse until you act. “Approve for Adventure of the Day” adds one to the list Home draws from.</p>
 		<div class="restricted-card restricted-card--compact restricted-form">
 			<p class="restricted-kicker">Probation</p>
 			<form id="restricted_probation_form" class="restricted-fields restricted-fields--two" onsubmit="return false;">
@@ -409,9 +410,31 @@ if (!choosology_restricted_is_admin()) {
 			</div>
 		</form>
 	</section>
+
+	<section class="restricted-view" data-restricted-panel="daily" aria-labelledby="daily_admin_heading">
+		<div class="restricted-section-head">
+			<div>
+				<p class="restricted-kicker">Front page</p>
+				<h3 id="daily_admin_heading">Adventure of the Day</h3>
+			</div>
+		</div>
+		<p class="restricted-note">Home opens this story for visitors and highlights it for members. Only stories on this list are ever used, one a day, each coming round again after the others. If a story’s words or pictures change, it leaves Home until you approve it again. With nothing here, Home shows a wall of experiments instead.</p>
+		<form class="restricted-card restricted-form" id="daily_admin_find" onsubmit="return false;">
+			<label>Find a public experiment, by title or number <input type="search" id="daily_admin_term" autocomplete="off"></label>
+			<div class="restricted-actions"><button type="submit" class="restricted-btn">Find</button></div>
+			<div id="daily_admin_found" aria-live="polite"></div>
+		</form>
+		<div class="restricted-card">
+			<div class="restricted-card-head"><h4>Approved</h4></div>
+			<div id="daily_admin_list"></div>
+		</div>
+	</section>
 </div>
 <script>
 (function () {
+	if (window.ChoosologyDailyAdmin) {
+		ChoosologyDailyAdmin.init(document.getElementById("restricted_center"));
+	}
 	if (window.ChoosologyRestricted && typeof ChoosologyRestricted.init === "function") {
 		ChoosologyRestricted.init(document.getElementById("restricted_center"));
 	}

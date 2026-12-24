@@ -1620,3 +1620,11 @@ button.lite-btn--small {
 	background: var(--lite-face, #c0c0c0);
 	font-size: 0.78rem;
 }
+
+/* Home (lite/index.php): the open story and the Adventure of the Day. */
+.lite-home-hello { margin: 0 0 0.65rem; }
+.lite-home-title { margin: 0; font-size: 1.15rem; }
+.lite-home-read { margin: 0.5rem 0 0; }
+.lite-home-long { max-height: 16rem; max-height: 10lh; overflow: hidden; }
+.lite-list li, .lite-btn-row .lite-btn, .lite-home-title, .lite-home-excerpt { overflow-wrap: anywhere; }
+.lite-home-excerpt { margin: 0.5rem 0; padding-left: 0.6rem; border-left: 3px solid var(--lite-navy); }

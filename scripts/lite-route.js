@@ -13,7 +13,7 @@
 		var h = String(hash || "");
 		var m;
 		if (h === "" || h === "#" || h === "#/" || /^#\/home\b/.test(h)) return "lite/index.php";
-		if ((m = h.match(/^#\/(?:view|viewadv)\/(\d+)/))) return "lite/view.php?id=" + m[1];
+		if ((m = h.match(/^#\/(?:view|viewadv)\/(\d+)(?:\/(\d+))?/))) return "lite/view.php?id=" + m[1] + (m[2] ? "&screen=" + m[2] : "");
 		if (/^#\/(?:browse|search)\b/.test(h)) return "lite/browse.php";
 		if ((m = h.match(/^#\/news\/(\d+)/))) return "lite/news.php?id=" + m[1];
 		if (/^#\/news\b/.test(h)) return "lite/news.php";

@@ -63,7 +63,7 @@ $hidden = static function (bool $hide): string {
 				?>
 			<button type="button" class="binder<?php echo $b['id'] === $openId ? ' is-open' : ''; ?>" data-id="<?php echo $b['id']; ?>" data-title="<?php echo $esc($b['title']); ?>" data-color="<?php echo $esc($b['picked']); ?>"<?php echo $ranks; ?>
 				aria-pressed="<?php echo $b['id'] === $openId ? 'true' : 'false'; ?>" aria-label="<?php echo $esc($b['fresh'] ? t('editor.shelf.binder_new_comment', array('title' => $b['title'])) : $b['title']); ?>"
-				style="--w: <?php echo $b['width']; ?>px; --h: <?php echo 130 + $b['id'] * 7 % 12; ?>px; --size: <?php echo $text['size']; ?>px; --lines: <?php echo $text['lines']; ?>; --spine: <?php echo $b['spine']; ?>; --band: <?php echo $b['band']; ?>">
+				style="--w: <?php echo $b['width']; ?>px; --h: <?php echo choosology_shelf_height($b['id']); ?>px; --size: <?php echo $text['size']; ?>px; --lines: <?php echo $text['lines']; ?>; --spine: <?php echo $b['spine']; ?>; --band: <?php echo $b['band']; ?>">
 				<?php if ($b['fresh']) { ?><span class="binder-note" aria-hidden="true"></span><?php } ?>
 				<span class="binder-label"><span class="binder-name<?php echo $text['lines'] === 1 ? ' binder-name--one' : ''; ?>"><?php echo $esc($b['title']); ?></span></span>
 				<span class="binder-ring" aria-hidden="true"></span>

@@ -1,6 +1,6 @@
 <?php
 /**
- * What experiment cards show (Browse, Home's featured stories, author profiles), fetched for a
+ * What experiment cards show (Browse, Home, author profiles), fetched for a
  * whole list at once: one query for the stories, one for their ratings, one for their pictures.
  *
  *   $cards = choosology_story_cards_details($db, choosology_story_card_rows($db, $where, 'ORDER BY … LIMIT 12'));
@@ -23,7 +23,7 @@ function choosology_story_card_rows(mysqli $db, string $where, string $tail = ''
 {
 	return choosology_db_all($db, "SELECT a.id AS aid, a.pic AS advpic, a.title AS advtitle, a.user AS advuser,
 			a.avail, a.review_hold, a.rating, a.description, a.created, a.published, a.bg, a.bgpic, a.tags,
-			a.textstyle, a.titlestyle, a.box, a.borderwidth, a.border,
+			a.textstyle, a.titlestyle, a.box, a.borderwidth, a.border, a.shelf_color,
 			a.read_words_total, a.read_words_play, a.read_endings
 		FROM advs a
 		INNER JOIN advscreens s ON s.id = a.`begin`
