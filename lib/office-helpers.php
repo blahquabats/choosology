@@ -140,7 +140,7 @@ function choosology_office_catalog_defs(): array
 		array('trinket__scribbler', 'Scribbler Pad', 'Pocket note pad trophy.', 'degree:scribbler'),
 		array('trinket__taskmaster', 'Taskmaster Check', 'A finished checklist badge.', 'degree:taskmaster'),
 		array('trinket__results_analyst', 'Results Chart', 'Tiny metrics wall chart.', 'degree:results_analyst'),
-		array('trinket__terminal_specimen', 'Terminal Specimen', 'First catalogued end screen.', 'degree:terminal_specimen'),
+		array('trinket__terminal_specimen', 'Terminal Specimen', 'First cataloged end screen.', 'degree:terminal_specimen'),
 		array('trinket__orientation_complete', 'Orientation Compass', 'Found your way around the lab.', 'degree:orientation_complete'),
 	);
 	foreach ($trinkets as $t) {

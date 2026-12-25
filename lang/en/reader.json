@@ -93,7 +93,7 @@
 		"context": "First line of the end-screen panel"
 	},
 	"reader.ending.found": {
-		"message": "{count, plural, one {You have catalogued <strong>#</strong> end screen in this experiment.} other {You have catalogued <strong>#</strong> end screens in this experiment.}}",
+		"message": "{count, plural, one {You have cataloged <strong>#</strong> end screen in this experiment.} other {You have cataloged <strong>#</strong> end screens in this experiment.}}",
 		"context": "End-screen panel: how many different endings this reader has reached in this experiment"
 	},
 	"reader.ending.outcome_few": {

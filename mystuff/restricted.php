@@ -299,7 +299,7 @@ if (!choosology_restricted_is_admin()) {
 			<div class="degree-admin-grid">
 				<label>Trinket name (empty = the Degree&rsquo;s) <input id="degree_admin_trinket_label" maxlength="60"></label>
 				<label>Trinket description (up to <?php echo CHOOSOLOGY_OFFICE_BLURB_MAX; ?> characters) <input id="degree_admin_trinket_blurb" maxlength="<?php echo CHOOSOLOGY_OFFICE_BLURB_MAX; ?>"></label>
-				<label class="office-admin-check degree-admin-wide"><input type="checkbox" id="degree_admin_active" checked> Offered (unticked, nobody new receives it; members who hold it keep it)</label>
+				<label class="office-admin-check degree-admin-wide"><input type="checkbox" id="degree_admin_active" checked> Offered (unchecked, nobody new receives it; members who hold it keep it)</label>
 			</div>
 			<p class="office-admin-imgcheck" id="degree_admin_imgcheck" aria-live="polite"></p>
 			<div class="restricted-actions">
@@ -397,7 +397,7 @@ if (!choosology_restricted_is_admin()) {
 						<label>Requirement <select id="office_admin_req_type"></select></label>
 						<label>Count <input type="number" id="office_admin_req_count" min="1" max="100000" step="1" value="1"></label>
 					</div>
-					<label class="office-admin-check"><input type="checkbox" id="office_admin_active" checked> Offered (unticked items leave the shop; members who own them keep them)</label>
+					<label class="office-admin-check"><input type="checkbox" id="office_admin_active" checked> Offered (unchecked items leave the shop; members who own them keep them)</label>
 					<p class="office-admin-summary" id="office_admin_summary"></p>
 				</div>
 				<div class="office-admin-image">

@@ -23,7 +23,7 @@
     "context": "Content label: its name, shown to authors choosing labels, on stories, and in readers’ settings"
   },
   "labels.abuse.about": {
-    "message": "Someone controlled, beaten or degraded by a partner, relative or carer.",
+    "message": "Someone controlled, beaten or degraded by a partner, relative or caregiver.",
     "context": "Content label “Abuse”: what it covers, under its name in the author’s and readers’ settings"
   },
   "labels.child_harm.name": {
@@ -139,8 +139,8 @@
     "context": "Under that heading"
   },
   "labels.author.by_lab": {
-    "message": "The lab labelled this story for you. If anything is wrong or missing, change it here.",
-    "context": "Experiment settings (Classic) and story settings (Lite), over the labels: a moderator labelled a story that was published before labels existed"
+    "message": "The lab labeled this story for you. If anything is wrong or missing, change it here.",
+    "context": "Experiment settings (Classic) and story settings (Lite), over the labels: a moderator labeled a story that was published before labels existed"
   },
   "labels.author.done": {
     "message": "Is that everything?",
@@ -191,7 +191,7 @@
     "context": "Under a story’s labels, when its author would rather not say if there’s more"
   },
   "labels.story.unanswered": {
-    "message": "Not labelled yet",
+    "message": "Not labeled yet",
     "context": "On a story’s page and card: published before content labels existed, so the author was never asked"
   },
   "labels.headsup.title": {
@@ -203,7 +203,7 @@
     "context": "On that notice, before the labels"
   },
   "labels.headsup.unsaid": {
-    "message": "It’s possible some themes are not labelled, including those you prefer to avoid.",
+    "message": "It’s possible some themes are not labeled, including those you prefer to avoid.",
     "context": "On that notice"
   },
   "labels.headsup.explicit": {
@@ -243,7 +243,7 @@
     "context": "Checkbox under the labels, on to begin with"
   },
   "labels.settings.unsaid_hint": {
-    "message": "(When the author has declined to label or wrote it before labelling was possible)",
+    "message": "(When the author has declined to label or wrote it before labeling was possible)",
     "context": "Under that checkbox"
   },
   "labels.settings.explicit": {

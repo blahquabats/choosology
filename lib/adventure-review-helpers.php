@@ -382,7 +382,7 @@ function choosology_adventure_review_moderate(
 	}
 	if ($unlabelled && $action !== 'reject') {
 		if ($labels === null) {
-			return array('ok' => false, 'error' => 'Nobody has labelled this one yet: read it and say what is in it.');
+			return array('ok' => false, 'error' => 'Nobody has labeled this one yet: read it and say what is in it.');
 		}
 		choosology_db_must(
 			$db,

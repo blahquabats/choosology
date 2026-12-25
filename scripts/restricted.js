@@ -627,7 +627,7 @@
 				holdBits.push("HELD");
 			}
 			(adv.hold_reasons || []).forEach(function (reason) {
-				holdBits.push({ minor: "explicit content with someone under 18", unlabelled_explicit: "looks explicit, not labelled" }[reason] || reason);
+				holdBits.push({ minor: "explicit content with someone under 18", unlabelled_explicit: "looks explicit, not labeled" }[reason] || reason);
 			});
 			var $row = $("<div>").addClass("restricted-adventure-row").appendTo($item);
 			if (adv.pic_url) {
@@ -662,7 +662,7 @@
 			});
 			$("<p>").addClass("restricted-comment-meta").text(
 				"Labels: " + (adv.content_labels ? adv.content_labels.replace(/_/g, " ").replace(/,/g, ", ") : "none") +
-				(adv.labels_by ? " (labelled by " + adv.labels_by + ")" : adv.labels_stated === "all" ? " (author: that is everything)" : adv.labels_stated === "unsaid" ? " (author: rather not say)" : " (author never asked)")
+				(adv.labels_by ? " (labeled by " + adv.labels_by + ")" : adv.labels_stated === "all" ? " (author: that is everything)" : adv.labels_stated === "unsaid" ? " (author: rather not say)" : " (author never asked)")
 			).appendTo($body);
 			if ((adv.content_flags || []).length) {
 				$("<p>").addClass("restricted-comment-meta").text("Flags: " + adv.content_flags.join(", ")).appendTo($body);

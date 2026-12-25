@@ -108,7 +108,7 @@
     "context": "Tip under the list of screens: a long press (or a long click) opens a box for the name"
   },
   "write.list.classic": {
-    "message": "Colours, pictures and the screen map are in the {link_start}visual editor{link_end}, in Classic View.",
+    "message": "Colors, pictures and the screen map are in the {link_start}visual editor{link_end}, in Classic View.",
     "context": "Under the list of screens. The link opens Classic’s graph editor"
   },
   "write.removed.done": {
@@ -420,7 +420,7 @@
     "context": "Publish warning in Lite, under its “Empty screens” heading"
   },
   "write.settings.classic": {
-    "message": "Colours, fonts, pictures and tags stay as they are. They’re in {link_start}Classic’s editor{link_end}.",
+    "message": "Colors, fonts, pictures and tags stay as they are. They’re in {link_start}Classic’s editor{link_end}.",
     "context": "Under the Save button on that page"
   },
   "write.try.bar": {

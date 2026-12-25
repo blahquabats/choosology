@@ -485,7 +485,7 @@
   },
   "editor.graph.stats_empty": {
     "message": "{screens, plural, one {# screen} other {# screens}} ({empty} empty) · {words, plural, one {# word} other {# words}}",
-    "context": "Graph editor status bar while some screens have nothing in them (their cards are grey)"
+    "context": "Graph editor status bar while some screens have nothing in them (their cards are gray)"
   },
   "editor.graph.menu_connect": {
     "message": "Connect",
@@ -1085,15 +1085,15 @@
   },
   "editor.settings.color_page": {
     "message": "Page background",
-    "context": "Colour field"
+    "context": "Color field"
   },
   "editor.settings.color_panel": {
     "message": "Panel",
-    "context": "Colour field: the box the story text sits in"
+    "context": "Color field: the box the story text sits in"
   },
   "editor.settings.color_border": {
     "message": "Panel border",
-    "context": "Colour field"
+    "context": "Color field"
   },
   "editor.settings.border_width": {
     "message": "Border width",
@@ -1109,19 +1109,19 @@
   },
   "editor.settings.color_text": {
     "message": "Text",
-    "context": "Colour field"
+    "context": "Color field"
   },
   "editor.settings.color_choice": {
     "message": "Choice text",
-    "context": "Colour field"
+    "context": "Color field"
   },
   "editor.settings.automatic": {
     "message": "Automatic",
-    "context": "Checkbox next to a text colour"
+    "context": "Checkbox next to a text color"
   },
   "editor.settings.automatic_hint": {
-    "message": "Automatic keeps the experiment’s usual colours, switching to light or dark text when they would be hard to read on the panel.",
-    "context": "Hint under the colours"
+    "message": "Automatic keeps the experiment’s usual colors, switching to light or dark text when they would be hard to read on the panel.",
+    "context": "Hint under the colors"
   },
   "editor.settings.font": {
     "message": "Font",
@@ -1228,7 +1228,7 @@
     "context": "Publish warning group: screens with no words or pictures"
   },
   "editor.publish_check.empty_note": {
-    "message": "Readers who get here find nothing to read. These screens have grey cards on the graph.",
+    "message": "Readers who get here find nothing to read. These screens have gray cards on the graph.",
     "context": "Publish warning, under the Empty screens heading"
   },
   "editor.publish_check.screens": {

@@ -42,8 +42,8 @@ final class I18nTest extends TestCase
 	{
 		$this->assertSame('← Start over', t('reader.nav.start_over'));
 		$this->assertSame('More by Ada', t('reader.suggest.more_by', array('author' => 'Ada')));
-		$this->assertSame('You have catalogued <strong>1</strong> end screen in this experiment.', th('reader.ending.found', array('count' => 1)));
-		$this->assertSame('You have catalogued <strong>3</strong> end screens in this experiment.', th('reader.ending.found', array('count' => 3)));
+		$this->assertSame('You have cataloged <strong>1</strong> end screen in this experiment.', th('reader.ending.found', array('count' => 1)));
+		$this->assertSame('You have cataloged <strong>3</strong> end screens in this experiment.', th('reader.ending.found', array('count' => 3)));
 		$this->assertSame('Your read-throughs aren&#039;t counted.', ta('reader.preview.not_counted'));
 	}
 
@@ -194,6 +194,31 @@ final class I18nTest extends TestCase
 				}
 				$this->assertArrayHasKey($key, $used, "lang/en/$ns.json: $key is not used anywhere");
 			}
+		}
+	}
+
+	/** The owner's choice for everything the site shows (AGENTS.md "User-facing text"). */
+	public function testSpellingIsAmerican(): void
+	{
+		$british = '/colour|labell(?:ed|ing)|cancell(?:ed|ing)|travell|favour|behaviour|honour|humour|neighbour|rumour|flavour|\bcentre|theatre|\bgrey|catalogu(?:ed|ing)|analyse|licence|defence|offence\b|practise|judgement|whilst|amongst|learnt|\bcarer|artefact|sceptic|\btick(?:s|ed|ing)?\b|untick'
+			. '|(?:organ|real|recogn|apolog|custom|summar|categor|final|initial|personal|special|author|critic|emphas|optim|memor|priorit|visual|general|character)is(?:e|es|ed|ing|ation)\b/iu';
+		$text = array();
+		foreach (self::catalogFiles() as $id => $path) {
+			if (strpos($id, 'en/') === 0) {
+				foreach (choosology_i18n_catalog('en', explode('/', $id)[1]) as $key => $message) {
+					$text[$key] = $message;
+				}
+			}
+		}
+		foreach (glob(CHOOSOLOGY_ROOT . '/lang/en/pages/*.md') as $path) {
+			$text[basename($path)] = (string) file_get_contents($path);
+		}
+		require_once CHOOSOLOGY_ROOT . '/lib/guide-helpers.php';
+		foreach (choosology_guide_interaction_seed() as $talk) {
+			$text['lab guide: ' . $talk['key']] = implode(' ', array_column($talk['beats'], 'body')) . ' ' . implode(' ', array_column($talk['beats'], 'body_lite'));
+		}
+		foreach ($text as $where => $words) {
+			$this->assertDoesNotMatchRegularExpression($british, $words, $where);
 		}
 	}
 

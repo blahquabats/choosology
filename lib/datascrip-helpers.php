@@ -509,7 +509,7 @@ function choosology_datascrip_try_ending_find(mysqli $db, string $uname, int $ad
 		$uname,
 		$amount,
 		'ending_find',
-		'Catalogued end screen #' . $screenid . ' in experiment #' . $advid,
+		'Cataloged end screen #' . $screenid . ' in experiment #' . $advid,
 		null,
 		'ending_find:' . $advid . ':' . $screenid
 	);

@@ -256,7 +256,7 @@ function choosology_guide_interaction_seed(): array
 					'role' => 'explain',
 					'pose' => 'explain',
 					'highlight' => 'settings',
-					'body' => 'Experiment settings holds the title, the colours and who can see it. Nobody but you can until you publish.',
+					'body' => 'Experiment settings holds the title, the colors and who can see it. Nobody but you can until you publish.',
 					'choices' => array('done'),
 				),
 			),
@@ -414,6 +414,8 @@ function choosology_guide_reworded_lines(): array
 			=> 'My Office is your desk. Your whole bookshelf is in there, with your messages, your Ledger and your Degrees.',
 		'Ledger is your record on this screen. A new experiment is started from My Office in Classic.'
 			=> 'Ledger is your record on this screen. The rest of your desk, bookshelf included, is in My Office in Classic.',
+		'Experiment settings holds the title, the colours and who can see it. Nobody but you can until you publish.'
+			=> 'Experiment settings holds the title, the colors and who can see it. Nobody but you can until you publish.',
 	);
 }
 

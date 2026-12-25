@@ -24,15 +24,15 @@
   },
   "messages.clic.skin_amber": {
     "message": "Amber ledger",
-    "context": "Theme name (amber colours, ledger look)"
+    "context": "Theme name (amber colors, ledger look)"
   },
   "messages.clic.skin_violet": {
     "message": "Violet wire",
-    "context": "Theme name (violet colours, telegraph-wire look)"
+    "context": "Theme name (violet colors, telegraph-wire look)"
   },
   "messages.clic.skin_slate": {
     "message": "Slate ticker",
-    "context": "Theme name (grey colours, stock-ticker look)"
+    "context": "Theme name (gray colors, stock-ticker look)"
   },
   "messages.clic.search": {
     "message": "Search",

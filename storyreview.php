@@ -123,7 +123,7 @@ $keep = (string) $adv['avail'] === 'restricted';
 	<form method="post" action="<?php echo $h($self . '?id=' . $id); ?>">
 	<?php if ($unasked) { ?>
 		<h2>Themes and content</h2>
-		<p class="hint">Nobody has labelled this. Tick what applies; leaving them all empty says none of it does. The words marked in the story are only a guide.</p>
+		<p class="hint">Nobody has labeled this. Check what applies; leaving them all empty says none of it does. The words marked in the story are only a guide.</p>
 		<?php foreach (CHOOSOLOGY_CONTENT_LABELS as $label) {
 			[$name, $about] = choosology_label_text($label); ?>
 		<div class="label"><label title="<?php echo $h($about); ?>"><input type="checkbox" name="content_labels[]" value="<?php echo $label; ?>"<?php echo in_array($label, $chosen ?? array(), true) ? ' checked' : ''; ?>> <?php echo $h($name); ?></label><?php echo $places($label); ?></div>
@@ -134,7 +134,7 @@ $keep = (string) $adv['avail'] === 'restricted';
 		<?php if ($labels) { ?><ul class="own"><?php foreach ($labels as $label) { ?><li><?php echo $h(choosology_label_text($label)[0]) . $places($label); ?></li><?php } ?></ul><?php } ?>
 		<p class="hint"><?php echo (string) $adv['labels_stated'] === 'unsaid' ? 'Its author would rather not say what else is in it.' : ($labels ? 'That’s everything, according to its author.' : 'None apply, according to its author.'); ?></p>
 		<?php foreach (choosology_publish_check_to_warn($story['findings'], $labels) as $f) {
-			if (isset($f['label'])) { ?><p class="label">Not labelled: <?php echo $h(choosology_label_text($f['label'])[0]) . $places($f['label']); ?></p><?php }
+			if (isset($f['label'])) { ?><p class="label">Not labeled: <?php echo $h(choosology_label_text($f['label'])[0]) . $places($f['label']); ?></p><?php }
 		} ?>
 	<?php } ?>
 	<?php if ($at !== false) {

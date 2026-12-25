@@ -165,7 +165,7 @@
 	},
 	"office.shop.on_display": {
 		"message": "On display",
-		"context": "Furnishings: greyed button on a trinket that stands on the shelf (décor says Equipped)"
+		"context": "Furnishings: grayed button on a trinket that stands on the shelf (décor says Equipped)"
 	},
 	"office.shop.locked": {
 		"message": "Locked",
@@ -496,7 +496,7 @@
 		"context": "Degree name: for finding endings while reading"
 	},
 	"office.degree.terminal_specimen_blurb": {
-		"message": "Catalogued the ending of an experiment.",
+		"message": "Cataloged the ending of an experiment.",
 		"context": "Degree description"
 	},
 	"office.degree.clipboard_clerk": {
@@ -856,7 +856,7 @@
 		"context": "Clipboard 'New in the editor' line"
 	},
 	"office.editor_change.empty_screens": {
-		"message": "Screens with nothing in them yet have grey cards, and publishing points them out.",
+		"message": "Screens with nothing in them yet have gray cards, and publishing points them out.",
 		"context": "Clipboard 'New in the editor' line"
 	},
 	"office.editor_change.todos": {
@@ -872,7 +872,7 @@
 		"context": "Clipboard 'New in the editor' line"
 	},
 	"office.editor_change.colours": {
-		"message": "Page and panel colours from Experiment Settings now apply to every screen, and Automatic text stays readable on dark panels.",
+		"message": "Page and panel colors from Experiment Settings now apply to every screen, and Automatic text stays readable on dark panels.",
 		"context": "Clipboard 'New in the editor' line"
 	},
 	"office.editor_change.preview": {
@@ -1116,11 +1116,11 @@
 		"context": "Ledger entry with its date"
 	},
 	"office.reason.ending_find": {
-		"message": "Catalogued an end screen",
+		"message": "Cataloged an end screen",
 		"context": "Ledger entry"
 	},
 	"office.reason.ending_find_in": {
-		"message": "Catalogued end screen #{screen} in experiment #{experiment}",
+		"message": "Cataloged end screen #{screen} in experiment #{experiment}",
 		"context": "Ledger entry"
 	},
 	"office.reason.degree": {
@@ -1464,7 +1464,7 @@
 		"context": "Name of a trinket"
 	},
 	"office.item.trinket__terminal_specimen.blurb": {
-		"message": "First catalogued end screen.",
+		"message": "First cataloged end screen.",
 		"context": "One-line description of the trinket named 'Terminal Specimen'"
 	},
 	"office.item.trinket__orientation_complete.label": {

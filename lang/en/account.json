@@ -129,7 +129,7 @@
 	},
 	"account.display.show_restricted": {
 		"message": "Show explicit and restricted adventures",
-		"context": "Checkbox, off to begin with: stories labelled as explicit sexual content, and ones a moderator marked Restricted"
+		"context": "Checkbox, off to begin with: stories labeled as explicit sexual content, and ones a moderator marked Restricted"
 	},
 	"account.display.date_format": {
 		"message": "Date format",
