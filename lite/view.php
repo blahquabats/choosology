@@ -25,6 +25,7 @@ if ($tryMode) {
 	$sessionUser = '';
 } else {
 require_once dirname(__DIR__) . '/lib/adventure-review-helpers.php';
+require_once dirname(__DIR__) . '/lib/label-reports.php';
 require_once dirname(__DIR__) . '/lib/story-unavailable.php';
 $sessionUser = (string) ($_SESSION['user'] ?? '');
 
@@ -223,7 +224,7 @@ choosology_lite_guide_panel('view', $guideNext);
 				<?php } ?>
 				<?php } ?>
 			</p>
-			<?php echo empty($tryMode) ? choosology_story_labels_html($adv) : ''; ?>
+			<?php echo empty($tryMode) ? choosology_story_labels_html($adv) . choosology_label_suggest_html($db, $adv, $sessionUser, 'lite', (int) $sid) : ''; ?>
 			<?php echo $followHtml; ?>
 		</header>
 		<div class="lite-read-text adv-play-text"<?php echo $read['text'] !== '' ? ' style="' . htmlspecialchars($read['text'], ENT_QUOTES, 'UTF-8') . '"' : ''; ?>>

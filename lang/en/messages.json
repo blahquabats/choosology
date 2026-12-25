@@ -310,6 +310,34 @@
     "message": "To stop these notices, use the button on {link_start}{name}'s profile{link_end}.",
     "context": "Last line of the same CLIC notice"
   },
+  "messages.system.label_subject": {
+    "message": "A reader suggested a label",
+    "context": "Subject of the CLIC notice to an author when a reader suggests a content label (cut at 55 characters)"
+  },
+  "messages.system.label_body": {
+    "message": "A reader thinks <em>{title}</em> needs {n, plural, one {this label} other {these labels}}: <strong>{labels}</strong>.",
+    "context": "CLIC notice body; {labels} is a list of label names"
+  },
+  "messages.system.label_how": {
+    "message": "If so, please add it under Themes and content in Experiment Settings.",
+    "context": "Second line of that notice"
+  },
+  "messages.system.label_later": {
+    "message": "If not, you can say so there. Other readers can’t see this suggestion, but if a second reader makes the same one and you haven’t answered after a week, the story’s page will mention it.",
+    "context": "Third line of that notice, before the Open experiment link; not when the only label is Explicit sexual content"
+  },
+  "messages.system.label_lab": {
+    "message": "The lab will take a look at “{label}” too, since those stories are only shown to members who opt in.",
+    "context": "Line in that notice when a reader suggested Explicit sexual content; {label} is that label’s name"
+  },
+  "messages.system.label_added_subject": {
+    "message": "The lab added a label",
+    "context": "Subject of the CLIC notice to an author when a moderator adds a content label"
+  },
+  "messages.system.label_added_body": {
+    "message": "Readers suggested it, and after a look the lab added <strong>{label}</strong> to <em>{title}</em>. If you think that’s wrong, just reply.",
+    "context": "CLIC notice body, from the moderator, before the Open experiment link"
+  },
   "messages.system.report_subject": {
     "message": "Report: message #{id}",
     "context": "Subject of a report sent to admins"

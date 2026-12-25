@@ -364,6 +364,11 @@ if (!choosology_restricted_is_admin()) {
 			</form>
 		</div>
 		<div id="restricted_adventures" class="restricted-comments"></div>
+		<div id="restricted_label_reports" hidden>
+			<h4>Labels readers suggest</h4>
+			<p class="restricted-note">Authors answer these first. You decide when an author has said no and another reader suggests it too, and whenever it’s Explicit sexual content. What you decide stands.</p>
+			<div class="restricted-label-reports"></div>
+		</div>
 		<div id="restricted_unlabelled" hidden>
 			<h4>Published before content labels</h4>
 			<p class="restricted-note">Nobody has said what’s in these, so readers who hide anything aren’t offered them. They stay listed while they wait. Most played first; one leaves when you or its author labels it.</p>

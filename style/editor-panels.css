@@ -1430,3 +1430,31 @@ textarea.labpanel-input
 {
     display: none;
 }
+
+.labels-suggested
+{
+    margin: 0 0 14px;
+    padding: 10px 14px;
+    border: 1px solid var(--lp-line);
+    border-left: 4px solid var(--lp-warn);
+    border-radius: 0 6px 6px 0;
+    background: var(--lp-soft);
+}
+
+.labels-suggested h4,
+.labels-suggested p
+{
+    margin: 0 0 4px;
+}
+
+.labels-suggested ul
+{
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.labels-suggested li
+{
+    margin-top: 8px;
+}

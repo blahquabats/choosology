@@ -610,11 +610,32 @@
 		root.find(".restricted-unlabelled-list").empty().append($table);
 	}
 
-	function renderAdventures(adventures, unlabelled) {
+	/* Labels readers suggest: the ones to decide have the buttons, the rest are with their authors. */
+	function renderLabelReports(reports) {
+		root.find("#restricted_label_reports").prop("hidden", !reports.length);
+		var $list = root.find(".restricted-label-reports").empty();
+		reports.forEach(function (r) {
+			var $item = $("<article>").addClass("restricted-comment").attr({ "data-adventure-id": r.id, "data-label": r.label }).appendTo($list);
+			$("<p>").addClass("restricted-comment-text").append($("<b>").text(r.name), document.createTextNode(" for "), readLink(r.id, r.title || "Untitled"), document.createTextNode(" by " + r.user)).appendTo($item);
+			$("<p>").addClass("restricted-comment-meta").text(
+				(r.readers === 1 ? "1 reader" : r.readers + " readers") + " · since " + r.since + (r.needs_lab ? " · YOURS TO DECIDE" : " · waiting for the author") + (r.why ? ": " + r.why : "")
+			).appendTo($item);
+			if (r.needs_lab) {
+				$("<div>").addClass("restricted-actions").append(
+					$("<button>").attr("type", "button").addClass("restricted-btn restricted-btn--primary restricted-label-settle").attr("data-applies", "1").text("Add the label"),
+					$("<button>").attr("type", "button").addClass("restricted-btn restricted-label-settle").attr("data-applies", "0").text("It doesn’t apply")
+				).appendTo($item);
+			}
+		});
+	}
+
+	function renderAdventures(adventures, unlabelled, reports) {
 		var $wrap = root.find("#restricted_adventures").empty();
-		var waiting = adventures.length + unlabelled.length;
+		var toRead = adventures.length + unlabelled.length;
+		var waiting = toRead + reports.filter(function (r) { return r.needs_lab; }).length;
+		renderLabelReports(reports);
 		root.find("#restricted_adventure_badge").text(waiting ? "(" + waiting + ")" : "");
-		root.find("#restricted_read_first").prop("hidden", !waiting);
+		root.find("#restricted_read_first").prop("hidden", !toRead);
 		renderUnlabelled(unlabelled);
 		if (!adventures.length) {
 			$wrap.append($("<p>").addClass("restricted-empty").text(waiting ? "Nothing new is waiting." : "Adventure review queue clear."));
@@ -769,7 +790,7 @@
 		}
 
 		renderComments(state.comments || []);
-		renderAdventures(state.adventures || [], state.unlabelled || []);
+		renderAdventures(state.adventures || [], state.unlabelled || [], state.label_reports || []);
 		updateMascotPreview();
 	}
 
@@ -1039,6 +1060,16 @@
 					reload({});
 				}
 			});
+		});
+
+		root.on("click.restricted", ".restricted-label-settle", function () {
+			var $item = $(this).closest("[data-label]");
+			var applies = $(this).attr("data-applies") === "1";
+			mutate("settle_label", {
+				adventure_id: parseInt($item.attr("data-adventure-id"), 10) || 0,
+				label: $item.attr("data-label"),
+				applies: applies ? 1 : 0
+			}, applies ? "Label added, and its author told." : "Turned down. It can’t be suggested again.");
 		});
 
 		root.on("click.restricted", ".restricted-adventure-feature", function () {

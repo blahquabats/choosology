@@ -107,6 +107,10 @@
     "message": "Hold a screen’s name to rename it.",
     "context": "Tip under the list of screens: a long press (or a long click) opens a box for the name"
   },
+  "write.list.suggested": {
+    "message": "Readers suggested {n, plural, one {a label} other {# labels}} for this story. {link_start}Take a look{link_end}",
+    "context": "Lite, top of a story’s list of screens, while a reader’s suggestion is waiting; the link opens the story’s settings"
+  },
   "write.list.classic": {
     "message": "Colors, pictures and the screen map are in the {link_start}visual editor{link_end}, in Classic View.",
     "context": "Under the list of screens. The link opens Classic’s graph editor"

@@ -148,6 +148,13 @@ choosology_write_header($trying ? t('editor.try.title') : $story['title'], $tryi
 <p class="write-small write-status"><?php echo $h(t($story['avail'] === 'none' ? 'editor.settings.avail_none' : ($story['avail'] === 'private' ? 'editor.settings.avail_private' : 'editor.settings.avail_public'))); ?> · <?php
 	echo $empty > 0 ? th('write.list.screens_empty', array('n' => $count, 'empty' => $empty)) : th('write.list.screens', array('n' => $count)); ?></p>
 <?php } ?>
+<?php $suggested = $trying ? array() : choosology_labels_list($story['adv']['labels_suggested'] ?? '');
+if ($suggested) { ?>
+<p class="write-note"><?php echo th('write.list.suggested', array('n' => count($suggested)), array(
+	'link_start' => '<a href="' . $url('story-settings.php?id=' . $id . '#labels') . '">',
+	'link_end' => '</a>',
+)); ?></p>
+<?php } ?>
 <?php if ($next > 0) { ?>
 <a class="write-btn write-btn--main write-btn--two" href="<?php echo choosology_write_url($story, $next); ?>"><b><?php echo th('write.list.carry_on'); ?></b><span><?php echo th('write.list.carry_on_empty', array('screen' => choosology_write_name($story['screens'][$next]))); ?></span></a>
 <?php } ?>

@@ -1,6 +1,7 @@
 /**
  * Content labels in Classic, for readers: saving "Content and Theme Control" (labels.php), going on from
- * the notice before a story, and labels that open on a card. Server: ajax/labels.php.
+ * the notice before a story, and suggesting a label a story is missing. For its author, saying a
+ * suggested one doesn't apply (Experiment settings). Server: ajax/labels.php.
  */
 (function (root, $) {
 	"use strict";
@@ -24,6 +25,36 @@
 		})
 		.on("change", "#labelswindow .labels-form input", function () {
 			$(this).closest("form").find("[role='status']").text("");
+		})
+		.on("click", "[data-labels-suggest]", function () {
+			var dialog = $(this).closest(".story-suggest").find("dialog")[0];
+			/* The screen being read now, not the one the story opened at. */
+			$(dialog).find("input[name='screen']").val($("#story_here").attr("data-screen") || 0);
+			dialog.showModal();
+		})
+		.on("click", "[data-labels-close]", function () {
+			$(this).closest("dialog")[0].close();
+		})
+		.on("submit", ".labels-dialog .labels-suggest", function (e) {
+			e.preventDefault();
+			var $form = $(this);
+			var $buttons = $form.find("button").prop("disabled", true);
+			var $said = $form.find("[role='status']").text("");
+			post($form.serialize()).done(function (res) {
+				$form.closest("dialog")[0].close();
+				$form.closest(".story-suggest").find("[data-labels-suggest]").closest("p").text(res.said);
+			}).fail(function (xhr) {
+				$said.text(root.requestErrorText(xhr));
+			}).always(function () { $buttons.prop("disabled", false); });
+		})
+		.on("click", "[data-labels-decline]", function () {
+			var $button = $(this).prop("disabled", true);
+			post({ op: "decline", id: $("#as_advid").val(), label: $button.attr("data-labels-decline") }).done(function (res) {
+				$button.replaceWith($("<p role='status'>").text(res.said));
+			}).fail(function (xhr) {
+				$button.prop("disabled", false);
+				root.showAlert(root.requestErrorText(xhr), "error");
+			});
 		})
 		.on("click", "[data-labels-signup]", function () {
 			$("#opensignup").trigger("click");

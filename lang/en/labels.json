@@ -273,5 +273,77 @@
   "labels.settings.kept_visitor": {
     "message": "This is saved in your browser for now. If you choose to {link_start}sign up{link_end}, your choices will be saved permanently.",
     "context": "Bottom of the reader’s settings, for visitors; {link_start} and {link_end} mark the link to signing up"
+  },
+  "labels.suggest.open": {
+    "message": "Suggest a missing label",
+    "context": "Under a story’s labels, for signed-in readers: opens the form; also the form’s title"
+  },
+  "labels.suggest.intro": {
+    "message": "Check anything this story has that isn’t labeled. The author will be told privately, without your name, and gets the first say.",
+    "context": "Top of that form"
+  },
+  "labels.suggest.here": {
+    "message": "It’s on the screen I was just reading",
+    "context": "Checkbox under the labels in that form: tells the author which screen"
+  },
+  "labels.suggest.send": {
+    "message": "Send",
+    "context": "Button"
+  },
+  "labels.suggest.thanks": {
+    "message": "Thank you. Your suggestion has been passed on.",
+    "context": "After sending"
+  },
+  "labels.suggest.mine": {
+    "message": "You suggested: {labels}",
+    "context": "Under a story’s labels, for a reader whose suggestion hasn’t been answered yet; {labels} is a list of label names"
+  },
+  "labels.suggest.back": {
+    "message": "Back to the story",
+    "context": "Link under the form in Lite"
+  },
+  "labels.suggest.error_none": {
+    "message": "Check at least one label first.",
+    "context": "Error in that form"
+  },
+  "labels.suggest.error_limit": {
+    "message": "That’s a lot of suggestions for one day. Please try again tomorrow.",
+    "context": "Error in that form after 20 in a day"
+  },
+  "labels.story.mentioned": {
+    "message": "Readers also mention ({n})",
+    "context": "On a story’s page, opens to show the labels: two readers suggested them at least a week ago and the author hasn’t answered"
+  },
+  "labels.author.suggested_title": {
+    "message": "Suggested by readers",
+    "context": "Over readers’ suggestions, above the labels in the author’s settings"
+  },
+  "labels.author.suggested_hint": {
+    "message": "If a label applies, check it below and save. Until you answer, readers who avoid it won’t be shown the story.",
+    "context": "Under that heading"
+  },
+  "labels.author.suggested": {
+    "message": "{n, plural, one {One reader suggested} other {# readers suggested}} <strong>{label}</strong>.",
+    "context": "One suggestion"
+  },
+  "labels.author.suggested_where": {
+    "message": "Seen on {screens}.",
+    "context": "After a suggestion, when readers said where; {screens} is a list such as: “Cellar door”, screen 12"
+  },
+  "labels.author.decline": {
+    "message": "It doesn’t apply",
+    "context": "Button beside a suggestion"
+  },
+  "labels.author.declined": {
+    "message": "Thanks. It won’t be added.",
+    "context": "After pressing that button"
+  },
+  "labels.author.lab_decides": {
+    "message": "The lab will take a look at this one.",
+    "context": "Instead of the button: another reader suggested it after the author said no, or it’s Explicit sexual content"
+  },
+  "labels.author.upheld": {
+    "message": "Added by the lab.",
+    "context": "After a label’s description in the author’s settings, when a moderator added it and the author can’t remove it"
   }
 }

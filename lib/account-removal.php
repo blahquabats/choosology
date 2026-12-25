@@ -32,6 +32,7 @@ function choosology_account_remove(mysqli $db, string $username, string $passwor
 
 	require_once __DIR__ . '/adventure-review-helpers.php';
 	require_once __DIR__ . '/follow-helpers.php';
+	require_once __DIR__ . '/label-reports.php';
 
 	try {
 		$files = choosology_db_transaction($db, static function () use ($db, $username): array {
@@ -39,6 +40,7 @@ function choosology_account_remove(mysqli $db, string $username, string $passwor
 			choosology_db_must($db, "UPDATE comments SET text = '[deleted]', author = '[deleted user]' WHERE author = ?", array($username));
 			choosology_db_must($db, 'DELETE FROM ratings WHERE who = ?', array($username));
 			choosology_follow_remove_account($db, $username);
+			choosology_label_reports_remove_account($db, $username);
 			choosology_account_remove_experiments($db, $username);
 			choosology_account_erase_clipboard($db, $username);
 			/* Not a hash of anything: no password can match it (choosology_password_verify()). */

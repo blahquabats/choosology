@@ -48,6 +48,7 @@ if ($tryMode) {
 	$screen = $draft['screens'][$sid];
 } else {
 require_once __DIR__ . '/lib/adventure-review-helpers.php';
+require_once __DIR__ . '/lib/label-reports.php';
 require_once __DIR__ . '/lib/share-helpers.php';
 require_once __DIR__ . '/lib/story-unavailable.php';
 
@@ -254,7 +255,7 @@ choosology_title_html($adv['title'] ?? '').
 "</h2>
 <p class='view-sidebar-byline'>".th('reader.view.byline', array(), array('author' => choosology_author_byline_html((string) ($adv['user'] ?? ''), 'classic')))."</p>
 ".($choosologyReadTime !== '' ? "<p class='view-sidebar-readtime'>" . $choosologyReadTime . "</p>" : "")."
-".(empty($tryMode) ? choosology_story_labels_html($adv) : '')."
+".(empty($tryMode) ? choosology_story_labels_html($adv) . choosology_label_suggest_html($db, $adv, (string) ($_SESSION['user'] ?? ''), 'classic', (int) $sid) : '')."
 </div>
 <div class='view-sidebar-nav' role='navigation' aria-label='".ta('reader.nav.label')."'>
 <div class='choice view-sidebar-action".(choosology_play_show_start_over($sid, $adv['begin'] ?? '') ? '' : ' is-opening-screen')."' id='firstscreen' data-begin='".htmlspecialchars((string) ($adv['begin'] ?? ''), ENT_QUOTES, 'UTF-8')."' onclick=\"goToScreen('".$adv['begin']."', 0,1,this)\">

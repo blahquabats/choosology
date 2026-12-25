@@ -11,6 +11,8 @@ paths:
   - "storyreview.php"
   - "lib/story-review.php"
   - "style/story-review.css"
+  - "lib/label-reports.php"
+  - "lite/suggest-label.php"
 ---
 
 # Content labels
@@ -26,4 +28,6 @@ What is in a story that a reader may want to know about first. The owner's aim: 
 - **The check only asks** (`lib/label-check.php`, words in `lib/label-check-words.php`; part of the publish check, `admin.md`). It runs when a story is published and whenever a listed story's labels change. It misses a great deal, so never show readers that it found nothing. A story is kept back for a person in two cases only, `choosology_label_check_hold()`: plenty of explicit words without the label, and explicit words together with somebody under 18, whatever the labels say. Labelling an explicit story lets it through; a moderator's decision stands unless the explicit label is taken off. Measured on the owner's 1,506 stories (189 listed) when written: no listed story would be held, 7 unlisted ones would. Measure again before widening what is held.
 - **Old stories** (listed, `labels_stated = ''`) are in the Adventure Review queue without being marked: `choosology_story_review_queue()` finds them, after anything held or new, most played first. They stay listed while they wait, and leave when a moderator or their author labels them. A moderator reads one in `storyreview.php`: every screen in one plain document (the author's colours and sizes are overridden, so nothing is hidden), the words the check found marked and linked, labels and decision beside it, then on to the next. `choosology_adventure_review_moderate()` takes the labels, records who in `advs.labels_by`, and never changes an author's own answer; the author sees a note in their settings and can put it right.
 - The old **Mature** and **Sensitive** flags are retired: nothing sets them, they hold nothing, and they leave a story when its author answers.
-- Not built yet: readers reporting a missing label, warnings on one screen, themes, asking again after an edit to a published story.
+- **Readers suggest a missing label** (`lib/label-reports.php`, table `label_reports`, one row per story, label and member; the states are at the top of the file). Members only, never on their own story, 20 a day. The author comes first: one private CLIC notice for a label's first suggestion, never naming the reader; they add the label or press "It doesn't apply" in the story's settings (Lite's list of screens points there too). Two readers and a week without an answer, and the story's page says readers mention it. A moderator decides (`#/admin/review`, `storyreview.php`) once an author has said no and another reader suggests it, and always for the explicit label. That decision stands: a label they add is locked in the author's form (`choosology_label_reports_upheld()`), one they turn down can't be suggested again. An author who would rather not say is only ever asked about the explicit label.
+- `advs.labels_suggested` holds what is waiting for an answer, so lists cost no extra query: `choosology_label_reader_sql()` keeps those stories from readers who avoid the label, and the heads-up says something may be unlabeled without naming it. Change `label_reports` only through that file, which keeps the column right.
+- Not built yet: warnings on one screen, themes, asking again after an edit to a published story.

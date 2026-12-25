@@ -8,7 +8,7 @@ require_once __DIR__ . '/_bootstrap.php';
 choosology_lite_bootstrap();
 require_once dirname(__DIR__) . '/lib/write-helpers.php';
 require_once dirname(__DIR__) . '/lib/experiment-save.php';
-require_once dirname(__DIR__) . '/lib/content-labels.php';
+require_once dirname(__DIR__) . '/lib/label-reports.php';
 
 global $db;
 
@@ -35,6 +35,7 @@ $form = array(
 $labels = choosology_labels_list($adv['content_labels']);
 $error = '';
 $check = null;
+$declined = false;
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
 	foreach (array_keys($form) as $field) {
 		$form[$field] = choosology_post($field);
@@ -42,6 +43,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
 	$labels = choosology_labels_list($_POST['content_labels'] ?? array());
 	if (!hash_equals(choosology_write_token(), choosology_post('token'))) {
 		$error = t('write.error_expired');
+	} elseif (strncmp(choosology_post('op'), 'decline:', 8) === 0) {
+		$declined = choosology_label_report_decline($db, $user, $id, substr(choosology_post('op'), 8));
 	} elseif (choosology_post('op') !== 'back') {
 		$data = $form + array('check_ack' => choosology_post('check_ack'), 'content_labels' => $labels);
 		$saved = choosology_experiment_settings_save($db, $user, $id, $data, true);
@@ -105,10 +108,14 @@ $options = array(
 			<?php if ((string) ($adv['review_status'] ?? '') === 'pending' && $story['avail'] !== 'none') { ?><p class="write-small"><?php echo empty($adv['review_hold']) ? th('editor.settings.review_queued') : th('editor.settings.review_held'); ?></p><?php } ?>
 		</div>
 	</fieldset>
-	<fieldset class="write-who write-labels">
+	<fieldset class="write-who write-labels" id="labels">
 		<legend><?php echo th('labels.author.legend'); ?></legend>
 		<div class="write-panel">
-			<?php echo choosology_labels_author_fields_html($labels, $form['labels_stated'], array('check' => 'write-radio', 'hint' => 'write-small', 'checks' => 'write-label-list'), (string) $adv['labels_by'] !== ''); ?>
+			<?php
+			$reports = choosology_label_reports($db, $id);
+			if ($declined) { ?><p class="write-note" role="status"><?php echo th('labels.author.declined'); ?></p><?php }
+			echo choosology_label_suggestions_html($reports, array_map('choosology_write_name', $story['screens']), 'lite');
+			echo choosology_labels_author_fields_html($labels, $form['labels_stated'], array('check' => 'write-radio', 'hint' => 'write-small', 'checks' => 'write-label-list'), (string) $adv['labels_by'] !== '', array_keys(array_filter($reports, static fn(array $r): bool => $r['state'] === 'upheld'))); ?>
 		</div>
 	</fieldset>
 	<button type="submit" class="write-btn write-btn--main write-save" name="op" value="save"><span class="write-save-plain"><?php echo th('write.screen.save'); ?></span><span class="write-save-publish"><?php echo th('write.settings.save_publish'); ?></span></button>

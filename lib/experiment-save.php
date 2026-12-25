@@ -104,7 +104,8 @@ function choosology_experiment_settings_save(mysqli $db, string $user, int $advi
 	require_once __DIR__ . '/adventure-review-helpers.php';
 	/* What the author says is in it. A form without the question (an older page) changes nothing. */
 	require_once __DIR__ . '/content-labels.php';
-	$labels = choosology_labels_list($data['content_labels'] ?? $own['content_labels']);
+	require_once __DIR__ . '/label-reports.php';
+	$labels = choosology_labels_list(array_merge(choosology_labels_list($data['content_labels'] ?? $own['content_labels']), choosology_label_reports_upheld($db, $advid)));
 	$stated = choosology_labels_stated($data['labels_stated'] ?? $own['labels_stated']);
 	$answered = $labels !== choosology_labels_list($own['content_labels']) || $stated !== (string) $own['labels_stated'];
 	/* A set of labels says more than the flags it replaced. */
@@ -285,6 +286,8 @@ function choosology_experiment_settings_save(mysqli $db, string $user, int $advi
 	if ($saved < 0) {
 		return array('ok' => 0, 'error' => t('editor.settings.error_db'));
 	}
+
+	choosology_label_reports_saved($db, $advid, $labels, $user);
 
 	$review = choosology_adventure_review_on_avail_change(
 		$db,

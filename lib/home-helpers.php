@@ -59,7 +59,7 @@ function choosology_home_mix(array $lists, int $n): array
  */
 function choosology_home_reading(mysqli $db, int $n, array $without = array(), string $user = ''): array
 {
-	$where = choosology_adventure_discovery_sql('a') . choosology_label_reader_sql('a', true) . " AND a.content_labels = '' AND IFNULL(a.content_flags, '') = ''";
+	$where = choosology_adventure_discovery_sql('a') . choosology_label_reader_sql('a', true) . " AND a.content_labels = '' AND a.labels_suggested = '' AND IFNULL(a.content_flags, '') = ''";
 	if ($without) {
 		$where .= ' AND a.id NOT IN (' . implode(',', array_map('intval', $without)) . ')';
 	}

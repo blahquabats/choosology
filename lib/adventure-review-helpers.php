@@ -389,6 +389,8 @@ function choosology_adventure_review_moderate(
 			"UPDATE advs SET content_labels = ?, labels_stated = 'all', labels_at = NOW(), labels_by = ? WHERE id = ? AND labels_stated = ''",
 			array(implode(',', choosology_labels_list($labels)), $admin, $advid)
 		);
+		require_once __DIR__ . '/label-reports.php';
+		choosology_label_reports_lab_labeled($db, $advid, choosology_labels_list($labels), $admin);
 	}
 
 	$title = choosology_plain_text($row['title'] ?? 'Untitled');

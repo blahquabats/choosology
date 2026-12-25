@@ -115,6 +115,29 @@ final class SavesHttpTest extends TestCase
 		$this->assertNotNull($this->row('SELECT published FROM advs WHERE id = ?', array($adv))['published']);
 	}
 
+	public function testSuggestingAMissingLabelAndSayingNo(): void
+	{
+		[$adv, $screen] = $this->experiment('Tide');
+		choosology_db_exec($this->db, "UPDATE advs SET avail = 'public', labels_stated = 'all' WHERE id = ?", array($adv));
+		$suggest = array('op' => 'suggest', 'id' => $adv, 'content_labels' => array('suicide'), 'screen' => $screen, 'here' => '1');
+		$this->assertSame(0, json_decode($this->form('/ajax/labels.php', $suggest, 'visitor'), true)['ok']);
+		$this->signIn('adminuser');
+		$this->assertStringContainsString('data-labels-suggest', $this->send("/view.php?id=$adv", null, 'text/html', 'adminuser')[1]);
+		$this->assertSame(1, json_decode($this->form('/ajax/labels.php', $suggest, 'adminuser'), true)['ok']);
+		$this->assertSame('suicide', $this->row('SELECT labels_suggested FROM advs WHERE id = ?', array($adv))['labels_suggested']);
+		$this->assertSame(200, $this->send("/lite/suggest-label.php?id=$adv", http_build_query(array('content_labels' => array('abuse'))), 'application/x-www-form-urlencoded', 'adminuser')[0]);
+		$this->assertStringContainsString("story-settings.php?id=$adv#labels", $this->send("/lite/write.php?id=$adv", null, 'text/html')[1]);
+
+		$no = array('op' => 'decline', 'id' => $adv, 'label' => 'suicide');
+		$this->assertSame(0, json_decode($this->form('/ajax/labels.php', $no, 'adminuser'), true)['ok'], 'only the author');
+		$this->assertSame(1, json_decode($this->form('/ajax/labels.php', $no), true)['ok']);
+		$page = $this->send("/lite/story-settings.php?id=$adv", null, 'text/html')[1];
+		preg_match('/name="token" value="([^"]+)"/', $page, $m);
+		$this->form("/lite/story-settings.php?id=$adv", array('token' => $m[1], 'title' => 'Tide', 'avail' => 'public', 'labels_stated' => 'all', 'op' => 'decline:abuse'));
+		$this->assertSame('', $this->row('SELECT labels_suggested FROM advs WHERE id = ?', array($adv))['labels_suggested']);
+		choosology_db_exec($this->db, 'DELETE FROM label_reports');
+	}
+
 	public function testAScreenIsSavedAsTyped(): void
 	{
 		[$adv, $screen] = $this->experiment();

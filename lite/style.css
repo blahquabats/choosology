@@ -2014,3 +2014,13 @@ p.write-note { margin-bottom: 0.75rem; }
 .labels-headsup-actions form { margin: 0; }
 .labels-stated { margin: 0.9rem 0 0; padding: 0; border: 0; }
 .labels-stated legend { padding: 0; font-weight: bold; }
+
+/* Suggesting a missing label, and an author's answer (lib/label-reports.php). */
+.labels-suggest label { display: flex; gap: 0.5rem; align-items: baseline; margin: 0.55rem 0; }
+.labels-suggest small { display: block; font-size: 0.875rem; color: var(--lite-muted); }
+.labels-suggest-here { padding-top: 0.6rem; border-top: 1px solid #808080; }
+.labels-suggested { margin: 0 0 0.9rem; padding: 0.6rem 0.75rem; border: 1px solid #808080; background: #ffffe8; }
+.labels-suggested h4 { margin: 0; font-size: 1rem; }
+.labels-suggested p { margin: 0.25rem 0; }
+.labels-suggested ul { margin: 0.4rem 0 0; padding: 0; list-style: none; }
+.labels-suggested li { padding: 0.45rem 0 0; }

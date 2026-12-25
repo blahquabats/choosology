@@ -44,6 +44,7 @@ if (!in_array($avail, array('none', 'private', 'public', 'restricted'), true)) {
 	$avail = 'none';
 }
 require_once __DIR__ . '/../lib/content-labels.php';
+require_once __DIR__ . '/../lib/label-reports.php';
 $reviewStatus = (string) ($adv['review_status'] ?? 'none');
 $reviewHold = (int) ($adv['review_hold'] ?? 0) === 1;
 $beginVal = trim((string) ($adv['begin'] ?? ''));
@@ -284,11 +285,16 @@ $descMax = 275;
 
 	<section class="labpanel-section labpanel-section--teal advsettings-labels adv-labels" id="as_labels_field">
 		<h3 class="labpanel-section-title"><span class="labpanel-step">04</span> <?php echo th('labels.author.legend'); ?></h3>
-		<?php echo choosology_labels_author_fields_html(
+		<?php
+		$labelReports = choosology_label_reports($db, (int) $adv['id']);
+		$suggestedOn = $labelReports ? array_column(choosology_db_all($db, 'SELECT id, name FROM advscreens WHERE advused = ?', array((string) $adv['id'])), 'name', 'id') : array();
+		echo choosology_label_suggestions_html($labelReports, array_map('choosology_plain_text', $suggestedOn), 'classic');
+		echo choosology_labels_author_fields_html(
 			choosology_labels_list($adv['content_labels'] ?? ''),
 			choosology_labels_stated($adv['labels_stated'] ?? ''),
 			array('check' => 'labpanel-check', 'hint' => 'labpanel-hint', 'checks' => 'labpanel-checks'),
-			(string) ($adv['labels_by'] ?? '') !== ''
+			(string) ($adv['labels_by'] ?? '') !== '',
+			array_keys(array_filter($labelReports, static fn(array $r): bool => $r['state'] === 'upheld'))
 		); ?>
 		<p class="labpanel-error" id="as_labels_error" role="alert" hidden></p>
 	</section>

@@ -10,6 +10,7 @@ declare(strict_types=1);
  *                        'unsaid' the author would rather not say (explicit still has to be labelled)
  *                        ''       never asked: everything published before the labels existed
  *   advs.labels_at       when they last answered
+ *   advs.labels_suggested what readers have suggested that is waiting for an answer (lib/label-reports.php)
  *   advs.labels_by       the moderator who answered for an old story; '' when it was the author
  * A public story needs an answer (lib/experiment-save.php). Only 'all' lets a reader trust that
  * something isn't there, so anyone who hides a label isn't offered the other two either.
@@ -206,7 +207,8 @@ function choosology_label_reader_sql(string $alias = 'a', bool $alsoWarned = fal
 	if (!$avoid) {
 		return '';
 	}
-	$parts = array_map(static fn(string $id): string => "FIND_IN_SET('$id', $alias.content_labels) = 0", $avoid);
+	/* A label readers have suggested keeps the story back too, until somebody answers. */
+	$parts = array_map(static fn(string $id): string => "FIND_IN_SET('$id', $alias.content_labels) = 0 AND FIND_IN_SET('$id', $alias.labels_suggested) = 0", $avoid);
 	if ($hidden && $prefs['unsaid']) {
 		$parts[] = "$alias.labels_stated = 'all'";
 	}
@@ -244,7 +246,9 @@ function choosology_labels_heads_up(array $adv, string $viewer): ?array
 	}
 	$prefs = choosology_label_prefs();
 	$found = array_values(array_intersect($labels, array_keys($prefs['labels'])));
-	$unsaid = in_array('hide', $prefs['labels'], true) && $prefs['unsaid'] && ($adv['labels_stated'] ?? '') !== 'all';
+	/* A suggestion the author hasn't answered is only ever "possible": it isn't named here. */
+	$unsaid = (in_array('hide', $prefs['labels'], true) && $prefs['unsaid'] && ($adv['labels_stated'] ?? '') !== 'all')
+		|| array_intersect(choosology_labels_list($adv['labels_suggested'] ?? ''), array_keys($prefs['labels'])) !== array();
 	if ((!$found && !$unsaid) || ($_SESSION['labels_seen'][(int) $adv['id']] ?? '') === choosology_labels_seen_mark($adv)) {
 		return null;
 	}
@@ -254,13 +258,13 @@ function choosology_labels_heads_up(array $adv, string $viewer): ?array
 /** Pure: what a reader who chose to read on was told; a changed answer asks again. */
 function choosology_labels_seen_mark(array $adv): string
 {
-	return (string) ($adv['content_labels'] ?? '') . '/' . (string) ($adv['labels_stated'] ?? '');
+	return (string) ($adv['content_labels'] ?? '') . '/' . (string) ($adv['labels_stated'] ?? '') . '/' . (string) ($adv['labels_suggested'] ?? '');
 }
 
 /** The reader has seen the heads-up and wants to read the story, for the rest of this visit. */
 function choosology_labels_read_on(mysqli $db, int $advid): void
 {
-	$adv = choosology_db_one($db, 'SELECT content_labels, labels_stated FROM advs WHERE id = ?', array($advid));
+	$adv = choosology_db_one($db, 'SELECT content_labels, labels_stated, labels_suggested FROM advs WHERE id = ?', array($advid));
 	if ($adv !== null) {
 		$_SESSION['labels_seen'][$advid] = choosology_labels_seen_mark($adv);
 	}
@@ -303,7 +307,7 @@ function choosology_story_labels_html(array $adv, bool $card = false): string
 	}
 	if ($labels) {
 		$out .= '<details class="story-labels-fold"><summary>' . th('labels.story.summary', array('n' => count($labels))) . '</summary><ul>' . choosology_labels_names_html($labels) . '</ul>'
-			. ($stated === 'unsaid' ? $html(th('labels.story.unsaid_more')) : '') . '</details>';
+			. ($stated !== 'all' ? $html(th('labels.story.unsaid_more')) : '') . '</details>';
 	} elseif ($stated === 'unsaid') {
 		$out .= $html(th('labels.story.unsaid'));
 	} elseif ($stated === '') {
@@ -321,15 +325,16 @@ function choosology_story_labels_html(array $adv, bool $card = false): string
  * @param list<string> $labels
  * @param array{check:string,hint:string,checks:string} $p class names
  * @param bool $byLab a moderator answered, so the author is told to put it right
+ * @param list<string> $upheld labels a moderator added after readers asked: they stay on
  */
-function choosology_labels_author_fields_html(array $labels, string $stated, array $p, bool $byLab = false): string
+function choosology_labels_author_fields_html(array $labels, string $stated, array $p, bool $byLab = false, array $upheld = array()): string
 {
 	$h = static fn(string $s): string => htmlspecialchars($s, ENT_QUOTES, 'UTF-8');
 	$out = ($byLab ? '<p><strong>' . th('labels.author.by_lab') . '</strong></p>' : '') . '<p class="' . $p['hint'] . '">' . th('labels.author.intro') . '</p><div class="' . $p['checks'] . '">';
 	foreach (CHOOSOLOGY_CONTENT_LABELS as $id) {
 		[$name, $about] = choosology_label_text($id);
-		$out .= '<label class="' . $p['check'] . '"><input type="checkbox" name="content_labels[]" value="' . $id . '"' . (in_array($id, $labels, true) ? ' checked' : '') . '> <span>'
-			. $h($name) . '<small>' . $h($about) . '</small></span></label>';
+		$out .= '<label class="' . $p['check'] . '"><input type="checkbox" name="content_labels[]" value="' . $id . '"' . (in_array($id, $labels, true) ? ' checked' : '') . (in_array($id, $upheld, true) ? ' disabled' : '') . '> <span>'
+			. $h($name) . '<small>' . $h($about) . (in_array($id, $upheld, true) ? ' <b>' . th('labels.author.upheld') . '</b>' : '') . '</small></span></label>';
 	}
 	$out .= '</div><fieldset class="labels-stated" id="as_labels" tabindex="-1"><legend>' . th('labels.author.done') . '</legend>';
 	foreach (array('all' => array(th('labels.author.all'), ''), 'unsaid' => array(th('labels.author.unsaid'), '<small>' . th('labels.author.unsaid_hint') . '</small>')) as $value => [$text, $hint]) {

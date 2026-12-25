@@ -11030,3 +11030,63 @@ label.restricted-check input
         margin-top: 6px;
     }
 }
+
+/* Suggesting a missing label (lib/label-reports.php). */
+.labels-dialog
+{
+    box-sizing: border-box;
+    width: min(44rem, 94vw);
+    max-height: 88vh;
+    padding: 1.2rem 1.4rem;
+    border: 2px solid #2874a6;
+    border-radius: 10px;
+    background: #fbfdff;
+    color: #1c2833;
+    font: 0.92rem/1.45 Arial, Helvetica, sans-serif;
+    text-align: left;
+}
+
+.labels-dialog::backdrop
+{
+    background: rgba(10, 20, 32, 0.6);
+}
+
+.labels-dialog h2
+{
+    margin: 0 0 0.4rem;
+    font-size: 1.2rem;
+}
+
+.labels-suggest-list
+{
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 8px 18px;
+    margin: 0.7rem 0;
+}
+
+.labels-suggest label
+{
+    display: flex;
+    gap: 7px;
+    align-items: flex-start;
+    cursor: pointer;
+}
+
+.labels-suggest small
+{
+    display: block;
+    font-size: 0.78rem;
+    color: #4a5f73;
+}
+
+.labels-suggest-actions
+{
+    margin: 1rem 0 0;
+}
+
+/* On a story, in its own text color: the panel can be any color. */
+.story-suggest .story-labels-line > .labels-link
+{
+    color: inherit;
+}

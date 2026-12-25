@@ -12,6 +12,7 @@ require_once __DIR__ . '/../lib/guide-admin-helpers.php';
 require_once __DIR__ . '/../lib/news-admin-helpers.php';
 require_once __DIR__ . '/../lib/adventure-review-helpers.php';
 require_once __DIR__ . '/../lib/story-review.php';
+require_once __DIR__ . '/../lib/label-reports.php';
 require_once __DIR__ . '/../lib/daily-adventure.php';
 ob_end_clean();
 
@@ -71,6 +72,7 @@ if ($action === 'state') {
 		'comments' => choosology_restricted_pending_comments($db),
 		'adventures' => choosology_adventure_review_pending($db),
 		'unlabelled' => choosology_story_review_unlabelled($db),
+		'label_reports' => choosology_label_reports_waiting($db),
 		'events' => choosology_guide_event_registry(),
 		'features' => choosology_guide_feature_registry(),
 		'poses' => $poses,
@@ -162,6 +164,10 @@ if ($action === 'daily_approve') {
 }
 if ($action === 'daily_today') {
 	choosology_restricted_json(choosology_daily_use_today($db, (int) ($data['adventure_id'] ?? 0)));
+}
+
+if ($action === 'settle_label') {
+	choosology_restricted_json(choosology_label_report_settle($db, $admin, (int) ($data['adventure_id'] ?? 0), (string) ($data['label'] ?? ''), !empty($data['applies'])));
 }
 
 if ($action === 'moderate_adventure') {

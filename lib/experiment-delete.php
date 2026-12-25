@@ -20,6 +20,7 @@ function choosology_experiment_delete(mysqli $db, int $advid, string $owner): vo
 		choosology_db_must($db, 'DELETE FROM ratings WHERE adv = ?', array($advid));
 		choosology_db_must($db, 'DELETE FROM comments WHERE whichboard = ?', array('adv' . $advid));
 		choosology_db_must($db, 'DELETE FROM paths WHERE adv = ?', array($advid));
+		choosology_db_must($db, 'DELETE FROM label_reports WHERE adv = ?', array($advid));
 		/* Very old screens name their story as ":12:". */
 		choosology_db_must($db, 'DELETE FROM advscreens WHERE advused IN (?, ?) AND user = ?', array((string) $advid, ':' . $advid . ':', $owner));
 		if (choosology_db_must($db, 'DELETE FROM advs WHERE id = ? AND user = ?', array($advid, $owner)) !== 1) {

@@ -10,6 +10,7 @@ require_once __DIR__ . '/auxfuncs.php';
 require_once __DIR__ . '/messagesfunc.php';
 require_once __DIR__ . '/lib/restricted-helpers.php';
 require_once __DIR__ . '/lib/story-review.php';
+require_once __DIR__ . '/lib/label-reports.php';
 require_once __DIR__ . '/lib/story-metrics.php';
 
 if (!choosology_restricted_is_admin()) {
@@ -26,6 +27,11 @@ $error = '';
 $chosen = null;
 
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
+	if (choosology_post('op') === 'settle') {
+		$done = choosology_label_report_settle($db, (string) $_SESSION['user'], $id, choosology_post('label'), choosology_post('applies') === '1');
+		header('Location: ' . $self . '?id=' . $id . ($done['ok'] ? '&done=saved' : ''), true, 303);
+		exit;
+	}
 	$next = choosology_story_review_after($queue, $id);
 	$chosen = choosology_labels_list($_POST['content_labels'] ?? array());
 	$done = choosology_adventure_review_moderate($db, (string) $_SESSION['user'], choosology_post('mode'), $id, choosology_post('note'), $chosen);
@@ -113,6 +119,18 @@ $places = static function (string $label) use ($marks): string {
 	return $out === '' ? '' : '<span class="found">Found:' . $out . ($n > 12 ? ' and ' . ($n - 12) . ' more' : '') . '</span>';
 };
 $categories = array_column($story['findings'], 'category');
+$reports = array_filter(choosology_label_reports($db, $id), static fn(array $r): bool => in_array($r['state'], array('open', 'disputed'), true));
+/** What readers have said about a label, with the screens they named. */
+$readers = static function (string $label) use ($reports, $number): string {
+	if (!isset($reports[$label])) {
+		return '';
+	}
+	$on = '';
+	foreach ($reports[$label]['screens'] as $sid) {
+		$on .= isset($number[$sid]) ? ' <a href="#screen-' . $sid . '">' . ($number[$sid] + 1) . '</a>' : '';
+	}
+	return '<span class="found">Suggested by ' . ($reports[$label]['readers'] === 1 ? '1 reader' : $reports[$label]['readers'] . ' readers') . ($on !== '' ? ', on screen' . $on : '') . '</span>';
+};
 $keep = (string) $adv['avail'] === 'restricted';
 ?>
 <div class="page">
@@ -126,7 +144,7 @@ $keep = (string) $adv['avail'] === 'restricted';
 		<p class="hint">Nobody has labeled this. Check what applies; leaving them all empty says none of it does. The words marked in the story are only a guide.</p>
 		<?php foreach (CHOOSOLOGY_CONTENT_LABELS as $label) {
 			[$name, $about] = choosology_label_text($label); ?>
-		<div class="label"><label title="<?php echo $h($about); ?>"><input type="checkbox" name="content_labels[]" value="<?php echo $label; ?>"<?php echo in_array($label, $chosen ?? array(), true) ? ' checked' : ''; ?>> <?php echo $h($name); ?></label><?php echo $places($label); ?></div>
+		<div class="label"><label title="<?php echo $h($about); ?>"><input type="checkbox" name="content_labels[]" value="<?php echo $label; ?>"<?php echo in_array($label, $chosen ?? choosology_labels_list($adv['content_labels']), true) ? ' checked' : ''; ?>> <?php echo $h($name); ?></label><?php echo $places($label) . $readers($label); ?></div>
 		<?php } ?>
 	<?php } else {
 		$labels = choosology_labels_list($adv['content_labels']); ?>
@@ -149,8 +167,19 @@ $keep = (string) $adv['avail'] === 'restricted';
 			<label>Note <textarea name="note" rows="3" maxlength="500"></textarea></label>
 			<button type="submit" class="danger" name="mode" value="reject">Delete the story and send the note</button>
 		</details>
-	<?php } else { ?><p class="hint">This one isn’t waiting for anything.</p><?php } ?>
+	<?php } elseif (!$reports) { ?><p class="hint">This one isn’t waiting for anything.</p><?php } ?>
 	</form>
+	<?php if (!$unasked) {
+		foreach ($reports as $label => $r) { ?>
+	<form class="settle" method="post" action="<?php echo $h($self . '?id=' . $id); ?>">
+		<input type="hidden" name="op" value="settle"><input type="hidden" name="label" value="<?php echo $label; ?>">
+		<p><b><?php echo $h(choosology_label_text($label)[0]); ?></b><?php echo $readers($label) . $places($label); ?></p>
+		<p class="hint"><?php echo $r['state'] === 'disputed' ? 'Its author has said this doesn’t apply.' : ($label === 'explicit' ? 'Yours to decide.' : 'Its author hasn’t answered yet, so this can wait.'); ?></p>
+		<button type="submit" name="applies" value="1">Add the label</button>
+		<button type="submit" name="applies" value="0">It doesn’t apply</button>
+	</form>
+		<?php }
+	} ?>
 </aside>
 <?php echo $document; ?>
 </div>

@@ -40,6 +40,7 @@ function choosology_schema_tables(): array
 			labels_stated varchar(8) NOT NULL DEFAULT ''
 			labels_at datetime NULL DEFAULT NULL
 			labels_by varchar(45) NOT NULL DEFAULT ''
+			labels_suggested varchar(255) NOT NULL DEFAULT ''
 			publish_check text NULL
 			featured tinyint(1) NOT NULL DEFAULT 0
 			featured_at datetime NULL DEFAULT NULL
@@ -128,6 +129,20 @@ function choosology_schema_tables(): array
 			created_at datetime NOT NULL
 			PRIMARY KEY (follower, followed)
 			KEY followed (followed)",
+		'label_reports' => "
+			id int unsigned NOT NULL AUTO_INCREMENT
+			adv int unsigned NOT NULL
+			label varchar(24) NOT NULL
+			reader varchar(45) NOT NULL
+			screen int unsigned NULL DEFAULT NULL
+			status varchar(12) NOT NULL DEFAULT 'open'
+			created_at datetime NOT NULL
+			decided_at datetime NULL DEFAULT NULL
+			decided_by varchar(45) NOT NULL DEFAULT ''
+			PRIMARY KEY (id)
+			UNIQUE KEY one_each (adv, label, reader)
+			KEY status (status)
+			KEY reader (reader, created_at)",
 		'clipboard_pad' => "
 			uname varchar(45) NOT NULL
 			body mediumtext NOT NULL
