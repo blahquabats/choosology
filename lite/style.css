@@ -708,10 +708,39 @@ button.lite-btn:active {
 	margin: 0.35rem 0;
 }
 
-.ending-comments {
-	margin-top: 0.6rem;
-	text-align: left;
+/* Comments (lib/comment-box.php). */
+.comments { overflow-wrap: anywhere; min-width: 0; }
+.comments-title { margin: 0.8rem 0 0; }
+.comments-range { margin: 0 0 0.4rem; color: var(--lite-muted); font-size: 0.88rem; }
+.comment-list { margin: 0; padding: 0; list-style: none; }
+.comment { padding: 0.6rem 0; border-top: 1px solid #ccc; }
+.comment-list .comment:first-child { border-top: 0; }
+.comment-by { display: flex; flex-wrap: wrap; align-items: center; gap: 0.15rem 0.45rem; }
+/* The date wraps in its own space, so "delete" keeps its place at the right on a phone. */
+.comment-when { flex: 1 1 6.5rem; }
+.comment-number, .comment-when { color: var(--lite-muted); font-size: 0.88rem; }
+.comment-badge {
+	flex: 0 0 auto;
+	box-sizing: border-box;
+	width: 24px;
+	height: 24px;
+	border: 1px solid var(--lite-shadow);
+	background: var(--lite-face);
+	color: var(--lite-ink);
+	font-size: 13px;
+	font-weight: bold;
+	line-height: 22px;
+	text-align: center;
+	object-fit: cover;
 }
+.comment-tag { padding: 0 0.35rem; border: 1px solid var(--lite-shadow); background: var(--lite-face); color: var(--lite-ink); font-size: 0.78rem; }
+.comment-text { margin-top: 0.3rem; }
+.comment-text--gone { color: var(--lite-muted); font-style: italic; }
+.comment-undo { margin-left: auto; text-align: right; }
+.comment-undo summary { display: inline-block; padding: 0.2rem 0; list-style: none; color: var(--lite-navy); text-decoration: underline; cursor: pointer; }
+.comment-undo summary::-webkit-details-marker { display: none; }
+.comment-undo[open] { flex: 1 1 100%; }
+.comment-undo .lite-btn { margin: 0.3rem 0 0 0.4rem; }
 
 .ending-tabs {
 	display: flex;

@@ -89,6 +89,7 @@ function choosology_schema_tables(): array
 			KEY ratings_who (who)
 			KEY ratings_owner (owner)",
 		'comments' => "
+			removed tinyint(1) NOT NULL DEFAULT 0
 			KEY comments_board (whichboard, date)
 			KEY comments_author (author)",
 		'messages' => "

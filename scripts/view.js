@@ -2,7 +2,6 @@
  * Hide images that fail to load so play/view never shows broken-image chrome or alt text.
  * (img error does not bubble, so each img is bound directly.)
  */
-var commentsTimer = null;
 var choiceExpandTimer = null;
 var choiceFlairTimer = null;
 var screenNavGen = 0;
@@ -58,10 +57,6 @@ function silenceBrokenImages(root)
 
 function clearViewTimers()
 {
-    if (commentsTimer) {
-        clearTimeout(commentsTimer);
-        commentsTimer = null;
-    }
     clearChoiceRevealTimers();
     screenNavGen++;
     screenNavBusy = false;
@@ -275,47 +270,6 @@ function reloadScreen(screenid)
     });
 }
 
-function showComments(board, screen)
-{
-    var box = $("#CAcommentsholder"+board);
-    //$("#CAcommentsholder"+board).html("blorp");
-    //box.animate({ height: "400px", easing:"easeInCirc", queue: 0}, 400);
-    $.ajax({
-        url: "ajax/fetchcomments.php",
-        dataType: "xml",
-        data: {
-           screen: screen,
-           name: board
-           
-        }
-    })
-    .done(loadCommentsResponse)
-    .fail(function() {
-        box.text(window.i18n.t('messages.comments.load_failed'));
-    });
-}
-    
-function checkComments(immediate)
-{
-    if (commentsTimer) {
-        clearTimeout(commentsTimer);
-        commentsTimer = null;
-    }
-    if($("#commentsexist").length)
-    {
-        var advid = $("#advid").val();
-        var screenid = $("#screenid").val();
-        if (immediate) {
-            showComments("adv"+advid, screenid);
-            return;
-        }
-        commentsTimer = window.setTimeout(function(){
-            commentsTimer = null;
-            showComments("adv"+advid, screenid);
-        }, 500);
-    }
-}
-
 function clearEndingFlair($box)
 {
     if (!$box || !$box.length) return;
@@ -339,7 +293,6 @@ function resetChoiceReveal($box)
     $("#firstscreen").removeClass("is-ending-highlight");
     $cover.attr("aria-expanded", "false");
     $meat.attr("aria-hidden", "true");
-    $meat.find(".commentsdiv").addClass("hidecomments");
     /* Blind turned off for this story: show the new screen's choices at once. */
     if (choicesUnblinded($box)) {
         revealChoices($box, { animate: false, flair: false, force: true });
@@ -404,7 +357,6 @@ function revealChoices($box, opts)
 
     $cover.attr("aria-expanded", "true");
     $meat.attr("aria-hidden", "false");
-    $meat.find(".commentsdiv").removeClass("hidecomments");
     $choices
         .off("transitionend.choiceExpand")
         .removeClass("is-collapsed is-expanding")
@@ -445,7 +397,6 @@ function revealChoices($box, opts)
     $("#firstscreen").toggleClass("is-ending-highlight", isEnding);
 
     if (isEnding) {
-        checkComments(true);
         /* An ending can earn a Degree. Announced now, not on load: that would give the ending away. */
         if (window.ChoosologyAwards) window.ChoosologyAwards.check();
     }

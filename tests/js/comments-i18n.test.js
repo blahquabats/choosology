@@ -1,5 +1,5 @@
 /**
- * Comments box: catalog wording, one-sentence range, empty comments refused in the browser.
+ * Comments box: what it sends, what it does with the answer, and its own words.
  */
 const fs = require("fs");
 const path = require("path");
@@ -9,15 +9,10 @@ function load(rel) {
   window.eval(fs.readFileSync(path.join(root, rel), "utf8"));
 }
 
-function xml(parts) {
-  const body =
-    "<response><insertion>" + (parts.insertion || 0) + "</insertion><deletion>0</deletion><page>" + parts.page +
-    "</page><id>adv1</id>" + parts.comments.map((c) => "<comments>" + c + "</comments>").join("") +
-    "<num>" + parts.num + "</num><pagesize>" + parts.pagesize + "</pagesize><error>" + (parts.error || "0") + "</error></response>";
-  return new DOMParser().parseFromString(body, "text/xml");
-}
-
 describe("comments box", () => {
+  const page = (words) => "<div class='comments-page'>" + words + "</div>";
+  let sent, answer;
+
   beforeAll(() => {
     load("scripts/vendor/jquery-3.8.0/jquery.min.js");
     require("./helpers/i18n")(["common", "messages"]);
@@ -26,60 +21,77 @@ describe("comments box", () => {
 
   beforeEach(() => {
     document.body.innerHTML =
-      "<div class='CAcomments' data-ca-board='adv1' data-screen='0'>" +
-      
-      "<span id='CAcommentscountbeginadv1'></span><span id='CAcommentscountendadv1'></span><span id='CAcommentscountfulladv1'></span>" +
-      "<div id='CAcommentsnextpageadv1'></div><div id='CAcommentslastpageadv1'></div>" +
-      "<div id='CAcommentsholderadv1'></div></div><textarea id='CAtextadv1'></textarea>";
+      "<section data-comments='adv1' data-screen='7'>" +
+      "<form data-comments-form><input type='hidden' name='action' value='add'><input type='hidden' name='name' value='adv1'><input type='hidden' name='screen' value='7'>" +
+      "<textarea name='text' maxlength='500'></textarea><span data-comments-left></span><button type='submit'>Submit</button></form>" +
+      page("<form data-comment-undo><input type='hidden' name='action' value='delete'><input type='hidden' name='cid' value='5'><button type='submit'>Delete</button></form>" +
+        "<button type='button' data-comments-to='2'>Older</button>") + "</section>";
     window.showAlert = jest.fn();
+    window.Element.prototype.scrollIntoView = jest.fn();
+    sent = [];
+    answer = { ok: 1, html: page("new page"), said: "Comment posted!" };
+    jest.spyOn(window.$, "ajax").mockImplementation((o) => {
+      sent.push(o);
+      return answer ? window.$.Deferred().resolve(answer).promise() : window.$.Deferred().reject({ responseJSON: { error: "The lab is closed" } }).promise();
+    });
   });
+  afterEach(() => window.$.ajax.mockRestore());
 
-  test("a single page reads '1 to 2'", () => {
-    window.loadCommentsResponse(xml({ page: 1, num: 2, pagesize: 20, comments: ["a", "b"] }));
-    expect(document.getElementById("CAcommentscountbeginadv1").textContent).toBe("1 to 2");
-    expect(document.getElementById("CAcommentsnextpageadv1").textContent).toBe("");
-  });
+  const area = () => document.querySelector("textarea");
+  const submit = (sel) => window.$(sel).trigger("submit");
+  const fields = (o) => Object.fromEntries(o.data.map((f) => [f.name, f.value]));
 
-  test("a middle page reads as one sentence and links both ways", () => {
-    window.loadCommentsResponse(xml({ page: 2, num: 45, pagesize: 20, comments: ["a"] }));
-    expect(document.getElementById("CAcommentscountbeginadv1").textContent).toBe("21 to 40 of 45");
-    expect(document.getElementById("CAcommentscountendadv1").textContent).toBe("");
-    expect(document.getElementById("CAcommentsnextpageadv1").textContent).toBe("Older ->");
-    expect(document.getElementById("CAcommentslastpageadv1").textContent).toBe("<- Newer");
-  });
-
-  test("a failed post keeps the text; a posted one clears it", () => {
-    const area = document.getElementById("CAtextadv1");
-    area.value = "draft";
-    window.loadCommentsResponse(xml({ page: 1, num: 0, pagesize: 20, comments: [], insertion: -1, error: "Comment blocked: Too quick!" }));
-    expect(window.showAlert).toHaveBeenCalledWith("Comment blocked: Too quick!", "error");
-    expect(area.value).toBe("draft");
-    window.loadCommentsResponse(xml({ page: 1, num: 1, pagesize: 20, comments: ["x"], insertion: 1 }));
+  test("a posted comment goes by POST, shows the new page and clears the box", () => {
+    area().value = "one\ntwo";
+    submit("[data-comments-form]");
+    expect(sent[0]).toMatchObject({ type: "POST", url: "ajax/fetchcomments.php" });
+    expect(fields(sent[0])).toMatchObject({ action: "add", name: "adv1", screen: "7" });
+    expect(fields(sent[0]).text.replace("\r", "")).toBe("one\ntwo");
+    expect(document.querySelector(".comments-page").textContent).toBe("new page");
     expect(window.showAlert).toHaveBeenCalledWith("Comment posted!", "success");
-    expect(area.value).toBe("");
+    expect(area().value).toBe("");
   });
 
-  test("adding, deleting and rating are posts, so a link can't do them", () => {
-    const sent = [];
-    const ajax = jest.spyOn(window.$, "ajax").mockImplementation((o) => { sent.push(o); return window.$.Deferred().promise(); });
-    window.confirm = () => true;
-    document.body.insertAdjacentHTML("beforeend", "<div id='CAloaderadv1'></div>");
-    document.getElementById("CAtextadv1").value = " one\ntwo ";
-    window.submitCAComment("adv1", 7);
-    window.deleteCAComment("5", "adv1");
-    window.sendRating(4, 1, 7);
-    ajax.mockRestore();
-    expect(sent.map((o) => o.type.toUpperCase())).toEqual(["POST", "POST", "POST"]);
-    expect(sent.map((o) => o.url)).toEqual(["ajax/fetchcomments.php", "ajax/fetchcomments.php", "ratjax.php"]);
-    expect(sent[0].data).toEqual({ action: "add", name: "adv1", screen: 7, text: "one\ntwo" });
-    expect(sent[1].data).toMatchObject({ action: "delete", name: "adv1", cid: "5" });
+  test("a refused or lost one keeps the words and frees the button", () => {
+    area().value = "draft";
+    answer = { ok: 0, error: "Too quick!" };
+    submit("[data-comments-form]");
+    expect(window.showAlert).toHaveBeenCalledWith("Too quick!", "error");
+    answer = null;
+    submit("[data-comments-form]");
+    expect(window.showAlert).toHaveBeenLastCalledWith("The lab is closed", "error");
+    expect(area().value).toBe("draft");
+    expect(document.querySelector("[data-comments-form] button").disabled).toBe(false);
   });
 
   test("an empty comment isn't sent", () => {
-    const ajax = jest.spyOn(window.$, "ajax");
-    document.getElementById("CAtextadv1").value = "   ";
-    window.submitCAComment("adv1", 0);
-    expect(ajax).not.toHaveBeenCalled();
+    area().value = "   ";
+    submit("[data-comments-form]");
+    expect(sent).toHaveLength(0);
     expect(window.showAlert).toHaveBeenCalledWith("Nothing entered!", "error");
+  });
+
+  test("deleting is a POST too, and turning the page is not", () => {
+    submit("[data-comment-undo]");
+    expect(sent[0].type).toBe("POST");
+    expect(fields(sent[0])).toEqual({ action: "delete", cid: "5" });
+    document.querySelector(".comments-page").innerHTML = "<button type='button' data-comments-to='2'>Older</button>";
+    window.$("[data-comments-to]").trigger("click");
+    expect(sent[1]).toMatchObject({ type: "GET", data: { name: "adv1", screen: "7", page: "2" } });
+  });
+
+  test("it counts what is left once you type", () => {
+    area().value = "x".repeat(499);
+    window.$(area()).trigger("input");
+    expect(document.querySelector("[data-comments-left]").textContent).toBe("1 character left");
+    area().value = "";
+    window.$(area()).trigger("input");
+    expect(document.querySelector("[data-comments-left]").textContent).toBe("(500 characters max)");
+  });
+
+  test("a rating is a POST", () => {
+    window.$.ajax.mockImplementation((o) => { sent.push(o); return window.$.Deferred().promise(); });
+    window.sendRating(4, 1, 7);
+    expect(sent[0]).toMatchObject({ type: "POST", url: "ratjax.php" });
   });
 });

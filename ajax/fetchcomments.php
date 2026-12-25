@@ -1,64 +1,52 @@
 <?php
 /**
- * Classic's comments box (XML, read by loadCommentsResponse() in scripts/choosology.js).
+ * Classic's comments box (scripts/choosology.js). Answers JSON {ok, html, said} with the page of
+ * comments to show, or {ok: 0, error}.
  *
- * GET  name=adv12|news3 [&screen=&page=]                     one page of comments; never changes anything
- * POST action=add    name, screen, text                      add one, then page 1
- * POST action=delete name, screen, cid                       delete one, then page 1
+ * GET  name=adv12|news3 [&screen=&page=]        one page of comments; never changes anything
+ * POST action=add    name, screen, text         add one, then page 1
+ * POST action=delete name, screen, page, cid    delete one's own (any, for an admin)
+ * POST action=remove name, screen, page, cid    a story's author takes someone's comment off it
  */
 define('CHOOSOLOGY_RAW_REQUEST', true);
 require_once __DIR__ . '/../connect.php';
 require_once __DIR__ . '/../messagesfunc.php';
 require_once __DIR__ . '/../lib/restricted-helpers.php';
-require_once __DIR__ . '/../lib/comment-helpers.php';
+require_once __DIR__ . '/../lib/comment-box.php';
 
 $user = (string) ($_SESSION['user'] ?? '');
 $isAdmin = choosology_restricted_is_admin();
 $posting = ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST';
+$field = static fn(string $key): string => $posting ? choosology_post($key) : choosology_get($key);
+$answer = static function (array $body): never {
+	header('Content-Type: application/json; charset=utf-8');
+	header('Cache-Control: no-store');
+	echo json_encode($body, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
+	exit;
+};
 
-$name = $posting ? choosology_post('name') : choosology_get('name');
-$screen = max(0, $posting ? choosology_post_int('screen') : choosology_get_int('screen'));
-$page = $posting ? 1 : max(1, choosology_get_int('page', 1));
-$board = choosology_comment_board($name);
+$screen = max(0, (int) $field('screen'));
+$page = max(1, (int) $field('page'));
+$board = choosology_comment_board($field('name'));
 if ($board === null) {
 	http_response_code(404);
-	exit;
+	$answer(array('ok' => 0, 'error' => t('common.invalid_request')));
+}
+if ($posting && $user === '') {
+	$answer(array('ok' => 0, 'error' => t('messages.comments.signed_out')));
+}
+if (!choosology_comment_can_read($db, $board, $user, $isAdmin)) {
+	$answer(array('ok' => 0, 'error' => t(choosology_comment_board_open($db, $board, $user) ? 'messages.comments.finish_first' : 'messages.comments.unavailable')));
 }
 
-$readable = choosology_comment_can_read($db, $board, $user, $isAdmin);
-$insertion = 0;
-$deletion = 0;
-$error = '';
-if ($posting && choosology_post('action') === 'add') {
-	$error = $readable || $user === '' ? choosology_comment_add($db, $board, $screen, $user, choosology_post('text')) : t(choosology_comment_board_open($db, $board, $user) ? 'messages.comments.finish_first' : 'messages.comments.unavailable');
-	$insertion = $error === '' ? 1 : -1;
-} elseif ($posting && choosology_post('action') === 'delete') {
-	$error = choosology_comment_delete($db, choosology_post_int('cid'), $user, $isAdmin);
-	$deletion = $error === '' ? 1 : -1;
+$said = '';
+if ($posting) {
+	list($error, $said) = choosology_comment_act($db, $board, $screen, $user, $isAdmin, choosology_post('action'), choosology_post('text'), choosology_post_int('cid'));
+	if ($error !== '') {
+		$answer(array('ok' => 0, 'error' => $error));
+	}
+	if (choosology_post('action') === 'add') {
+		$page = 1;
+	}
 }
-
-$found = $readable
-	? choosology_comment_page($db, $board, $screen, $page)
-	: array('total' => 0, 'rows' => array());
-/* The page with every comment (screen 0) says which ending each was left at. */
-$showEnding = $board[0] === 'adv' && $screen === 0;
-$stars = choosology_comment_author_stars($db, array_column($found['rows'], 'author'));
-
-$xml = static function (string $s): string { return htmlspecialchars($s, ENT_XML1 | ENT_QUOTES, 'UTF-8'); };
-header('Content-Type: text/xml; charset=utf-8');
-header('Cache-Control: no-store');
-echo '<response>';
-echo "<insertion>$insertion</insertion><deletion>$deletion</deletion><page>$page</page>";
-echo '<id>' . $xml($name) . '</id>';
-$number = ($page - 1) * CHOOSOLOGY_COMMENTS_PER_PAGE;
-foreach ($found['rows'] as $row) {
-	$own = $user !== '' && strcasecmp($user, (string) $row['author']) === 0;
-	$html = choosology_comment_html($row, ++$number, $stars[mb_strtolower((string) $row['author'])] ?? 0, $own || $isAdmin, $name, $showEnding);
-	echo '<comments>' . $xml($html) . '</comments>';
-}
-if (!$found['rows']) {
-	echo '<comments>' . $xml(th('messages.comments.none')) . '</comments>';
-}
-echo '<num>' . $found['total'] . '</num><pagesize>' . CHOOSOLOGY_COMMENTS_PER_PAGE . '</pagesize>';
-echo '<error>' . ($error === '' ? '0' : $xml($error)) . '</error>';
-echo '</response>';
+$answer(array('ok' => 1, 'said' => $said, 'html' => choosology_comments_page_html($db, $board, $screen, $page, $user, $isAdmin, 'classic')));

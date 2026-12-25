@@ -5,7 +5,9 @@ use PHPUnit\Framework\TestCase;
 
 require_once CHOOSOLOGY_ROOT . '/auxfuncs.php';
 require_once CHOOSOLOGY_ROOT . '/messagesfunc.php';
-require_once CHOOSOLOGY_ROOT . '/lib/comment-helpers.php';
+require_once CHOOSOLOGY_ROOT . '/lib/comment-box.php';
+require_once CHOOSOLOGY_ROOT . '/lib/lite-helpers.php';
+require_once CHOOSOLOGY_ROOT . '/lib/follow-helpers.php';
 
 /** Comments follow the experiment they are on, and keep the words as typed. */
 final class CommentsTest extends TestCase
@@ -64,10 +66,10 @@ final class CommentsTest extends TestCase
 		$this->assertSame('', choosology_comment_add($this->db, $board, 0, 'testuser', "  $typed\n"));
 		$row = choosology_comment_page($this->db, $board, 0, 1)['rows'][0];
 		$this->assertSame($typed, choosology_comment_plain($row['text']));
-		$html = choosology_comment_html($row, 1, 2, false, 'adv1');
+		$html = choosology_comment_html($row, 'classic', '', 1);
 		$this->assertStringContainsString('I &lt;3 it', $html);
 		$this->assertStringNotContainsString('<b>line', $html);
-		$this->assertStringNotContainsString('deleteCAComment', $html);
+		$this->assertStringNotContainsString('comment-undo', $html);
 		$this->assertSame(t('messages.comments.too_quick'), choosology_comment_add($this->db, $board, 0, 'testuser', $typed));
 	}
 
@@ -100,8 +102,51 @@ final class CommentsTest extends TestCase
 		$this->assertSame(array(23, 20), array(choosology_comment_page($this->db, $board, 0, 1)['total'], count(choosology_comment_page($this->db, $board, 0, 1)['rows'])));
 		$this->assertSame(array('c3', 'c2', 'c1'), array_column(choosology_comment_page($this->db, $board, 0, 2)['rows'], 'text'));
 		$this->assertSame(12, choosology_comment_page($this->db, $board, 1, 1)['total'], "a screen's own, and those on no screen");
-		choosology_db_exec($this->db, "INSERT INTO ratings (adv, who, rating, screen, owner) VALUES ($id, 'O''Brien', 5, 0, 'adminuser'), ($id, 'testuser', 5, 0, 'O''Brien'), ($id, 'adminuser', 5, 0, 'O''Brien')");
-		$this->assertSame(array("o'brien" => 2), choosology_comment_author_stars($this->db, array("O'Brien", "O'Brien")));
+		$this->assertSame(array(2, 3), array(choosology_comment_page($this->db, $board, 0, 9)['page'], count(choosology_comment_page($this->db, $board, 0, 9)['rows'])), 'past the end is the last page');
+	}
+
+	public function testAnAuthorTakesACommentOffTheirOwnStoryAndReadersSeeThatTheyDid(): void
+	{
+		$board = array('adv', $this->adv('public'));
+		choosology_comment_add($this->db, $board, 0, 'testuser', 'rude words');
+		$id = (int) choosology_db_value($this->db, 'SELECT id FROM comments');
+		$this->assertSame(t('messages.comments.not_found'), choosology_comment_remove($this->db, $id, 'testuser'), 'not on someone else\'s story');
+		$this->assertStringContainsString('value="remove"', choosology_comments_page_html($this->db, $board, 0, 1, 'adminuser', false, 'classic'));
+		$this->assertSame('', choosology_comment_remove($this->db, $id, 'adminuser'));
+		$this->assertSame(1, $this->stored(), 'kept for the admins');
+		foreach (array('classic', 'lite') as $surface) {
+			$html = choosology_comments_page_html($this->db, $board, 0, 1, '', false, $surface);
+			$this->assertStringContainsString(th('messages.comments.removed_by_author'), $html);
+			$this->assertStringNotContainsString('rude words', $html);
+		}
+		$this->assertSame('', choosology_comments_at_ending_html($this->db, $board[1], 0));
+		choosology_db_exec($this->db, "INSERT INTO comments (author, text, date, whichboard) VALUES ('testuser', 'x', NOW(), 'news1')");
+		$this->assertSame(t('messages.comments.not_found'), choosology_comment_remove($this->db, choosology_db_insert_id(), 'adminuser'), 'news has no story author');
+	}
+
+	public function testWhatEachReaderCanDoToAComment(): void
+	{
+		$row = array('author' => 'Ann', 'removed' => 0);
+		$this->assertSame(array('', 'delete', 'delete', 'remove', ''), array(
+			choosology_comment_power($row, 'Bea', '', false), choosology_comment_power($row, 'Bea', 'ann', false), choosology_comment_power($row, 'Bea', 'Cy', true),
+			choosology_comment_power($row, 'Bea', 'bea', false), choosology_comment_power($row, 'Bea', 'Cy', false),
+		));
+		$this->assertSame('', choosology_comment_power(array('removed' => 1) + $row, 'Bea', 'Bea', false));
+		$this->assertSame('', choosology_comment_power(array('author' => '[deleted user]') + $row, 'Bea', 'Bea', false));
+	}
+
+	public function testTheAuthorIsTaggedDatesFollowTheReaderAndVisitorsAreAskedIn(): void
+	{
+		$board = array('adv', $this->adv('public'));
+		choosology_db_exec($this->db, "INSERT INTO comments (author, text, date, whichboard) VALUES ('testuser', 'a', '2026-03-09 10:00:00', ?), ('adminuser', 'b', '2026-03-10 10:00:00', ?)", array('adv' . $board[1], 'adv' . $board[1]));
+		foreach (array('classic' => '#/author/testuser', 'lite' => 'author.php?user=testuser') as $surface => $link) {
+			$html = choosology_comments_page_html($this->db, $board, 0, 1, '', false, $surface);
+			$this->assertSame(1, substr_count($html, '<span class="comment-tag">' . th('messages.comments.author_tag')), $surface);
+			$this->assertStringContainsString($link, $html);
+			$this->assertStringContainsString(choosology_format_user_date('2026-03-09 10:00:00', 'date'), $html);
+			$this->assertStringContainsString(th('messages.comments.sign_in_to_add'), choosology_comments_form_html($board, 0, '', $surface));
+			$this->assertStringNotContainsString('<textarea', choosology_comments_form_html($board, 0, '', $surface));
+		}
 	}
 
 	public function testBoardNamesAreExact(): void

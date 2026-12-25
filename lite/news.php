@@ -5,6 +5,8 @@ require_once dirname(__DIR__) . '/lib/news-helpers.php';
 require_once dirname(__DIR__) . '/lib/date-format-helpers.php';
 require_once dirname(__DIR__) . '/lib/feed-helpers.php';
 require_once dirname(__DIR__) . '/lib/restricted-helpers.php';
+require_once dirname(__DIR__) . '/lib/comment-box.php';
+require_once dirname(__DIR__) . '/lib/follow-helpers.php';
 
 global $db;
 
@@ -87,6 +89,18 @@ choosology_lite_header(array('title' => t('browse.lite_news.title'), 'active' =>
 		</article>
 	<?php } ?>
 </fieldset>
+
+<?php if ($displayRow && $newsId > 0) {
+	$viewer = (string) ($_SESSION['user'] ?? '');
+	?>
+<fieldset class="lite-panel comments" id="comments">
+	<legend><?php echo th('browse.news.discussion'); ?></legend>
+	<?php
+	echo choosology_comments_page_html($db, array('news', $newsId), 0, 1, $viewer, choosology_restricted_is_admin(), 'lite');
+	echo choosology_comments_form_html(array('news', $newsId), 0, $viewer, 'lite');
+	?>
+</fieldset>
+<?php } ?>
 
 <fieldset class="lite-panel">
 	<legend><?php echo th('browse.lite_news.all'); ?></legend>

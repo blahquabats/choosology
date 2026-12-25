@@ -135,12 +135,10 @@ describe("DataScrip UI wiring", () => {
 
   test("comment Submit uses shared choosology-btn (not legacy fakebutton)", () => {
     const src = fs.readFileSync(
-      path.join(__dirname, "../../comments.php"),
+      path.join(__dirname, "../../lib/comment-box.php"),
       "utf8"
     );
     expect(src).toContain("choosology-btn choosology-btn--primary");
-    expect(src).toContain("id='subcombutton'");
-    expect(src).not.toContain("makeFakeButton(\"subcombutton\"");
   });
 
   test("logged-in header is compact icon chrome without DataScrip word", () => {

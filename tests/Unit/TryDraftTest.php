@@ -127,14 +127,14 @@ final class TryDraftTest extends TestCase
 		$this->assertStringContainsString('opensignup', $end);
 		$this->assertStringNotContainsString('<button', $end);
 		$this->assertStringContainsString('Other users may rate or comment', $end);
-		$this->assertStringNotContainsString('commentsexist', $end);
+		$this->assertStringNotContainsString('comments-form', $end);
 		$this->assertStringNotContainsString('ending-panel-rate', $end);
 		$liteEnd = choosology_try_ending_html('lite');
 		$this->assertStringContainsString('lite-ending-pill', $liteEnd);
 		$this->assertStringContainsString('<a class="login-signup-link"', $liteEnd);
 		$this->assertStringNotContainsString('<button', $liteEnd);
 		$this->assertStringContainsString('This path ends here.', $liteEnd);
-		$this->assertStringNotContainsString('commentsexist', $liteEnd);
+		$this->assertStringNotContainsString('comments-form', $liteEnd);
 		$this->assertStringContainsString('You reached the next screen.', $next['text']);
 		$this->assertStringNotContainsString('first screen of your draft', $next['text']);
 		$ajax = file_get_contents(CHOOSOLOGY_ROOT . '/ajax/screenajax.php');

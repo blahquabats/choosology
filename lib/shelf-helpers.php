@@ -296,7 +296,7 @@ function choosology_shelf_for(mysqli $db, string $user, int $limit = 0): array
 	foreach (choosology_db_all(
 		$db,
 		"SELECT c.author, c.date, c.text, g.whichboard, g.n
-		 FROM (SELECT whichboard, COUNT(*) AS n, MAX(id) AS latest FROM comments WHERE whichboard IN ($marks) AND author <> ? GROUP BY whichboard) g
+		 FROM (SELECT whichboard, COUNT(*) AS n, MAX(id) AS latest FROM comments WHERE whichboard IN ($marks) AND author <> ? AND removed = 0 GROUP BY whichboard) g
 		 INNER JOIN comments c ON c.id = g.latest",
 		array_merge($boards, array($user))
 	) as $r) {

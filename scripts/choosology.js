@@ -138,32 +138,6 @@ function sendRating(stid,id,sid)
 	}
 
 
-function submitCAComment(name, screen)
-{
-   if(!screen) screen = 0;
-   //document.getElementById('CAloader'+name).style.display='block';
-   var area=$('#CAtext'+name);
-   var desc=area.val().replace(/^\s\s*/, '').replace(/\s\s*$/, '');
-   if (desc === '') {
-      showAlert(window.i18n.t('messages.comments.nothing'), "error");
-      return;
-   }
-   
-   $.ajax({
-        url: 'ajax/fetchcomments.php',
-        type: "post",
-        dataType: 'xml',
-        data: {
-            action: 'add',
-            name: name,
-            screen: screen,
-            text: desc
-            }
-    }).done(loadCommentsResponse).fail(function(xhr) { showAlert(requestErrorText(xhr), "error"); });
-   
-}
-
-
 /* What to show where a page was to go when it failed: the server's own words (lib/errors.php), else ours. */
 function loadErrorHtml(xhr)
 {
@@ -178,158 +152,52 @@ function requestErrorText(xhr)
     return typeof said === "string" && said !== "" ? said : window.i18n.t('common.network_error');
 }
 
-/* The screen a comments box belongs to (0 = the whole experiment). */
-function commentsScreen(board)
+/* Comments boxes (lib/comment-box.php): every form and page button goes to ajax/fetchcomments.php,
+   which answers with the page of comments to show. */
+function commentsSend($from, type, data, done)
 {
-    var el = document.querySelector(".CAcomments[data-ca-board='"+board+"']");
-    return el ? (el.getAttribute('data-screen') || 0) : 0;
+    var $box = $from.closest("[data-comments]");
+    var $buttons = $from.find("button").addBack("button").prop("disabled", true);
+    $.ajax({ url: "ajax/fetchcomments.php", type: type, dataType: "json", data: data })
+        .done(function (res) {
+            if (!res || !res.ok) {
+                showAlert((res && res.error) || window.i18n.t("common.network_error"), "error");
+                return;
+            }
+            $box.find(".comments-page").replaceWith(res.html);
+            if (res.said) showAlert(res.said, "success");
+            if (done) done($box);
+        })
+        .fail(function (xhr) { showAlert(requestErrorText(xhr), "error"); })
+        .always(function () { $buttons.prop("disabled", false); });
 }
 
-function deleteCAComment(cid, which)
-{
-   if (!confirm(window.i18n.t('messages.comments.delete_confirm'))) return false;
-   document.getElementById('CAloader'+which).style.display='block';
-    $.ajax({
-        url: 'ajax/fetchcomments.php',
-        type: 'post',
-        dataType: 'xml',
-        data: {
-            action: 'delete',
-            name: which,
-            screen: commentsScreen(which),
-            cid: cid
-            }
-    }).done(loadCommentsResponse).fail(function(xhr) {
-        document.getElementById('CAloader'+which).style.display='none';
-        showAlert(requestErrorText(xhr), "error");
+$(document)
+    .on("submit", "[data-comments-form]", function (e) {
+        e.preventDefault();
+        var $form = $(this);
+        var $area = $form.find("textarea");
+        if (String($area.val()).trim() === "") {
+            showAlert(window.i18n.t("messages.comments.nothing"), "error");
+            return;
+        }
+        commentsSend($form, "POST", $form.serializeArray(), function () { $area.val("").trigger("input"); });
+    })
+    .on("input", "[data-comments-form] textarea", function () {
+        $(this).closest("form").find("[data-comments-left]").text(this.value === ""
+            ? window.i18n.t("messages.comments.max")
+            : window.i18n.t("messages.comments.left", { n: Math.max(0, this.maxLength - this.value.length) }));
+    })
+    .on("submit", "[data-comments] [data-comment-undo]", function (e) {
+        e.preventDefault();
+        commentsSend($(this), "POST", $(this).serializeArray());
+    })
+    .on("click", "[data-comments-to]", function () {
+        var $box = $(this).closest("[data-comments]");
+        commentsSend($(this), "GET", { name: $box.attr("data-comments"), screen: $box.attr("data-screen"), page: $(this).attr("data-comments-to") }, function ($b) {
+            $b.find(".comments-page")[0].scrollIntoView({ block: "start" });
+        });
     });
-}
-
-function loadCommentsResponse(response)
-{
-        xmlResponse=response;
-         xmlDocEl=xmlResponse.documentElement;
-         var comments=xmlDocEl.getElementsByTagName('comments');
-         //comments=comments[0].firstChild.data;
-         var id=xmlDocEl.getElementsByTagName('id');
-         if(id) id=id[0].firstChild.data;
-    	 var num=xmlDocEl.getElementsByTagName('num');
-         if(num) num=parseInt(num[0].firstChild.data, 10) || 0;
-         var page=xmlDocEl.getElementsByTagName('page');
-         if(page) page=parseInt(page[0].firstChild.data);
-         var errmes=xmlDocEl.getElementsByTagName('error');
-         if(errmes) errmes=errmes[0].firstChild.data;
-         var pagesize=xmlDocEl.getElementsByTagName('pagesize');
-         if(pagesize) pagesize=parseInt(pagesize[0].firstChild.data, 10) || 20;
-         
-        if(xmlDocEl.getElementsByTagName('insertion')) 
-        {
-            var insertion=xmlDocEl.getElementsByTagName('insertion');
-            insertion=insertion[0].firstChild.data;
-        }
-          else
-        {
-            var insertion=0;
-        }
-
-         if(xmlDocEl.getElementsByTagName('deletion'))
-        {
-         var deletion=xmlDocEl.getElementsByTagName('deletion');
-         deletion=deletion[0].firstChild.data;
-        }
-          else
-        {
-            var deletion=0;
-        }
-
-        if(deletion != 0)
-        {
-            if(deletion==-1)
-            {
-                showAlert(errmes, "error");
-            }
-            else
-            {
-                showAlert(window.i18n.t('messages.comments.deleted'), "success");
-            }
-        }
-
-       if(insertion != 0) 
-       {
-    
-            if(insertion==-1) 
-            {
-              showAlert(errmes, "error");
-            }
-            else 
-            {
-              showAlert(window.i18n.t('messages.comments.posted'), "success");
-            }
-            if (insertion == 1) document.getElementById('CAtext'+id).value='';
-        }
-         document.getElementById('CAcommentsnextpage'+id).innerHTML='';
-         document.getElementById('CAcommentslastpage'+id).innerHTML='';
-         document.getElementById('CAcommentscountfull'+id).innerHTML='';
-         var holder = document.getElementById('CAcommentsholder'+id);
-         if (holder) holder.innerHTML='';
-         for (var ci = 0; ci < comments.length; ci++)
-         {
-            if(!comments[ci] || !comments[ci].firstChild) continue;
-            if (holder) holder.innerHTML += comments[ci].firstChild.data;
-         }
-         
-          var rangeStart = 1+((page-1)*pagesize);
-          if(page > 1) {
-            var _sc=(document.querySelector(".CAcomments[data-ca-board='"+id+"']")||{getAttribute:function(){return 0;}}).getAttribute('data-screen')||0;
-            document.getElementById('CAcommentslastpage'+id).innerHTML='<small><a onclick="loadComments(\''+id+'\', '+(page-1)+', '+_sc+')">'+window.i18n.th('messages.comments.newer')+'</a></small>';
-          }
-
-     if(num == 0)
-      {
-        document.getElementById('CAcommentscountbegin'+id).innerHTML='';
-        document.getElementById('CAcommentscountend'+id).innerHTML='';
-        document.getElementById('CAcommentscountfull'+id).innerHTML='';
-        document.getElementById('CAcommentsnextpage'+id).innerHTML='';
-      }
-
-     if(num>0)
-     {
-      /* The whole "1 to 20 of 45" goes in the first span, so it reads as one sentence in any language. */
-      var rangeEnd = num;
-      if(page*pagesize<num) // if end of the page is less than the total
-      {
-         rangeEnd = page*pagesize;
-         var _sc2=(document.querySelector(".CAcomments[data-ca-board='"+id+"']")||{getAttribute:function(){return 0;}}).getAttribute('data-screen')||0;
-         document.getElementById('CAcommentsnextpage'+id).innerHTML='<small><a onclick="loadComments(\''+id+'\', '+(page+1)+', '+_sc2+')">'+window.i18n.th('messages.comments.older')+'</a></small>';
-      }
-      document.getElementById('CAcommentscountbegin'+id).innerHTML = num > pagesize
-         ? window.i18n.th('messages.comments.range_of', { start: rangeStart, end: rangeEnd, total: num })
-         : window.i18n.th('messages.comments.range', { start: rangeStart, end: rangeEnd });
-      document.getElementById('CAcommentscountend'+id).innerHTML='';
-     }
-   if(document.getElementById('CAloader'+id)) document.getElementById('CAloader'+id).style.display='none';
-}
-         
-function loadComments(name, page, screen)
-{
-    if(!page) page=1;
-    if(typeof screen === 'undefined' || screen === null || screen === '') {
-        screen = commentsScreen(name);
-    }
-    $.ajax({
-    url: 'ajax/fetchcomments.php',
-    type: 'GET',
-    dataType: 'xml',
-    data: {
-        name: name,
-        page: page,
-        screen: screen
-        }
-}).done(loadCommentsResponse).fail(function() {
-    $("#CAcommentsholder"+name).text(window.i18n.t('messages.comments.load_failed'));
-});
-
-}
 
 function choosologyUrlSafeGlobal(path) {
     if (typeof ChoosologyUtils !== "undefined" && ChoosologyUtils.urlSafe) {

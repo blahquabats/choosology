@@ -258,17 +258,6 @@ function needPart(name)
     return partsLoading[name];
 }
 
-function initNewsComments($root) {
-    $root = $root || $(document);
-    $root.find(".CAcomments[data-ca-board]").each(function(){
-        var board = $(this).attr("data-ca-board");
-        var screen = $(this).attr("data-screen") || 0;
-        if (board && typeof loadComments === "function") {
-            loadComments(board, 1, screen);
-        }
-    });
-}
-
 $(function() {
             function choosologyShowLoginReloadSpinner(label) {
                 var pending = label || i18n.t("auth.signin.signing_in");
@@ -540,7 +529,7 @@ $(function() {
                         if(response != 2 && response != 3)
                         {
                             choosologyShowLoginReloadSpinner();
-                            if($('#commentsexist').length) reloadScreen($('#screenid').val()); // show interactive comments/rating if you're on a last screen
+                            if($('.ending-panel [data-comments]').length) reloadScreen($('#screenid').val()); // show interactive comments/rating if you're on a last screen
                         }
                         else
                         {
@@ -732,7 +721,6 @@ function showMenuOption(which, param)
                     return;
                 }
                 $mount.slideDown(260);
-                initNewsComments($mount);
                 $("#newswindow .news-card").removeClass("news-card--active");
                 if (rid !== "") {
                     $("#newswindow a.news-card[href='#/news/" + rid + "']").addClass("news-card--active");
@@ -794,9 +782,6 @@ function showMenuOption(which, param)
                             if (status === "error") {
                                 toshow.html(loadErrorHtml(xhr));
                                 return;
-                            }
-                            if (which === "news") {
-                                initNewsComments(toshow);
                             }
                         });
                     }).fail(function () {

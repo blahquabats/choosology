@@ -73,9 +73,9 @@ function choosology_news_echo_main_article_html(
 			echo '</div>';
 		}
 		if ($id > 0) {
+			global $db;
 			echo '<div class="news-comments" id="news-comments-' . $id . '">';
-			$comments = new commentArea('news' . $id, true, false, 0, '', t('browse.news.discussion'));
-			echo $comments->display(true);
+			echo choosology_comments_box_html($db, array('news', $id), 0, (string) ($_SESSION['user'] ?? ''), choosology_restricted_is_admin(), t('browse.news.discussion'), 'h4');
 			echo '</div>';
 		}
 		echo '</article>';

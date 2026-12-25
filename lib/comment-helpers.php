@@ -8,7 +8,7 @@ declare(strict_types=1);
  * experiment can't read or add its comments (choosology_adventure_can_view()).
  *
  * Text is stored HTML-escaped with its backslashes doubled, as this table always has;
- * read it with choosology_comment_plain() and escape that at output.
+ * read it with choosology_comment_plain() and escape that at output. How they look: lib/comment-box.php.
  */
 
 require_once __DIR__ . '/i18n.php';
@@ -109,6 +109,20 @@ function choosology_comment_add(mysqli $db, array $board, int $screen, string $u
 	return '';
 }
 
+/** What a form asked for: 'add', 'delete' or 'remove'. @return array{0:string,1:string} the reason it failed (or ''), and what to say when it worked */
+function choosology_comment_act(mysqli $db, array $board, int $screen, string $user, bool $isAdmin, string $action, string $typed, int $id): array
+{
+	switch ($action) {
+		case 'add':
+			return array(choosology_comment_add($db, $board, $screen, $user, $typed), t('messages.comments.posted'));
+		case 'delete':
+			return array(choosology_comment_delete($db, $id, $user, $isAdmin), t('messages.comments.deleted'));
+		case 'remove':
+			return array(choosology_comment_remove($db, $id, $user), t('messages.comments.removed'));
+	}
+	return array(t('common.invalid_request'), '');
+}
+
 /** Delete one's own comment (any comment, for an admin). @return string '' or the reason to show */
 function choosology_comment_delete(mysqli $db, int $id, string $user, bool $isAdmin): string
 {
@@ -125,9 +139,43 @@ function choosology_comment_delete(mysqli $db, int $id, string $user, bool $isAd
 }
 
 /**
- * One page of a board, newest first. With a screen, its own comments and those on no screen.
+ * The author of a story takes someone else's comment off it. The words stay in the table for the
+ * admins; readers see that it was removed. @return string '' or the reason to show
+ */
+function choosology_comment_remove(mysqli $db, int $id, string $user): string
+{
+	if ($user === '') {
+		return t('messages.comments.signed_out');
+	}
+	$row = choosology_db_one($db, 'SELECT author, whichboard, removed FROM comments WHERE id = ?', array($id));
+	$board = $row === null ? null : choosology_comment_board((string) $row['whichboard']);
+	$storyAuthor = $board !== null && $board[0] === 'adv' ? (string) choosology_db_value($db, 'SELECT user FROM advs WHERE id = ?', array($board[1])) : '';
+	if ($row === null || choosology_comment_power($row, $storyAuthor, $user, false) !== 'remove') {
+		return t('messages.comments.not_found');
+	}
+	choosology_db_must($db, 'UPDATE comments SET removed = 1 WHERE id = ?', array($id));
+	return '';
+}
+
+/** Pure: what $user may do to a comment: 'delete' (their own, or any for an admin), 'remove' (on their own story), or ''. */
+function choosology_comment_power(array $row, string $storyAuthor, string $user, bool $isAdmin): string
+{
+	if ($user === '') {
+		return '';
+	}
+	if ($isAdmin || strcasecmp((string) $row['author'], $user) === 0) {
+		return 'delete';
+	}
+	/* Nothing is left to take off once the commenter's account has gone (lib/account-removal.php). */
+	$there = (int) ($row['removed'] ?? 0) === 0 && $row['author'] !== '[deleted user]';
+	return $there && $storyAuthor !== '' && strcasecmp($storyAuthor, $user) === 0 ? 'remove' : '';
+}
+
+/**
+ * One page of a board, newest first (the last page, when asked for one past it).
+ * With a screen, its own comments and those on no screen.
  *
- * @return array{total:int, rows:list<array<string,mixed>>}
+ * @return array{total:int, page:int, rows:list<array<string,mixed>>}
  */
 function choosology_comment_page(mysqli $db, array $board, int $screen, int $page): array
 {
@@ -138,68 +186,19 @@ function choosology_comment_page(mysqli $db, array $board, int $screen, int $pag
 		$params[] = $screen;
 	}
 	$total = (int) choosology_db_value($db, "SELECT COUNT(*) FROM comments c WHERE $where", $params);
+	$page = max(1, min($page, (int) ceil($total / CHOOSOLOGY_COMMENTS_PER_PAGE)));
 	$rows = $total === 0 ? array() : choosology_db_all(
 		$db,
-		"SELECT c.id, c.author, c.text, DATE_FORMAT(c.date, '%b %e, %Y') AS day, u.name AS member, u.pic, s.name AS ending
+		"SELECT c.id, c.author, c.text, c.date, c.removed, u.name AS member, u.pic, s.name AS ending
 		 FROM comments c LEFT JOIN users u ON u.name = c.author LEFT JOIN advscreens s ON c.whichscreen > 0 AND s.id = c.whichscreen
 		 WHERE $where ORDER BY c.date DESC, c.id DESC LIMIT ? OFFSET ?",
-		array_merge($params, array(CHOOSOLOGY_COMMENTS_PER_PAGE, (max(1, $page) - 1) * CHOOSOLOGY_COMMENTS_PER_PAGE))
+		array_merge($params, array(CHOOSOLOGY_COMMENTS_PER_PAGE, ($page - 1) * CHOOSOLOGY_COMMENTS_PER_PAGE))
 	);
-	return array('total' => $total, 'rows' => $rows);
-}
-
-/**
- * The star count beside a commenter's name: one for each rating given, a tenth of every
- * star received from others.
- *
- * @param list<string> $names
- * @return array<string,int> by lower-case name
- */
-function choosology_comment_author_stars(mysqli $db, array $names): array
-{
-	$names = array_values(array_unique(array_map('strval', $names)));
-	if (!$names) {
-		return array();
-	}
-	$marks = implode(',', array_fill(0, count($names), '?'));
-	$stars = array();
-	foreach (choosology_db_all($db, "SELECT who AS name, COUNT(*) AS n FROM ratings WHERE who IN ($marks) GROUP BY who", $names) as $r) {
-		$stars[mb_strtolower((string) $r['name'])] = (float) $r['n'];
-	}
-	foreach (choosology_db_all($db, "SELECT owner AS name, SUM(rating) AS n FROM ratings WHERE owner IN ($marks) AND who <> owner GROUP BY owner", $names) as $r) {
-		$key = mb_strtolower((string) $r['name']);
-		$stars[$key] = ($stars[$key] ?? 0) + 0.1 * (float) $r['n'];
-	}
-	return array_map(static function (float $n): int { return (int) round($n); }, $stars);
+	return array('total' => $total, 'page' => $page, 'rows' => $rows);
 }
 
 /** Pure: the ending a comment was left at, by name; '' when it has none. */
 function choosology_comment_ending(array $row): string
 {
 	return choosology_title_text($row['ending'] ?? '');
-}
-
-/** One comment as Classic's comments box shows it; $where names the ending, on the page with all of them. */
-function choosology_comment_html(array $row, int $number, int $stars, bool $canDelete, string $board, bool $where = false): string
-{
-	$esc = static function (string $s): string { return htmlspecialchars($s, ENT_QUOTES, 'UTF-8'); };
-	$name = (string) $row['author'];
-	if ((int) ($row['pic'] ?? 0) > 0) {
-		$avatar = "<img class='CAavatar' src='ajax/pic.php?id=" . (int) $row['pic'] . "&amp;thumb=1' alt='' width='24' height='24' />";
-	} else {
-		$avatar = "<span class='CAavatar CAavatar--fallback' aria-hidden='true'>" . $esc($name !== '' ? mb_strtoupper(mb_substr($name, 0, 1)) : '?') . '</span>';
-	}
-	/* A removed account keeps its comments, without a profile to link to. */
-	$who = ($row['member'] ?? null) === null
-		? "<span class='CAusername'>" . $esc($name) . '</span>'
-		: "<a class='CAusername' href='#/author/" . rawurlencode($name) . "'>" . $esc($name) . "</a> (<div class='mstar'></div> " . $stars . ')';
-	$html = "<div class='CAbyline'><span class='CAbyline-main'>" . $number . '. ' . $avatar . $who
-		. " <span class='CAdate'>" . $esc((string) $row['day']) . '</span></span>';
-	if ($where && choosology_comment_ending($row) !== '') {
-		$html .= "<span class='CAending'>" . th('messages.comments.at_ending', array('ending' => choosology_comment_ending($row))) . '</span>';
-	}
-	if ($canDelete) {
-		$html .= "<div class='CAbylineopts'><a onclick=\"deleteCAComment('" . (int) $row['id'] . "', '" . $esc($board) . "')\">" . th('messages.comments.delete') . '</a></div>';
-	}
-	return $html . "</div><div class='CAcomment'>" . nl2br($esc(choosology_comment_plain((string) $row['text'])), false) . '</div>';
 }

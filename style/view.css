@@ -680,11 +680,6 @@ body.choosology-screen-loading #lastscreen
     border-right: none!important;
 }
 
-.hidecomments
-{
-    display:none !important;   
-}
-
 #lastscreen
 {
     display:none;
@@ -718,12 +713,6 @@ body.choosology-screen-loading #lastscreen
 .ending-panel a:not([class])
 {
     color: var(--panel-link, #0000ee);
-}
-
-/* Comment bylines keep their own pale bar. */
-.ending-panel .CAbyline
-{
-    --panel-link: #0000ee;
 }
 
 .ending-panel-rate .star > img[src*="star-n"]
@@ -852,44 +841,11 @@ body.choosology-screen-loading #lastscreen
     opacity: 0.35;
 }
 
-.ending-panel .commentsdiv
-{
-    position: static;
-    width: auto;
-    height: auto;
-    padding: 0;
-    border: 0;
-    bottom: auto;
-    right: auto;
-}
-
-
 .spacebox
 {
     visibility:hidden;
 }
 
-/* Keep ending comments collapsed until choices are revealed */
-.ending-panel .commentsdiv.hidecomments {
-  display: none !important;
-  max-height: 0;
-  overflow: hidden;
-  margin: 0;
-  padding: 0;
-}
-.ending-panel .commentsdiv:not(.hidecomments) {
-  margin-top: 8px;
-}
-
-.ending-panel-notice .ending-comments
-{
-    clear: both;
-    margin: 10px 0 0;
-    padding-top: 8px;
-    border-top: 1px solid currentColor;
-    text-align: left;
-}
-
 .ending-tabs
 {
     display: flex;
@@ -916,111 +872,18 @@ body.choosology-screen-loading #lastscreen
     cursor: pointer;
 }
 
-.ending-tabs
+/* Comment buttons match the choices. */
+.ending-panel .comments .choosology-btn
 {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    margin: 10px 0 0;
-}
-
-.ending-tab
-{
-    appearance: none;
-    margin: 0;
-    padding: 4px 8px;
-    border: 1px solid #604b91;
-    border-left: 4px solid #4b3b77;
-    border-radius: 0 5px 5px 0;
-    background: rgba(255, 255, 255, 0.9);
-    color: #302454;
-    font-family: Consolas, "Courier New", Courier, monospace;
-    font-size: 0.62rem;
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    text-decoration: none;
-    cursor: pointer;
-}
-
-.ending-comment
-{
-    margin: 0 0 8px;
-    font-size: 0.95rem;
-    line-height: 1.45;
-}
-
-/* Comment composer: actions row with submit aligned right, matching .choice buttons */
-.ending-panel .CAentercomment
-{
-    width: 100%;
-    margin: 0 0 8px;
-    overflow: visible;
-}
-
-.ending-panel .CAentercomment-actions
-{
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    gap: 12px;
-    margin-top: 6px;
-    clear: both;
-}
-
-.ending-panel .CAentercomment-hint
-{
-    margin-right: auto;
-    font-size: 0.68rem;
+    padding: 8px 14px;
+    border: 2px solid currentColor;
+    border-radius: 3px;
+    background: transparent;
     color: inherit;
-    opacity: 0.65;
-}
-
-.ending-panel .CAentercomment .fakebutton,
-.ending-panel .CAentercomment .fakebutton.fgreen,
-.ending-panel .CAentercomment #subcombutton,
-.ending-panel .CAentercomment .choosology-btn,
-.ending-panel .CAentercomment .choosology-btn--primary
-{
-    float: none !important;
-    display: inline-block !important;
-    box-sizing: border-box;
-    width: auto !important;
-    min-width: 6.5rem;
-    height: auto !important;
-    margin: 0 !important;
-    padding: 8px 14px !important;
-    border-radius: 3px !important;
-    border-width: 2px !important;
-    border-style: solid !important;
-    border-color: currentColor !important;
-    background: transparent !important;
-    background-color: transparent !important;
-    color: inherit !important;
-    font-family: Consolas, "Courier New", Courier, monospace !important;
-    font-size: 0.72rem !important;
-    font-weight: 700 !important;
-    font-variant: normal !important;
-    letter-spacing: 0.06em !important;
-    text-transform: uppercase !important;
-    text-align: center;
-    line-height: 1.3;
-}
-
-.ending-panel .CAentercomment .fakebutton:hover,
-.ending-panel .CAentercomment .fakebutton.fgreen:hover,
-.ending-panel .CAentercomment #subcombutton:hover,
-.ending-panel .CAentercomment .choosology-btn:hover,
-.ending-panel .CAentercomment .choosology-btn--primary:hover
-{
-    border-width: 2px !important;
-    background: transparent !important;
-    background-color: transparent !important;
-    filter: brightness(1.08);
-}
-
-.ending-panel .CAentercomment .fakebutton img
-{
-    display: none !important;
+    font-family: Consolas, "Courier New", Courier, monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
 }
 
 

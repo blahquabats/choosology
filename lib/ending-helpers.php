@@ -208,41 +208,6 @@ function choosology_ending_outcome_note(int $found, int $total): string
 }
 
 /**
- * Comments on one ending screen, as readable text. Stored break tags become line breaks.
- *
- * @return list<array{author:string,text:string}>
- */
-function choosology_ending_screen_comments(mysqli $db, int $advid, int $screenid): array
-{
-	if ($advid < 1) {
-		return array();
-	}
-	$board = mysqli_real_escape_string($db, 'adv' . $advid);
-	$sid = (int) $screenid;
-	$r = mysqli_query(
-		$db,
-		"SELECT author, text FROM comments
-		 WHERE whichboard='$board' AND (whichscreen='$sid' OR whichscreen=0)
-		 ORDER BY date ASC, id ASC"
-	);
-	if (!$r) {
-		return array();
-	}
-	$out = array();
-	while ($row = mysqli_fetch_assoc($r)) {
-		$text = choosology_comment_plain((string) ($row['text'] ?? ''));
-		if ($text === '') {
-			continue;
-		}
-		$out[] = array(
-			'author' => (string) ($row['author'] ?? ''),
-			'text' => $text,
-		);
-	}
-	return $out;
-}
-
-/**
  * Other endings this reader has already found. The current node is omitted.
  *
  * @return list<array{id:int,title:string}>
@@ -312,24 +277,6 @@ function choosology_ending_tabs_html(mysqli $db, int $advid, int $screenid, stri
 			$html .= '<button type="button" class="ending-tab" onclick="goToScreen(\''
 				. (int) $tab['id'] . '\', ' . (int) $screenid . ', 0, this)">' . $label . '</button>';
 		}
-	}
-	$html .= '</div>';
-	return $html;
-}
-
-function choosology_ending_comments_html(mysqli $db, int $advid, int $screenid): string
-{
-	$rows = choosology_ending_screen_comments($db, $advid, $screenid);
-	if (!$rows) {
-		return '';
-	}
-	$html = '<div class="ending-comments">';
-	foreach ($rows as $row) {
-		$html .= '<p class="ending-comment"><strong>'
-			. htmlspecialchars($row['author'], ENT_QUOTES, 'UTF-8')
-			. '</strong> '
-			. nl2br(htmlspecialchars($row['text'], ENT_QUOTES, 'UTF-8'))
-			. '</p>';
 	}
 	$html .= '</div>';
 	return $html;

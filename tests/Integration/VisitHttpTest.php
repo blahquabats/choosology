@@ -100,7 +100,32 @@ final class VisitHttpTest extends TestCase
 		}
 		$this->assertStringContainsString('Glub.', $seen['body']);
 		$this->assertStringContainsString('drowned', $seen['body'], 'says which ending');
-		$xml = $this->client->request('GET', '/ajax/fetchcomments.php?name=adv' . $adv)['body'];
-		$this->assertStringContainsString('CAending', $xml);
+		$answer = json_decode($this->client->request('GET', '/ajax/fetchcomments.php?name=adv' . $adv)['body'], true);
+		$this->assertSame(1, $answer['ok']);
+		$this->assertStringContainsString('Glub.', $answer['html']);
+		$this->assertStringContainsString('drowned', $answer['html']);
+	}
+
+	public function testNewsHasItsDiscussionInLiteToo(): void
+	{
+		choosology_db_must($this->db, "INSERT INTO news (headline, text, `by`, whenposted) VALUES ('Fire drill', 'Again.', 'adminuser', NOW())");
+		$news = choosology_db_insert_id();
+		$page = '/lite/news.php?id=' . $news;
+		$this->client->clearCookies();
+		$this->assertStringContainsString(th('messages.comments.sign_in_to_add'), $this->client->request('GET', $page)['body']);
+		$this->signIn('testuser');
+		$this->assertSame(1, preg_match('/name="token" value="([0-9a-f]+)"/', $this->client->request('GET', $page)['body'], $m));
+		$post = fn(array $fields): array => $this->client->request('POST', '/lite/comments.php', http_build_query($fields + array('token' => $m[1], 'news' => $news)));
+		$sent = $post(array('action' => 'add', 'text' => 'Was it a real fire?'));
+		$this->assertStringEndsWith('news.php?id=' . $news . '#comments', $sent['headers']['location'] ?? '');
+		$this->assertStringContainsString('Was it a real fire?', $this->client->request('GET', $page)['body']);
+		$this->assertStringContainsString('Was it a real fire?', $this->client->request('GET', '/lite/comments.php?news=' . $news)['body']);
+		$again = $post(array('action' => 'add', 'text' => 'Was it a real fire?'));
+		$this->assertStringContainsString(th('messages.comments.too_quick'), $again['body']);
+		$id = (int) choosology_db_value($this->db, 'SELECT id FROM comments WHERE whichboard = ?', array('news' . $news));
+		$post(array('action' => 'delete', 'cid' => $id, 'token' => 'wrong'));
+		$this->assertStringContainsString('Was it a real fire?', $this->client->request('GET', $page)['body'], 'not without the token');
+		$post(array('action' => 'delete', 'cid' => $id));
+		$this->assertStringNotContainsString('Was it a real fire?', $this->client->request('GET', $page)['body']);
 	}
 }

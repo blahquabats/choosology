@@ -33,7 +33,7 @@ $own = $user !== '' && strcasecmp((string) $adv['user'], $user) === 0;
 		<?php } ?>
 	</p>
 	<?php if (choosology_comment_can_read_all($db, $adv, $user, choosology_restricted_is_admin())) {
-		(new commentArea('adv' . $id, true, false, 0))->display();
+		echo choosology_comments_box_html($db, array('adv', $id), 0, $user, choosology_restricted_is_admin());
 	} else { ?>
 	<p><?php echo th('messages.comments.finish_first'); ?></p>
 	<?php } ?>

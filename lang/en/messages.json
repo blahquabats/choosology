@@ -446,9 +446,17 @@
     "message": "Comments on {title}",
     "context": "Heading of the page with every comment on one story (Classic and Lite)"
   },
+  "messages.comments.latest": {
+    "message": "Latest comments",
+    "context": "Lite end screen: over the last few comments left at that ending"
+  },
   "messages.comments.open_story": {
     "message": "Open the story",
     "context": "Button on that page"
+  },
+  "messages.comments.open_post": {
+    "message": "Back to the news post",
+    "context": "Lite: button under all the comments on a news post"
   },
   "messages.comments.finish_first": {
     "message": "Comments can give an ending away. Reach one first, then come back.",
@@ -458,13 +466,17 @@
     "message": "at “{ending}”",
     "context": "Beside a comment on that page: the ending it was left at"
   },
+  "messages.comments.author_tag": {
+    "message": "Author",
+    "context": "Small tag beside a comment by the author of the story it is on"
+  },
   "messages.comments.add_label": {
     "message": "Your comment",
-    "context": "Lite: label of the comment box"
+    "context": "Lite: label of the comment box. Classic: read out for the box"
   },
   "messages.comments.sign_in_to_add": {
     "message": "Sign in to add a comment",
-    "context": "Lite: link under the comments, signed out"
+    "context": "Where the comment box would be, for a visitor (Classic and Lite)"
   },
   "messages.comments.placeholder": {
     "message": "Enter your comment here...",
@@ -474,17 +486,13 @@
     "message": "(500 characters max)",
     "context": "Under the comment box"
   },
+  "messages.comments.left": {
+    "message": "{n, plural, one {# character left} other {# characters left}}",
+    "context": "Classic: replaces \"(500 characters max)\" once you type"
+  },
   "messages.comments.submit": {
     "message": "Submit",
     "context": "Comment button"
-  },
-  "messages.comments.loading": {
-    "message": "Loading comments...",
-    "context": "While comments load"
-  },
-  "messages.comments.load_failed": {
-    "message": "The comments didn't load.",
-    "context": "In place of the comments when they can't be fetched"
   },
   "messages.comments.none": {
     "message": "No comments yet",
@@ -496,11 +504,35 @@
   },
   "messages.comments.delete_confirm": {
     "message": "Are you sure you want to delete this?",
-    "context": "Before deleting a comment"
+    "context": "Opens under \"delete\", with a Delete button beside it"
+  },
+  "messages.comments.delete_yes": {
+    "message": "Delete",
+    "context": "Button beside \"Are you sure you want to delete this?\""
+  },
+  "messages.comments.remove": {
+    "message": "remove",
+    "context": "Link on someone else's comment, for the author of the story (lower case is the look)"
+  },
+  "messages.comments.remove_confirm": {
+    "message": "Take this comment off your story? Readers will see that you removed it.",
+    "context": "Opens under \"remove\", with a Remove button beside it"
+  },
+  "messages.comments.remove_yes": {
+    "message": "Remove",
+    "context": "Button beside that question"
+  },
+  "messages.comments.removed_by_author": {
+    "message": "Removed by the author",
+    "context": "In place of a comment the story's author took off it"
   },
   "messages.comments.deleted": {
     "message": "Comment deleted!",
     "context": "Pop-up"
+  },
+  "messages.comments.removed": {
+    "message": "Comment removed!",
+    "context": "Pop-up, after an author takes a comment off their story"
   },
   "messages.comments.posted": {
     "message": "Comment posted!",
@@ -513,10 +545,6 @@
   "messages.comments.older": {
     "message": "Older ->",
     "context": "Comments pager"
-  },
-  "messages.comments.range": {
-    "message": "{start} to {end}",
-    "context": "Which comments are shown"
   },
   "messages.comments.range_of": {
     "message": "{start} to {end} of {total}",

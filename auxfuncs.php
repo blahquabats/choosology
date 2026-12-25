@@ -8,7 +8,7 @@ require_once __DIR__ . DIRECTORY_SEPARATOR . 'lib' . DIRECTORY_SEPARATOR . 'clip
 require_once __DIR__ . DIRECTORY_SEPARATOR . 'lib' . DIRECTORY_SEPARATOR . 'hints.php';
 require_once __DIR__ . DIRECTORY_SEPARATOR . 'messagesfunc.php';
 require_once __DIR__ . DIRECTORY_SEPARATOR . 'authent.php';
-require_once __DIR__ . DIRECTORY_SEPARATOR . 'comments.php';
+require_once __DIR__ . DIRECTORY_SEPARATOR . 'lib' . DIRECTORY_SEPARATOR . 'comment-box.php';
 require_once __DIR__ . DIRECTORY_SEPARATOR . 'buildadvflag.php';
 require_once __DIR__ . DIRECTORY_SEPARATOR . 'icondefs.php';
 function runquery($query, $database=null)
@@ -758,11 +758,8 @@ function choosology_build_ending_panel_html(mysqli $db, int $advid, int $screeni
 	}
 	$html .= choosology_story_end_suggestions_html($db, $advid, choosology_story_author($db, $advid), 'classic');
 	$html .= '<hr class="ending-panel-rule" />';
-	$html .= '<div class="commentsdiv hidecomments commentsdiv-' . (int) $screenid . '">';
-	$comments = new commentArea('adv' . $advid, true, false, $screenid);
-	$html .= $comments->display(true);
-	$html .= '</div>';
-	$html .= '<input type="hidden" name="commentsexist" id="commentsexist" value="1">';
+	require_once __DIR__ . '/lib/restricted-helpers.php';
+	$html .= choosology_comments_box_html($db, array('adv', $advid), $screenid, $viewer, choosology_restricted_is_admin(), t('messages.comments.heading'));
 	$html .= '</div>';
 
 	return $html;

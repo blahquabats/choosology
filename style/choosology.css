@@ -217,16 +217,6 @@ label.sel:before {
     color: #134056;
 }
 
-.mstar
-{
-    display:inline-block;
-    background-image: url("../images/icons/ratings/ministar.png");
-    height:10px;
-    width:10px;
-    position:relative;
-    left:2px;
-}
-
 .navbutton
 {
     /*font-family: "ZX Spectrum";*/
@@ -3303,91 +3293,7 @@ h2.browse-program-eyebrow
 .star {position:relative;float:left;top:0px;left:0px;width:auto;}
 .avgstar {position:absolute;width:0%;overflow:hidden;padding:0px;margin:0px;top:0px;left:0px;}
 
-  /* comment area */
-  
-  .CAcommentslastpage
-  {
-    display:block;
-    position:relative;
-    float:left;
-    clear:left;
-    white-space:nowrap;
-    text-align:left;
-    padding: 0 5px 0 5px;
-    top: -2px;
-    border: 1px solid transparent;
-    
-    width:80px;
-  
-  }
-  .CAcommentslastpage:hover, .CAcommentsnextpage:hover
-  {
-    border: 1px solid #ddd;
-    background-color: #eee;
-    color: #000;
-  }
-  .CAcommentsnextpage
-  {
-    display:block;
-    position:relative;
-    float:right;
-    clear:right;
-    white-space:nowrap;
-    text-align:right;
-    border: 1px solid transparent;
-    padding: 0 5px 0 5px;
-    top: -2px;
-    left:0px;
-  }
-  
-  .CAcommentsheaderholder
-  {
-      float:left;
-      width: 50%;
-      text-align: center;
-     
-  }
-  
-  .CAcommentsholder
-{
-    width:100%;
-    padding:10px;
-    bottom:-2px;
-    right:-2px;
-    border-radius: 4px;
-}
-  
-  .CAentercomment
-  {   
-     margin-left:auto;
-     margin-right:auto;
-     margin-bottom:20px;
-     position:relative;
-     display:block;
-     border:0px solid black;
-     width:80%;
-     height:auto;
-     overflow:hidden;
-  }
-
-  .CAentercomment-actions
-  {
-     display: flex;
-     align-items: center;
-     justify-content: flex-end;
-     gap: 10px;
-     margin-top: 4px;
-     clear: both;
-  }
-
-  .CAentercomment-hint
-  {
-     margin-right: auto;
-     font-size: 8pt;
-     color: #666666;
-  }
-
-/* Shared primary actions (My Office toolbar, comment Submit, etc.). */
+/* Shared primary actions (My Office toolbar, comment buttons, etc.). */
 .choosology-btn
 {
     appearance: none;
@@ -3420,77 +3326,10 @@ h2.browse-program-eyebrow
     background: #2f4860;
     color: #fff;
 }
-.CAentercomment .choosology-btn
-{
-    min-width: 5.5rem;
-}
-  
-  .CAentercommentloader
-  {
-     background-color:#444444;
-     width:100%;
-     height:40vh;
-     display:none;
-     position:absolute;
-     z-index:10;
-     opacity:.5;
-  }
-  
-    .CAcomments
-  {   
-     margin-left:auto;
-     margin-right:auto;
-     margin-bottom:20px;
-     display:block;
-     border:0px solid red;
-     width:80%;
-     
-  }
-
-  .CAtextarea
-  {
-    display:block;
-    height:50px;
-    width:100%;
-    color: black;
-  }
-  
   .empty
   {
     color:#888;
   }
-  .CAcomment
-  {
-    border-color:black;
-    border-style:solid;
-    border-width: 0px 0px 0px 0px;
-    font-size: small;
-    padding:10px;
-    text-align:left;
-    margin-left: auto;
-    margin-right: auto;
-  }
-  .CAbyline
-  {
-    border: 1px solid black;
-    background-color:#efefff;
-    color: #000;
-    font-size:8pt;
-    font-weight:bold;
-    text-align:left;
-    padding:3px 3px 3px 15px;
-    margin-left: auto;
-    margin-right: auto;
-  }
-  .CAbylineopts
-  {
-    float:right;
-    text-align:right;
-    border: none;
-    margin: 0px;
-    padding: 0px;
-  }
-  
   .hiddenimg
   {
     position:absolute;
@@ -5964,53 +5803,139 @@ body.signup-modal-open
 }
 
 
-/* Comment author avatars / byline */
-.CAbyline {
+/* Comments (lib/comment-box.php): the same box at a story's ending, under a news post and on the
+   page with every comment. Text and rules take the colour of what they sit on. */
+.comments {
+  margin-top: 14px;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.comments-title {
+  margin: 0 0 8px;
+  font: 700 0.75rem/1.3 Consolas, "Courier New", Courier, monospace;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.comments-form {
+  margin: 0 0 14px;
+}
+.comments-form textarea {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 62px;
+  padding: 6px 8px;
+  border: 1px solid #7a8b9c;
+  background: #fff;
+  color: #000;
+  font: 0.9rem/1.4 Arial, Helvetica, sans-serif;
+  resize: vertical;
+}
+.comments-form-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 6px;
+}
+.comments-left,
+.comments-range,
+.comment-number,
+.comment-when {
+  font: 0.72rem/1.4 Consolas, "Courier New", Courier, monospace;
+}
+.comments-range {
+  margin: 0 0 6px;
+}
+.comments-signin,
+.comments-none {
+  margin: 0 0 12px;
+  font-size: 0.9rem;
+}
+.comment-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.comment {
+  position: relative;
+  padding: 10px 0 12px;
+}
+.comment::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  border-top: 1px solid currentColor;
+  opacity: 0.3;
+}
+.comment-by {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
+  gap: 3px 7px;
+  font-size: 0.85rem;
 }
-.CAbyline-main {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-}
-.CAavatar {
+.comment-badge {
+  flex: 0 0 auto;
+  box-sizing: border-box;
   width: 24px;
   height: 24px;
-  border-radius: 50%;
+  border: 1px solid #8596a6;
+  background: #e6ebf0;
+  color: #33424f;
+  font: 700 12px/22px Arial, Helvetica, sans-serif;
+  text-align: center;
   object-fit: cover;
-  vertical-align: middle;
-  flex: 0 0 auto;
-  border: 1px solid rgba(0,0,0,0.15);
-  background: #ddd;
 }
-.CAavatar--fallback {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 11px;
-  font-weight: 700;
-  color: #444;
-  line-height: 1;
+.comment-tag {
+  padding: 1px 6px;
+  border: 1px solid currentColor;
+  font: 700 0.62rem/1.4 Consolas, "Courier New", Courier, monospace;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
-.CAusername {
-  font-weight: 700;
+.comment-undo {
+  margin-left: auto;
+  font-size: 0.78rem;
+  text-align: right;
 }
-.CAdate {
-  font-weight: 600;
-  opacity: 0.85;
-  white-space: nowrap;
+.comment-undo summary {
+  display: inline-block;
+  cursor: pointer;
+  text-decoration: underline;
+  list-style: none;
+}
+.comment-undo summary::-webkit-details-marker {
+  display: none;
+}
+.comment-undo[open] {
+  flex: 1 1 100%;
+}
+.comment-undo form {
+  margin: 4px 0 0;
+}
+.comment-undo .choosology-btn {
+  margin-left: 6px;
+}
+.comment-text {
+  margin-top: 6px;
+  font-size: 0.92rem;
+  line-height: 1.45;
+}
+.comment-text--gone {
+  font-style: italic;
+}
+.comments-pager {
+  display: flex;
+  gap: 8px;
+  margin: 8px 0 0;
 }
 .news-comments {
   margin-top: 1.25rem;
   padding-top: 0.75rem;
   border-top: 1px solid rgba(0,0,0,0.12);
-}
-.news-comments .CAcomments {
-  width: 100%;
 }
 
 /* ===== CLIC (Choosology Labs Internal Communications) ===== */
@@ -10829,7 +10754,6 @@ label.restricted-check input
 .story-comments { box-sizing: border-box; max-width: 760px; margin: 24px auto; padding: 22px 28px 28px; background: #fbfcfe; border: 1px solid #b5c6da; color: #263747; }
 .story-comments h2 { font-size: 24px; line-height: 1.2; color: #0d2137; overflow-wrap: anywhere; }
 .story-comments-links { display: flex; gap: 10px; margin: 12px 0 18px; }
-.CAending { margin-left: 8px; font-size: 13px; color: #4a5f73; }
 
 /* Content labels (lib/content-labels.php): on cards and stories, the reader's settings, the notice
    before a story. Lite's are in lite/style.css. */

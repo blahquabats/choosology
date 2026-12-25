@@ -172,7 +172,8 @@ function choosology_lite_classic_equivalent(): string
 			$route = $id > 0 ? '#/view/' . $id . ($at > 0 ? '/' . $at : '') : '#/browse';
 			break;
 		case 'comments.php':
-			$route = $id > 0 ? '#/view/' . $id . '/comments' : '#/browse';
+			$news = (int) ($_GET['news'] ?? 0);
+			$route = $news > 0 ? '#/news/' . $news : ($id > 0 ? '#/view/' . $id . '/comments' : '#/browse');
 			break;
 		case 'browse.php':
 			$route = '#/browse';
