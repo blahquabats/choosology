@@ -359,7 +359,7 @@
     "context": "After choosing to report a story"
   },
   "labels.report.note": {
-    "message": "What should we look for? (optional)",
+    "message": "Details (optional)",
     "context": "Over a text box under that question; site administrators read it"
   },
   "labels.report.send": {
