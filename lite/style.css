@@ -276,7 +276,7 @@ a:visited { color: #000060; }
 .lite-news-title {
 	margin: 0 0 0.35rem;
 	font-size: 1.05rem;
-	color: var(--lite-navy);
+	color: var(--lite-ink);
 }
 
 .lite-news-body {
@@ -318,7 +318,7 @@ a:visited { color: #000060; }
 }
 
 .lite-ledger-table th {
-	color: var(--lite-navy);
+	color: var(--lite-ink);
 }
 
 fieldset.lite-panel {
@@ -332,7 +332,8 @@ fieldset.lite-panel {
 	min-inline-size: auto;
 }
 
-/* Keep legends inside the panel (default legend sits on the border edge). */
+/* Keep legends inside the panel (default legend sits on the border edge). Headings are black
+   everywhere: blue is for links. */
 fieldset.lite-panel legend {
 	float: left;
 	width: 100%;
@@ -340,7 +341,7 @@ fieldset.lite-panel legend {
 	padding: 0 0 0.35rem;
 	margin: 0 0 0.35rem;
 	border-bottom: 1px solid #c8c4bc;
-	color: var(--lite-navy);
+	color: var(--lite-ink);
 }
 
 /* Floated legend takes content out of flow — force body content below the rule. */
@@ -957,7 +958,7 @@ button.lite-btn:active {
 	font-weight: 700;
 	letter-spacing: 0.2em;
 	text-transform: uppercase;
-	color: #0d2137;
+	color: var(--lite-ink);
 	border-radius: 0 6px 6px 0;
 	box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
 }
@@ -1028,7 +1029,7 @@ button.lite-btn:active {
 	font-weight: 700;
 	letter-spacing: 0.12em;
 	text-transform: uppercase;
-	color: #0d2137;
+	color: var(--lite-ink);
 	line-height: 1.35;
 }
 
@@ -1238,7 +1239,7 @@ a.login-signup-link {
 	font-size: 0.8rem;
 	text-transform: uppercase;
 	letter-spacing: 0.06em;
-	color: var(--lite-navy);
+	color: var(--lite-ink);
 }
 .author-file {
 	min-width: 0;
@@ -1627,8 +1628,6 @@ button.lite-btn--small {
 }
 .lite-home-hello p { margin: 0; }
 .lite-home-hello .lite-btn { flex: none; }
-/* Black headings here: nearly everything under them is a blue link. */
-fieldset.lite-home-panel legend { color: var(--lite-ink); font-weight: bold; }
 .lite-home-title { margin: 0; font-size: 1.15rem; }
 .lite-home-read { margin: 0.5rem 0 0; }
 .lite-home-long { max-height: 16rem; max-height: 10lh; overflow: hidden; }
@@ -1668,7 +1667,7 @@ fieldset.lite-home-panel legend { color: var(--lite-ink); font-weight: bold; }
 	margin: 1rem 0 0.35rem;
 	font-size: 1rem;
 	font-weight: bold;
-	color: var(--lite-navy);
+	color: var(--lite-ink);
 }
 
 .write-page > h1:first-child { margin-top: 0; }
