@@ -76,7 +76,7 @@ final class AdventureReviewIntegrationTest extends TestCase
 	{
 		choosology_adventure_review_set_probation($this->db, 'testuser', true);
 		$id = $this->makeAdventure('Held Fixture');
-		$result = choosology_adventure_review_on_avail_change($this->db, $id, 'testuser', 'public', 'none', 'mature');
+		$result = choosology_adventure_review_on_avail_change($this->db, $id, 'testuser', 'public', 'none', '');
 		$this->assertTrue($result['ok']);
 		$this->assertSame(1, (int) $result['review_hold']);
 

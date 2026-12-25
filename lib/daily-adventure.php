@@ -17,6 +17,7 @@
 require_once __DIR__ . '/db-helpers.php';
 require_once __DIR__ . '/choosology-core.php';
 require_once __DIR__ . '/html-sanitizer.php';
+require_once __DIR__ . '/content-labels.php';
 
 /** What an approval covers: every word and picture readers can meet. Moving cards about or changing colours doesn't touch it. */
 function choosology_daily_fingerprint(mysqli $db, int $id): string
@@ -34,14 +35,15 @@ function choosology_daily_fingerprint(mysqli $db, int $id): string
 
 /**
  * The approved stories with where each stands: 'ready', 'changed' (since it was approved),
- * 'held' or 'unlisted' (not public, so not shown), longest since its last turn first.
+ * 'held' or 'unlisted' (not public, or only for members who turned explicit content on, so not
+ * shown), longest since its last turn first.
  *
  * @return list<array{id:int,title:string,user:string,approved:string,state:string,last_shown:string}>
  */
 function choosology_daily_approved(mysqli $db): array
 {
 	$out = array();
-	foreach (choosology_db_all($db, "SELECT a.id, a.title, a.user, a.avail, a.edited, a.featured_at, a.featured_hash, IFNULL(a.review_hold, 0) AS held,
+	foreach (choosology_db_all($db, "SELECT a.id, a.title, a.user, a.avail, a.edited, a.featured_at, a.featured_hash, a.content_labels, IFNULL(a.review_hold, 0) AS held,
 			s.id AS start, IFNULL((SELECT MAX(d.day) FROM daily_adventures d WHERE d.adv = a.id), '') AS last_shown
 		FROM advs a
 		LEFT JOIN advscreens s ON s.id = a.`begin`
@@ -65,7 +67,7 @@ function choosology_daily_state(mysqli $db, array $row): string
 	if ((int) $row['held'] === 1) {
 		return 'held';
 	}
-	if ((string) $row['avail'] !== 'public' || empty($row['start'])) {
+	if ((string) $row['avail'] !== 'public' || empty($row['start']) || in_array('explicit', choosology_labels_list($row['content_labels']), true)) {
 		return 'unlisted';
 	}
 	/* An untouched story needs no second reading of its screens. */
@@ -112,10 +114,35 @@ function choosology_daily_today(mysqli $db, ?array $ready = null): ?int
 	return $ready[0];
 }
 
+/**
+ * The approved stories this reader's content label settings allow. Home opens a story without
+ * being asked, so one they want a warning about is left out too.
+ *
+ * @param list<int> $ready
+ * @return list<int> in the same order
+ */
+function choosology_daily_wanted(mysqli $db, array $ready): array
+{
+	$want = choosology_label_reader_sql('a', true);
+	if ($want === '' || !$ready) {
+		return $ready;
+	}
+	$can = array_map('intval', array_column(choosology_db_all($db, 'SELECT a.id FROM advs a WHERE a.id IN (' . implode(',', array_map('intval', $ready)) . ')' . $want), 'id'));
+	return array_values(array_intersect($ready, $can));
+}
+
+/** Today's story for this reader: the one everybody has, or another approved one when they avoid it. */
+function choosology_daily_for_reader(mysqli $db, array $ready): ?int
+{
+	$today = choosology_daily_today($db, $ready);
+	$wanted = choosology_daily_wanted($db, $ready);
+	return in_array($today, $wanted, true) ? $today : ($wanted[0] ?? null);
+}
+
 /** The approved story after this one ("Start with another"), going round the list; null when there is no other. */
 function choosology_daily_after(mysqli $db, int $id): ?int
 {
-	$ready = choosology_daily_ready($db);
+	$ready = choosology_daily_wanted($db, choosology_daily_ready($db));
 	sort($ready);
 	if (count(array_diff($ready, array($id))) === 0) {
 		return null;

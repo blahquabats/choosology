@@ -346,7 +346,7 @@ if (!choosology_restricted_is_admin()) {
 				<h3 id="restricted_adventures_heading">Adventure Review</h3>
 			</div>
 		</div>
-		<p class="restricted-note">Publishing stays frictionless. Every new public listing enters this queue. Held rows (probation or content flags) stay out of browse until you act. “Approve for Adventure of the Day” adds one to the list Home draws from.</p>
+		<p class="restricted-note">Publishing stays frictionless. Every new public listing enters this queue. Held rows stay out of browse until you act: authors on probation, stories that look explicit without the label, and explicit stories that mention someone under 18. “Approve for Adventure of the Day” adds one to the list Home draws from.</p>
 		<div class="restricted-card restricted-card--compact restricted-form">
 			<p class="restricted-kicker">Probation</p>
 			<form id="restricted_probation_form" class="restricted-fields restricted-fields--two" onsubmit="return false;">

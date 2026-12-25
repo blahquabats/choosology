@@ -128,7 +128,8 @@ function choosology_office_requirement_metrics(mysqli $db, string $uname, array 
 		if (!function_exists('choosology_adventure_discovery_sql')) {
 			require_once __DIR__ . '/adventure-review-helpers.php';
 		}
-		$discovery = choosology_adventure_discovery_sql('a', false);
+		/* An author who labels a story honestly earns as much as one who doesn't. */
+		$discovery = choosology_adventure_discovery_sql('a', false, true);
 	}
 	foreach (array_unique($types) as $type) {
 		switch ($type) {

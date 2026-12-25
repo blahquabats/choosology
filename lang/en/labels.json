@@ -1,0 +1,277 @@
+{
+  "_meta": {
+    "note": "Content labels: the list itself, what authors are asked, what readers choose (lib/content-labels.php)."
+  },
+  "labels.violence.name": {
+    "message": "Graphic violence",
+    "context": "Content label: its name, shown to authors choosing labels, on stories, and in readers’ settings"
+  },
+  "labels.violence.about": {
+    "message": "Injury or killing described in detail, not just mentioned.",
+    "context": "Content label “Graphic violence”: what it covers, under its name in the author’s and readers’ settings"
+  },
+  "labels.sexual_violence.name": {
+    "message": "Sexual violence",
+    "context": "Content label: its name, shown to authors choosing labels, on stories, and in readers’ settings"
+  },
+  "labels.sexual_violence.about": {
+    "message": "Rape, assault or coercion, whether it’s shown or happens off the page.",
+    "context": "Content label “Sexual violence”: what it covers, under its name in the author’s and readers’ settings"
+  },
+  "labels.abuse.name": {
+    "message": "Abuse",
+    "context": "Content label: its name, shown to authors choosing labels, on stories, and in readers’ settings"
+  },
+  "labels.abuse.about": {
+    "message": "Someone controlled, beaten or degraded by a partner, relative or carer.",
+    "context": "Content label “Abuse”: what it covers, under its name in the author’s and readers’ settings"
+  },
+  "labels.child_harm.name": {
+    "message": "Harm to a child",
+    "context": "Content label: its name, shown to authors choosing labels, on stories, and in readers’ settings"
+  },
+  "labels.child_harm.about": {
+    "message": "A child is hurt, killed or in real danger.",
+    "context": "Content label “Harm to a child”: what it covers, under its name in the author’s and readers’ settings"
+  },
+  "labels.animal_harm.name": {
+    "message": "Harm to animals",
+    "context": "Content label: its name, shown to authors choosing labels, on stories, and in readers’ settings"
+  },
+  "labels.animal_harm.about": {
+    "message": "An animal is hurt or killed.",
+    "context": "Content label “Harm to animals”: what it covers, under its name in the author’s and readers’ settings"
+  },
+  "labels.suicide.name": {
+    "message": "Suicide",
+    "context": "Content label: its name, shown to authors choosing labels, on stories, and in readers’ settings"
+  },
+  "labels.suicide.about": {
+    "message": "A suicide, an attempt, or someone seriously considering it.",
+    "context": "Content label “Suicide”: what it covers, under its name in the author’s and readers’ settings"
+  },
+  "labels.self_harm.name": {
+    "message": "Self-harm",
+    "context": "Content label: its name, shown to authors choosing labels, on stories, and in readers’ settings"
+  },
+  "labels.self_harm.about": {
+    "message": "Someone hurting themselves on purpose.",
+    "context": "Content label “Self-harm”: what it covers, under its name in the author’s and readers’ settings"
+  },
+  "labels.eating.name": {
+    "message": "Eating disorders",
+    "context": "Content label: its name, shown to authors choosing labels, on stories, and in readers’ settings"
+  },
+  "labels.eating.about": {
+    "message": "Starving, bingeing or purging, or a close focus on weight.",
+    "context": "Content label “Eating disorders”: what it covers, under its name in the author’s and readers’ settings"
+  },
+  "labels.addiction.name": {
+    "message": "Addiction",
+    "context": "Content label: its name, shown to authors choosing labels, on stories, and in readers’ settings"
+  },
+  "labels.addiction.about": {
+    "message": "Drug or alcohol dependence, withdrawal or overdose.",
+    "context": "Content label “Addiction”: what it covers, under its name in the author’s and readers’ settings"
+  },
+  "labels.body_horror.name": {
+    "message": "Body horror or medical detail",
+    "context": "Content label: its name, shown to authors choosing labels, on stories, and in readers’ settings"
+  },
+  "labels.body_horror.about": {
+    "message": "Bodies changing or coming apart; surgery, needles or disease up close.",
+    "context": "Content label “Body horror or medical detail”: what it covers, under its name in the author’s and readers’ settings"
+  },
+  "labels.pregnancy_loss.name": {
+    "message": "Pregnancy loss",
+    "context": "Content label: its name, shown to authors choosing labels, on stories, and in readers’ settings"
+  },
+  "labels.pregnancy_loss.about": {
+    "message": "Miscarriage, stillbirth or the ending of a pregnancy.",
+    "context": "Content label “Pregnancy loss”: what it covers, under its name in the author’s and readers’ settings"
+  },
+  "labels.sexual.name": {
+    "message": "Sexual content",
+    "context": "Content label: its name, shown to authors choosing labels, on stories, and in readers’ settings"
+  },
+  "labels.sexual.about": {
+    "message": "Sex happens or is plainly referred to, without explicit detail.",
+    "context": "Content label “Sexual content”: what it covers, under its name in the author’s and readers’ settings"
+  },
+  "labels.explicit.name": {
+    "message": "Explicit sexual content",
+    "context": "Content label: its name, shown to authors choosing labels, on stories, and in readers’ settings"
+  },
+  "labels.explicit.about": {
+    "message": "Sex described in detail. Shown only to members who turn it on.",
+    "context": "Content label “Explicit sexual content”: what it covers, under its name in the author’s and readers’ settings"
+  },
+  "labels.hate.name": {
+    "message": "Slurs or hateful treatment",
+    "context": "Content label: its name, shown to authors choosing labels, on stories, and in readers’ settings"
+  },
+  "labels.hate.about": {
+    "message": "Slurs, or cruelty aimed at someone for who they are.",
+    "context": "Content label “Slurs or hateful treatment”: what it covers, under its name in the author’s and readers’ settings"
+  },
+  "labels.language.name": {
+    "message": "Strong language",
+    "context": "Content label: its name, shown to authors choosing labels, on stories, and in readers’ settings"
+  },
+  "labels.language.about": {
+    "message": "Swearing stronger than “damn”.",
+    "context": "Content label “Strong language”: what it covers, under its name in the author’s and readers’ settings"
+  },
+  "labels.flashing.name": {
+    "message": "Flashing images or sudden sounds",
+    "context": "Content label: its name, shown to authors choosing labels, on stories, and in readers’ settings"
+  },
+  "labels.flashing.about": {
+    "message": "Strobing pictures, or sound that starts without warning.",
+    "context": "Content label “Flashing images or sudden sounds”: what it covers, under its name in the author’s and readers’ settings"
+  },
+  "labels.author.legend": {
+    "message": "What’s in it",
+    "context": "Experiment settings (Classic) and story settings (Lite): heading over the content labels"
+  },
+  "labels.author.intro": {
+    "message": "Tick everything a reader might want to know before starting. People use these to decide what they see, so they only work if they’re right.",
+    "context": "Under that heading"
+  },
+  "labels.author.done": {
+    "message": "Is that everything?",
+    "context": "Over the two answers below the labels"
+  },
+  "labels.author.all": {
+    "message": "That’s everything on this list",
+    "context": "First answer. With nothing ticked it says the story has none of them"
+  },
+  "labels.author.all_hint": {
+    "message": "Nothing else here applies.",
+    "context": "Under the first answer"
+  },
+  "labels.author.unsaid": {
+    "message": "I’d rather not say",
+    "context": "Second answer"
+  },
+  "labels.author.unsaid_hint": {
+    "message": "Readers who hide any of these won’t be shown the story. Explicit sexual content still has to be ticked.",
+    "context": "Under the second answer"
+  },
+  "labels.author.only_public": {
+    "message": "A story needs an answer here before it can be Public.",
+    "context": "Under the two answers"
+  },
+  "labels.choose": {
+    "message": "Choose what you see",
+    "context": "Title of the reader’s content label settings, and the link to them: under Browse’s search, on account pages, on a story and on the notice before one"
+  },
+  "labels.browse.hidden": {
+    "message": "{n, plural, one {# story is} other {# stories are}} hidden by your content label settings.",
+    "context": "Under Browse’s search, before the “Choose what you see” link, when the reader hides something"
+  },
+  "labels.browse.none": {
+    "message": "Anything you’d rather avoid?",
+    "context": "Under Browse’s search, before the “Choose what you see” link, when nothing is hidden"
+  },
+  "labels.story.summary": {
+    "message": "Content labels ({n})",
+    "context": "On a story’s page and on cards in Browse: opens to show its labels"
+  },
+  "labels.story.asked": {
+    "message": "Labels you asked about",
+    "context": "Screen readers: names the short list of labels the reader wants to be warned about, on a story and its card"
+  },
+  "labels.story.none": {
+    "message": "None of the content labels apply",
+    "context": "On a story’s page when its author says nothing on the list is in it"
+  },
+  "labels.story.unsaid": {
+    "message": "The author would rather not say what’s in it",
+    "context": "On a story’s page and card"
+  },
+  "labels.story.unsaid_more": {
+    "message": "The author would rather not say if there’s more",
+    "context": "Under a story’s labels"
+  },
+  "labels.story.unanswered": {
+    "message": "Not labelled yet",
+    "context": "On a story’s page and card: published before content labels existed, so the author was never asked"
+  },
+  "labels.headsup.title": {
+    "message": "Before you start “{title}”",
+    "context": "Heading of the notice shown in place of a story that has something the reader hides or wants to be warned about"
+  },
+  "labels.headsup.asked": {
+    "message": "You asked to know about these first:",
+    "context": "On that notice, before the labels"
+  },
+  "labels.headsup.unsaid": {
+    "message": "Its author hasn’t said everything that’s in it, so it could have something you hide.",
+    "context": "On that notice"
+  },
+  "labels.headsup.explicit": {
+    "message": "This story has explicit sexual content. Only members who have turned that on can read it.",
+    "context": "On that notice"
+  },
+  "labels.headsup.read": {
+    "message": "Read it",
+    "context": "Button on that notice: opens the story"
+  },
+  "labels.headsup.browse": {
+    "message": "Back to Browse",
+    "context": "Button on that notice"
+  },
+  "labels.settings.intro": {
+    "message": "Authors label their stories from this list. You see everything until you change it here.",
+    "context": "Top of the reader’s settings"
+  },
+  "labels.settings.show": {
+    "message": "Show it",
+    "context": "Choice beside each label"
+  },
+  "labels.settings.warn": {
+    "message": "Warn me first",
+    "context": "Choice beside each label"
+  },
+  "labels.settings.hide": {
+    "message": "Hide it",
+    "context": "Choice beside each label"
+  },
+  "labels.settings.unsaid": {
+    "message": "When I hide something, also hide stories that might have it",
+    "context": "Checkbox under the labels, on to begin with"
+  },
+  "labels.settings.unsaid_hint": {
+    "message": "That’s any story whose author would rather not say, and older ones that haven’t been labelled yet.",
+    "context": "Under that checkbox"
+  },
+  "labels.settings.explicit": {
+    "message": "Show stories with explicit sexual content",
+    "context": "Checkbox for members, off to begin with"
+  },
+  "labels.settings.explicit_hint": {
+    "message": "For adults only. This also shows stories a moderator has marked Restricted.",
+    "context": "Under that checkbox"
+  },
+  "labels.settings.explicit_visitor": {
+    "message": "Only members who have turned this on are shown it.",
+    "context": "In place of that checkbox for visitors, under “Explicit sexual content”"
+  },
+  "labels.settings.save": {
+    "message": "Save",
+    "context": "Button"
+  },
+  "labels.settings.saved": {
+    "message": "Saved.",
+    "context": "Beside the Save button after saving"
+  },
+  "labels.settings.kept_member": {
+    "message": "Kept with your account. Nobody else sees what you choose.",
+    "context": "Bottom of the reader’s settings, for members"
+  },
+  "labels.settings.kept_visitor": {
+    "message": "Kept in this browser. If you sign up here, your choices go with you.",
+    "context": "Bottom of the reader’s settings, for visitors"
+  }
+}

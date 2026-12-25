@@ -13,7 +13,7 @@ final class PublishCheckTest extends TestCase
 	{
 		$out = array();
 		foreach (choosology_publish_check_run(choosology_publish_check_story($text, '', '', array())) as $f) {
-			$out[$f['category']] = array_column($f['items'], 'word');
+			$out[$f['category'] === 'label' ? $f['label'] : $f['category']] = array_column($f['items'], 'word');
 		}
 		return $out;
 	}
@@ -82,16 +82,16 @@ final class PublishCheckTest extends TestCase
 		};
 		$one = $run('shit');
 		$ack = choosology_publish_check_fingerprint($one);
-		$this->assertFalse(choosology_publish_check_acknowledged($one, $one, ''));
-		$this->assertTrue(choosology_publish_check_acknowledged($one, $one, $ack));
-		$this->assertTrue(choosology_publish_check_acknowledged($run('shit shit'), $run('shit shit'), $ack));
+		$this->assertFalse(choosology_publish_check_acknowledged($one, ''));
+		$this->assertTrue(choosology_publish_check_acknowledged($one, $ack));
+		$this->assertTrue(choosology_publish_check_acknowledged($run('shit shit'), $ack));
 		$more = $run('shit retard');
-		$this->assertFalse(choosology_publish_check_acknowledged($more, $more, $ack));
-		$this->assertTrue(choosology_publish_check_acknowledged(array(), array(), ''));
-		/* Ticking Mature themes inside the warning doesn't bring it up again. */
-		$left = choosology_publish_check_to_warn($more, array('mature'));
+		$this->assertFalse(choosology_publish_check_acknowledged($more, $ack));
+		$this->assertTrue(choosology_publish_check_acknowledged(array(), ''));
+		/* Adding a label inside the warning doesn't bring the rest up again. */
+		$left = choosology_publish_check_to_warn($more, array('language'));
 		$this->assertSame(array('slur'), array_column($left, 'category'));
-		$this->assertTrue(choosology_publish_check_acknowledged($left, $more, choosology_publish_check_fingerprint($more)));
+		$this->assertTrue(choosology_publish_check_acknowledged($left, choosology_publish_check_fingerprint($more)));
 	}
 
 	public function testEmptyScreensAreFound(): void
@@ -110,10 +110,10 @@ final class PublishCheckTest extends TestCase
 		$found = $run(array($one, array('id' => 6, 'name' => 'Roof', 'text' => 'Windy.')));
 		$this->assertSame(array('empty'), array_column($found, 'category'));
 		$this->assertSame(array(array('field' => 'screen', 'id' => 5, 'name' => 'Cellar')), $found[0]['items'][0]['places']);
-		/* Another empty screen since the warning asks again; Mature themes doesn't answer it. */
+		/* Another empty screen since the warning asks again; no label answers it. */
 		$more = $run(array($one, array('id' => 6, 'name' => 'Roof', 'text' => '')));
-		$this->assertFalse(choosology_publish_check_acknowledged($more, $more, choosology_publish_check_fingerprint($found)));
-		$this->assertCount(1, choosology_publish_check_to_warn($more, array('mature')));
+		$this->assertFalse(choosology_publish_check_acknowledged($more, choosology_publish_check_fingerprint($found)));
+		$this->assertCount(1, choosology_publish_check_to_warn($more, CHOOSOLOGY_CONTENT_LABELS, 'unsaid'));
 	}
 
 	public function testABrokenCheckIsSkipped(): void
@@ -145,10 +145,10 @@ final class PublishCheckTest extends TestCase
 		$ask = strpos($save, 'choosology_publish_check_acknowledged(');
 		$this->assertNotFalse($ask);
 		$this->assertLessThan(strrpos($save, 'UPDATE advs SET'), $ask);
-		$this->assertStringContainsString('if ($listingNow && !$wasListing) {', $save);
-		$this->assertStringContainsString('choosology_publish_check_store($db, $advid, $checkFindings ?: null);', $save);
+		$this->assertStringContainsString('if ($listingNow && (!$wasListing || $answered || $newHold)) {', $save);
+		$this->assertStringContainsString('choosology_publish_check_store($db, $advid, $checkFindings ?: null, $holdWhy);', $save);
 		$review = self::src('lib/adventure-review-helpers.php');
-		$this->assertStringContainsString("'publish_check' => json_decode(", $review);
+		$this->assertStringContainsString("'publish_check' => \$check['findings']", $review);
 		$this->assertStringContainsString('Require all denied', self::src('lib/wordlists/.htaccess'));
 	}
 }

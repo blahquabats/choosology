@@ -15,7 +15,7 @@ require_once __DIR__ . '/lib/hints.php';
 $user = (string) ($_SESSION['user'] ?? '');
 $h = static fn($text): string => htmlspecialchars((string) $text, ENT_QUOTES, 'UTF-8');
 $ready = choosology_daily_ready($db);
-$story = choosology_home_story($db, choosology_daily_today($db, $ready));
+$story = choosology_home_story($db, choosology_daily_for_reader($db, $ready));
 $isAdmin = (int) ($_SESSION['usertype'] ?? 0) >= 1;
 $count = choosology_home_story_count($db);
 $browseAll = '<a class="home-btn" href="#/browse">' . th('browse.home.browse_all', array('n' => $count)) . '</a>';
@@ -35,7 +35,7 @@ $footNews = $news === null
 	</header>
 	<?php if ($story) { ?>
 	<div class="home-open">
-		<?php echo choosology_home_story_html($story, true, count($ready) > 1); ?>
+		<?php echo choosology_home_story_html($story, true, count(choosology_daily_wanted($db, $ready)) > 1); ?>
 		<section class="home-beside" aria-labelledby="home_beside_title">
 			<header class="home-bar home-bar--blue"><h2 id="home_beside_title"><?php echo th('browse.home.or_these', array(), array('experiments' => choosology_hint('experiments', th('browse.home.experiments_word')))); ?></h2><?php echo $browseAll; ?></header>
 			<?php echo $wall(choosology_home_reading($db, 7, array($story['id']))); ?>

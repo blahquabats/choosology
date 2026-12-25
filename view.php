@@ -70,6 +70,12 @@ if ($idRaw === '' || !ctype_digit($idRaw) || (int) $idRaw < 1) {
 $id = (string) (int) $idRaw;
 $advRows = runquery_assoc("SELECT * FROM advs WHERE id = '" . (int) $id . "' LIMIT 1");
 $adv = is_array($advRows) && isset($advRows[0]) ? $advRows[0] : null;
+/* Something this reader hides or wants to know about first: a notice in place of the story. */
+$headsUp = is_array($adv) ? choosology_labels_heads_up($adv, (string) ($_SESSION['user'] ?? '')) : null;
+if ($headsUp !== null && ($headsUp['explicit'] || choosology_adventure_can_view($adv))) {
+	echo choosology_labels_heads_up_html($headsUp, (int) $id, choosology_plain_text($adv['title']), 'classic');
+	exit;
+}
 if (!is_array($adv) || !choosology_adventure_can_view($adv, (string) ($_SESSION['user'] ?? ''))) {
 	choosology_classic_story_unavailable((int) $id);
 }
@@ -248,6 +254,7 @@ choosology_title_html($adv['title'] ?? '').
 "</h2>
 <p class='view-sidebar-byline'>".th('reader.view.byline', array(), array('author' => choosology_author_byline_html((string) ($adv['user'] ?? ''), 'classic')))."</p>
 ".($choosologyReadTime !== '' ? "<p class='view-sidebar-readtime'>" . $choosologyReadTime . "</p>" : "")."
+".(empty($tryMode) ? choosology_story_labels_html($adv) : '')."
 </div>
 <div class='view-sidebar-nav' role='navigation' aria-label='".ta('reader.nav.label')."'>
 <div class='choice view-sidebar-action".(choosology_play_show_start_over($sid, $adv['begin'] ?? '') ? '' : ' is-opening-screen')."' id='firstscreen' data-begin='".htmlspecialchars((string) ($adv['begin'] ?? ''), ENT_QUOTES, 'UTF-8')."' onclick=\"goToScreen('".$adv['begin']."', 0,1,this)\">

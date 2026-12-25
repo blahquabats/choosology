@@ -212,7 +212,8 @@ function choosology_bulletin_section_lines(mysqli $db, array $row, int $since, ?
 			if (!function_exists('choosology_adventure_discovery_sql')) {
 				require_once __DIR__ . '/adventure-review-helpers.php';
 			}
-			$listed = choosology_adventure_discovery_sql('a', (int) ($row['view_restricted'] ?? 0) === 1);
+			$listed = choosology_adventure_discovery_sql('a', (int) ($row['view_restricted'] ?? 0) === 1)
+				. choosology_label_reader_sql('a', true, choosology_label_prefs_parse($row['label_prefs'] ?? ''), '');
 			/* Stories they haven't finished, by authors they've read first, then the best rated. */
 			$res = mysqli_query(
 				$db,
@@ -309,7 +310,7 @@ function choosology_bulletin_run(mysqli $db, bool $send, ?string $onlyName = nul
 	if ($onlyName !== null && $onlyName !== '') {
 		$where .= " AND name = '" . mysqli_real_escape_string($db, $onlyName) . "'";
 	}
-	$res = mysqli_query($db, "SELECT name, email, newsletter, view_restricted, bulletin_prefs, bulletin_freq, bulletin_last_sent FROM users WHERE $where ORDER BY name");
+	$res = mysqli_query($db, "SELECT name, email, newsletter, view_restricted, label_prefs, bulletin_prefs, bulletin_freq, bulletin_last_sent FROM users WHERE $where ORDER BY name");
 	$report = array();
 	while ($res && ($row = mysqli_fetch_assoc($res))) {
 		$name = (string) $row['name'];

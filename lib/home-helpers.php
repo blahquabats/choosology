@@ -51,15 +51,15 @@ function choosology_home_mix(array $lists, int $n): array
 }
 
 /**
- * Stories to offer on Home, a different handful each time: findable ones, without those their
- * author marked mature or sensitive, and not the member's own.
+ * Stories to offer on Home, a different handful each time: findable ones with no content labels
+ * (nobody asked for these), nothing this reader keeps back, and not the member's own.
  *
  * @param list<int> $without ids shown elsewhere on the page
  * @return list<array<string,mixed>> card rows (choosology_story_card_rows())
  */
 function choosology_home_reading(mysqli $db, int $n, array $without = array(), string $user = ''): array
 {
-	$where = choosology_adventure_discovery_sql('a') . " AND IFNULL(a.content_flags, '') = ''";
+	$where = choosology_adventure_discovery_sql('a') . choosology_label_reader_sql('a', true) . " AND a.content_labels = '' AND IFNULL(a.content_flags, '') = ''";
 	if ($without) {
 		$where .= ' AND a.id NOT IN (' . implode(',', array_map('intval', $without)) . ')';
 	}
@@ -87,7 +87,7 @@ function choosology_home_reading(mysqli $db, int $n, array $without = array(), s
 /** How many experiments this reader can find in Browse. */
 function choosology_home_story_count(mysqli $db): int
 {
-	return (int) choosology_db_value($db, 'SELECT COUNT(*) FROM advs a INNER JOIN advscreens s ON s.id = a.`begin` WHERE ' . choosology_adventure_discovery_sql('a'));
+	return (int) choosology_db_value($db, 'SELECT COUNT(*) FROM advs a INNER JOIN advscreens s ON s.id = a.`begin` WHERE ' . choosology_adventure_discovery_sql('a') . choosology_label_reader_sql('a'));
 }
 
 /**

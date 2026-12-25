@@ -36,6 +36,9 @@ function choosology_schema_tables(): array
 			review_status varchar(16) NOT NULL DEFAULT 'none'
 			review_hold tinyint(1) NOT NULL DEFAULT 0
 			content_flags varchar(255) NOT NULL DEFAULT ''
+			content_labels varchar(255) NOT NULL DEFAULT ''
+			labels_stated varchar(8) NOT NULL DEFAULT ''
+			labels_at datetime NULL DEFAULT NULL
 			publish_check text NULL
 			featured tinyint(1) NOT NULL DEFAULT 0
 			featured_at datetime NULL DEFAULT NULL
@@ -64,6 +67,7 @@ function choosology_schema_tables(): array
 			prev_login datetime NULL DEFAULT NULL
 			clipboard_auto tinyint(1) NOT NULL DEFAULT 1
 			awards_seen_at datetime NULL DEFAULT NULL
+			label_prefs varchar(400) NULL DEFAULT NULL
 			shelf_sort varchar(10) NOT NULL DEFAULT 'edited'
 			bulletin_prefs varchar(64) NOT NULL DEFAULT 'activity,drafts,notes,picks'
 			bulletin_freq varchar(16) NOT NULL DEFAULT 'biweekly'

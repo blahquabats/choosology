@@ -45,6 +45,15 @@ $id = (int) $idRaw;
 
 $advRows = runquery_assoc("SELECT * FROM advs WHERE id = '$id' LIMIT 1");
 $adv = is_array($advRows) && $advRows ? $advRows[0] : null;
+/* Something this reader hides or wants to know about first: a notice in place of the story. */
+$headsUp = $adv ? choosology_labels_heads_up($adv, $sessionUser) : null;
+if ($headsUp !== null && ($headsUp['explicit'] || choosology_adventure_can_view($adv, $sessionUser))) {
+	$title = choosology_plain_text($adv['title']);
+	choosology_lite_header(array('title' => $title, 'active' => 'browse'));
+	echo choosology_labels_heads_up_html($headsUp, $id, $title, 'lite');
+	choosology_lite_footer();
+	exit;
+}
 if (!$adv || !choosology_adventure_can_view($adv, $sessionUser)) {
 	$liteUnavailable($id);
 }
@@ -214,6 +223,7 @@ choosology_lite_guide_panel('view', $guideNext);
 				<?php } ?>
 				<?php } ?>
 			</p>
+			<?php echo empty($tryMode) ? choosology_story_labels_html($adv) : ''; ?>
 			<?php echo $followHtml; ?>
 		</header>
 		<div class="lite-read-text adv-play-text"<?php echo $read['text'] !== '' ? ' style="' . htmlspecialchars($read['text'], ENT_QUOTES, 'UTF-8') . '"' : ''; ?>>

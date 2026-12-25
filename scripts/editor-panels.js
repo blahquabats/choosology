@@ -98,6 +98,9 @@
         if (values.avail && values.avail !== "none" && !String(values.begin || "").trim()) {
             out.push({ field: "begin", message: msg("editor.settings.error_begin") });
         }
+        if ((values.avail === "public" || values.avail === "restricted") && !values.labels_stated) {
+            out.push({ field: "labels", message: msg("editor.settings.error_labels") });
+        }
         return out;
     }
 

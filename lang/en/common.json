@@ -115,6 +115,10 @@
     "message": "Privacy",
     "context": "Page name"
   },
+  "common.route.labels": {
+    "message": "Choose what you see",
+    "context": "Page name: the reader’s content label settings"
+  },
   "common.route.author": {
     "message": "Author",
     "context": "Page name: a member's public profile"

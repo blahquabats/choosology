@@ -20,6 +20,8 @@ Choosology respects the privacy of its customers and visitors. If you wish to be
 
 **Ratings:** If you rate an experiment without logging in, we remember that rating with your session for the rest of your visit, so you can change it. It is not linked to you or kept in any other cookie.
 
+**What you choose to see:** If you hide some content labels or ask to be warned about them, we keep that list so it works on your next visit: with your account if you have one, otherwise in a cookie in your browser. We use it for nothing else and show it to nobody.
+
 Our web server also records IP addresses from all visitors to our site. An IP address is a number that is automatically assigned to your computer when you use the Internet. An IP address can be connected to an account when the person is logged in, and is also used to operate and troubleshoot the site.
 
 By using Choosology, you signify your agreement to our privacy policy as stated above. Note that this policy may be revised periodically, though this will always be noted on the front page as an update or news item. Please re-read this policy prior to submitting any personal information if you have concerns about how your information is being collected and used.

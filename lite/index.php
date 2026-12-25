@@ -14,9 +14,9 @@ $url = static fn(string $path): string => htmlspecialchars(choosology_lite_url($
 
 /* The same choices as Classic Home (lib/home-helpers.php): the open story is one an admin approved. */
 $ready = choosology_daily_ready($db);
-$today = choosology_daily_today($db, $ready);
+$today = choosology_daily_for_reader($db, $ready);
 $asked = (int) ($_GET['story'] ?? 0);
-$story = choosology_home_story($db, $user === '' && in_array($asked, $ready, true) ? $asked : $today);
+$story = choosology_home_story($db, $user === '' && in_array($asked, choosology_daily_wanted($db, $ready), true) ? $asked : $today);
 $another = $user === '' && $story !== null ? choosology_daily_after($db, $story['id']) : null;
 $binders = $user === '' ? array() : choosology_shelf_for($db, $user, 5)['binders'];
 $reading = choosology_home_reading($db, $story ? 6 : 9, $story ? array($story['id']) : array(), $user);

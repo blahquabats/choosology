@@ -13,4 +13,4 @@ header('Cache-Control: no-store');
 
 $id = choosology_daily_after($db, choosology_get_int('after'));
 $story = choosology_home_story($db, $id);
-echo $story === null ? '' : choosology_home_story_html($story, $id === choosology_daily_today($db), true);
+echo $story === null ? '' : choosology_home_story_html($story, $id === choosology_daily_for_reader($db, choosology_daily_ready($db)), true);

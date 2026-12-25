@@ -120,7 +120,7 @@ describe("Admin hub wiring", () => {
     expect(helpers).toContain("choosology_adventure_discovery_sql");
     expect(helpers).toContain("accept_restricted");
     expect(read("lib/experiment-save.php")).toContain("choosology_adventure_review_on_avail_change");
-    expect(read("vised/advsettings.php")).toContain("as_flag_mature");
+    expect(read("vised/advsettings.php")).toContain("choosology_labels_author_fields_html(");
   });
 
   test("Lite has no admin page of its own: its links open Classic's", () => {

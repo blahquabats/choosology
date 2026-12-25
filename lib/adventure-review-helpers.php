@@ -6,9 +6,13 @@
 
 require_once __DIR__ . '/db-helpers.php';
 require_once __DIR__ . '/choosology-core.php';
+require_once __DIR__ . '/content-labels.php';
 
-/** Content flags that force a discovery hold until review. */
-const CHOOSOLOGY_REVIEW_HOLD_FLAGS = array('mature', 'sensitive', 'force_hold');
+/** Content flags that force a discovery hold until review. What a story is about never does: that is what its labels are for (lib/content-labels.php). */
+const CHOOSOLOGY_REVIEW_HOLD_FLAGS = array('force_hold');
+
+/** Flags authors could tick before there were labels. Kept on old stories until their settings are next saved. */
+const CHOOSOLOGY_RETIRED_FLAGS = array('mature', 'sensitive');
 
 /**
  * @param list<string>|string $flags
@@ -88,6 +92,8 @@ function choosology_adventure_review_set_probation(
  * Apply review-queue state after an availability change.
  *
  * @param list<string>|string $contentFlags
+ * @param bool $suspect the publish check wants a person to look (choosology_label_check_hold())
+ * @param bool $lookAgain and that is new since the story was last cleared
  * @return array{ok:bool,error?:string,review_status?:string,review_hold?:int,content_flags?:string}
  */
 function choosology_adventure_review_on_avail_change(
@@ -96,7 +102,9 @@ function choosology_adventure_review_on_avail_change(
 	string $owner,
 	string $newAvail,
 	string $oldAvail,
-	$contentFlags = ''
+	$contentFlags = '',
+	bool $suspect = false,
+	bool $lookAgain = false
 ): array {
 	if ($advid < 1) {
 		return array('ok' => false, 'error' => 'Invalid experiment id.');
@@ -110,6 +118,7 @@ function choosology_adventure_review_on_avail_change(
 	$hold = (
 		choosology_adventure_review_user_on_probation($db, $owner)
 		|| choosology_adventure_review_flags_force_hold($flagsCsv)
+		|| $suspect
 	) ? 1 : 0;
 
 	if ($listed && !$wasListed) {
@@ -138,7 +147,7 @@ function choosology_adventure_review_on_avail_change(
 		$cur = mysqli_query($db, "SELECT review_status FROM advs WHERE id=$id LIMIT 1");
 		$curRow = $cur ? mysqli_fetch_assoc($cur) : null;
 		$status = (string) ($curRow['review_status'] ?? 'pending');
-		if ($status === 'none' || $status === 'rejected') {
+		if ($status === 'none' || $status === 'rejected' || ($suspect && $lookAgain)) {
 			$status = 'pending';
 		}
 		$holdSql = ($status === 'pending') ? $hold : 0;
@@ -184,9 +193,11 @@ function choosology_adventure_review_on_avail_change(
 /**
  * SQL fragment for browse/home/search discovery (alias-aware).
  *
- * Listed = public (or restricted when the viewer opted in), never held.
+ * Listed = public (or restricted when the viewer opted in), never held. Stories labelled as
+ * explicit need the same opting in ($includeExplicit, the same as $includeRestricted unless said).
+ * A list for readers adds choosology_label_reader_sql() (lib/content-labels.php).
  */
-function choosology_adventure_discovery_sql(string $alias = 'a', ?bool $includeRestricted = null): string
+function choosology_adventure_discovery_sql(string $alias = 'a', ?bool $includeRestricted = null, ?bool $includeExplicit = null): string
 {
 	global $db;
 	$alias = preg_replace('/[^a-zA-Z0-9_]/', '', $alias) ?: 'a';
@@ -198,7 +209,8 @@ function choosology_adventure_discovery_sql(string $alias = 'a', ?bool $includeR
 			);
 	}
 	$hold = "IFNULL({$alias}.review_hold,0)=0";
-	$parts = array("({$alias}.avail='public' AND $hold)");
+	$explicit = ($includeExplicit ?? $includeRestricted) ? '' : " AND FIND_IN_SET('explicit', {$alias}.content_labels)=0";
+	$parts = array("({$alias}.avail='public' AND $hold$explicit)");
 	if ($includeRestricted) {
 		$parts[] = "({$alias}.avail='restricted' AND $hold)";
 	}
@@ -228,13 +240,11 @@ function choosology_adventure_can_view(array $adv, string $viewer = ''): bool
 	if ($hold) {
 		return false;
 	}
+	$optedIn = !empty($_SESSION['view_restricted']) && (int) $_SESSION['view_restricted'] === 1;
 	if ($avail === 'public') {
-		return true;
+		return $optedIn || !in_array('explicit', explode(',', (string) ($adv['content_labels'] ?? '')), true);
 	}
-	if ($avail === 'restricted') {
-		return !empty($_SESSION['view_restricted']) && (int) $_SESSION['view_restricted'] === 1;
-	}
-	return false;
+	return $avail === 'restricted' && $optedIn;
 }
 
 /**
@@ -246,7 +256,7 @@ function choosology_adventure_review_pending(mysqli $db, int $limit = 100): arra
 	$out = array();
 	$r = mysqli_query(
 		$db,
-		"SELECT a.id, a.title, a.user, a.avail, a.description, a.tags, a.content_flags, a.publish_check,
+		"SELECT a.id, a.title, a.user, a.avail, a.description, a.tags, a.content_flags, a.content_labels, a.labels_stated, a.publish_check,
 		        a.review_status, a.review_hold, a.featured, a.featured_at, a.published, a.edited, a.pic,
 		        IFNULL(u.probation,0) AS author_probation
 		 FROM advs a
@@ -270,6 +280,10 @@ function choosology_adventure_review_pending(mysqli $db, int $limit = 100): arra
 				$holdReasons[] = $flag;
 			}
 		}
+		$check = json_decode((string) ($row['publish_check'] ?? ''), true);
+		if ($held) {
+			$holdReasons = array_merge($holdReasons, $check['hold'] ?? array());
+		}
 		$picId = (int) ($row['pic'] ?? 0);
 		$picUrl = '';
 		if ($picId > 0 && function_exists('getPicUrl')) {
@@ -285,7 +299,9 @@ function choosology_adventure_review_pending(mysqli $db, int $limit = 100): arra
 			'description' => choosology_plain_text($row['description'] ?? ''),
 			'tags' => choosology_plain_text($row['tags'] ?? ''),
 			'content_flags' => $flags,
-			'publish_check' => json_decode((string) ($row['publish_check'] ?? ''), true)['findings'] ?? array(),
+			'content_labels' => (string) $row['content_labels'],
+			'labels_stated' => (string) $row['labels_stated'],
+			'publish_check' => $check['findings'] ?? array(),
 			'review_status' => (string) ($row['review_status'] ?? ''),
 			'review_hold' => $held,
 			'featured' => (int) ($row['featured'] ?? 0) === 1,

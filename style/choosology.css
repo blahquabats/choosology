@@ -10803,3 +10803,204 @@ label.restricted-check input
 .story-comments h2 { font-size: 24px; line-height: 1.2; color: #0d2137; overflow-wrap: anywhere; }
 .story-comments-links { display: flex; gap: 10px; margin: 12px 0 18px; }
 .CAending { margin-left: 8px; font-size: 13px; color: #4a5f73; }
+
+/* Content labels (lib/content-labels.php): on cards and stories, the reader's settings, the notice
+   before a story. Lite's are in lite/style.css. */
+.story-labels
+{
+    font-size: 0.75rem;
+    line-height: 1.4;
+}
+
+.story-labels-line,
+.story-labels ul
+{
+    margin: 2px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.story-labels-fold summary
+{
+    display: inline-block;
+    cursor: pointer;
+    text-decoration: underline dotted;
+    text-underline-offset: 3px;
+}
+
+.story-labels-asked li
+{
+    display: inline-block;
+    margin: 0 4px 3px 0;
+    padding: 1px 6px;
+    border: 1px solid #a33a2a;
+    border-radius: 3px;
+    background: #fff4ee;
+    color: #7c2316;
+    font-weight: 700;
+}
+
+.story-labels--card
+{
+    margin-top: 4px;
+    font-size: 0.68rem;
+    color: #34495e;
+}
+
+.labels-browse
+{
+    margin: 10px 0 0;
+    font-size: 0.8rem;
+    color: #34495e;
+}
+
+.labels-card
+{
+    max-width: 50rem;
+}
+
+.labels-card.home-copy-card p
+{
+    padding-left: 0;
+}
+
+.labels-card .labels-row
+{
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0 20px;
+    align-items: center;
+    margin: 0;
+    padding: 9px 0;
+    border: 0;
+    border-top: 1px solid #c4d3df;
+}
+
+.labels-card .labels-row legend
+{
+    float: left;
+    grid-column: 1;
+    padding: 0;
+    font-weight: 700;
+    color: #0d2137;
+}
+
+.labels-card.home-copy-card .labels-row p
+{
+    grid-column: 1;
+    margin: 1px 0 0;
+    font-size: 0.82rem;
+    line-height: 1.4;
+    color: #4a5f73;
+}
+
+.labels-how
+{
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    display: flex;
+    gap: 14px;
+    font-size: 0.85rem;
+}
+
+.labels-how label,
+.labels-row--check label
+{
+    cursor: pointer;
+}
+
+.labels-row--check
+{
+    grid-template-columns: 1fr;
+    font-size: 0.95rem;
+}
+
+.ms-account-labels
+{
+    margin: 4px 0 10px;
+    font-size: 0.82rem;
+}
+
+.labels-btn
+{
+    display: inline-block;
+    padding: 7px 14px;
+    border: 1px solid #2874a6;
+    border-radius: 4px;
+    background: #fff;
+    color: #124060;
+    font: inherit;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.labels-btn:hover
+{
+    background: #e8f0fa;
+}
+
+.labels-btn--main
+{
+    background: #1f5f8b;
+    color: #fff;
+}
+
+.labels-btn--main:hover
+{
+    background: #17496b;
+}
+
+.labels-headsup
+{
+    max-width: 34rem;
+    margin: 3rem auto;
+    padding: 1.4rem 1.6rem 1.2rem;
+    border: 2px solid #8a6d3b;
+    border-radius: 10px;
+    background: #fff8dc;
+    color: #2b2b3a;
+    font-size: 0.95rem;
+    line-height: 1.45;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+}
+
+.labels-headsup-title
+{
+    margin: 0 0 0.6rem;
+    font-size: 1.25rem;
+}
+
+.labels-headsup-list
+{
+    margin: 0.4rem 0 0.8rem 1.2rem;
+    padding: 0;
+}
+
+.labels-headsup-list strong
+{
+    display: block;
+}
+
+.labels-headsup-actions
+{
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 1rem 0 0.6rem;
+}
+
+@media (max-width: 720px)
+{
+    .labels-card .labels-row
+    {
+        grid-template-columns: 1fr;
+    }
+
+    .labels-how
+    {
+        grid-column: 1;
+        grid-row: auto;
+        margin-top: 6px;
+    }
+}

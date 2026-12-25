@@ -56,6 +56,18 @@ var configmenu = {
       bgcol: 0,
       effect: "blind"
   },
+  labels: {
+      show: "#labelswindow",
+      id: 'labels',
+      name: window.i18n.t('common.route.labels'),
+      load: "labels.php",
+      bgtop: 0,
+      bgleft: 0,
+      bgcolor: "#d4ded4",
+      direction: "up",
+      bgcol: 0,
+      effect: "blind"
+  },
   author: {
       show: "#authorwindow",
       id: 'author',

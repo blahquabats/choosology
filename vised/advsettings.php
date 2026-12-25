@@ -43,10 +43,7 @@ $avail = (string) ($adv['avail'] ?? 'none');
 if (!in_array($avail, array('none', 'private', 'public', 'restricted'), true)) {
 	$avail = 'none';
 }
-if (!function_exists('choosology_adventure_review_normalize_flags')) {
-	require_once __DIR__ . '/../lib/adventure-review-helpers.php';
-}
-$contentFlags = choosology_adventure_review_normalize_flags((string) ($adv['content_flags'] ?? ''));
+require_once __DIR__ . '/../lib/content-labels.php';
 $reviewStatus = (string) ($adv['review_status'] ?? 'none');
 $reviewHold = (int) ($adv['review_hold'] ?? 0) === 1;
 $beginVal = trim((string) ($adv['begin'] ?? ''));
@@ -170,15 +167,6 @@ $descMax = 275;
 			<p class="labpanel-hint" id="as_choice_blind_hint"><?php echo th('editor.settings.blind_hint'); ?></p>
 		</div>
 
-		<fieldset class="labpanel-fieldset labpanel-field">
-			<legend class="labpanel-label"><?php echo th('editor.settings.flags'); ?></legend>
-			<div class="labpanel-checks">
-				<label class="labpanel-check"><input type="checkbox" id="as_flag_mature"<?php echo $checked(in_array('mature', $contentFlags, true)); ?>> <?php echo th('editor.settings.flag_mature'); ?></label>
-				<label class="labpanel-check"><input type="checkbox" id="as_flag_sensitive"<?php echo $checked(in_array('sensitive', $contentFlags, true)); ?>> <?php echo th('editor.settings.flag_sensitive'); ?></label>
-			</div>
-			<p class="labpanel-hint"><?php echo th('editor.settings.flags_hint'); ?></p>
-		</fieldset>
-
 		<div class="labpanel-field">
 			<label class="labpanel-label" for="as_digest_notify"><?php echo th('editor.settings.digest'); ?></label>
 			<select id="as_digest_notify" class="labpanel-input" aria-describedby="as_digest_hint">
@@ -292,6 +280,16 @@ $descMax = 275;
 			</select>
 			<p class="labpanel-hint" id="as_font_hint"><?php echo th('editor.settings.font_hint'); ?></p>
 		</div>
+	</section>
+
+	<section class="labpanel-section labpanel-section--teal advsettings-labels adv-labels" id="as_labels_field">
+		<h3 class="labpanel-section-title"><span class="labpanel-step">04</span> <?php echo th('labels.author.legend'); ?></h3>
+		<?php echo choosology_labels_author_fields_html(
+			choosology_labels_list($adv['content_labels'] ?? ''),
+			choosology_labels_stated($adv['labels_stated'] ?? ''),
+			array('check' => 'labpanel-check', 'hint' => 'labpanel-hint', 'checks' => 'labpanel-checks')
+		); ?>
+		<p class="labpanel-error" id="as_labels_error" role="alert" hidden></p>
 	</section>
 </form>
 

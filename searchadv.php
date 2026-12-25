@@ -31,7 +31,7 @@ if (isset($_POST['searchval']))
     $term = choosology_browse_raw_param($_POST['searchval']);
     $where = choosology_title_search_sql($db, $term);
     $found = choosology_db_all($db, "SELECT a.id, a.title FROM advs a INNER JOIN advscreens s ON s.id = a.`begin`
-        WHERE $where AND " . choosology_adventure_discovery_sql('a') . " ORDER BY " . choosology_title_search_sql($db, $term, 'a', true) . " DESC, " . choosology_title_plain_sql('a') . ", a.id LIMIT 11");
+        WHERE $where AND " . choosology_adventure_discovery_sql('a') . choosology_label_reader_sql('a') . " ORDER BY " . choosology_title_search_sql($db, $term, 'a', true) . " DESC, " . choosology_title_plain_sql('a') . ", a.id LIMIT 11");
     foreach (array_slice($found, 0, 10) as $p)
     {
         $plain = choosology_title_text($p['title']);

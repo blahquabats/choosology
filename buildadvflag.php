@@ -146,6 +146,7 @@ function buildAdvFlag(array $r, $user, $mini = 0, $applyBrowseAdvTone = false, s
         if ($readTimeHtml !== '') {
             $out .= "<div class='miniflag-readtime'>$readTimeHtml</div>\n";
         }
+        $out .= choosology_story_labels_html($r, true);
         if ($descHtml !== '') {
             $out .= "<div class='miniflag-description'>$descHtml</div>\n";
         }

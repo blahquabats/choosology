@@ -148,6 +148,8 @@ function choosology_signin_start_session(mysqli $db, array $row, array $opts = a
 	$_SESSION['user'] = $name;
 	$_SESSION['usertype'] = (int) ($row['usertype'] ?? 0);
 	$_SESSION['view_restricted'] = (int) ($row['view_restricted'] ?? 0);
+	require_once __DIR__ . '/content-labels.php';
+	choosology_label_prefs_sign_in($db, $name);
 
 	/* Keeps the previous login time and stamps this one; sets the Clipboard flags. */
 	require_once __DIR__ . '/visit-helpers.php';

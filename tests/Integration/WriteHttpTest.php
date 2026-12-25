@@ -179,12 +179,13 @@ final class WriteHttpTest extends TestCase
 		$kept = 'SELECT bg, font, tags, choice_blind, digest_notify, textstyle, `begin` FROM advs WHERE id = ?';
 		$before = choosology_db_one($this->db, $kept, array($adv));
 		$at = "/lite/story-settings.php?id=$adv";
-		$form = array('title' => 'High Tide', 'description' => 'Row & hope', 'avail' => 'public', 'op' => 'save');
+		$form = array('title' => 'High Tide', 'description' => 'Row & hope', 'avail' => 'public', 'labels_stated' => 'unsaid', 'op' => 'save');
 		$page = $this->post($at, $form)[1];
 		$this->assertStringContainsString('3 screens:', $page, 'the publish check asks first');
 		$this->assertSame('none', choosology_db_value($this->db, 'SELECT avail FROM advs WHERE id = ?', array($adv)));
 		preg_match('/name="check_ack" value="([^"]+)"/', $page, $m);
-		$this->post($at, array('check_ack' => $m[1]) + $form);
+		$this->post($at, array('check_ack' => $m[1], 'content_labels' => array('suicide', 'made-up')) + $form);
+		$this->assertSame(array('content_labels' => 'suicide', 'labels_stated' => 'unsaid'), choosology_db_one($this->db, 'SELECT content_labels, labels_stated FROM advs WHERE id = ?', array($adv)));
 		$this->assertSame(array('title' => 'High Tide', 'description' => 'Row & hope', 'avail' => 'public'), choosology_db_one($this->db, 'SELECT title, description, avail FROM advs WHERE id = ?', array($adv)));
 		$this->assertSame($before, choosology_db_one($this->db, $kept, array($adv)));
 	}

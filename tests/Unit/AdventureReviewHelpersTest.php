@@ -20,8 +20,8 @@ final class AdventureReviewHelpersTest extends TestCase
 
 	public function testHoldFlagsDetectConfiguredKeys(): void
 	{
-		$this->assertTrue(choosology_adventure_review_flags_force_hold('mature'));
-		$this->assertTrue(choosology_adventure_review_flags_force_hold(array('sensitive')));
+		$this->assertTrue(choosology_adventure_review_flags_force_hold('force_hold'));
+		$this->assertFalse(choosology_adventure_review_flags_force_hold('mature,sensitive'), 'what a story is about is for its labels');
 		$this->assertFalse(choosology_adventure_review_flags_force_hold('comedy'));
 		$this->assertFalse(choosology_adventure_review_flags_force_hold(''));
 	}
@@ -33,9 +33,12 @@ final class AdventureReviewHelpersTest extends TestCase
 		$this->assertStringContainsString("a.avail='public'", $sql);
 		$this->assertStringContainsString('review_hold', $sql);
 		$this->assertStringNotContainsString("avail='restricted'", $sql);
+		$this->assertStringContainsString("FIND_IN_SET('explicit', a.content_labels)=0", $sql);
+		$this->assertStringNotContainsString('explicit', choosology_adventure_discovery_sql('a', false, true));
 
 		$sqlRestricted = choosology_adventure_discovery_sql('a', true);
 		$this->assertStringContainsString("a.avail='restricted'", $sqlRestricted);
+		$this->assertStringNotContainsString('explicit', $sqlRestricted);
 	}
 
 	public function testCanViewHonorsOwnerHoldAndRestrictedPref(): void

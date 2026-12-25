@@ -128,8 +128,8 @@
 		"context": "Classic: settings card heading"
 	},
 	"account.display.show_restricted": {
-		"message": "Show restricted adventures",
-		"context": "Checkbox: include experiments marked restricted (mature or sensitive) in Browse"
+		"message": "Show explicit and restricted adventures",
+		"context": "Checkbox, off to begin with: stories labelled as explicit sexual content, and ones a moderator marked Restricted"
 	},
 	"account.display.date_format": {
 		"message": "Date format",

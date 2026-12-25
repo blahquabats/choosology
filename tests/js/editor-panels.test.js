@@ -23,7 +23,9 @@ describe("Editor panels", () => {
     expect(P.settingsProblems({ title: "A", avail: "none", begin: "" })).toEqual([]);
     expect(P.settingsProblems({ title: "  ", avail: "none", begin: "" }).map((p) => p.field)).toEqual(["title"]);
     expect(P.settingsProblems({ title: "A", avail: "private", begin: "" }).map((p) => p.field)).toEqual(["begin"]);
-    expect(P.settingsProblems({ title: "A", avail: "public", begin: "12" })).toEqual([]);
+    expect(P.settingsProblems({ title: "A", avail: "public", begin: "12", labels_stated: "all" })).toEqual([]);
+    expect(P.settingsProblems({ title: "A", avail: "public", begin: "12", labels_stated: "" }).map((p) => p.field)).toEqual(["labels"]);
+    expect(P.settingsProblems({ title: "A", avail: "private", begin: "12", labels_stated: "" })).toEqual([]);
   });
 
   test("a screen needs a label and words in every choice", () => {

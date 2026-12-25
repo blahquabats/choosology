@@ -24,7 +24,7 @@ function choosology_story_card_rows(mysqli $db, string $where, string $tail = ''
 	return choosology_db_all($db, "SELECT a.id AS aid, a.pic AS advpic, a.title AS advtitle, a.user AS advuser,
 			a.avail, a.review_hold, a.rating, a.description, a.created, a.published, a.bg, a.bgpic, a.tags,
 			a.textstyle, a.titlestyle, a.box, a.borderwidth, a.border, a.shelf_color,
-			a.read_words_total, a.read_words_play, a.read_endings
+			a.read_words_total, a.read_words_play, a.read_endings, a.content_labels, a.labels_stated
 		FROM advs a
 		INNER JOIN advscreens s ON s.id = a.`begin`
 		WHERE $where $tail");

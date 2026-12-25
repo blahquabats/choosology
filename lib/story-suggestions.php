@@ -19,7 +19,7 @@ function choosology_story_suggestions(mysqli $db, array $excludeIds = array(), i
 		require_once __DIR__ . '/adventure-review-helpers.php';
 	}
 	$limit = max(1, min(6, $limit));
-	$where = choosology_adventure_discovery_sql('a');
+	$where = choosology_adventure_discovery_sql('a') . choosology_label_reader_sql('a');
 	$ids = array_values(array_filter(array_map('intval', $excludeIds), function ($v) {
 		return $v > 0;
 	}));

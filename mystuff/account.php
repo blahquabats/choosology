@@ -12,6 +12,7 @@ require_once __DIR__ . '/../lib/guide-helpers.php';
 require_once __DIR__ . '/../lib/lite-helpers.php';
 require_once __DIR__ . '/../lib/visit-helpers.php';
 require_once __DIR__ . '/../lib/bulletin-helpers.php';
+require_once __DIR__ . '/../lib/content-labels.php';
 
 $user = (string) $_SESSION['user'];
 $escUser = mysqli_real_escape_string($db, $user);
@@ -86,6 +87,7 @@ $uiMode = choosology_ui_normalize((string) ($account['ui_mode'] ?? 'classic'));
 					<input type="checkbox" id="acct_view_restricted"<?php echo $viewRestricted ? ' checked' : ''; ?>>
 					<span><?php echo th('account.display.show_restricted'); ?></span>
 				</label>
+				<p class="ms-account-labels"><?php echo choosology_label_settings_link('classic'); ?></p>
 				<div class="ms-account-pair">
 					<fieldset class="ms-account-datefmt">
 						<legend class="ms-account-label"><?php echo th('account.display.date_format'); ?></legend>

@@ -79,7 +79,8 @@ function choosology_follow_remove_account(mysqli $db, string $name): void
 /**
  * Tell an author's followers about an experiment, if readers can find it now and
  * it hasn't been announced before. Safe to call after any save or review decision.
- * A Restricted experiment is announced only to followers who can open one.
+ * A Restricted or explicit experiment is announced only to followers who can open one, and one
+ * with a label somebody hides isn't announced to them.
  *
  * @return int notices sent
  */
@@ -96,7 +97,7 @@ function choosology_follow_notify_published(mysqli $db, int $advid): int
 	if ($claimed !== 1) {
 		return 0;
 	}
-	$adv = choosology_db_one($db, 'SELECT title, user, avail FROM advs WHERE id = ?', array($advid));
+	$adv = choosology_db_one($db, 'SELECT title, user, avail, content_labels, labels_stated FROM advs WHERE id = ?', array($advid));
 	if ($adv === null) {
 		return 0;
 	}
@@ -114,7 +115,15 @@ function choosology_follow_notify_published(mysqli $db, int $advid): int
 			'link_start' => $link('#/author/' . rawurlencode($author)),
 			'link_end' => '</a>',
 		)) . '</p>';
-	$who = (string) $adv['avail'] === 'restricted' ? 'AND (u.view_restricted = 1 OR u.usertype >= 1)' : '';
+	/* Not to followers who couldn't open it, or who keep this kind of story back. */
+	$labels = choosology_labels_list($adv['content_labels'] ?? '');
+	$who = (string) $adv['avail'] === 'restricted' || in_array('explicit', $labels, true) ? 'AND (u.view_restricted = 1 OR u.usertype >= 1)' : '';
+	foreach ($labels as $label) {
+		$who .= " AND FIND_IN_SET('$label:hide', IFNULL(u.label_prefs, '')) = 0";
+	}
+	if (($adv['labels_stated'] ?? '') !== 'all') {
+		$who .= " AND (IFNULL(u.label_prefs, '') NOT LIKE '%:hide%' OR FIND_IN_SET('unsaid:show', u.label_prefs) > 0)";
+	}
 	$sent = choosology_db_exec(
 		$db,
 		"INSERT INTO messages (to_user, from_user, sent_date, body, seen, message_type, title, to_deleted, from_deleted)
@@ -157,7 +166,7 @@ function choosology_follow_unread(mysqli $db, string $user, int $limit = 5): arr
 		if (count($out) >= $limit || !preg_match('~href="#/view/(\d+)"~', (string) $row['body'], $m)) {
 			continue;
 		}
-		$adv = choosology_db_one($db, 'SELECT id, title, user, avail, review_hold FROM advs WHERE id = ?', array((int) $m[1]));
+		$adv = choosology_db_one($db, 'SELECT id, title, user, avail, review_hold, content_labels FROM advs WHERE id = ?', array((int) $m[1]));
 		if ($adv !== null && choosology_adventure_can_view($adv, $user)) {
 			$out[] = array(
 				'id' => (int) $adv['id'],

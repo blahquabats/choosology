@@ -3,7 +3,8 @@
  * check found something (server: lib/publish-check.php, ajax/saveadvmeta.php).
  * It takes the place of the settings form inside the Experiment settings panel
  * (#as_check in vised/advsettings.php); scripts/adv-settings.js opens it.
- * A new category needs its heading and note in heading() and note().
+ * A new category needs its heading and note in heading() and note(). A finding with a content
+ * label (f.label, f.label_name) offers to add it.
  */
 (function (root) {
     "use strict";
@@ -12,8 +13,10 @@
 
     function T(key, params) { return root.i18n.t(key, params); }
 
-    function heading(category) {
-        switch (category) {
+    function heading(f) {
+        switch (f.category) {
+        case "label": return f.label_name;
+        case "minor": return T("editor.publish_check.minor");
         case "slur": return T("editor.publish_check.slur");
         case "strong": return T("editor.publish_check.strong");
         case "sexual": return T("editor.publish_check.sexual");
@@ -22,8 +25,10 @@
         }
     }
 
-    function note(category) {
-        switch (category) {
+    function note(f) {
+        switch (f.category) {
+        case "label": return T(f.label === "explicit" && f.sure ? "editor.publish_check.label_hold" : "editor.publish_check.label_note");
+        case "minor": return T("editor.publish_check.minor_note");
         case "slur": return T("editor.publish_check.slur_note");
         case "strong": return T("editor.publish_check.strong_note");
         case "sexual": return T("editor.publish_check.sexual_note");
@@ -54,20 +59,15 @@
         return parts.join(", ");
     }
 
-    /** Pure: whether the Mature themes flag would answer any of these findings. */
-    function offersMature(findings) {
-        return (findings || []).some(function (f) { return f.category === "strong" || f.category === "sexual"; });
-    }
-
     function build(check) {
         var $out = $("<div class='pubcheck-inner'/>");
         $out.append($("<h3 class='pubcheck-title' id='as_check_title' tabindex='-1'/>").text(T("editor.publish_check.title")));
         $out.append($("<p class='pubcheck-intro' id='as_check_intro'/>").text(T("editor.publish_check.intro")));
         (check.findings || []).forEach(function (f) {
             var $g = $("<section class='pubcheck-group'/>").attr("data-category", f.category);
-            $g.append($("<h4 class='pubcheck-group-title'/>").text(heading(f.category)));
-            if (note(f.category)) {
-                $g.append($("<p class='pubcheck-note'/>").text(note(f.category)));
+            $g.append($("<h4 class='pubcheck-group-title'/>").text(heading(f)));
+            if (note(f)) {
+                $g.append($("<p class='pubcheck-note'/>").text(note(f)));
             }
             var $list = $("<ul class='pubcheck-words'/>").appendTo($g);
             (f.items || []).forEach(function (item) {
@@ -83,17 +83,13 @@
             if (f.more > 0) {
                 $("<li class='pubcheck-more'/>").text(T("editor.publish_check.more_words", { n: f.more })).appendTo($list);
             }
+            if (f.label) {
+                $g.append($("<label class='labpanel-check pubcheck-add'/>")
+                    .append($("<input type='checkbox' class='pubcheck-label'>").val(f.label))
+                    .append($("<span/>").text(T("editor.publish_check.add_label", { label: f.label_name }))));
+            }
             $out.append($g);
         });
-        if (offersMature(check.findings)) {
-            $out.append(
-                $("<div class='pubcheck-mature'/>")
-                    .append($("<label class='labpanel-check'/>")
-                        .append("<input type='checkbox' id='as_check_mature' aria-describedby='as_check_mature_hint'> ")
-                        .append($("<span/>").text(T("editor.publish_check.mature"))))
-                    .append($("<p class='labpanel-hint' id='as_check_mature_hint'/>").text(T("editor.publish_check.mature_hint")))
-            );
-        }
         $out.append(
             $("<div class='pubcheck-actions'/>")
                 .append($("<button type='button' class='labpanel-btn labpanel-btn--primary' id='as_check_back'/>").text(T("editor.publish_check.back")))
@@ -112,7 +108,7 @@
         $("#advsettingsform, #advsettings_panel > .labpanel-foot").prop("hidden", false);
     }
 
-    /** opts: { onBack(), onPublish(markMature) } */
+    /** opts: { onBack(), onPublish(labels) }: labels are the ones the author chose to add */
     function open(check, opts) {
         current = opts || {};
         $("#advsettingsform, #advsettings_panel > .labpanel-foot").prop("hidden", true);
@@ -120,10 +116,10 @@
         $("#as_check_back").on("click", back);
         $("#as_check_publish").on("click", function () {
             var done = current;
-            var mature = $("#as_check_mature").is(":checked");
+            var labels = $("#as_check .pubcheck-label:checked").map(function () { return this.value; }).get();
             hide();
             if (done && done.onPublish) {
-                done.onPublish(mature);
+                done.onPublish(labels);
             }
         });
         $("#as_check_title").trigger("focus");
@@ -141,7 +137,6 @@
         open: open,
         back: back,
         isOpen: isOpen,
-        placesText: placesText,
-        offersMature: offersMature
+        placesText: placesText
     };
 })(window);

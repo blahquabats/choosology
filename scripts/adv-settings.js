@@ -48,8 +48,8 @@
             font: String($("#as_font").val() || "trebuchet"),
             digest_notify: String($("#as_digest_notify").val() || "off"),
             choice_blind: $("#as_choice_blind").is(":checked") ? 1 : 0,
-            content_flag_mature: $("#as_flag_mature").is(":checked") ? 1 : 0,
-            content_flag_sensitive: $("#as_flag_sensitive").is(":checked") ? 1 : 0
+            content_labels: $("#as_labels_field input[name='content_labels[]']:checked").map(function () { return this.value; }).get(),
+            labels_stated: String($("#as_labels_field input[name='labels_stated']:checked").val() || "")
         };
     }
 
@@ -287,7 +287,7 @@
         if (typeof checkAck === "string") {
             data.check_ack = checkAck;
         }
-        var problems = P.settingsProblems({ title: data.title, avail: data.avail, begin: data.begin });
+        var problems = P.settingsProblems({ title: data.title, avail: data.avail, begin: data.begin, labels_stated: data.labels_stated });
         showProblems(problems);
         if (problems.length) {
             return;
@@ -305,7 +305,7 @@
             if (res && res.ok) {
                 state.saved = snapshot;
                 if (typeof root.showAlert === "function") {
-                    root.showAlert(root.i18n.t("editor.settings.saved"), "success");
+                    root.showAlert(root.i18n.t(res.review_hold ? "editor.settings.review_held" : "editor.settings.saved"), res.review_hold ? "info" : "success");
                 }
                 if (typeof root.loadAdv === "function" && typeof root.advid !== "undefined") {
                     root.loadAdv(String(root.advid));
@@ -332,10 +332,8 @@
                 setStatus("dirty", root.i18n.t("editor.publish_check.status"));
                 $("#as_save").trigger("focus");
             },
-            onPublish: function (markMature) {
-                if (markMature) {
-                    $("#as_flag_mature").prop("checked", true);
-                }
+            onPublish: function (labels) {
+                $("#as_labels_field input[name='content_labels[]']").filter(function () { return labels.indexOf(this.value) >= 0; }).prop("checked", true);
                 save(String(check.fingerprint || ""));
             }
         });
@@ -390,6 +388,11 @@
             if (/^as_(bg|box|border|borderwidth|textcolor|linkcolor|font|use_auto_text|use_auto_link)$/.test(id)) {
                 lookChanged();
                 return;
+            }
+            if (e.target.name === "labels_stated" && $("#as_labels").hasClass("is-invalid")) {
+                $("#as_labels").removeClass("is-invalid").removeAttr("aria-invalid");
+                $("#as_labels_error").prop("hidden", true);
+                setStatus("", "");
             }
             if ($(e.target).hasClass("is-invalid")) {
                 $(e.target).removeClass("is-invalid").removeAttr("aria-invalid");

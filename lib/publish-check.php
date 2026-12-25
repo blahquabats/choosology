@@ -12,11 +12,14 @@
  * and a place is array('field' => 'title'|'description'|'tags') or
  * array('field' => 'screen', 'id' => n, 'name' => text). A finding about screens rather
  * than words has one item with word '' and the screens as its places. Each category needs its
- * wording in scripts/publish-check.js (editor.publish_check.*).
+ * wording in scripts/publish-check.js and choosology_write_check_html() (editor.publish_check.*).
+ * A finding that a content label would answer (lib/content-labels.php) names it in 'label'.
  */
 
 require_once __DIR__ . '/choosology-core.php';
 require_once __DIR__ . '/db-helpers.php';
+require_once __DIR__ . '/content-labels.php';
+require_once __DIR__ . '/label-check.php';
 
 /** Most different words one finding reports, and most places per word. */
 const CHOOSOLOGY_PUBLISH_CHECK_MAX_ITEMS = 12;
@@ -27,20 +30,23 @@ function choosology_publish_checks(): array
 {
 	return array(
 		'language' => 'choosology_publish_check_language',
+		'labels' => 'choosology_publish_check_labels',
 		'empty_screens' => 'choosology_publish_check_empty_screens',
 	);
 }
 
 /**
- * Categories the author has already declared with a content flag, so there is
- * nothing to warn about. Slurs are never covered by a flag.
+ * Pure: whether the author's labels already say what a finding is about. "I'd rather not say"
+ * answers for every label but the explicit one, which readers have to be told about.
  *
- * @param list<string> $contentFlags
- * @return list<string>
+ * @param list<string> $labels
  */
-function choosology_publish_check_declared(array $contentFlags): array
+function choosology_publish_check_answered(array $finding, array $labels, string $stated): bool
 {
-	return in_array('mature', $contentFlags, true) ? array('strong', 'sexual') : array();
+	$label = $finding['label'] ?? '';
+	return $label !== '' && (in_array($label, $labels, true)
+		|| ($label === 'sexual' && in_array('explicit', $labels, true))
+		|| ($label !== 'explicit' && $stated === 'unsaid'));
 }
 
 /** Pure: stored or typed markup as the words a reader sees. */
@@ -213,7 +219,10 @@ function choosology_publish_check_language(array $story): array
 	$out = array();
 	foreach (array('slur', 'strong', 'sexual') as $category) {
 		if (!empty($found[$category])) {
-			$out[] = array('check' => 'language', 'category' => $category, 'items' => array_values($found[$category]));
+			$out[] = array(
+				'check' => 'language', 'category' => $category, 'items' => array_values($found[$category]),
+				'label' => array('slur' => 'hate', 'strong' => 'language', 'sexual' => 'sexual')[$category],
+			);
 		}
 	}
 	return $out;
@@ -253,45 +262,74 @@ function choosology_publish_check_run(array $story, ?array $checks = null): arra
 			error_log('Publish check "' . $id . '" failed: ' . $e->getMessage());
 		}
 	}
+	return choosology_publish_check_merge($out);
+}
+
+/**
+ * Pure: one finding per label, so two checks that hear the same thing ask once. Sexual words say
+ * nothing more once the story looks explicit.
+ */
+function choosology_publish_check_merge(array $findings): array
+{
+	$out = array();
+	$at = array();
+	$explicit = in_array('explicit', array_column($findings, 'label'), true);
+	foreach ($findings as $f) {
+		$label = $f['label'] ?? '';
+		if ($label === 'sexual' && $explicit) {
+			continue;
+		}
+		if ($label === '' || !isset($at[$label])) {
+			$at[$label] = count($out);
+			$out[] = $f;
+			continue;
+		}
+		$words = array_column($out[$at[$label]]['items'], 'word');
+		foreach ($f['items'] as $item) {
+			if (!in_array($item['word'], $words, true)) {
+				$out[$at[$label]]['items'][] = $item;
+			}
+		}
+	}
 	return $out;
 }
 
-/** Findings the author still has to look at (what a content flag declares is left out). */
-function choosology_publish_check_to_warn(array $findings, array $contentFlags): array
+/** Pure: findings the author still has to look at (what their labels already say is left out). */
+function choosology_publish_check_to_warn(array $findings, array $labels, string $stated = ''): array
 {
-	$declared = choosology_publish_check_declared($contentFlags);
-	return array_values(array_filter($findings, static function (array $f) use ($declared): bool {
-		return !in_array($f['category'], $declared, true);
-	}));
+	return array_values(array_filter($findings, static fn(array $f): bool => !choosology_publish_check_answered($f, $labels, $stated)));
+}
+
+/** Pure: findings as the warning shows them: cut to size, with their label's name. */
+function choosology_publish_check_shown(array $findings): array
+{
+	return array_map(static fn(array $f): array => isset($f['label']) ? $f + array('label_name' => choosology_label_text($f['label'])[0]) : $f, choosology_publish_check_trim($findings));
 }
 
 /**
- * Pure: names what the author was shown, so "Publish anyway" covers those words
- * and not ones added since. Counts and places don't matter.
+ * Pure: names what the author was shown, one short mark for each thing found, so "Publish anyway"
+ * covers those and not ones added since. Counts and places don't matter.
  */
 function choosology_publish_check_fingerprint(array $findings): string
 {
-	$keys = array();
+	$marks = array();
 	foreach ($findings as $f) {
 		foreach ($f['items'] as $item) {
 			/* With no word, the places are what was found. */
-			$keys[] = $f['check'] . '/' . $f['category'] . '/' . ($item['word'] !== '' ? $item['word'] : json_encode(array_column($item['places'], 'id')));
+			$marks[] = substr(hash('sha256', ($f['label'] ?? $f['category']) . '/' . ($item['word'] !== '' ? $item['word'] : json_encode(array_column($item['places'], 'id')))), 0, 10);
 		}
 	}
-	sort($keys);
-	return $keys ? substr(hash('sha256', implode("\n", $keys)), 0, 24) : '';
+	sort($marks);
+	return implode('.', array_unique($marks));
 }
 
 /**
- * Whether an "I've seen this" from the browser covers everything there is to warn
- * about. The author may have ticked Mature themes in the warning itself, which
- * leaves less to warn about than they saw, so the full set counts too.
+ * Pure: whether an "I've seen this" from the browser covers everything there is to warn about.
+ * Labels added in the warning itself leave less than the author saw, which is covered too.
  */
-function choosology_publish_check_acknowledged(array $toWarn, array $all, string $ack): bool
+function choosology_publish_check_acknowledged(array $toWarn, string $ack): bool
 {
-	return !$toWarn
-		|| hash_equals(choosology_publish_check_fingerprint($toWarn), $ack)
-		|| hash_equals(choosology_publish_check_fingerprint($all), $ack);
+	return !$toWarn || !array_diff(explode('.', choosology_publish_check_fingerprint($toWarn)), explode('.', $ack));
 }
 
 /** Pure: findings cut to a readable size, with how many were left out. */
@@ -323,11 +361,15 @@ function choosology_publish_check_for(mysqli $db, int $advid, string $title, str
 	return choosology_publish_check_run(choosology_publish_check_story($title, $description, $tags, $screens));
 }
 
-/** Keep the result with the story for Adventure Review; null clears it. */
-function choosology_publish_check_store(mysqli $db, int $advid, ?array $findings): void
+/**
+ * Keep the result with the story for Adventure Review; null clears it.
+ *
+ * @param list<string> $hold why a person has to look first (choosology_label_check_hold())
+ */
+function choosology_publish_check_store(mysqli $db, int $advid, ?array $findings, array $hold = array()): void
 {
 	$json = $findings
-		? json_encode(array('at' => date('Y-m-d H:i:s'), 'findings' => choosology_publish_check_trim($findings)), JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE)
+		? json_encode(array('at' => date('Y-m-d H:i:s'), 'hold' => $hold, 'findings' => choosology_publish_check_trim($findings)), JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE)
 		: null;
 	choosology_db_exec($db, 'UPDATE advs SET publish_check = ? WHERE id = ? LIMIT 1', array($json, $advid));
 }

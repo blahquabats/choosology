@@ -45,11 +45,10 @@ describe("Publish check warning", () => {
       .toBe([text("place_title"), text("place_screen").replace("{name}", "Cellar"), text("place_screen_unnamed").replace("{id}", "6")].join(", "));
   });
 
-  test("offers the Mature themes flag only where it helps", () => {
-    expect(check.offersMature([{ category: "slur" }])).toBe(false);
-    expect(check.offersMature([{ category: "slur" }, { category: "strong" }])).toBe(true);
-    expect(check.offersMature([{ category: "sexual" }])).toBe(true);
-    expect(check.offersMature([{ category: "empty" }])).toBe(false);
+  test("offers to add the label that would answer a finding, and hands back the ones chosen", () => {
+    expect(src).toContain('T("editor.publish_check.add_label", { label: f.label_name })');
+    expect(src).toContain('$("#as_check .pubcheck-label:checked")');
+    expect(settings).toContain("labels.indexOf(this.value) >= 0");
   });
 
   test("author text is only ever set as text", () => {

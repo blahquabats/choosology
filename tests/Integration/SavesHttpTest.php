@@ -111,7 +111,7 @@ final class SavesHttpTest extends TestCase
 
 		/* The publishing date is set once, when it is first listed. */
 		choosology_db_exec($this->db, "UPDATE advscreens SET text = 'Words' WHERE id = ?", array($screen));
-		$this->assertSame(1, $this->json('/ajax/saveadvmeta.php', array('avail' => 'public') + $form)['ok']);
+		$this->assertSame(1, $this->json('/ajax/saveadvmeta.php', array('avail' => 'public', 'labels_stated' => 'all') + $form)['ok']);
 		$this->assertNotNull($this->row('SELECT published FROM advs WHERE id = ?', array($adv))['published']);
 	}
 

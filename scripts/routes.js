@@ -41,6 +41,9 @@
         this.get('#/privacy', function(context) {
                 showMenuOption("privacy");
         });
+        this.get('#/labels', function(context) {
+                showMenuOption("labels");
+        });
         this.get(/#\/author\/(.*)/, function() {
                 var raw = this.params['splat'];
                 raw = Array.isArray(raw) ? raw[0] : raw;

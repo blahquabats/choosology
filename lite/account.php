@@ -8,6 +8,7 @@ require_once __DIR__ . '/_bootstrap.php';
 choosology_lite_bootstrap();
 require_once dirname(__DIR__) . '/lib/account-helpers.php';
 require_once dirname(__DIR__) . '/lib/datascrip-helpers.php';
+require_once dirname(__DIR__) . '/lib/content-labels.php';
 
 global $db;
 
@@ -159,6 +160,7 @@ if ($error !== '') {
 	<legend><?php echo th('account.settings.legend'); ?></legend>
 	<input type="hidden" name="view_restricted" value="0">
 	<label class="lite-check"><input type="checkbox" name="view_restricted" value="1"<?php echo $viewRestricted ? ' checked' : ''; ?>> <?php echo th('account.display.show_restricted'); ?></label>
+	<p><?php echo choosology_label_settings_link('lite'); ?></p>
 
 	<p><?php echo th('account.display.date_format'); ?></p>
 	<label class="lite-radio"><input type="radio" name="date_format" value="mdy"<?php echo $dateFmt === 'mdy' ? ' checked' : ''; ?>> <?php echo th('account.display.date_mdy'); ?></label>

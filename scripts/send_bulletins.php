@@ -27,7 +27,7 @@ foreach ($argv as $arg) {
 
 if ($only !== null) {
 	$esc = mysqli_real_escape_string($db, $only);
-	$res = mysqli_query($db, "SELECT name, email, newsletter, view_restricted, bulletin_prefs, bulletin_freq, bulletin_last_sent FROM users WHERE name = '$esc' LIMIT 1");
+	$res = mysqli_query($db, "SELECT name, email, newsletter, view_restricted, label_prefs, bulletin_prefs, bulletin_freq, bulletin_last_sent FROM users WHERE name = '$esc' LIMIT 1");
 	$row = $res ? mysqli_fetch_assoc($res) : null;
 	if (!is_array($row)) {
 		fwrite(STDERR, "No member named $only.\n");

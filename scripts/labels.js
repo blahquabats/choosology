@@ -1,0 +1,42 @@
+/**
+ * Content labels in Classic, for readers: saving "Choose what you see" (labels.php), going on from
+ * the notice before a story, and labels that open on a card. Server: ajax/labels.php.
+ */
+(function (root, $) {
+	"use strict";
+
+	function post(data) {
+		return $.ajax({ type: "POST", url: root.choosologyUrl("ajax/labels.php"), data: data, dataType: "json" })
+			.then(function (res) { return res && res.ok ? res : $.Deferred().reject({ responseJSON: res }); });
+	}
+
+	$(document)
+		.on("submit", "#labelswindow .labels-form", function (e) {
+			e.preventDefault();
+			var $form = $(this);
+			var $button = $form.find("button[type='submit']").prop("disabled", true);
+			var $said = $form.find("[role='status']").text("");
+			post($form.serialize()).done(function (res) {
+				$said.text(res.said);
+			}).fail(function (xhr) {
+				$said.text(root.requestErrorText(xhr));
+			}).always(function () { $button.prop("disabled", false); });
+		})
+		.on("change", "#labelswindow .labels-form input", function () {
+			$(this).closest("form").find("[role='status']").text("");
+		})
+		.on("click", "[data-labels-read]", function () {
+			var $button = $(this).prop("disabled", true);
+			var id = $button.attr("data-labels-read");
+			post({ op: "read", id: id }).done(function () {
+				/* The same address again, so the router has nothing to do: the story takes the notice's place. */
+				var at = root.location.hash.match(/^#\/view\/\d+\/(\d+)/);
+				$button.closest(".genericwindow, #viewwindow").load("view.php?id=" + id + (at ? "&screen=" + at[1] : ""), function (html, status, xhr) {
+					if (status === "error") $(this).html(root.loadErrorHtml(xhr));
+				});
+			}).fail(function (xhr) {
+				$button.prop("disabled", false);
+				root.showAlert(root.requestErrorText(xhr), "error");
+			});
+		});
+})(window, jQuery);

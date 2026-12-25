@@ -611,6 +611,7 @@ textarea.labpanel-input
     .advsettings-basics { grid-column: 1; grid-row: 1; }
     .advsettings-publishing { grid-column: 1; grid-row: 2; }
     .advsettings-look { grid-column: 2; grid-row: 1 / span 2; }
+    .advsettings-labels { grid-column: 1 / -1; }
 
     .advsettings-form .labpanel-section + .labpanel-section
     {
@@ -1327,7 +1328,8 @@ textarea.labpanel-input
     background: var(--lp-soft);
 }
 
-.pubcheck-group[data-category="slur"]
+.pubcheck-group[data-category="slur"],
+.pubcheck-group[data-category="minor"]
 {
     border-left-color: var(--lp-error);
 }
@@ -1366,14 +1368,59 @@ textarea.labpanel-input
     font-size: 0.86rem;
 }
 
-.pubcheck-mature
-{
-    margin: 0 0 14px;
-}
-
 .pubcheck-actions
 {
     display: flex;
     flex-wrap: wrap;
     gap: 10px;
+}
+
+/* Content labels: the author's question (choosology_labels_author_fields_html()). */
+.adv-labels .labpanel-checks
+{
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 10px 20px;
+    margin-top: 10px;
+}
+
+.adv-labels small
+{
+    display: block;
+    font-size: 0.78rem;
+    line-height: 1.35;
+    color: var(--lp-muted);
+}
+
+.adv-labels .labels-stated
+{
+    margin: 16px 0 0;
+    padding: 4px 6px 6px;
+    border-radius: 6px;
+    border: 0;
+}
+
+.adv-labels .labels-stated legend
+{
+    float: left;
+    width: 100%;
+    padding: 0;
+    font-weight: 700;
+}
+
+.adv-labels .labels-stated .labpanel-check
+{
+    clear: both;
+    margin-top: 6px;
+}
+
+.adv-labels .labels-stated:focus
+{
+    outline: none;
+}
+
+.pubcheck-add
+{
+    margin-top: 8px;
+    font-weight: 700;
 }

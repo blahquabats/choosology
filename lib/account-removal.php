@@ -67,6 +67,7 @@ function choosology_account_remove(mysqli $db, string $username, string $passwor
 	$_SESSION['user'] = false;
 	$_SESSION['usertype'] = false;
 	$_SESSION['view_restricted'] = 0;
+	unset($_SESSION['label_prefs']);
 	return array('ok' => 1, 'error' => '');
 }
 

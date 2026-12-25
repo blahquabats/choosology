@@ -532,6 +532,7 @@ function choosology_write_check_html(array $story, array $findings): string
 		'strong' => array(t('editor.publish_check.strong'), t('editor.publish_check.strong_note')),
 		'sexual' => array(t('editor.publish_check.sexual'), t('editor.publish_check.sexual_note')),
 		'empty' => array(t('editor.publish_check.empty'), t('write.settings.check_empty_note')),
+		'minor' => array(t('editor.publish_check.minor'), t('editor.publish_check.minor_note')),
 	);
 	$place = static function (array $p) use ($story): string {
 		switch ($p['field'] ?? '') {
@@ -549,7 +550,9 @@ function choosology_write_check_html(array $story, array $findings): string
 	};
 	$out = '';
 	foreach ($findings as $f) {
-		[$title, $note] = $heads[$f['category']] ?? array(t('editor.publish_check.other'), '');
+		[$title, $note] = $f['category'] === 'label'
+			? array($f['label_name'], $f['label'] === 'explicit' && !empty($f['sure']) ? t('editor.publish_check.label_hold') : t('editor.publish_check.label_note'))
+			: ($heads[$f['category']] ?? array(t('editor.publish_check.other'), ''));
 		$out .= '<h3>' . htmlspecialchars($title, ENT_QUOTES, 'UTF-8') . '</h3>' . ($note !== '' ? '<p class="write-small">' . htmlspecialchars($note, ENT_QUOTES, 'UTF-8') . '</p>' : '') . '<ul>';
 		foreach ($f['items'] as $item) {
 			$places = array_map($place, $item['places']);
@@ -566,6 +569,9 @@ function choosology_write_check_html(array $story, array $findings): string
 			$out .= '<li>' . th('editor.publish_check.more_words', array('n' => (int) $f['more'])) . '</li>';
 		}
 		$out .= '</ul>';
+		if (isset($f['label'])) {
+			$out .= '<label class="write-radio"><input type="checkbox" name="content_labels[]" value="' . $f['label'] . '"> <span>' . th('editor.publish_check.add_label', array('label' => $f['label_name'])) . '</span></label>';
+		}
 	}
 	return $out;
 }

@@ -20,6 +20,7 @@ This file holds what every change needs. Notes about one area are in `.claude/ru
 | `experiments.md` | My Experiments, the bookshelf |
 | `front-end.md` | what a visit downloads, window motion, short messages, hints, vendored libraries |
 | `home.md` | Home (Classic and Lite), the Adventure of the Day |
+| `labels.md` | content labels: what authors say is in a story, what readers choose to see, what is held |
 | `lite.md` | Lite and how visitors are sent there, date formats |
 | `messages.md` | CLIC messages, comments, follows, the Lab bulletin |
 | `office.md` | My Office, Furnishings, trinkets, the Office Shop, Degrees, DataScrip |
@@ -72,7 +73,7 @@ No credentials live in the repository. `lib/site-config.php` merges a per-site c
 - **Changes are POSTs, never links.** Redirects to a `next` value go through `choosology_safe_redirect_path()`. Admin-only means `choosology_restricted_is_admin()`, never a username.
 - **Scripts and stylesheets** are named with `choosology_asset('scripts/x.js')`, never a hand-typed `?v=`. Nothing loads from a CDN, and there is no jQuery UI.
 - **In Classic**, no `href="#"` (the router treats it as Home) and no browser `alert`: short messages are `showAlert()`.
-- **A route that…** changes screens calls `choosology_adv_touch_edited()` (word count, last edited); lists an experiment calls `choosology_follow_notify_published()`; signs someone in uses `choosology_signin_start_session()`; sends email uses `choosology_send_mail()`. Lists of stories for readers use `choosology_adventure_discovery_sql()`, and counts leave out the author's own plays and ratings.
+- **A route that…** changes screens calls `choosology_adv_touch_edited()` (word count, last edited); lists an experiment calls `choosology_follow_notify_published()`; signs someone in uses `choosology_signin_start_session()`; sends email uses `choosology_send_mail()`. Lists of stories for readers use `choosology_adventure_discovery_sql()` with `choosology_label_reader_sql()`, and counts leave out the author's own plays and ratings.
 
 ### When something fails
 

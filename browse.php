@@ -47,6 +47,7 @@ require_once("auxfuncs.php");
 					</select>
 				</div>
 			</form>
+			<?php echo choosology_labels_browse_line_html($db, 'classic'); ?>
 		</section>
 
 		<div id="otherexperiments" class="browse-results">

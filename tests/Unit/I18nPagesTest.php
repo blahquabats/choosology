@@ -66,7 +66,7 @@ final class I18nPagesTest extends TestCase
 
 		$privacy = choosology_privacy_page('/lite/terms.php');
 		$this->assertSame('Privacy Policy', $privacy['title']);
-		$this->assertSame(8, substr_count($privacy['html'], '<p>'));
+		$this->assertSame(9, substr_count($privacy['html'], '<p>'));
 		$this->assertStringContainsString('<b>Age:</b> ' . htmlspecialchars(choosology_signup_under13_policy(), ENT_QUOTES, 'UTF-8'), $privacy['html']);
 		$this->assertStringContainsString('violates the <a href="/lite/terms.php">Terms and Conditions</a> agreed', $privacy['html']);
 	}

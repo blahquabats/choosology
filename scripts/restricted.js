@@ -604,7 +604,7 @@
 				holdBits.push("HELD");
 			}
 			(adv.hold_reasons || []).forEach(function (reason) {
-				holdBits.push(reason);
+				holdBits.push({ minor: "explicit content with someone under 18", unlabelled_explicit: "looks explicit, not labelled" }[reason] || reason);
 			});
 			var $row = $("<div>").addClass("restricted-adventure-row").appendTo($item);
 			if (adv.pic_url) {
@@ -624,11 +624,11 @@
 			if (adv.description) {
 				$("<p>").addClass("restricted-comment-text").text(adv.description).appendTo($body);
 			}
-			/* What the publish check found (the author saw it, unless a content flag covers it). */
+			/* What the publish check found (the author saw it, unless their labels say it). */
 			(adv.publish_check || []).forEach(function (finding) {
-				var names = { slur: "slurs", strong: "strong language", sexual: "sexual words", empty: "empty screens" };
+				var names = { slur: "slurs", strong: "strong language", sexual: "sexual words", empty: "empty screens", minor: "EXPLICIT, WITH SOMEONE UNDER 18" };
 				$("<p>").addClass("restricted-comment-meta restricted-adventure-check").text(
-					"Publish check, " + (names[finding.category] || finding.category) + ": " +
+					"Publish check, " + (names[finding.category] || String(finding.label || finding.category).replace(/_/g, " ")) + ": " +
 					(finding.items || []).map(function (item) {
 						var where = (item.places || []).map(function (p) {
 							return p.field === "screen" ? (p.name || "screen " + p.id) : p.field;
@@ -637,6 +637,10 @@
 					}).join("; ") + (finding.more ? "; +" + finding.more + " more" : "")
 				).appendTo($body);
 			});
+			$("<p>").addClass("restricted-comment-meta").text(
+				"Labels: " + (adv.content_labels ? adv.content_labels.replace(/_/g, " ").replace(/,/g, ", ") : "none") +
+				(adv.labels_stated === "all" ? " (author: that is everything)" : adv.labels_stated === "unsaid" ? " (author: rather not say)" : " (author never asked)")
+			).appendTo($body);
 			if ((adv.content_flags || []).length) {
 				$("<p>").addClass("restricted-comment-meta").text("Flags: " + adv.content_flags.join(", ")).appendTo($body);
 			}

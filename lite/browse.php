@@ -20,7 +20,7 @@ $perPage = 12;
 $offset = ($page - 1) * $perPage;
 
 require_once dirname(__DIR__) . '/lib/adventure-review-helpers.php';
-$where = choosology_adventure_discovery_sql('a');
+$where = choosology_adventure_discovery_sql('a') . choosology_label_reader_sql('a');
 $order = 'COALESCE(a.published, a.created) DESC';
 if ($titleQ !== '') {
 	$where .= ' AND ' . choosology_title_search_sql($db, $titleQ);
@@ -54,7 +54,7 @@ if ($page > $totalPages) {
 
 require_once dirname(__DIR__) . '/lib/story-metrics.php';
 $listSql = "SELECT a.id AS aid, a.title, a.user, a.rating, a.description, a.play_starts,
-	a.read_words_total, a.read_words_play, a.read_endings,
+	a.read_words_total, a.read_words_play, a.read_endings, a.content_labels, a.labels_stated,
 	" . choosology_rating_count_sql('a') . " AS rating_count,
 	COALESCE(a.published, a.created) AS shown
 	FROM advs a
@@ -86,6 +86,7 @@ choosology_lite_header(array('title' => t('browse.lite_browse.title'), 'active' 
 			<button type="submit" class="lite-btn"><?php echo th('browse.browse.search'); ?></button>
 		</p>
 	</form>
+	<?php echo choosology_labels_browse_line_html($db, 'lite'); ?>
 </fieldset>
 
 <fieldset class="lite-panel">
@@ -113,6 +114,7 @@ choosology_lite_header(array('title' => t('browse.lite_browse.title'), 'active' 
 				<li>
 					<a href="<?php echo $href; ?>"><?php echo htmlspecialchars($title, ENT_QUOTES, 'UTF-8'); ?></a>
 					<div class="lite-muted"><?php echo th('browse.lite_browse.meta', array('author' => (string) ($row['user'] ?? ''), 'plays' => $plays), array('metrics' => $readTime !== '' ? ' · ' . $readTime : '', 'rating' => $rating)); ?></div>
+					<?php echo choosology_story_labels_html($row, true); ?>
 				</li>
 			<?php } ?>
 		</ul>

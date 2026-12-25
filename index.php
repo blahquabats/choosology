@@ -115,6 +115,7 @@
     <script src='<?php echo choosology_asset('scripts/lite-suggest.js'); ?>'></script>
     <script src='<?php echo choosology_asset('scripts/share-story.js'); ?>'></script>
     <script src='<?php echo choosology_asset('scripts/follow.js'); ?>'></script>
+    <script src='<?php echo choosology_asset('scripts/labels.js'); ?>'></script>
 <?php if ($choosology_member) { /* Signing in reloads the page, so visitors never need these. */ ?>
     <script src='<?php echo choosology_asset('scripts/messages.js'); ?>'></script>
     <script src='<?php echo choosology_asset('scripts/clipboard.js'); ?>'></script>
@@ -246,6 +247,9 @@ $liteBtnDismissed = choosology_lite_btn_dismissed();
     <div class='ajaxloader'></div>
 </div>
 <div class='genericwindow' id="privacywindow">
+    <div class='ajaxloader'></div>
+</div>
+<div class='genericwindow' id="labelswindow">
     <div class='ajaxloader'></div>
 </div>
 <div class='genericwindow' id="authorwindow">

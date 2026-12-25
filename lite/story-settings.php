@@ -8,7 +8,7 @@ require_once __DIR__ . '/_bootstrap.php';
 choosology_lite_bootstrap();
 require_once dirname(__DIR__) . '/lib/write-helpers.php';
 require_once dirname(__DIR__) . '/lib/experiment-save.php';
-require_once dirname(__DIR__) . '/lib/adventure-review-helpers.php';
+require_once dirname(__DIR__) . '/lib/content-labels.php';
 
 global $db;
 
@@ -30,20 +30,20 @@ $form = array(
 	'title' => choosology_plain_text($adv['title']),
 	'description' => choosology_plain_text($adv['description']),
 	'avail' => $story['avail'] === 'restricted' ? 'public' : $story['avail'],
+	'labels_stated' => choosology_labels_stated($adv['labels_stated']),
 );
+$labels = choosology_labels_list($adv['content_labels']);
 $error = '';
 $check = null;
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
 	foreach (array_keys($form) as $field) {
 		$form[$field] = choosology_post($field);
 	}
+	$labels = choosology_labels_list($_POST['content_labels'] ?? array());
 	if (!hash_equals(choosology_write_token(), choosology_post('token'))) {
 		$error = t('write.error_expired');
 	} elseif (choosology_post('op') !== 'back') {
-		$data = $form + array('check_ack' => choosology_post('check_ack'));
-		if (choosology_post('mature') === '1') {
-			$data['content_flags'] = array_merge(choosology_adventure_review_normalize_flags($adv['content_flags'] ?? ''), array('mature'));
-		}
+		$data = $form + array('check_ack' => choosology_post('check_ack'), 'content_labels' => $labels);
 		$saved = choosology_experiment_settings_save($db, $user, $id, $data, true);
 		if ($saved['ok']) {
 			header('Location: ' . choosology_write_path($story, 0, '&saved=1'), true, 303);
@@ -58,19 +58,16 @@ $action = $h(choosology_lite_url('story-settings.php?id=' . $id));
 choosology_write_header(t('write.settings.title'), $story['title'], choosology_write_menu($db, $story, 'settings'));
 
 if ($check !== null) {
-	$mature = (bool) array_intersect(array('strong', 'sexual'), array_column($check['findings'], 'category'));
 	?>
 <h1><?php echo th('editor.publish_check.title'); ?></h1>
 <form class="write-form" method="post" action="<?php echo $action; ?>">
 	<?php echo choosology_write_token_field(); ?>
 	<?php foreach ($form as $field => $value) { ?><input type="hidden" name="<?php echo $field; ?>" value="<?php echo $h($value); ?>"><?php } ?>
+	<?php foreach ($labels as $label) { ?><input type="hidden" name="content_labels[]" value="<?php echo $h($label); ?>"><?php } ?>
 	<input type="hidden" name="check_ack" value="<?php echo $h($check['fingerprint']); ?>">
 	<div class="write-note write-check">
 		<p><?php echo th('editor.publish_check.intro'); ?></p>
 		<?php echo choosology_write_check_html($story, $check['findings']); ?>
-		<?php if ($mature) { ?>
-		<label class="write-radio"><input type="checkbox" name="mature" value="1"> <span><?php echo th('editor.publish_check.mature'); ?><small><?php echo th('editor.publish_check.mature_hint'); ?></small></span></label>
-		<?php } ?>
 	</div>
 	<div class="write-pair">
 		<button type="submit" class="write-btn write-btn--main" name="op" value="back"><?php echo th('editor.publish_check.back'); ?></button>
@@ -106,6 +103,12 @@ $options = array(
 			<?php } ?>
 			<?php if ($story['avail'] === 'restricted') { ?><p class="write-small"><?php echo th('editor.settings.restricted_note'); ?></p><?php } ?>
 			<?php if ((string) ($adv['review_status'] ?? '') === 'pending' && $story['avail'] !== 'none') { ?><p class="write-small"><?php echo empty($adv['review_hold']) ? th('editor.settings.review_queued') : th('editor.settings.review_held'); ?></p><?php } ?>
+		</div>
+	</fieldset>
+	<fieldset class="write-who write-labels">
+		<legend><?php echo th('labels.author.legend'); ?></legend>
+		<div class="write-panel">
+			<?php echo choosology_labels_author_fields_html($labels, $form['labels_stated'], array('check' => 'write-radio', 'hint' => 'write-small', 'checks' => 'write-label-list')); ?>
 		</div>
 	</fieldset>
 	<button type="submit" class="write-btn write-btn--main write-save" name="op" value="save"><span class="write-save-plain"><?php echo th('write.screen.save'); ?></span><span class="write-save-publish"><?php echo th('write.settings.save_publish'); ?></span></button>

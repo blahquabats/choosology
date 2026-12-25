@@ -139,7 +139,9 @@
 			if (!$(e.target).closest(".browse-search-field").length) closeSuggestions();
 		});
 
-		$("#oecont").on("click", ".miniflag", function () {
+		$("#oecont").on("click", ".miniflag", function (e) {
+			/* Opening a card's content labels isn't opening the story. */
+			if ($(e.target).closest(".story-labels-fold").length) return;
 			window.location.href = "#/view/" + $(this).attr("data-viewid");
 		});
 		load("gs", 1);

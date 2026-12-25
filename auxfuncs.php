@@ -584,7 +584,7 @@ function buildCardColumn(array $cards)
 /** What a Browse list may show: findable stories, narrowed by the list's own condition. */
 function browseWhere($where)
 {
-    return choosology_adventure_discovery_sql('a') . ($where ? " AND " . $where : "");
+    return choosology_adventure_discovery_sql('a') . choosology_label_reader_sql('a') . ($where ? " AND " . $where : "");
 }
 
 /** Part of a Browse list, ready for choosology_story_cards_details(). */

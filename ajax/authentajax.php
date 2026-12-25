@@ -25,6 +25,7 @@ if (isset($_POST['loginsubmit']))
         $_SESSION['user'] = false;
         $_SESSION['usertype'] = false;
         $_SESSION['view_restricted'] = 0;
+        unset($_SESSION['label_prefs']);
         echo $attempt['status'] === 'throttled' ? "3" : "2";
     }
     exit;

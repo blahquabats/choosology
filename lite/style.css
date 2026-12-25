@@ -1978,3 +1978,32 @@ p.write-note { margin-bottom: 0.75rem; }
 	.write-page .write-remove { text-align: left; }
 	.write-link--drop { padding-left: 0; }
 }
+
+/* Content labels (lib/content-labels.php). */
+.story-labels { margin: 0.25rem 0 0; font-size: 0.875rem; }
+.story-labels-line, .story-labels ul { margin: 0.15rem 0 0; padding: 0; list-style: none; }
+.story-labels--card .story-labels-line { color: var(--lite-muted); }
+.story-labels-fold summary { cursor: pointer; }
+.story-labels-fold ul { margin-left: 1rem; list-style: square; }
+.story-labels-asked li {
+	display: inline-block;
+	margin: 0 0.3rem 0.2rem 0;
+	padding: 0 0.35rem;
+	border: 1px solid #a00;
+	background: #fff;
+	color: #a00;
+	font-weight: bold;
+}
+.labels-browse { margin: 0.65rem 0 0; }
+.labels-row { margin: 0; padding: 0.6rem 0; border: 0; border-top: 1px solid var(--lite-shadow, #808080); }
+.labels-row legend { float: left; width: 100%; padding: 0; font-weight: bold; }
+.labels-row p { clear: both; margin: 0.1rem 0 0.35rem; font-size: 0.875rem; color: var(--lite-muted); }
+.labels-how { display: flex; flex-wrap: wrap; gap: 0.3rem 1.2rem; }
+.labels-how label, .labels-row--check label { display: inline-flex; gap: 0.35rem; align-items: baseline; }
+.labels-headsup { margin: 0; }
+.labels-headsup-title { margin: 0 0 0.5rem; font-size: 1.15rem; }
+.labels-headsup-list strong { display: block; }
+.labels-headsup-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 0.9rem 0 0.5rem; }
+.labels-headsup-actions form { margin: 0; }
+.labels-stated { margin: 0.9rem 0 0; padding: 0; border: 0; }
+.labels-stated legend { padding: 0; font-weight: bold; }

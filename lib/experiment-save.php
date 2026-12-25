@@ -12,7 +12,7 @@ require_once __DIR__ . '/html-sanitizer.php';
 require_once __DIR__ . '/choosology-core.php';
 
 /** Settings a form may send on their own; the rest then stay as they are. */
-const CHOOSOLOGY_SETTINGS_PARTIAL = array('title', 'description', 'tags', 'avail', 'content_flags', 'begin', 'choice_blind', 'digest_notify');
+const CHOOSOLOGY_SETTINGS_PARTIAL = array('title', 'description', 'tags', 'avail', 'content_labels', 'labels_stated', 'begin', 'choice_blind', 'digest_notify');
 
 /**
  * A new experiment with its first, empty screen.
@@ -75,8 +75,7 @@ function choosology_experiment_settings_save(mysqli $db, string $user, int $advi
 	$given = $data;
 	if ($partial) {
 		/* The checks below look at these whether or not the form had them. */
-		$data += array('title' => choosology_plain_text($own['title']), 'description' => choosology_plain_text($own['description']), 'tags' => choosology_plain_text($own['tags']), 'begin' => $own['begin'], 'avail' => $own['avail'],
-			'content_flags' => $own['content_flags']);
+		$data += array('title' => choosology_plain_text($own['title']), 'description' => choosology_plain_text($own['description']), 'tags' => choosology_plain_text($own['tags']), 'begin' => $own['begin'], 'avail' => $own['avail']);
 	}
 
 	/* Title, notes and tags are plain text, kept as typed (choosology_plain_store()). */
@@ -103,20 +102,15 @@ function choosology_experiment_settings_save(mysqli $db, string $user, int $advi
 	}
 
 	require_once __DIR__ . '/adventure-review-helpers.php';
-	$contentFlags = array();
-	if (!empty($data['content_flag_mature'])) {
-		$contentFlags[] = 'mature';
-	}
-	if (!empty($data['content_flag_sensitive'])) {
-		$contentFlags[] = 'sensitive';
-	}
-	if (isset($data['content_flags'])) {
-		$contentFlags = array_merge(
-			$contentFlags,
-			choosology_adventure_review_normalize_flags($data['content_flags'])
-		);
-	}
-	$contentFlagsCsv = choosology_adventure_review_flags_csv($contentFlags);
+	/* What the author says is in it. A form without the question (an older page) changes nothing. */
+	require_once __DIR__ . '/content-labels.php';
+	$labels = choosology_labels_list($data['content_labels'] ?? $own['content_labels']);
+	$stated = choosology_labels_stated($data['labels_stated'] ?? $own['labels_stated']);
+	$answered = $labels !== choosology_labels_list($own['content_labels']) || $stated !== (string) $own['labels_stated'];
+	/* A set of labels says more than the flags it replaced. */
+	$contentFlagsCsv = choosology_adventure_review_flags_csv(
+		$stated === '' ? (string) $own['content_flags'] : array_diff(choosology_adventure_review_normalize_flags((string) $own['content_flags']), CHOOSOLOGY_RETIRED_FLAGS)
+	);
 
 	$beginRaw = isset($data['begin']) ? trim((string) $data['begin']) : '';
 	$begin = null;
@@ -134,6 +128,13 @@ function choosology_experiment_settings_save(mysqli $db, string $user, int $advi
 	/* Readers of a shared experiment need somewhere to begin. */
 	if ($beginRaw === '' && $avail !== 'none') {
 		return array('ok' => 0, 'error' => t('editor.settings.error_begin'), 'field' => 'begin');
+	}
+
+	$listingNow = ($avail === 'public' || $avail === 'restricted');
+	$wasListing = ($oldAvail === 'public' || $oldAvail === 'restricted');
+	/* Lists for readers rest on the answer. One field saved on its own (a new title) doesn't bring it up. */
+	if ($listingNow && $stated === '' && (!$partial || !$wasListing || array_key_exists('labels_stated', $given))) {
+		return array('ok' => 0, 'error' => t('editor.settings.error_labels'), 'field' => 'labels');
 	}
 
 	$picRaw = isset($data['pic']) ? trim((string) $data['pic']) : '';
@@ -213,28 +214,31 @@ function choosology_experiment_settings_save(mysqli $db, string $user, int $advi
 	}
 
 	$firstListing = false;
-	$listingNow = ($avail === 'public' || $avail === 'restricted');
-	$wasListing = ($oldAvail === 'public' || $oldAvail === 'restricted');
 	if ($listingNow && !$wasListing) {
 		$firstListing = ($oldPublished === null || $oldPublished === '' || $oldPublished === '0000-00-00 00:00:00');
 	}
 
 	/*
-	 * Publish check: before an experiment goes from unlisted to listed, warn its author
-	 * about anything found. Nothing is saved until they choose "Publish anyway", which
-	 * sends back the fingerprint of the warning they saw.
+	 * Publish check: before an experiment goes from unlisted to listed, or its labels change
+	 * while it is, tell its author about anything found that the labels don't already say.
+	 * Nothing is saved until they choose "Publish anyway", which sends back the fingerprint of
+	 * the warning they saw. A story never disappears for review without its author being told.
 	 */
 	require_once __DIR__ . '/publish-check.php';
 	$checkFindings = $listingNow ? choosology_publish_check_for($db, $advid, $title, $description, $tags) : array();
-	if ($listingNow && !$wasListing) {
-		$toWarn = choosology_publish_check_to_warn($checkFindings, $contentFlags);
-		if (!choosology_publish_check_acknowledged($toWarn, $checkFindings, (string) ($data['check_ack'] ?? ''))) {
+	$holdWhy = choosology_label_check_hold($checkFindings, $labels);
+	/* Cleared by a moderator: only taking the explicit label off brings it back to them. */
+	$lookAgain = in_array('unlabelled_explicit', $holdWhy, true) && in_array('explicit', choosology_labels_list($own['content_labels']), true);
+	$newHold = $holdWhy && (int) $own['review_hold'] === 0 && ($lookAgain || !in_array((string) $own['review_status'], array('cleared', 'restricted'), true));
+	if ($listingNow && (!$wasListing || $answered || $newHold)) {
+		$toWarn = choosology_publish_check_to_warn($checkFindings, $labels, $stated);
+		if (!choosology_publish_check_acknowledged($toWarn, (string) ($data['check_ack'] ?? ''))) {
 			return array(
 				'ok' => 0,
 				'error' => t('editor.publish_check.status'),
 				'check' => array(
 					'fingerprint' => choosology_publish_check_fingerprint($toWarn),
-					'findings' => choosology_publish_check_trim($toWarn),
+					'findings' => choosology_publish_check_shown($toWarn),
 				),
 			);
 		}
@@ -249,6 +253,8 @@ function choosology_experiment_settings_save(mysqli $db, string $user, int $advi
 		'tags' => $tags,
 		'avail' => $avail,
 		'content_flags' => $contentFlagsCsv,
+		'content_labels' => implode(',', $labels),
+		'labels_stated' => $stated,
 		'begin' => $begin,
 		'pic' => $pic,
 		'bgpic' => $bgpic,
@@ -272,7 +278,7 @@ function choosology_experiment_settings_save(mysqli $db, string $user, int $advi
 	}
 	$saved = choosology_db_exec(
 		$db,
-		'UPDATE advs SET `' . implode('` = ?, `', array_keys($set)) . '` = ?, edited = NOW()' . ($firstListing ? ', published = NOW()' : '')
+		'UPDATE advs SET `' . implode('` = ?, `', array_keys($set)) . '` = ?, edited = NOW()' . ($firstListing ? ', published = NOW()' : '') . ($answered ? ', labels_at = NOW()' : '')
 			. ' WHERE id = ? AND user = ?',
 		array_merge(array_values($set), array($advid, $user))
 	);
@@ -286,7 +292,9 @@ function choosology_experiment_settings_save(mysqli $db, string $user, int $advi
 		$user,
 		$avail,
 		$oldAvail,
-		$contentFlagsCsv
+		$contentFlagsCsv,
+		(bool) $holdWhy,
+		$lookAgain
 	);
 	if (empty($review['ok'])) {
 		return array(
@@ -296,7 +304,7 @@ function choosology_experiment_settings_save(mysqli $db, string $user, int $advi
 	}
 
 	/* What the check found goes along to Adventure Review (cleared when it's no longer listed). */
-	choosology_publish_check_store($db, $advid, $checkFindings ?: null);
+	choosology_publish_check_store($db, $advid, $checkFindings ?: null, $holdWhy);
 
 	/* The word count is kept with every save (binder thickness in My Experiments, Results). */
 	require_once __DIR__ . '/story-metrics.php';

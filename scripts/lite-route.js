@@ -30,6 +30,7 @@
 		if (/^#\/about\b/.test(h)) return "lite/about.php";
 		if (/^#\/terms\b/.test(h)) return "lite/terms.php";
 		if (/^#\/privacy\b/.test(h)) return "lite/privacy.php";
+		if (/^#\/labels\b/.test(h)) return "lite/labels.php";
 		if (/^#\/mystuff\/ledger\b/.test(h)) return "lite/ledger.php";
 		if (/^#\/mystuff\/account\b/.test(h)) return "lite/account.php";
 		return null;
