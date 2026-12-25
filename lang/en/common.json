@@ -52,7 +52,7 @@
     "context": "Shown when a request fails and the server gave no reason"
   },
   "common.signed_out_away": {
-    "message": "You were signed out while you were away. Sign in to carry on.",
+    "message": "You were signed out while you were away. Sign in to continue.",
     "context": "Pop-up after the page notices that the sign-in has ended; the sign-in box is open"
   },
   "common.not_signed_in": {
@@ -156,15 +156,15 @@
     "context": "Classic header messages button (screen readers only)"
   },
   "common.lite_btn.title": {
-    "message": "Choosology 3.1 — Instrument Panel terminal UI. Lean multi-page layout with almost no JavaScript; better on slow links and small screens. Opens Lite and saves your preference.",
+    "message": "Choosology 3.1 — The original terminal UI from 1991 (better on slow connections and small screens). Click to switch modes; you can always switch back.",
     "context": "Tooltip on Classic's Lite button. Choosology 3.1 is the product name of Lite"
   },
   "common.lite_btn.label": {
-    "message": "Lite",
+    "message": "Choosology 3.1",
     "context": "Classic header button that opens the Lite layout"
   },
   "common.lite_btn.hide": {
-    "message": "Hide Lite button",
+    "message": "Hide Choosology 3.1 button",
     "context": "Accessible name of the × next to the Lite button"
   },
   "common.lite_btn.hide_title": {
@@ -172,19 +172,19 @@
     "context": "Tooltip of the × next to the Lite button"
   },
   "common.lite_btn.hidden_alert": {
-    "message": "Lite mode can still be accessed in Settings under My Information.",
+    "message": "Choosology 3.1 can still be accessed in Settings in My Personnel File.",
     "context": "After hiding the Lite button"
   },
   "common.lite_suggest.label": {
-    "message": "Lite mode suggestion",
+    "message": "Choosology 3.1 suggestion",
     "context": "Accessible name of the banner suggesting Lite (screen readers only)"
   },
   "common.lite_suggest.text": {
-    "message": "<strong>Try Choosology 3.1</strong> — proprietary narrative application © 1986. Better on small screens and slow links.",
+    "message": "<strong>Try Choosology 3.1</strong> — the lite version of the app. It’s better on small screens and slow connections.",
     "context": "Banner suggesting Lite on phones or slow links. Choosology 3.1 = product name; the 1986 joke is part of its retro branding"
   },
   "common.lite_suggest.switch": {
-    "message": "Switch to Lite",
+    "message": "Switch to Choosology 3.1",
     "context": "Banner link"
   },
   "common.lite_suggest.dismiss": {
@@ -220,15 +220,15 @@
     "context": "Lite logo text"
   },
   "common.lite.tagline": {
-    "message": "Proprietary narrative application © 1986",
+    "message": "A computerized narrative application © 1991",
     "context": "Lite tagline (retro joke)"
   },
   "common.lite.mode_note": {
-    "message": "You are on <strong>Choosology 3.1</strong> — the lean terminal UI.",
+    "message": "You are on <strong>Choosology 3.1</strong> — the lite UI keeping the dream of the 90’s alive.",
     "context": "Lite: top-right note"
   },
   "common.lite.switch_classic": {
-    "message": "Switch to Classic View",
+    "message": "Switch to Modern Classic View",
     "context": "Lite: button to the full Classic layout"
   },
   "common.lite.switch_classic_title": {
@@ -264,23 +264,23 @@
     "context": "Shown instead of stars when nobody has rated"
   },
   "common.hint.experiments": {
-    "message": "Experiments are the stories here: each screen ends in choices, and your choices decide which screen and ending come next.",
+    "message": "“Experiments” are what we call adventures: each screen ends in one or more choices, and your choices decide how the story goes.",
     "context": "Help bubble for visitors next to the word 'experiments'"
   },
   "common.hint.choosologists": {
-    "message": "Everyone in the lab: the readers, and the writers who build the experiments.",
+    "message": "Everyone in the lab is a Choosologist: the readers as well as the writers who build the experiments.",
     "context": "Help bubble for visitors next to 'Choosologists'"
   },
   "common.hint.lab_access": {
-    "message": "A free account. It lets you write experiments, rate and comment, and keep track of the endings you have found.",
+    "message": "Sign up for a free account. Logged-in users can write their own experiments, rate and comment on those of others, and appoint their very own offices.",
     "context": "Help bubble next to 'Apply for lab access'"
   },
   "common.hint.datascrip": {
-    "message": "DataScrip is the lab's play money. You earn it by signing in, reading and finding endings, and can spend it on décor for your office.",
+    "message": "DataScrip is as good as cash, as long as you’re in the Choosology Labs official company stores. You earn it by signing in, reading, and writing, and can spend it on décor for your office.",
     "context": "Help bubble next to the DataScrip balance"
   },
   "common.hint.end_node": {
-    "message": "This is an ending. Most experiments have several; the count shows how many you have found.",
+    "message": "This is an ending. Most experiments have several to discover! The count shows how many you have found.",
     "context": "Help bubble next to END NODE"
   }
 }

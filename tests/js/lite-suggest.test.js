@@ -30,7 +30,7 @@ describe("Lite suggestion banner", () => {
     expect(banner).not.toBeNull();
     expect(banner.classList.contains("lite-suggest--phone")).toBe(true);
     expect(banner.parentNode).toBe(document.body);
-    expect(banner.textContent).toContain("Switch to Lite");
+    expect(banner.textContent).toContain("Switch to Choosology 3.1");
   });
 
   test("shows when the viewport itself is narrow", () => {

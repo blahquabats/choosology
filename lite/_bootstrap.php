@@ -115,7 +115,7 @@ function choosology_lite_header(array $opts = array()): void
 	$loginHere = $active === 'login' ? ' aria-current="page"' : '';
 	$accountHere = $active === 'account' ? ' aria-current="page"' : '';
 	if ($user !== '') {
-		echo '<p class="lite-userbox"><span>' . th('auth.nav.signed_in_as', array('name' => $user))
+		echo '<p class="lite-userbox"><span>' . th('auth.nav.signed_in_as', array('name' => $user), array('link_start' => '<a href="' . htmlspecialchars(choosology_lite_url('account.php'), ENT_QUOTES, 'UTF-8') . '">', 'link_end' => '</a>'))
 			. ($scripFmt !== '' ? ' <span class="lite-scrip">' . $scripFmt . choosology_hint('datascrip') . '</span>' : '') . '</span>'
 			. ' <span class="lite-userbox-links"><a href="' . htmlspecialchars(choosology_lite_url('account.php'), ENT_QUOTES, 'UTF-8') . '"' . $accountHere . '>' . th('auth.nav.my_account') . '</a>'
 			. ' · <a href="' . $login . '"' . $loginHere . '>' . th('auth.nav.sign_out') . '</a></span></p>' . "\n";

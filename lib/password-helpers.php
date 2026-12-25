@@ -6,15 +6,20 @@
  */
 require_once __DIR__ . '/choosology-core.php';
 
-/** bcrypt reads only the first 72 bytes; longer passwords are refused at entry. */
-const CHOOSOLOGY_PASSWORD_MAX_BYTES = 72;
+const CHOOSOLOGY_PASSWORD_MAX_BYTES = 255;
 
-/** Shortest password accepted anywhere (sign-up, password change, reset link). */
-const CHOOSOLOGY_PASSWORD_MIN_BYTES = 6;
+/** Shortest new password (sign-up, password change, reset link). Shorter ones from before still sign in. */
+const CHOOSOLOGY_PASSWORD_MIN_BYTES = 8;
+
+/** Pure: bcrypt reads only the first 72 bytes, so a longer password goes in as a digest of all of it. */
+function choosology_password_for_bcrypt(string $password): string
+{
+	return strlen($password) > 72 ? base64_encode(hash('sha384', $password, true)) : $password;
+}
 
 function choosology_password_hash(string $password): string
 {
-	return password_hash($password, PASSWORD_DEFAULT);
+	return password_hash(choosology_password_for_bcrypt($password), PASSWORD_DEFAULT);
 }
 
 /** True for an old md5 digest (32 hex characters). */
@@ -62,7 +67,7 @@ function choosology_password_verify(string $password, string $stored): bool
 	if (strpos($stored, '$') !== 0) {
 		return false; /* e.g. the unusable value a removed account is left with */
 	}
-	return password_verify($password, $stored);
+	return password_verify(choosology_password_for_bcrypt($password), $stored);
 }
 
 /** True when a verified password should be stored again with today's hash. */

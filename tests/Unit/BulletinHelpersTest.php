@@ -56,14 +56,14 @@ final class BulletinHelpersTest extends TestCase
 			'https://choosology.com/index.php#/mystuff/account',
 			'https://choosology.com/lite/bulletin.php?u=Ada&t=abc'
 		);
-		$this->assertSame('Choosology Lab bulletin — Dec 15, 2026', $mail['subject']);
+		$this->assertSame(t('bulletin.email.subject', array('date' => 'Dec 15, 2026')), $mail['subject']);
 		$this->assertStringContainsString("Hello Ada,", $mail['body']);
 		$this->assertStringContainsString("Unfinished experiments\n----------------------\n* The Tower", $mail['body']);
 		$this->assertStringNotContainsString('You might like', $mail['body']);
-		$this->assertStringContainsString('Choose what goes in it, or how often: https://choosology.com/index.php#/mystuff/account', $mail['body']);
-		$this->assertStringContainsString('Stop the bulletin: https://choosology.com/lite/bulletin.php?u=Ada&t=abc', $mail['body']);
-		$this->assertStringContainsString("\n— The Choosology Lab\n\nYou get this because you asked for the Lab bulletin.\n", $mail['body']);
-		$this->assertStringContainsString('Your Choosology Lab bulletin for Dec 1 to Dec 15, 2026.', $mail['body']);
+		$this->assertStringContainsString(t('bulletin.email.settings', array('url' => 'https://choosology.com/index.php#/mystuff/account')), $mail['body']);
+		$this->assertStringContainsString(t('bulletin.email.stop', array('url' => 'https://choosology.com/lite/bulletin.php?u=Ada&t=abc')), $mail['body']);
+		$this->assertStringContainsString("\n" . t('bulletin.email.signoff') . "\n\nYou get this because you asked for the Lab bulletin.\n", $mail['body']);
+		$this->assertStringContainsString(t('bulletin.email.intro', array('from' => 'Dec 1', 'to' => 'Dec 15, 2026')), $mail['body']);
 	}
 
 	public function testActivityLinesReadAsOneSentence(): void

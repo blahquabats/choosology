@@ -59,12 +59,12 @@ final class PlaySurfaceTest extends TestCase
 		$this->assertStringContainsString('<dt>Rating</dt><dd>4.3<small>', $classic);
 		$this->assertStringContainsString('<dt>Degrees</dt><dd>3</dd>', $classic);
 		$this->assertStringContainsString('>Researcher<', $classic);
-		$this->assertStringContainsString('No photo<br>on file', $classic);
+		$this->assertStringContainsString(th('browse.badge.no_photo'), $classic);
 
 		$lite = choosology_author_badge_html(array('staff' => true, 'rating_count' => 0) + $profile, 'pic.png', 'lite');
 		$this->assertStringContainsString('author-badge--lite', $lite);
 		$this->assertStringNotContainsString('author-badge-clip', $lite);
-		$this->assertStringContainsString('>Lab staff<', $lite);
+		$this->assertStringContainsString('>' . t('browse.badge.staff') . '<', $lite);
 		$this->assertStringContainsString('<dt>Rating</dt><dd>—<small>no ratings yet</small>', $lite);
 		$this->assertStringContainsString('<img src="pic.png"', $lite);
 	}

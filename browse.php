@@ -6,8 +6,7 @@ require_once("auxfuncs.php");
 <div id="wholepage" class="browse-program">
 	<div class="browse-program-head">
 		<div class="browse-program-head-inner">
-			<p class="browse-program-eyebrow"><?php echo th('browse.browse.eyebrow'); ?> <span class="browse-program-eyebrow-tag"><?php echo th('browse.browse.eyebrow_tag'); ?></span></p>
-			<h2 class="browse-program-title"><?php echo th('browse.browse.title', array(), array('experiments' => choosology_hint('experiments', th('browse.home.experiments_word')))); ?></h2>
+			<h2 class="browse-program-eyebrow"><?php echo th('browse.browse.eyebrow'); ?></h2>
 		</div>
 	</div>
 
@@ -21,7 +20,7 @@ require_once("auxfuncs.php");
 		</section>
 
 		<section class="browse-section browse-section--catalog" aria-labelledby="browse-catalog-heading">
-			<h3 class="browse-section-heading" id="browse-catalog-heading"><span class="browse-section-num" aria-hidden="true">02</span> <?php echo th('browse.browse.catalog'); ?></h3>
+			<h3 class="browse-section-heading" id="browse-catalog-heading"><span class="browse-section-num" aria-hidden="true">02</span> <?php echo th('browse.browse.catalog', array(), array('experiments' => choosology_hint('experiments', th('browse.home.experiments_word')))); ?></h3>
 			<form id="browse_search" class="browse-controls" role="search">
 				<div class="browse-control browse-control--search">
 					<label class="browse-label" for="experimentsearch"><?php echo th('browse.browse.title_contains'); ?></label>

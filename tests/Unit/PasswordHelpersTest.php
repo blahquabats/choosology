@@ -49,8 +49,8 @@ final class PasswordHelpersTest extends TestCase
 	{
 		$this->assertSame('', choosology_password_length_error('abcde', 5));
 		$this->assertStringContainsString('at least 5', choosology_password_length_error('abcd', 5));
-		$this->assertStringContainsString('too long', choosology_password_length_error(str_repeat('a', 73), 5));
-		$this->assertSame('', choosology_password_length_error(str_repeat('a', 72), 5));
+		$this->assertStringContainsString('too long', choosology_password_length_error(str_repeat('a', 256), 5));
+		$this->assertSame('', choosology_password_length_error(str_repeat('a', 255), 5));
 	}
 
 	public function testThrottleDecision(): void
@@ -82,16 +82,30 @@ final class PasswordHelpersTest extends TestCase
 		$this->assertStringNotContainsString('md5($sel', (string) file_get_contents(CHOOSOLOGY_ROOT . '/lib/signup-helpers.php'));
 	}
 
+	/** All of a long password counts, though bcrypt itself reads 72 bytes; hashes from before still open. */
+	public function testLongPasswords(): void
+	{
+		$long = str_repeat('correct horse ', 18);
+		$this->assertSame('', choosology_password_length_error($long));
+		$this->assertStringContainsString('255', choosology_password_length_error(str_repeat('a', 256)));
+		$stored = choosology_password_hash($long);
+		$this->assertTrue(choosology_password_verify($long, $stored));
+		$this->assertFalse(choosology_password_verify(substr($long, 0, -1) . 'X', $stored));
+		$this->assertFalse(choosology_password_verify(substr($long, 0, 72), $stored));
+		$this->assertTrue(choosology_password_verify(str_repeat('a', 72), password_hash(str_repeat('a', 72), PASSWORD_DEFAULT)));
+		$this->assertTrue(choosology_password_verify('short', password_hash('short', PASSWORD_DEFAULT)), 'a password from before the minimum');
+	}
+
 	public function testEveryPasswordFormUsesTheSameMinimum(): void
 	{
-		$this->assertSame(6, CHOOSOLOGY_PASSWORD_MIN_BYTES);
-		$this->assertSame('', choosology_password_length_error('abcdef'));
-		$this->assertStringContainsString('at least 6', choosology_password_length_error('abcde'));
+		$this->assertSame(8, CHOOSOLOGY_PASSWORD_MIN_BYTES);
+		$this->assertSame('', choosology_password_length_error('abcdefgh'));
+		$this->assertStringContainsString('at least 8', choosology_password_length_error('abcdefg'));
 		$stored = choosology_password_hash('secret1');
-		$short = choosology_account_validate_input(array('current_password' => 'secret1', 'new_password' => 'abcde', 'confirm_password' => 'abcde'), $stored);
+		$short = choosology_account_validate_input(array('current_password' => 'secret1', 'new_password' => 'abcdefg', 'confirm_password' => 'abcdefg'), $stored);
 		$this->assertFalse($short['ok']);
-		$this->assertStringContainsString('at least 6', (string) $short['error']);
-		$ok = choosology_account_validate_input(array('current_password' => 'secret1', 'new_password' => 'abcdef', 'confirm_password' => 'abcdef'), $stored);
+		$this->assertStringContainsString('at least 8', (string) $short['error']);
+		$ok = choosology_account_validate_input(array('current_password' => 'secret1', 'new_password' => 'abcdefgh', 'confirm_password' => 'abcdefgh'), $stored);
 		$this->assertTrue($ok['ok']);
 		/* Sign-up and the reset link read the same constant rather than a number of their own. */
 		$signup = (string) file_get_contents(CHOOSOLOGY_ROOT . '/lib/signup-helpers.php');

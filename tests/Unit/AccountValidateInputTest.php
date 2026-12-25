@@ -61,18 +61,18 @@ final class AccountValidateInputTest extends TestCase
 
 	public function testPasswordChangeRules(): void
 	{
-		$partial = choosology_account_validate_input(array('new_password' => 'newpass'), $this->stored());
+		$partial = choosology_account_validate_input(array('new_password' => 'newpass1'), $this->stored());
 		$this->assertFalse($partial['ok']);
-		$mismatch = choosology_account_validate_input(array('current_password' => 'secret1', 'new_password' => 'newpass', 'confirm_password' => 'other'), $this->stored());
+		$mismatch = choosology_account_validate_input(array('current_password' => 'secret1', 'new_password' => 'newpass1', 'confirm_password' => 'other'), $this->stored());
 		$this->assertFalse($mismatch['ok']);
 		$short = choosology_account_validate_input(array('current_password' => 'secret1', 'new_password' => 'abc', 'confirm_password' => 'abc'), $this->stored());
 		$this->assertFalse($short['ok']);
-		$wrong = choosology_account_validate_input(array('current_password' => 'nope', 'new_password' => 'newpass', 'confirm_password' => 'newpass'), $this->stored());
+		$wrong = choosology_account_validate_input(array('current_password' => 'nope', 'new_password' => 'newpass1', 'confirm_password' => 'newpass1'), $this->stored());
 		$this->assertSame('Current password is incorrect.', $wrong['error']);
-		$ok = choosology_account_validate_input(array('current_password' => 'secret1', 'new_password' => 'newpass', 'confirm_password' => 'newpass'), $this->stored());
+		$ok = choosology_account_validate_input(array('current_password' => 'secret1', 'new_password' => 'newpass1', 'confirm_password' => 'newpass1'), $this->stored());
 		$this->assertTrue($ok['ok']);
 		$this->assertStringStartsWith('$', $ok['new_pass_hash']);
-		$this->assertTrue(password_verify('newpass', $ok['new_pass_hash']));
+		$this->assertTrue(password_verify('newpass1', $ok['new_pass_hash']));
 	}
 
 	public function testEmptyPasswordFieldsKeepPassword(): void

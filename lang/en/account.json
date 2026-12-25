@@ -56,7 +56,7 @@
 		"context": "Classic: card with the profile photo and name"
 	},
 	"account.id.choose_title": {
-		"message": "Choose a profile image from your resource library",
+		"message": "Choose a badge image from your resource library",
 		"context": "Tooltip on the profile photo"
 	},
 	"account.id.no_image": {
@@ -84,11 +84,11 @@
 		"context": "Lite: section heading"
 	},
 	"account.profile.image": {
-		"message": "Profile image",
+		"message": "Badge image",
 		"context": "Lite: field label"
 	},
 	"account.profile.current_image_alt": {
-		"message": "Current profile image",
+		"message": "Current badge image",
 		"context": "Lite: image description for screen readers"
 	},
 	"account.profile.shared_suffix": {
@@ -152,7 +152,7 @@
 		"context": "Classic, under the bio. count = live character count"
 	},
 	"account.bio.hint_lite": {
-		"message": "Up to 400 characters, not counting formatting. Basic HTML works: {tags}.",
+		"message": "Up to 400 characters (not counting formatting). Basic HTML allowed: {tags}.",
 		"context": "Lite, under the bio. tags = a list of HTML tags, shown as written"
 	},
 	"account.bio.over": {

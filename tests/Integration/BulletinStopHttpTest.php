@@ -51,14 +51,14 @@ final class BulletinStopHttpTest extends TestCase
 	{
 		$body = $this->request('GET', '?u=testuser&t=' . $this->token);
 		$this->assertStringContainsString('Stop sending the Lab bulletin to <strong>testuser</strong>?', $body);
-		$this->assertStringContainsString('>Stop the bulletin</button>', $body);
+		$this->assertStringContainsString('>' . t('bulletin.stop.button') . '</button>', $body);
 		$this->assertSame(1, $this->newsletter());
 	}
 
 	public function testTheButtonStopsIt(): void
 	{
 		$body = $this->request('POST', '', array('u' => 'testuser', 't' => $this->token, 'stop' => '1'));
-		$this->assertStringContainsString('Done. The Lab bulletin is stopped for <strong>testuser</strong>', $body);
+		$this->assertStringContainsString(t('bulletin.stop.done'), $body);
 		$this->assertSame(0, $this->newsletter());
 		$again = $this->request('GET', '?u=testuser&t=' . $this->token);
 		$this->assertStringContainsString('already off for <strong>testuser</strong>', $again);
@@ -68,7 +68,7 @@ final class BulletinStopHttpTest extends TestCase
 	{
 		$body = $this->request('POST', '', array('u' => 'testuser', 't' => str_repeat('0', 32), 'stop' => '1'));
 		$this->assertStringContainsString('This link is incomplete or out of date.', $body);
-		$this->assertStringContainsString('>My Account</a>', $body);
+		$this->assertStringContainsString('account.php">', $body);
 		$this->assertSame(1, $this->newsletter());
 	}
 }

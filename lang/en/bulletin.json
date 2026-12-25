@@ -3,7 +3,7 @@
     "description": "The Lab bulletin email (plain text, lib/bulletin-helpers.php) and its one-click stop page (lite/bulletin.php). Its settings are in account.json (account.bulletin.*)."
   },
   "bulletin.email.subject": {
-    "message": "Choosology Lab bulletin — {date}",
+    "message": "Choosology Labs bulletin — {date}",
     "context": "Email subject. {date} is the day it was sent"
   },
   "bulletin.email.greeting": {
@@ -11,7 +11,7 @@
     "context": "First line of the email. {name} is the member's lab name"
   },
   "bulletin.email.intro": {
-    "message": "Your Choosology Lab bulletin for {from} to {to}.",
+    "message": "Your Choosology Labs bulletin for {from} to {to}.",
     "context": "Second line: the period it covers"
   },
   "bulletin.heading.activity": {
@@ -23,7 +23,7 @@
     "context": "Section heading"
   },
   "bulletin.heading.notes": {
-    "message": "Lab notes",
+    "message": "Lab updates",
     "context": "Section heading. Lab notes = site news and patch notes"
   },
   "bulletin.heading.picks": {
@@ -67,7 +67,7 @@
     "context": "Stand-in for an experiment with no title"
   },
   "bulletin.email.signoff": {
-    "message": "— The Choosology Lab",
+    "message": "— The Choosology Labs",
     "context": "Sign-off at the end of the email"
   },
   "bulletin.email.why": {
@@ -75,11 +75,11 @@
     "context": "Footer: why the member gets this email"
   },
   "bulletin.email.settings": {
-    "message": "Choose what goes in it, or how often: {url}",
+    "message": "Adjust the frequency or contents: {url}",
     "context": "Footer link to the bulletin settings"
   },
   "bulletin.email.stop": {
-    "message": "Stop the bulletin: {url}",
+    "message": "Unsubscribe from the bulletin: {url}",
     "context": "Footer link to the one-click stop page"
   },
   "bulletin.stop.title": {
@@ -87,15 +87,15 @@
     "context": "Stop page (Lite): title and panel heading"
   },
   "bulletin.stop.invalid": {
-    "message": "This link is incomplete or out of date. Sign in and change the Lab bulletin in {link_start}My Account{link_end}.",
+    "message": "This link is incomplete or out of date. Sign in and change the Lab bulletin in {link_start}My Personnel File{link_end}.",
     "context": "Stop page: the link's code doesn't match"
   },
   "bulletin.stop.done": {
-    "message": "Done. The Lab bulletin is stopped for <strong>{name}</strong>; nothing more will be sent.",
+    "message": "You have successfully unsubscribed from the Lab bulletin.",
     "context": "Stop page after pressing the button"
   },
   "bulletin.stop.turn_back_on": {
-    "message": "You can turn it back on any time in {link_start}My Account{link_end}.",
+    "message": "You can turn it back on any time in {link_start}My Personnel File{link_end}.",
     "context": "Stop page after stopping"
   },
   "bulletin.stop.already_off": {
@@ -107,11 +107,11 @@
     "context": "Stop page: the question before the button (opening the link alone changes nothing)"
   },
   "bulletin.stop.button": {
-    "message": "Stop the bulletin",
+    "message": "Unsubscribe",
     "context": "Stop page button"
   },
   "bulletin.stop.keep": {
-    "message": "To keep it but change what's in it or how often, use {link_start}My Account{link_end}.",
+    "message": "To keep it but change what's in it or how frequently it is sent, go to {link_start}My Personnel File{link_end}.",
     "context": "Stop page, under the button"
   }
 }

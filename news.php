@@ -158,8 +158,7 @@ if (!empty($_GET['fragment']) && $_GET['fragment'] === 'article') {
 <div id="wholepage" class="browse-program browse-program--news">
 	<div class="browse-program-head">
 		<div class="browse-program-head-inner">
-			<p class="browse-program-eyebrow"><?php echo th('browse.news.eyebrow'); ?> <span class="browse-program-eyebrow-tag"><?php echo th('browse.news.eyebrow_tag'); ?></span></p>
-			<h2 class="browse-program-title"><?php echo th('browse.news.title'); ?></h2>
+			<h2 class="browse-program-eyebrow"><?php echo th('browse.news.eyebrow'); ?></h2>
 		</div>
 	</div>
 

@@ -79,7 +79,7 @@ final class SignInIntegrationTest extends TestCase
 		$this->assertSame('newbie', $_SESSION['user'] ?? null);
 		$this->assertFalse(choosology_password_is_legacy($this->storedPass('newbie')));
 		$this->assertSame('ok', choosology_signin_attempt($db, 'newbie', $typed)['status']);
-		$long = choosology_signup_create_account($db, 'newbie2', 'n2@example.com', str_repeat('x', 73), str_repeat('x', 73), false, false);
+		$long = choosology_signup_create_account($db, 'newbie2', 'n2@example.com', str_repeat('x', 256), str_repeat('x', 256), false, false);
 		$this->assertSame(0, $long['ok']);
 		mysqli_query($db, "DELETE FROM users WHERE name = 'newbie'");
 	}

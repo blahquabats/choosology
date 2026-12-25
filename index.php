@@ -4,6 +4,7 @@
     require_once("./lib/lite-helpers.php");
     require_once("./lib/date-format-helpers.php");
     require_once("./lib/guide-helpers.php");
+    require_once("./lib/password-helpers.php");
     $choosology_date_fmt = choosology_date_format_preferred($db);
     $choosology_guide_on = choosology_guide_enabled($db) ? 1 : 0;
     /*
@@ -297,7 +298,8 @@ $liteBtnDismissed = choosology_lite_btn_dismissed();
 			<p class="signup-privacy"><?php echo th('auth.signup.under13_note'); ?></p>
 
 			<label class="signup-label" for="signup-age"><?php echo th('auth.signup.age'); ?></label>
-			<input type="number" id="signup-age" name="age" class="signup-input" min="1" max="120" inputmode="numeric" autocomplete="off" required>
+			<input type="number" id="signup-age" name="age" class="signup-input" min="0" max="100" inputmode="numeric" autocomplete="off" required aria-describedby="signup-age-note">
+			<p class="signup-privacy" id="signup-age-note"><?php echo th('auth.signup.age_note'); ?></p>
 
 			<label class="signup-label" for="signup-name"><?php echo th('auth.signup.handle'); ?></label>
 			<input type="text" id="signup-name" name="name" class="signup-input" maxlength="45" autocomplete="username" required>
@@ -317,10 +319,10 @@ $liteBtnDismissed = choosology_lite_btn_dismissed();
 			</div>
 
 			<label class="signup-label" for="signup-pass1"><?php echo th('auth.signup.password'); ?></label>
-			<input type="password" id="signup-pass1" name="pass1" class="signup-input" maxlength="72" autocomplete="new-password" required>
+			<input type="password" id="signup-pass1" name="pass1" class="signup-input" minlength="<?php echo CHOOSOLOGY_PASSWORD_MIN_BYTES; ?>" maxlength="<?php echo CHOOSOLOGY_PASSWORD_MAX_BYTES; ?>" autocomplete="new-password" required>
 
 			<label class="signup-label" for="signup-pass2"><?php echo th('auth.signup.confirm'); ?></label>
-			<input type="password" id="signup-pass2" name="pass2" class="signup-input" maxlength="72" autocomplete="new-password" required>
+			<input type="password" id="signup-pass2" name="pass2" class="signup-input" minlength="<?php echo CHOOSOLOGY_PASSWORD_MIN_BYTES; ?>" maxlength="<?php echo CHOOSOLOGY_PASSWORD_MAX_BYTES; ?>" autocomplete="new-password" required>
 
 			<label class="signup-label" for="signup-human" id="signup-human-label"><?php echo th('auth.signup.human'); ?></label>
 			<input type="text" id="signup-human" name="human_check" class="signup-input" inputmode="numeric" autocomplete="off" required>

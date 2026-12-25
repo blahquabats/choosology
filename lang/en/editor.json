@@ -56,7 +56,7 @@
     "context": "My Experiments bookshelf: name plate of the lower shelf (public, restricted, private and held experiments); shown in capitals"
   },
   "editor.shelf.new_binder": {
-    "message": "New binder",
+    "message": "New",
     "context": "My Experiments bookshelf: the empty slot that creates an experiment"
   },
   "editor.shelf.binder_new_comment": {

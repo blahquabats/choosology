@@ -138,7 +138,7 @@ if ($error !== '') {
 ?>
 <fieldset class="lite-panel">
 	<legend><?php echo th('account.page.title_lite'); ?></legend>
-	<p><?php echo th('auth.signout.signed_in_as', array('name' => $user)); ?></p>
+	<p><?php echo th('auth.signout.signed_in_as', array('name' => $user), array('link_start' => '', 'link_end' => '')); ?></p>
 	<ul class="lite-account-facts">
 		<li><?php echo th('account.facts.email', array(), array('email' => $account['email'] !== '' ? $h($account['email']) : '<span class="lite-muted">' . th('account.facts.email_none') . '</span>')); ?></li>
 		<?php if ($joinedLabel !== '') { ?><li><?php echo th('account.facts.member_since', array('date' => $joinedLabel)); ?></li><?php } ?>

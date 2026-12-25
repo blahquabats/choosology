@@ -99,7 +99,7 @@ describe("DataScrip UI wiring", () => {
     expect(src).toContain("classic-lite-dismiss");
     expect(src).toContain("t('common.lite_btn.title')");
     const common = JSON.parse(fs.readFileSync(path.join(__dirname, "../../lang/en/common.json"), "utf8"));
-    expect(common["common.lite_btn.title"].message).toContain("Instrument Panel terminal UI");
+    expect(common["common.lite_btn.title"].message).toContain("Choosology 3.1");
     expect(src).not.toContain("classic-lite-link");
     const logoIdx = src.indexOf('id="toplogo"');
     const liteIdx = src.indexOf('id="litebox"');

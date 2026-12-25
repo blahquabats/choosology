@@ -31,7 +31,7 @@ final class HintsTest extends TestCase
 	public function testStoryLabelHintExplainsLengthAndShape(): void
 	{
 		$text = choosology_story_metrics_hint_text(array('read_words_total' => 2000, 'read_words_play' => 400, 'read_endings' => 5));
-		$this->assertSame('One playthrough takes under 3 minutes. Wide: many paths; it takes several readings to see everything.', $text);
+		$this->assertSame(t('browse.metrics.hint_under_3') . ' ' . t('browse.metrics.hint_wide'), $text);
 		$this->assertSame('', choosology_story_metrics_hint_text(array()));
 	}
 

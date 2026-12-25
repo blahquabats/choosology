@@ -6,6 +6,7 @@
 require_once __DIR__ . '/_bootstrap.php';
 choosology_lite_bootstrap();
 require_once dirname(__DIR__) . '/lib/signup-helpers.php';
+require_once dirname(__DIR__) . '/lib/password-helpers.php';
 require_once dirname(__DIR__) . '/lib/try-draft-save.php';
 
 global $db;
@@ -82,7 +83,8 @@ choosology_lite_header(array('title' => t('auth.signup.title'), 'active' => 'log
 	<?php if ($error !== '') { ?><p class="lite-error" id="signup-error"><?php echo htmlspecialchars($error, ENT_QUOTES, 'UTF-8'); ?></p><?php } ?>
 	<form class="lite-form" method="post" action="<?php echo htmlspecialchars(choosology_lite_url('signup.php'), ENT_QUOTES, 'UTF-8'); ?>" autocomplete="off">
 		<label for="age"><?php echo th('auth.signup.age'); ?></label>
-		<input type="number" id="age" name="age" min="1" max="120" inputmode="numeric" required autocomplete="off">
+		<input type="number" id="age" name="age" min="0" max="100" inputmode="numeric" required autocomplete="off" aria-describedby="age-note">
+		<p class="lite-muted" id="age-note"><?php echo th('auth.signup.age_note'); ?></p>
 		<label for="name"><?php echo th('auth.signup.handle'); ?></label>
 		<input type="text" id="name" name="name" maxlength="45" required autocomplete="off">
 		<label for="email"><?php echo th('auth.signup.email'); ?></label>
@@ -93,9 +95,9 @@ choosology_lite_header(array('title' => t('auth.signup.title'), 'active' => 'log
 			<label class="lite-check"><input type="checkbox" name="newsletter" value="1"> <?php echo th('auth.signup.bulletin_lite'); ?></label>
 		</fieldset>
 		<label for="pass1"><?php echo th('auth.signup.password'); ?></label>
-		<input type="password" id="pass1" name="pass1" maxlength="72" required autocomplete="new-password">
+		<input type="password" id="pass1" name="pass1" minlength="<?php echo CHOOSOLOGY_PASSWORD_MIN_BYTES; ?>" maxlength="<?php echo CHOOSOLOGY_PASSWORD_MAX_BYTES; ?>" required autocomplete="new-password">
 		<label for="pass2"><?php echo th('auth.signup.confirm'); ?></label>
-		<input type="password" id="pass2" name="pass2" maxlength="72" required autocomplete="new-password">
+		<input type="password" id="pass2" name="pass2" minlength="<?php echo CHOOSOLOGY_PASSWORD_MIN_BYTES; ?>" maxlength="<?php echo CHOOSOLOGY_PASSWORD_MAX_BYTES; ?>" required autocomplete="new-password">
 		<label for="human_check"><?php echo htmlspecialchars($prompt, ENT_QUOTES, 'UTF-8'); ?></label>
 		<input type="text" id="human_check" name="human_check" inputmode="numeric" required autocomplete="off">
 		<input type="hidden" name="nonce" value="<?php echo htmlspecialchars($nonce, ENT_QUOTES, 'UTF-8'); ?>">

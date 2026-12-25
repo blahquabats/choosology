@@ -7,15 +7,15 @@
     "context": "Alt text of the logo on the home page"
   },
   "browse.home.hello": {
-    "message": "Stories where you choose what happens next. Pick one and start reading, or write your own.",
+    "message": "At Choosology Labs, we develop stories to advance the study of human choice. Pick one and start reading, or write your own.",
     "context": "Home, signed out, when no Adventure of the Day is approved: the one line beside the logo"
   },
   "browse.home.hello_story": {
-    "message": "Stories where you choose what happens next. This one has already started.",
+    "message": "At Choosology Labs, we develop stories to advance the study of human choice. Here’s one to try, if you like:",
     "context": "Home, signed out: the one line beside the logo, above a story whose first page is open"
   },
   "browse.home.daily": {
-    "message": "Adventure of the Day",
+    "message": "Experiment of the Day",
     "context": "Home: small label on the story an admin approved, shown to everyone that day"
   },
   "browse.home.also_picked": {
@@ -59,7 +59,7 @@
     "context": "Home button for visitors: build a draft without an account"
   },
   "browse.home.try_note": {
-    "message": "No account needed.",
+    "message": "No account needed!",
     "context": "Home, signed out: beside the \"Try writing one\" button"
   },
   "browse.home.about": {
@@ -67,11 +67,11 @@
     "context": "Home link to the About page"
   },
   "browse.home.news": {
-    "message": "Lab notes",
+    "message": "Lab updates",
     "context": "Home link to News, when nothing was posted lately"
   },
   "browse.home.latest_note": {
-    "message": "Latest lab note: {note}",
+    "message": "Latest lab update: {note}",
     "context": "Home, one line at the bottom. note = linked headline of the newest news post or patch note"
   },
   "browse.home.shelf_label": {
@@ -79,7 +79,7 @@
     "context": "Home, signed in: accessible name of the shelf of binders (screen readers only)"
   },
   "browse.home.binder_hint": {
-    "message": "Open {title} in the editor",
+    "message": "Open “{title}” in the editor",
     "context": "Home, signed in: tooltip on a binder"
   },
   "browse.home.last_facts": {
@@ -87,7 +87,7 @@
     "context": "Home, signed in: under the title of the last edited experiment. empty = screens with no words or picture yet"
   },
   "browse.home.last_todo": {
-    "message": "Next on its list: {todo}",
+    "message": "Next to-do item: {todo}",
     "context": "Home, signed in: the first open to-do on the last edited experiment's list"
   },
   "browse.home.open_editor": {
@@ -95,7 +95,7 @@
     "context": "Home, signed in: main button, opens the last edited experiment"
   },
   "browse.home.shelf_plank": {
-    "message": "Your latest. Click a binder to open it in the editor.",
+    "message": "Your latest projects",
     "context": "Home, signed in: on the edge of the shelf"
   },
   "browse.home.whole_shelf": {
@@ -107,11 +107,11 @@
     "context": "Home, signed in with nothing written yet: heading"
   },
   "browse.home.first_text": {
-    "message": "Give it a name and you're in the editor, with a first page ready to fill in. Nobody sees it until you publish.",
+    "message": "Just give it a name and you’ll get started! Nobody else can see it until you’re ready to publish.",
     "context": "Home, signed in with nothing written yet"
   },
   "browse.home.first_name": {
-    "message": "What is it called?",
+    "message": "What should we call it?",
     "context": "Home, signed in with nothing written yet: placeholder of the name box"
   },
   "browse.home.first_name_label": {
@@ -135,7 +135,7 @@
     "context": "Home, signed in with nothing written yet: heading of the wall of stories"
   },
   "browse.home.new_comment": {
-    "message": "{link_start}New comment{link_end} on {title}",
+    "message": "{link_start}New comment{link_end} on “{title}”",
     "context": "Home, signed in, one line at the bottom: a reader commented in the last two weeks"
   },
   "browse.home.see_office": {
@@ -155,19 +155,19 @@
     "context": "Lite home, after the title of one of your experiments"
   },
   "browse.lite_home.carry_on": {
-    "message": "Carry on with {title}",
+    "message": "Continue editing “{title}”",
     "context": "Lite home button: opens the last edited experiment to write in"
   },
   "browse.lite_home.all_yours": {
-    "message": "All your experiments, or a new one",
+    "message": "Edit or add to your library of experiments",
     "context": "Lite home button: opens the list of your experiments"
   },
   "browse.lite_home.first_go": {
-    "message": "Start one",
+    "message": "Start a new one",
     "context": "Lite home button, signed in with nothing written yet: opens the form for a new experiment"
   },
   "browse.lite_home.follow": {
-    "message": "New from careers you follow",
+    "message": "New from followed careers",
     "context": "Lite home panel, above Welcome, only while there are unread notices: experiments published by members you follow"
   },
   "browse.lite_home.follow_read": {
@@ -187,39 +187,31 @@
     "context": "After an experiment title"
   },
   "browse.browse.eyebrow": {
-    "message": "Lab directory",
+    "message": "Directory of experiments",
     "context": "Classic Browse: small label above the title"
   },
-  "browse.browse.eyebrow_tag": {
-    "message": "public catalog",
-    "context": "Classic Browse: tag after the small label"
-  },
-  "browse.browse.title": {
-    "message": "Browse {experiments}",
-    "context": "Browse page heading. experiments = the word with a help bubble"
-  },
   "browse.browse.participate": {
-    "message": "Participate",
+    "message": "Are you a willing subject?",
     "context": "Classic Browse section"
   },
   "browse.browse.intro": {
-    "message": "We are always looking for new subjects on whom to experiment. After you have completed your experience, please rate the experiment and perhaps even leave a comment for the Choosologist in charge.",
+    "message": "We are always looking for new subjects on whom to experiment. Find an experiment below that strikes your fancy. After you have completed your narrative choice-making experience, please rate the experiment and perhaps even leave a comment for the Choosologist in charge. We don’t pay very well, so written validation is pretty much all they get.",
     "context": "Classic Browse intro (tongue-in-cheek lab tone)"
   },
   "browse.browse.intro_2": {
-    "message": "You may browse the offerings below or search for a particular experiment.",
+    "message": "You may browse the offerings below or search for a particular type of experiment.",
     "context": "Classic Browse intro, second line"
   },
   "browse.browse.catalog": {
-    "message": "Catalog view",
-    "context": "Classic Browse section"
+    "message": "Browse {experiments}",
+    "context": "Classic: heading of the second Browse section; Lite: heading of the search panel. {experiments} = the word 'experiments' with its hint mark"
   },
   "browse.browse.preset": {
     "message": "Preset",
     "context": "Classic Browse: dropdown label"
   },
   "browse.browse.preset_gs": {
-    "message": "General Survey",
+    "message": "General Assortment",
     "context": "Browse preset: a bit of each list"
   },
   "browse.browse.preset_tr": {
@@ -263,7 +255,7 @@
     "context": "Browse search suggestions: more than ten titles match"
   },
   "browse.browse.no_matches": {
-    "message": "No adventures found!",
+    "message": "No such experiments found!",
     "context": "Browse search suggestions: nothing matched"
   },
   "browse.browse.col_top_rated": {
@@ -335,7 +327,7 @@
     "context": "After the title of a public experiment"
   },
   "browse.card.held": {
-    "message": "(held for review)",
+    "message": "(in review)",
     "context": "After the title of an experiment waiting for admin review"
   },
   "browse.card.no_ratings": {
@@ -431,16 +423,8 @@
     "context": "Lite pager"
   },
   "browse.news.eyebrow": {
-    "message": "Lab communications",
+    "message": "Laboratory Communications Office",
     "context": "News page: small label above the title"
-  },
-  "browse.news.eyebrow_tag": {
-    "message": "announcements",
-    "context": "News page: tag after the small label"
-  },
-  "browse.news.title": {
-    "message": "News & notes",
-    "context": "News page title"
   },
   "browse.news.recent_items": {
     "message": "Recent items",
@@ -515,7 +499,7 @@
     "context": "Lite page title"
   },
   "browse.lite_news.legend": {
-    "message": "Lab notes",
+    "message": "Lab updates",
     "context": "Lite News panel"
   },
   "browse.lite_news.unavailable": {
@@ -555,7 +539,7 @@
     "context": "Author page for an unknown name"
   },
   "browse.author.notes": {
-    "message": "Field notes",
+    "message": "Personnel notes",
     "context": "Author page section: the member's bio"
   },
   "browse.author.no_bio": {
@@ -571,7 +555,7 @@
     "context": "Top band of the ID badge"
   },
   "browse.badge.staff": {
-    "message": "Lab staff",
+    "message": "Lab administrative staff",
     "context": "Badge role for admins"
   },
   "browse.badge.researcher": {
@@ -579,7 +563,7 @@
     "context": "Badge role for members"
   },
   "browse.badge.no_photo": {
-    "message": "No photo<br>on file",
+    "message": "No image<br>on file",
     "context": "Empty photo frame on the badge"
   },
   "browse.badge.id": {
@@ -659,35 +643,35 @@
     "context": "Length and shape together, e.g. '< 3 min · Branching'"
   },
   "browse.metrics.hint_under_3": {
-    "message": "One playthrough takes under 3 minutes.",
+    "message": "One read-through takes under 3 minutes.",
     "context": "Help bubble for the length label"
   },
   "browse.metrics.hint_3_to_10": {
-    "message": "One playthrough takes 3 to 10 minutes.",
+    "message": "One read-through takes 3 to 10 minutes.",
     "context": "Help bubble for the length label"
   },
   "browse.metrics.hint_10_plus": {
-    "message": "One playthrough takes 10 minutes or more.",
+    "message": "One read-through takes 10 minutes or more.",
     "context": "Help bubble for the length label"
   },
   "browse.metrics.hint_linear": {
-    "message": "Linear: one path from start to finish.",
+    "message": "Linear: basically one path from start to finish.",
     "context": "Help bubble for the shape label"
   },
   "browse.metrics.hint_branching": {
-    "message": "Branching: a few paths; a couple of readings show most of it.",
+    "message": "Branching: just a few paths",
     "context": "Help bubble for the shape label"
   },
   "browse.metrics.hint_wide": {
-    "message": "Wide: many paths; it takes several readings to see everything.",
+    "message": "Wide: many possible paths",
     "context": "Help bubble for the shape label"
   },
   "browse.metrics.hint_sprawling": {
-    "message": "Sprawling: a great many paths and endings to explore.",
+    "message": "Sprawling: a great many paths and endings to discover.",
     "context": "Help bubble for the shape label"
   },
   "browse.metrics.hint_looping": {
-    "message": "Looping: no ending; the paths circle back on themselves.",
+    "message": "Looping: no ending; paths circle back on themselves.",
     "context": "Help bubble for the shape label"
   }
 }

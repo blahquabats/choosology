@@ -1586,6 +1586,13 @@ color:black;
     text-transform: uppercase;
     color: #3d5a73;
 }
+/* Browse and News: the page's heading, with no title under it. */
+h2.browse-program-eyebrow
+{
+    margin: 0;
+    font-size: 0.8rem;
+    font-weight: 700;
+}
 
 .browse-program-eyebrow-tag
 {

@@ -70,7 +70,7 @@ if (!is_array($rows)) {
 choosology_lite_header(array('title' => t('browse.lite_browse.title'), 'active' => 'browse'));
 ?>
 <fieldset class="lite-panel">
-	<legend><?php echo th('browse.browse.title', array(), array('experiments' => choosology_hint('experiments', th('browse.home.experiments_word')))); ?></legend>
+	<legend><?php echo th('browse.browse.catalog', array(), array('experiments' => choosology_hint('experiments', th('browse.home.experiments_word')))); ?></legend>
 	<form class="lite-form" method="get" action="<?php echo htmlspecialchars(choosology_lite_url('browse.php'), ENT_QUOTES, 'UTF-8'); ?>">
 		<label for="lite_which"><?php echo th('browse.lite_browse.show'); ?></label>
 		<select id="lite_which" name="which">

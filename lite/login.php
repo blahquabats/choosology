@@ -52,7 +52,7 @@ choosology_lite_header(array(
 <fieldset class="lite-panel">
 	<legend><?php echo th($loggedIn ? 'auth.signout.title' : 'auth.signin.title'); ?></legend>
 	<?php if ($loggedIn) { ?>
-		<p><?php echo th('auth.signout.signed_in_as', array('name' => (string) $_SESSION['user'])); ?></p>
+		<p><?php echo th('auth.signout.signed_in_as', array('name' => (string) $_SESSION['user']), array('link_start' => '<a href="' . htmlspecialchars(choosology_lite_url('account.php'), ENT_QUOTES, 'UTF-8') . '">', 'link_end' => '</a>')); ?></p>
 		<form method="post" action="<?php echo htmlspecialchars(choosology_lite_url('login.php'), ENT_QUOTES, 'UTF-8'); ?>">
 			<input type="hidden" name="action" value="logout">
 			<button type="submit" class="lite-btn"><?php echo th('auth.signout.submit'); ?></button>

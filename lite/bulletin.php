@@ -48,7 +48,7 @@ choosology_lite_header(array('title' => t('bulletin.stop.title'), 'active' => !e
 	<?php if (!$valid) { ?>
 	<p><?php echo th('bulletin.stop.invalid', array(), $accountLink); ?></p>
 	<?php } elseif ($stopped) { ?>
-	<p><?php echo th('bulletin.stop.done', array('name' => $name)); ?></p>
+	<p><?php echo th('bulletin.stop.done'); ?></p>
 	<p class="lite-muted"><?php echo th('bulletin.stop.turn_back_on', array(), $accountLink); ?></p>
 	<?php } elseif (!$subscribed) { ?>
 	<p><?php echo th('bulletin.stop.already_off', array('name' => $name)); ?></p>

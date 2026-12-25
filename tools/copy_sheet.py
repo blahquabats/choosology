@@ -6,11 +6,15 @@ and the way back.
     python tools/copy_sheet.py export [--out FILE.xlsx]
         Writes tools/copy_sheet_out/copy-review.xlsx (sheet "Copy" plus "How to use").
 
-    python tools/copy_sheet.py import FILE.xlsx|FILE.csv [--apply]
+    python tools/copy_sheet.py import FILE.xlsx|FILE.csv [--base COMMIT] [--apply]
         Compares the sheet's Text and Context columns with the catalogs and lists every
         change. Nothing is written without --apply. Rows whose new text would break the
         site (a missing or renamed {placeholder}, unbalanced braces, HTML other than
         <strong> <em> <b> <i> <br>, an empty text) are refused and listed; the rest apply.
+
+        --base: the commit the sheet was made from, when the site's text has moved on since.
+        Only what differs from that commit counts as an edit, so older text in the sheet
+        never undoes newer; a message changed on both sides is refused and listed.
 
     python tools/copy_sheet.py selftest
         Checks the formatter, the validation and an export/import round trip.
@@ -25,6 +29,7 @@ import io
 import json
 import os
 import re
+import subprocess
 import sys
 import zipfile
 from xml.etree import ElementTree as ET
@@ -480,8 +485,19 @@ def read_sheet(path):
     return read_xlsx(path) if path.lower().endswith('.xlsx') else read_csv(path)
 
 
-def compare(rows):
-    """(changes, refused, unknown_keys) from a sheet's rows against the catalogs."""
+def messages_at(commit):
+    """{key: entry} as the catalogs were at a commit."""
+    git = lambda *a: subprocess.run(['git', *a], cwd=ROOT, check=True, stdout=subprocess.PIPE).stdout.decode('utf-8')
+    out = {}
+    for path in git('ls-tree', '--name-only', commit, 'lang/en/').split():
+        if path.endswith('.json'):
+            out.update(json.loads(git('show', '%s:%s' % (commit, path))))
+    out.pop('_meta', None)
+    return out
+
+
+def compare(rows, base=None):
+    """(changes, refused, unknown_keys) from a sheet's rows against the catalogs. base: messages_at()."""
     header = [h.strip() for h in rows[0]]
     try:
         ki, ti, ci = header.index('Key'), header.index('Text'), header.index('Context')
@@ -494,12 +510,23 @@ def compare(rows):
         key = get(ki).strip()
         if not key:
             continue
+        made = (base or {}).get(key)
+        if made is not None and get(ti) == made.get('message', '') and get(ci) == made.get('context', ''):
+            continue
         if key not in by_key:
             unknown.append((n, key))
             continue
         name, entry = by_key[key]
         old_text, old_ctx = entry.get('message', ''), entry.get('context', '')
         new_text, new_ctx = get(ti), get(ci)
+        if made is not None:
+            if new_text == made.get('message', ''):
+                new_text = old_text
+            elif old_text not in (made.get('message', ''), new_text):
+                refused.append((n, key, new_text, ['the site changed this one too, to: ' + old_text]))
+                new_text = old_text
+            if new_ctx == made.get('context', ''):
+                new_ctx = old_ctx
         if new_text != old_text:
             why = problems(new_text, old_text)
             if why:
@@ -526,8 +553,8 @@ def apply(changes):
     return sorted(by_file)
 
 
-def do_import(path, write):
-    changes, refused, unknown = compare(read_sheet(path))
+def do_import(path, write, base=None):
+    changes, refused, unknown = compare(read_sheet(path), messages_at(base) if base else None)
     for name, key, field, old, new in changes:
         label = 'Text' if field == 'message' else 'Context'
         print('%s (%s)\n  was: %s\n  now: %s\n' % (key, label, old, new))
@@ -574,6 +601,13 @@ def selftest():
         target[ti] = 'Never mind'
         changes, refused, _ = compare(rows)
         assert changes == [('common.json', 'common.cancel', 'message', 'Cancel', 'Never mind')] and not refused
+        was = {k: dict(e) for _n, k, e in all_messages()}
+        was['common.close'] = dict(was['common.close'], message='Shut')      # older text in the sheet
+        next(r for r in rows[1:] if r[ki] == 'common.close')[ti] = 'Shut'
+        assert compare(rows, was)[0] == changes, 'older text should not come back'
+        next(r for r in rows[1:] if r[ki] == 'common.close')[ti] = 'Shut it'
+        assert compare(rows, was)[1][0][1] == 'common.close', 'changed on both sides'
+        next(r for r in rows[1:] if r[ki] == 'common.close')[ti] = was['common.close']['message'] = next(e['message'] for _n, k, e in all_messages() if k == 'common.close')
         csv_path = os.path.join(tmp, 'copy.csv')
         with open(csv_path, 'w', encoding='utf-8', newline='') as fh:
             csv.writer(fh).writerows(rows)
@@ -598,7 +632,7 @@ def main(argv):
     if len(argv) < 3:
         print('Give the sheet to read: python tools/copy_sheet.py import FILE.xlsx [--apply]')
         return 2
-    return do_import(argv[2], '--apply' in argv)
+    return do_import(argv[2], '--apply' in argv, argv[argv.index('--base') + 1] if '--base' in argv else None)
 
 
 if __name__ == '__main__':

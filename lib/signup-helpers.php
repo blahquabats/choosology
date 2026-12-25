@@ -29,7 +29,7 @@ function choosology_signup_age_status($raw): string
 	if ($age < 13) {
 		return 'under13';
 	}
-	if ($age > 120) {
+	if ($age > 100) {
 		return 'invalid';
 	}
 	return 'ok';
