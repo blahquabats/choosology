@@ -6,6 +6,7 @@ use PHPUnit\Framework\TestCase;
 require_once CHOOSOLOGY_ROOT . '/auxfuncs.php';
 require_once CHOOSOLOGY_ROOT . '/messagesfunc.php';
 require_once CHOOSOLOGY_ROOT . '/lib/comment-box.php';
+require_once CHOOSOLOGY_ROOT . '/lib/restricted-helpers.php';
 require_once CHOOSOLOGY_ROOT . '/lib/lite-helpers.php';
 require_once CHOOSOLOGY_ROOT . '/lib/follow-helpers.php';
 
@@ -122,6 +123,75 @@ final class CommentsTest extends TestCase
 		$this->assertSame('', choosology_comments_at_ending_html($this->db, $board[1], 0));
 		choosology_db_exec($this->db, "INSERT INTO comments (author, text, date, whichboard) VALUES ('testuser', 'x', NOW(), 'news1')");
 		$this->assertSame(t('messages.comments.not_found'), choosology_comment_remove($this->db, choosology_db_insert_id(), 'adminuser'), 'news has no story author');
+	}
+
+	public function testAReportGoesToTheAdminsOnceAndTheirAnswerClosesIt(): void
+	{
+		$status = fn(): array => array_column(choosology_db_all($this->db, 'SELECT status FROM comment_reports ORDER BY id'), 'status');
+		choosology_db_must($this->db, 'DELETE FROM comment_reports');
+		choosology_db_must($this->db, 'DELETE FROM messages');
+		$board = array('adv', $this->adv('public'));
+		choosology_db_must($this->db, "INSERT INTO comments (author, text, date, whichboard) VALUES ('cy', 'rude & words', NOW(), ?), ('testuser', 'mine', NOW(), ?), ('cy', 'fine', NOW(), ?)", array_fill(0, 3, 'adv' . $board[1]));
+		list($rude, $mine, $fine) = array_map('intval', array_column(choosology_db_all($this->db, 'SELECT id FROM comments ORDER BY id'), 'id'));
+
+		$this->assertStringContainsString('value="report"', choosology_comments_page_html($this->db, $board, 0, 1, 'testuser', false, 'classic'));
+		$this->assertStringNotContainsString('value="report"', choosology_comments_page_html($this->db, $board, 0, 1, '', false, 'classic') . choosology_comments_page_html($this->db, $board, 0, 1, 'adminuser', true, 'lite'));
+		$this->assertSame(array('', t('messages.comments.report_thanks')), choosology_comment_act($this->db, $board, 0, 'testuser', false, 'report', '', $rude, ' Look <b>here</b> '));
+		$this->assertStringContainsString(th('messages.comments.reported'), choosology_comments_page_html($this->db, $board, 0, 1, 'testuser', false, 'lite'));
+		$this->assertSame('', choosology_comment_report_send($this->db, $board, $rude, 'testuser', false, 'again'));
+		$this->assertSame(array('open'), $status(), 'once at a time');
+		$this->assertSame(t('messages.comments.not_found'), choosology_comment_report_send($this->db, $board, $mine, 'testuser', false, ''), 'not your own');
+		$this->assertSame(t('messages.comments.not_found'), choosology_comment_report_send($this->db, array('news', 1), $rude, 'testuser', false, ''), 'only on the board it was read on');
+		choosology_comment_report_send($this->db, $board, $rude, 'bob', false, '');
+		$told = choosology_db_all($this->db, "SELECT to_user, body FROM messages WHERE message_type = 'report'");
+		$this->assertSame(array('adminuser'), array_column($told, 'to_user'), 'one message for the first report, and none to the commenter');
+		$this->assertStringContainsString('Look &lt;b&gt;here&lt;/b&gt;', $told[0]['body']);
+
+		choosology_db_must($this->db, 'UPDATE comments SET reviewed = 1');
+		$waiting = choosology_restricted_pending_comments($this->db);
+		$this->assertSame(array($rude), array_column($waiting, 'id'), 'back in the queue though it had been approved');
+		$this->assertSame(array('testuser', 'bob'), array_column($waiting[0]['reports'], 'reader'));
+		$this->assertSame(array('rude & words', '#/view/' . $board[1] . '/comments', 1), array($waiting[0]['text'], $waiting[0]['link'], choosology_restricted_pending_comment_count($this->db)));
+		choosology_db_must($this->db, 'UPDATE comments SET reviewed = 0');
+		$this->assertSame($rude, choosology_restricted_pending_comments($this->db)[0]['id']);
+		$this->assertSame(2, choosology_restricted_moderate_comment($this->db, 'approve_all', 0, array($rude, $mine, $fine))['affected'], 'reported ones are decided one at a time');
+		$this->assertTrue(choosology_restricted_moderate_comment($this->db, 'approve', $rude, array(), 'adminuser')['ok']);
+		$this->assertSame(array('closed', 'closed'), $status());
+		$this->assertSame(array(), choosology_restricted_pending_comments($this->db));
+
+		choosology_comment_report_send($this->db, $board, $rude, 'testuser', false, '');
+		$this->assertTrue(choosology_restricted_moderate_comment($this->db, 'delete', $rude, array(), 'adminuser')['ok']);
+		choosology_comment_report_send($this->db, $board, $fine, 'testuser', false, '');
+		$this->assertSame('', choosology_comment_delete($this->db, $fine, 'cy', false));
+		$this->assertSame(array('closed', 'closed', 'removed', 'gone'), $status());
+		$this->assertSame('rude & words', choosology_db_value($this->db, "SELECT words FROM comment_reports WHERE status = 'removed'"), 'the record outlives it');
+		choosology_comment_reports_remove_account($this->db, 'cy');
+		$this->assertSame(0, (int) choosology_db_value($this->db, "SELECT COUNT(*) FROM comment_reports WHERE words <> '' OR author = 'cy'"));
+	}
+
+	public function testReportsOfCommentsHaveADailyLimit(): void
+	{
+		choosology_db_must($this->db, 'DELETE FROM comment_reports');
+		$board = array('adv', $this->adv('public'));
+		choosology_db_must($this->db, "INSERT INTO comments (author, text, date, whichboard) VALUES ('cy', 'x', NOW(), ?)", array('adv' . $board[1]));
+		for ($i = 1; $i <= CHOOSOLOGY_COMMENT_REPORT_DAILY; $i++) {
+			choosology_db_must($this->db, "INSERT INTO comment_reports (comment_id, words, reader, status, created_at) VALUES (?, '', 'testuser', 'closed', NOW())", array(900000 + $i));
+		}
+		$this->assertSame(t('labels.report.error_limit'), choosology_comment_report_send($this->db, $board, (int) choosology_db_value($this->db, 'SELECT id FROM comments'), 'testuser', false, ''));
+		choosology_db_must($this->db, 'DELETE FROM comment_reports');
+	}
+
+	public function testANoticeQuotesTheCommentUntilItIsTakenBack(): void
+	{
+		choosology_db_must($this->db, 'DELETE FROM messages');
+		$board = array('adv', $this->adv('public'));
+		$body = fn(): string => implode('', array_column(choosology_db_all($this->db, "SELECT body FROM messages WHERE to_user = 'adminuser'"), 'body'));
+		$this->assertSame('', choosology_comment_add($this->db, $board, 77, 'testuser', "Two <i>lines</i>\nand a \\ slash"));
+		$this->assertStringContainsString("Two &lt;i&gt;lines&lt;/i&gt;<br>\nand a \\ slash</blockquote>", $body());
+		$this->assertStringContainsString('href="#/view/' . $board[1] . '/77"', $body());
+		$this->assertSame('', choosology_comment_delete($this->db, (int) choosology_db_value($this->db, 'SELECT id FROM comments'), 'testuser', false));
+		$this->assertStringNotContainsString('blockquote', $body());
+		$this->assertStringContainsString(th('messages.system.read_comments'), $body(), 'the notice itself stays');
 	}
 
 	public function testWhatEachReaderCanDoToAComment(): void

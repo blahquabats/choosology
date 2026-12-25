@@ -33,10 +33,15 @@ function choosology_account_remove(mysqli $db, string $username, string $passwor
 	require_once __DIR__ . '/adventure-review-helpers.php';
 	require_once __DIR__ . '/follow-helpers.php';
 	require_once __DIR__ . '/label-reports.php';
+	require_once __DIR__ . '/comment-helpers.php';
 
 	try {
 		$files = choosology_db_transaction($db, static function () use ($db, $username): array {
 			$files = choosology_account_remove_pics($db, $username);
+			foreach (choosology_db_all($db, 'SELECT author, text, whichboard FROM comments WHERE author = ?', array($username)) as $comment) {
+				choosology_comment_unquote($db, $comment);
+			}
+			choosology_comment_reports_remove_account($db, $username);
 			choosology_db_must($db, "UPDATE comments SET text = '[deleted]', author = '[deleted user]' WHERE author = ?", array($username));
 			choosology_db_must($db, 'DELETE FROM ratings WHERE who = ?', array($username));
 			choosology_follow_remove_account($db, $username);

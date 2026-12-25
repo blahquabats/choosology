@@ -59,7 +59,7 @@ if ($posting) {
 	} elseif (!$allowed) {
 		$error = t('messages.comments.unavailable');
 	} else {
-		$error = choosology_comment_act($db, $board, $screen, $user, $isAdmin, choosology_post('action'), $typed, choosology_post_int('cid'))[0];
+		$error = choosology_comment_act($db, $board, $screen, $user, $isAdmin, choosology_post('action'), $typed, choosology_post_int('cid'), choosology_post('note'))[0];
 	}
 	if ($error === '') {
 		header('Location: ' . choosology_lite_url($news > 0 && $page === 1 ? 'news.php?id=' . $news . '#comments' : choosology_comments_lite_path($board, $screen, $page)), true, 303);

@@ -204,7 +204,7 @@
   },
   "messages.report.send": {
     "message": "Send report",
-    "context": "Report dialog button"
+    "context": "Button: report dialog, and under \"report\" beside a comment"
   },
   "messages.report.failed": {
     "message": "Report failed.",
@@ -280,7 +280,7 @@
   },
   "messages.system.adv_comment_body": {
     "message": "<strong>{name}</strong> left a comment on <em>{title}</em>.",
-    "context": "CLIC notice body"
+    "context": "CLIC notice body; the comment itself and links follow"
   },
   "messages.system.open_experiment": {
     "message": "Open experiment",
@@ -348,6 +348,18 @@
   },
   "messages.system.story_report_open": {
     "message": "Open the story in Adventure Review",
+    "context": "Link in that message"
+  },
+  "messages.system.comment_report_subject": {
+    "message": "Comment reported: {title}",
+    "context": "Subject of the CLIC message to admins when a member reports a comment; the title is the story or news post (cut at 55 characters)"
+  },
+  "messages.system.comment_report_body": {
+    "message": "<strong>{name}</strong> reported a comment by {author} on <em>{title}</em>.",
+    "context": "CLIC message to admins; the note and a link follow"
+  },
+  "messages.system.comment_report_open": {
+    "message": "Open Comment Review",
     "context": "Link in that message"
   },
   "messages.system.report_subject": {
@@ -515,7 +527,7 @@
     "context": "Link on someone else's comment, for the author of the story (lower case is the look)"
   },
   "messages.comments.remove_confirm": {
-    "message": "Take this comment off your story? Readers will see that you removed it.",
+    "message": "Remove this comment?",
     "context": "Opens under \"remove\", with a Remove button beside it"
   },
   "messages.comments.remove_yes": {
@@ -525,6 +537,22 @@
   "messages.comments.removed_by_author": {
     "message": "Removed by the author",
     "context": "In place of a comment the story's author took off it"
+  },
+  "messages.comments.report": {
+    "message": "report",
+    "context": "Link on someone else's comment (lower case is the look)"
+  },
+  "messages.comments.report_confirm": {
+    "message": "Report this comment to site administrators?",
+    "context": "Opens under \"report\", with a box for details and a \"Send report\" button"
+  },
+  "messages.comments.reported": {
+    "message": "reported",
+    "context": "In place of that link while your report waits for an answer"
+  },
+  "messages.comments.report_thanks": {
+    "message": "Thank you. Site administrators will review the comment.",
+    "context": "Pop-up after reporting a comment (Classic)"
   },
   "messages.comments.deleted": {
     "message": "Comment deleted!",

@@ -336,6 +336,8 @@ if (!choosology_restricted_is_admin()) {
 			</div>
 			<button type="button" class="restricted-btn restricted-btn--primary" id="restricted_comments_approve_all">Approve all</button>
 		</div>
+		<p class="restricted-note">Comments show on the site right away; this is where you look them over. Reported ones come first, and the commenter isn’t told. “Approve all” leaves them for you to decide.</p>
+		<p class="restricted-note" id="restricted_comments_more" hidden></p>
 		<div id="restricted_comments" class="restricted-comments"></div>
 	</section>
 

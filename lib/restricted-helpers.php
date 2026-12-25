@@ -161,35 +161,49 @@ function choosology_restricted_grant_degree(
 	);
 }
 
+/** SQL: comments (as c) somebody has to look at: new ones, and any that members reported. */
+const CHOOSOLOGY_COMMENTS_TO_REVIEW = "(c.reviewed = 0 OR c.id IN (SELECT comment_id FROM comment_reports WHERE status = 'open'))";
+
+function choosology_restricted_pending_comment_count(mysqli $db): int
+{
+	return (int) choosology_db_value($db, 'SELECT COUNT(*) FROM comments c WHERE ' . CHOOSOLOGY_COMMENTS_TO_REVIEW);
+}
+
 /**
- * @return list<array{id:int,author:string,date:string,text:string,board:string,screen:int}>
+ * Comment Review: reported comments first, then the oldest. `on` is the story or news post, and
+ * `link` where its comments are.
+ *
+ * @return list<array{id:int,author:string,member:bool,date:string,text:string,on:string,link:string,ending:string,removed:bool,reports:list<array{reader:string,note:string,at:string}>}>
  */
 function choosology_restricted_pending_comments(mysqli $db, int $limit = 100): array
 {
-	$limit = max(1, min(250, $limit));
-	$out = array();
-	$r = mysqli_query(
-		$db,
-		"SELECT id, author, date, text, whichboard, whichscreen
-		 FROM comments
-		 WHERE reviewed=0
-		 ORDER BY date ASC, id ASC
-		 LIMIT $limit"
-	);
-	if (!$r) {
-		return $out;
-	}
-	while ($row = mysqli_fetch_assoc($r)) {
-		$out[] = array(
-			'id' => (int) ($row['id'] ?? 0),
-			'author' => (string) ($row['author'] ?? ''),
-			'date' => (string) ($row['date'] ?? ''),
-			'text' => choosology_comment_plain((string) ($row['text'] ?? '')),
-			'board' => (string) ($row['whichboard'] ?? ''),
-			'screen' => (int) ($row['whichscreen'] ?? 0),
+	$rows = choosology_db_all($db, "SELECT c.id, c.author, c.date, c.text, c.whichboard, c.removed, u.name AS member, s.name AS ending, a.title, n.headline
+		FROM comments c
+		LEFT JOIN users u ON u.name = c.author
+		LEFT JOIN advscreens s ON c.whichscreen > 0 AND s.id = c.whichscreen
+		LEFT JOIN advs a ON c.whichboard LIKE 'adv%' AND a.id = CAST(SUBSTRING(c.whichboard, 4) AS UNSIGNED)
+		LEFT JOIN news n ON c.whichboard LIKE 'news%' AND n.id = CAST(SUBSTRING(c.whichboard, 5) AS UNSIGNED)
+		WHERE " . CHOOSOLOGY_COMMENTS_TO_REVIEW . "
+		ORDER BY c.id IN (SELECT comment_id FROM comment_reports WHERE status = 'open') DESC, c.date, c.id
+		LIMIT ?", array(max(1, min(250, $limit))));
+	$reports = choosology_comment_reports_waiting($db, array_map('intval', array_column($rows, 'id')));
+	return array_map(static function (array $row) use ($reports): array {
+		$board = choosology_comment_board((string) $row['whichboard']);
+		$there = $row['title'] !== null || $row['headline'] !== null;
+		$on = $row['title'] !== null ? choosology_title_text($row['title']) : choosology_plain_text((string) $row['headline']);
+		return array(
+			'id' => (int) $row['id'],
+			'author' => (string) $row['author'],
+			'member' => $row['member'] !== null,
+			'date' => choosology_format_user_date((string) $row['date'], 'datetime'),
+			'text' => choosology_comment_plain((string) $row['text']),
+			'on' => $on !== '' ? $on : ($there ? 'Untitled' : (string) $row['whichboard']),
+			'link' => $board === null || !$there ? '' : ($board[0] === 'adv' ? '#/view/' . $board[1] . '/comments' : '#/news/' . $board[1]),
+			'ending' => choosology_comment_ending($row),
+			'removed' => (int) $row['removed'] === 1,
+			'reports' => $reports[(int) $row['id']] ?? array(),
 		);
-	}
-	return $out;
+	}, $rows);
 }
 
 /**
@@ -199,25 +213,29 @@ function choosology_restricted_moderate_comment(
 	mysqli $db,
 	string $action,
 	int $commentId = 0,
-	array $shown = array()
+	array $shown = array(),
+	string $admin = ''
 ): array {
 	if ($action === 'approve_all') {
-		/* Only the ones on the admin's screen: more may be waiting than it lists, or have just arrived. */
+		/* Only the ones on the admin's screen: more may be waiting than it lists, or have just arrived.
+		   Reported ones are decided one at a time. */
 		$ids = array_values(array_unique(array_filter(array_map('intval', $shown), static fn(int $id): bool => $id > 0)));
 		if (!$ids) {
 			return array('ok' => false, 'error' => 'No comments to approve.');
 		}
-		return array('ok' => true, 'affected' => choosology_db_must($db, 'UPDATE comments SET reviewed = 1 WHERE reviewed = 0 AND id IN (' . implode(',', array_fill(0, count($ids), '?')) . ')', $ids));
+		return array('ok' => true, 'affected' => choosology_db_must($db, 'UPDATE comments SET reviewed = 1 WHERE reviewed = 0 AND id IN (' . implode(',', array_fill(0, count($ids), '?')) . ") AND id NOT IN (SELECT comment_id FROM comment_reports WHERE status = 'open')", $ids));
 	}
 	if ($commentId < 1 || !in_array($action, array('approve', 'delete'), true)) {
 		return array('ok' => false, 'error' => 'Invalid comment action.');
 	}
-	$verb = $action === 'approve'
-		? 'UPDATE comments SET reviewed=1'
-		: 'DELETE FROM comments';
-	$ok = mysqli_query($db, "$verb WHERE id=$commentId LIMIT 1");
-	if (!$ok || mysqli_affected_rows($db) < 1) {
+	if ($action === 'delete') {
+		$error = choosology_comment_delete($db, $commentId, $admin, true);
+		return $error === '' ? array('ok' => true, 'affected' => 1) : array('ok' => false, 'error' => $error);
+	}
+	if (choosology_db_value($db, 'SELECT id FROM comments WHERE id = ?', array($commentId)) === null) {
 		return array('ok' => false, 'error' => 'Comment not found.');
 	}
+	choosology_db_must($db, 'UPDATE comments SET reviewed = 1 WHERE id = ?', array($commentId));
+	choosology_comment_reports_finish($db, $commentId, 'closed', $admin);
 	return array('ok' => true, 'affected' => 1);
 }

@@ -360,7 +360,7 @@
   },
   "labels.report.note": {
     "message": "Details (optional)",
-    "context": "Over a text box under that question; site administrators read it"
+    "context": "Over a text box when reporting a story or a comment; site administrators read it"
   },
   "labels.report.send": {
     "message": "Report the story",
@@ -372,6 +372,6 @@
   },
   "labels.report.error_limit": {
     "message": "That’s a lot of reports for one day. Please try again tomorrow.",
-    "context": "Error after 10 reports in a day"
+    "context": "Error after 10 reports of stories, or of comments, in a day"
   }
 }

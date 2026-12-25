@@ -5896,10 +5896,32 @@ body.signup-modal-open
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
-.comment-undo {
+.comment-options {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0 9px;
   margin-left: auto;
   font-size: 0.78rem;
   text-align: right;
+}
+.comment-options:has([open]) {
+  flex: 1 1 100%;
+}
+.comment-report-note {
+  display: block;
+  margin: 6px 0;
+  text-align: left;
+}
+.comment-report-note textarea {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 4px 6px;
+  border: 1px solid #7a8b9c;
+  background: #fff;
+  color: #000;
+  font: 0.85rem/1.4 Arial, Helvetica, sans-serif;
 }
 .comment-undo summary {
   display: inline-block;
@@ -9055,6 +9077,7 @@ label.restricted-check input
 .restricted-comments
 {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 0.5rem;
     margin-top: 0.6rem;
 }
@@ -9106,10 +9129,20 @@ label.restricted-check input
     color: #62696e;
     font: 0.68rem/1.2 Consolas, monospace;
 }
+.restricted-comment--reported
+{
+    border-left-width: 12px;
+}
+.restricted-comment-report
+{
+    margin: 0.4rem 0 0;
+    color: #8a1f11;
+}
 .restricted-comment-text
 {
     margin: 0;
     white-space: pre-wrap;
+    overflow-wrap: anywhere;
 }
 .restricted-empty
 {

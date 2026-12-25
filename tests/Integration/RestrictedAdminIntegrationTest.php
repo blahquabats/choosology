@@ -119,7 +119,9 @@ final class RestrictedAdminIntegrationTest extends TestCase
 		$deleted = choosology_restricted_moderate_comment(
 			$this->db,
 			'delete',
-			(int) $comments[1]['id']
+			(int) $comments[1]['id'],
+			array(),
+			'adminuser'
 		);
 		$this->assertTrue($deleted['ok']);
 		$this->assertCount(0, choosology_restricted_pending_comments($this->db));

@@ -11,6 +11,7 @@ declare(strict_types=1);
  * read it with choosology_comment_plain() and escape that at output. How they look: lib/comment-box.php.
  */
 
+require_once __DIR__ . '/comment-reports.php';
 require_once __DIR__ . '/i18n.php';
 require_once __DIR__ . '/db-helpers.php';
 require_once __DIR__ . '/adventure-review-helpers.php';
@@ -105,12 +106,12 @@ function choosology_comment_add(mysqli $db, array $board, int $screen, string $u
 	if ($added === 0) {
 		return t('messages.comments.too_quick');
 	}
-	checkSendMessage($user, $name, max(0, $screen));
+	checkSendMessage($user, $name, max(0, $screen), $text);
 	return '';
 }
 
-/** What a form asked for: 'add', 'delete' or 'remove'. @return array{0:string,1:string} the reason it failed (or ''), and what to say when it worked */
-function choosology_comment_act(mysqli $db, array $board, int $screen, string $user, bool $isAdmin, string $action, string $typed, int $id): array
+/** What a form asked for: 'add', 'delete', 'remove' or 'report'. @return array{0:string,1:string} the reason it failed (or ''), and what to say when it worked */
+function choosology_comment_act(mysqli $db, array $board, int $screen, string $user, bool $isAdmin, string $action, string $typed, int $id, string $note = ''): array
 {
 	switch ($action) {
 		case 'add':
@@ -119,6 +120,8 @@ function choosology_comment_act(mysqli $db, array $board, int $screen, string $u
 			return array(choosology_comment_delete($db, $id, $user, $isAdmin), t('messages.comments.deleted'));
 		case 'remove':
 			return array(choosology_comment_remove($db, $id, $user), t('messages.comments.removed'));
+		case 'report':
+			return array(choosology_comment_report_send($db, $board, $id, $user, $isAdmin, $note), t('messages.comments.report_thanks'));
 	}
 	return array(t('common.invalid_request'), '');
 }
@@ -129,13 +132,34 @@ function choosology_comment_delete(mysqli $db, int $id, string $user, bool $isAd
 	if ($user === '') {
 		return t('messages.comments.signed_out');
 	}
-	$gone = $isAdmin
-		? choosology_db_exec($db, 'DELETE FROM comments WHERE id = ?', array($id))
-		: choosology_db_exec($db, 'DELETE FROM comments WHERE id = ? AND author = ?', array($id, $user));
-	if ($gone < 0) {
+	$row = choosology_db_one($db, 'SELECT id, author, text, whichboard FROM comments WHERE id = ?', array($id));
+	if ($row === null || choosology_comment_power($row, '', $user, $isAdmin) !== 'delete') {
+		return t('messages.comments.not_found');
+	}
+	if (choosology_db_exec($db, 'DELETE FROM comments WHERE id = ?', array($id)) < 0) {
 		return t('messages.comments.delete_failed');
 	}
-	return $gone === 0 ? t('messages.comments.not_found') : '';
+	choosology_comment_unquote($db, $row);
+	choosology_comment_reports_finish($db, $id, strcasecmp((string) $row['author'], $user) === 0 ? 'gone' : 'removed', $user);
+	return '';
+}
+
+/** A comment's words as its CLIC notice quotes them. */
+function choosology_comment_quote_html(string $stored): string
+{
+	return '<blockquote style="border-left:3px solid #999;padding-left:8px;margin:8px 0;color:#333">' . nl2br(htmlspecialchars(choosology_comment_plain($stored), ENT_QUOTES, 'UTF-8'), false) . '</blockquote>';
+}
+
+/** Words that are taken back leave the notice the story's author got, too. */
+function choosology_comment_unquote(mysqli $db, array $row): void
+{
+	$board = choosology_comment_board((string) $row['whichboard']);
+	$owner = $board !== null && $board[0] === 'adv' ? (string) choosology_db_value($db, 'SELECT user FROM advs WHERE id = ?', array($board[1])) : '';
+	if ($owner !== '') {
+		$quote = choosology_comment_quote_html((string) $row['text']);
+		choosology_db_must($db, "UPDATE messages SET body = REPLACE(body, ?, '') WHERE to_user = ? AND message_type = 'system' AND INSTR(body, ?) > 0 AND INSTR(body, ?) > 0",
+			array($quote, $owner, $quote, '<strong>' . htmlspecialchars((string) $row['author'], ENT_QUOTES, 'UTF-8') . '</strong>'));
+	}
 }
 
 /**

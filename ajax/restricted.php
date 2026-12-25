@@ -71,6 +71,7 @@ if ($action === 'state') {
 		'degree_counts' => choosology_restricted_degree_counts($db),
 		'news' => choosology_news_admin_desk($db),
 		'comments' => choosology_restricted_pending_comments($db),
+		'comments_waiting' => choosology_restricted_pending_comment_count($db),
 		'adventures' => choosology_adventure_review_pending($db),
 		'unlabelled' => choosology_story_review_unlabelled($db),
 		'label_reports' => choosology_label_reports_waiting($db),
@@ -151,7 +152,8 @@ if ($action === 'moderate_comment') {
 		$db,
 		(string) ($data['mode'] ?? ''),
 		(int) ($data['comment_id'] ?? 0),
-		is_array($data['comment_ids'] ?? null) ? $data['comment_ids'] : array()
+		is_array($data['comment_ids'] ?? null) ? $data['comment_ids'] : array(),
+		$admin
 	));
 }
 

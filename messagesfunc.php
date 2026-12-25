@@ -215,7 +215,7 @@ function choosology_report_message(int $messageId, string $reporter, string $not
  * Notify adventure/profile owner of a new comment (immediate system message).
  * Adventure comments only fire for published (public) experiments.
  */
-function checkSendMessage($user, $board, $screen = 0)
+function checkSendMessage($user, $board, $screen = 0, string $stored = '')
 {
 	global $db;
 	$user = (string) $user;
@@ -236,13 +236,15 @@ function checkSendMessage($user, $board, $screen = 0)
 		if (!in_array((string) ($adv['avail'] ?? ''), array('public', 'restricted'), true)) {
 			return false;
 		}
-		$screenQ = ((int) $screen > 0) ? ('&screen=' . (int) $screen) : '';
 		$advTitle = choosology_message_story_title($adv['title'] ?? '');
 		$title = choosology_message_subject(t('messages.system.adv_comment_subject', array('name' => $user)));
 		$body = '<p>' . th('messages.system.adv_comment_body', array('name' => $user, 'title' => $advTitle)) . '</p>';
+		if ($stored !== '') {
+			$body .= choosology_comment_quote_html($stored);
+		}
 		$body .= '<p><a href="#/view/' . $advid . '/comments">' . th('messages.system.read_comments') . '</a>';
-		if ($screenQ !== '') {
-			$body .= ' · <a href="view.php?id=' . $advid . $screenQ . '">' . th('messages.system.open_screen') . '</a>';
+		if ((int) $screen > 0) {
+			$body .= ' · <a href="#/view/' . $advid . '/' . (int) $screen . '">' . th('messages.system.open_screen') . '</a>';
 		}
 		$body .= '</p>';
 		choosology_send_message($owner, 'Choosology', $title, $body, 'system');

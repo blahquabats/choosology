@@ -7,6 +7,7 @@
  * POST action=add    name, screen, text         add one, then page 1
  * POST action=delete name, screen, page, cid    delete one's own (any, for an admin)
  * POST action=remove name, screen, page, cid    a story's author takes someone's comment off it
+ * POST action=report name, screen, page, cid, note   tell the admins about it (lib/comment-reports.php)
  */
 define('CHOOSOLOGY_RAW_REQUEST', true);
 require_once __DIR__ . '/../connect.php';
@@ -41,7 +42,7 @@ if (!choosology_comment_can_read($db, $board, $user, $isAdmin)) {
 
 $said = '';
 if ($posting) {
-	list($error, $said) = choosology_comment_act($db, $board, $screen, $user, $isAdmin, choosology_post('action'), choosology_post('text'), choosology_post_int('cid'));
+	list($error, $said) = choosology_comment_act($db, $board, $screen, $user, $isAdmin, choosology_post('action'), choosology_post('text'), choosology_post_int('cid'), choosology_post('note'));
 	if ($error !== '') {
 		$answer(array('ok' => 0, 'error' => $error));
 	}

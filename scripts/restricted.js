@@ -570,22 +570,36 @@
 		});
 	}
 
-	function renderComments(comments) {
+	/* Reported comments come first, with why; the rest are new since anyone looked. */
+	function renderComments(comments, waiting) {
 		var $wrap = root.find("#restricted_comments").empty();
-		root.find("#restricted_comment_badge").text(comments.length ? "(" + comments.length + ")" : "");
+		var fresh = comments.filter(function (c) { return !c.reports.length; }).length;
+		root.find("#restricted_comment_badge").text(waiting ? "(" + waiting + ")" : "");
+		root.find("#restricted_comments_approve_all").prop("hidden", !fresh);
+		root.find("#restricted_comments_more").prop("hidden", waiting <= comments.length).text("Showing " + comments.length + " of " + waiting + ". The rest appear as you clear these.");
 		if (!comments.length) {
 			$wrap.append($("<p>").addClass("restricted-empty").text("Review queue clear."));
 			return;
 		}
-		comments.forEach(function (comment) {
-			var $item = $("<article>").addClass("restricted-comment").attr("data-comment-id", comment.id);
-			$("<p>").addClass("restricted-comment-meta").text(
-				comment.author + " · " + comment.date + " · " + comment.board
+		function out(href, text) {
+			return href ? $("<a>").attr({ href: href, target: "_blank", rel: "noopener" }).text(text) : document.createTextNode(text);
+		}
+		comments.forEach(function (c) {
+			var reported = c.reports.length > 0;
+			var $item = $("<article>").addClass("restricted-comment" + (reported ? " restricted-comment--reported" : "")).attr("data-comment-id", c.id);
+			$("<p>").addClass("restricted-comment-meta").append(
+				$("<b>").append(out(c.member ? "#/author/" + encodeURIComponent(c.author) : "", c.author)),
+				document.createTextNode(" on "), out(c.link, c.on),
+				document.createTextNode((c.ending ? " · at “" + c.ending + "”" : "") + " · " + c.date + (c.removed ? " · REMOVED BY THE STORY’S AUTHOR" : ""))
 			).appendTo($item);
-			$("<p>").addClass("restricted-comment-text").text(comment.text).appendTo($item);
-			var $actions = $("<div>").addClass("restricted-actions").appendTo($item);
-			$("<button>").attr("type", "button").addClass("restricted-btn restricted-comment-approve").text("Approve").appendTo($actions);
-			$("<button>").attr("type", "button").addClass("restricted-btn restricted-btn--danger restricted-comment-delete").text("Delete").appendTo($actions);
+			$("<p>").addClass("restricted-comment-text").text(c.text).appendTo($item);
+			c.reports.forEach(function (r) {
+				$("<p>").addClass("restricted-comment-meta restricted-comment-report").text("Reported by " + r.reader + " · " + r.at + (r.note ? ": " + r.note : "")).appendTo($item);
+			});
+			$("<div>").addClass("restricted-actions").append(
+				$("<button>").attr("type", "button").addClass("restricted-btn restricted-comment-approve").text(reported ? "Nothing wrong: keep it" : "Approve"),
+				$("<button>").attr("type", "button").addClass("restricted-btn restricted-btn--danger restricted-comment-delete").text("Delete")
+			).appendTo($item);
 			$wrap.append($item);
 		});
 	}
@@ -827,7 +841,7 @@
 			showNews(findNews(value("#restricted_news_select")));
 		}
 
-		renderComments(state.comments || []);
+		renderComments(state.comments || [], state.comments_waiting || 0);
 		renderAdventures(state.adventures || [], state.unlabelled || [], state.label_reports || [], state.to_read || 0);
 		renderStoryReports(state.story_reports || []);
 		renderSuspended(state.suspended || []);
@@ -1088,7 +1102,7 @@
 			}, mode === "delete" ? "Comment deleted." : "Comment approved.");
 		});
 		root.on("click.restricted", "#restricted_comments_approve_all", function () {
-			var shown = root.find("#restricted_comments .restricted-comment").map(function () {
+			var shown = root.find("#restricted_comments .restricted-comment:not(.restricted-comment--reported)").map(function () {
 				return parseInt($(this).attr("data-comment-id"), 10) || 0;
 			}).get();
 			if (shown.length && window.confirm("Approve the " + shown.length + " comments listed here?")) {

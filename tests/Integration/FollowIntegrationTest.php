@@ -4,6 +4,8 @@ declare(strict_types=1);
 use PHPUnit\Framework\TestCase;
 
 /** "Follow Career With Interest" (lib/follow-helpers.php) against choosology_test. */
+require_once CHOOSOLOGY_ROOT . '/messagesfunc.php';
+require_once CHOOSOLOGY_ROOT . '/lib/comment-helpers.php';
 require_once CHOOSOLOGY_ROOT . '/lib/schema-upgrade.php';
 
 final class FollowIntegrationTest extends TestCase
@@ -146,7 +148,12 @@ final class FollowIntegrationTest extends TestCase
 	{
 		choosology_follow_set($this->db, 'reader', 'testuser', true);
 		choosology_follow_set($this->db, 'testuser', 'grownup', true);
+		choosology_db_must($this->db, "INSERT INTO advs (user, created, title, status, edited, avail, pass, totalwordcount) VALUES ('adminuser', NOW(), 'T', '0', NOW(), 'public', '', 0)");
+		$this->assertSame('', choosology_comment_add($this->db, array('adv', choosology_db_insert_id()), 0, 'testuser', 'my secret words'));
+		$quoted = "SELECT COUNT(*) FROM messages WHERE to_user = 'adminuser' AND body LIKE '%my secret words%'";
+		$this->assertSame(1, (int) choosology_db_value($this->db, $quoted));
 		$this->assertSame(1, choosology_account_remove($this->db, 'testuser', 'testpass')['ok']);
+		$this->assertSame(0, (int) choosology_db_value($this->db, $quoted), 'their comments go from notices too');
 		$this->assertSame(0, (int) choosology_db_value($this->db, 'SELECT COUNT(*) FROM career_follows'));
 		$this->assertSame(0, choosology_follow_set($this->db, 'reader', 'testuser', true)['ok'], 'removed accounts');
 	}

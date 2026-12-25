@@ -36,10 +36,13 @@ function choosology_comment_badge_html(array $row): string
 }
 
 /**
- * One comment. $can is what the reader may do to it: '' | 'delete' | 'remove'
- * (choosology_comment_power()); $post holds the hidden fields its button sends.
+ * One comment. $can lists what the reader may do to it: 'delete' or 'remove'
+ * (choosology_comment_power()), 'report', or 'reported' when they have; $post holds the hidden
+ * fields each button sends.
+ *
+ * @param list<string> $can
  */
-function choosology_comment_html(array $row, string $surface, string $storyAuthor = '', int $number = 0, string $can = '', array $post = array(), bool $where = false): string
+function choosology_comment_html(array $row, string $surface, string $storyAuthor = '', int $number = 0, array $can = array(), array $post = array(), bool $where = false): string
 {
 	$name = (string) $row['author'];
 	/* A removed account keeps its comments, without a profile to link to. */
@@ -54,17 +57,34 @@ function choosology_comment_html(array $row, string $surface, string $storyAutho
 		. choosology_comment_badge_html($row) . ' <strong class="comment-name">' . $who . '</strong> '
 		. ($storyAuthor !== '' && strcasecmp($name, $storyAuthor) === 0 ? '<span class="comment-tag">' . th('messages.comments.author_tag') . '</span> ' : '')
 		. '<span class="comment-when">' . $when . '</span>';
-	if ($can !== '') {
-		$html .= ' <details class="comment-undo"><summary>' . th($can === 'remove' ? 'messages.comments.remove' : 'messages.comments.delete') . '</summary>'
-			. '<form method="post" action="' . ($surface === 'lite' ? choosology_comment_esc(choosology_lite_url('comments.php')) : '') . '" data-comment-undo>'
-			. choosology_comment_hidden_html(array('action' => $can, 'cid' => (int) $row['id']) + $post)
-			. '<span>' . th($can === 'remove' ? 'messages.comments.remove_confirm' : 'messages.comments.delete_confirm') . '</span> '
-			. '<button type="submit" class="' . ($surface === 'lite' ? 'lite-btn' : 'choosology-btn') . '">' . th($can === 'remove' ? 'messages.comments.remove_yes' : 'messages.comments.delete_yes') . '</button></form></details>';
+	$options = '';
+	foreach ($can as $action) {
+		$options .= $action === 'reported'
+			? ' <span class="comment-reported">' . th('messages.comments.reported') . '</span>'
+			: choosology_comment_option_html($action, $surface, array('action' => $action, 'cid' => (int) $row['id']) + $post);
 	}
+	$html .= $options !== '' ? '<div class="comment-options">' . $options . '</div>' : '';
 	$text = (int) ($row['removed'] ?? 0) === 1
 		? '<div class="comment-text comment-text--gone">' . th('messages.comments.removed_by_author') . '</div>'
 		: '<div class="comment-text">' . nl2br(choosology_comment_esc(choosology_comment_plain((string) $row['text'])), false) . '</div>';
 	return $html . '</div>' . $text . '</li>';
+}
+
+/** A small link that opens to its question and button. No script needed. */
+function choosology_comment_option_html(string $action, string $surface, array $post): string
+{
+	list($open, $sure, $go) = array(
+		'delete' => array('messages.comments.delete', 'messages.comments.delete_confirm', 'messages.comments.delete_yes'),
+		'remove' => array('messages.comments.remove', 'messages.comments.remove_confirm', 'messages.comments.remove_yes'),
+		'report' => array('messages.comments.report', 'messages.comments.report_confirm', 'messages.report.send'),
+	)[$action];
+	$lite = $surface === 'lite';
+	return ' <details class="comment-undo"><summary>' . th($open) . '</summary>'
+		. '<form method="post" action="' . ($lite ? choosology_comment_esc(choosology_lite_url('comments.php')) : '') . '" data-comment-undo>'
+		. choosology_comment_hidden_html($post)
+		. '<span>' . th($sure) . '</span> '
+		. ($action === 'report' ? '<label class="comment-report-note">' . th('labels.report.note') . ' <textarea name="note" rows="2" maxlength="500"></textarea></label>' : '')
+		. '<button type="submit" class="' . ($lite ? 'lite-btn' : 'choosology-btn') . '">' . th($go) . '</button></form></details>';
 }
 
 /** @param array<string,int|string> $fields */
@@ -99,8 +119,13 @@ function choosology_comments_page_html(mysqli $db, array $board, int $screen, in
 	}
 	$html .= '<ul class="comment-list">';
 	$number = $start;
+	$mine = choosology_comment_reports_mine($db, array_map('intval', array_column($found['rows'], 'id')), $user);
 	foreach ($found['rows'] as $row) {
-		$html .= choosology_comment_html($row, $surface, $storyAuthor, ++$number, choosology_comment_power($row, $storyAuthor, $user, $isAdmin), $post, $board[0] === 'adv' && $screen === 0);
+		$can = array(choosology_comment_power($row, $storyAuthor, $user, $isAdmin));
+		if (choosology_comment_can_report($row, $user, $isAdmin)) {
+			$can[] = isset($mine[(int) $row['id']]) ? 'reported' : 'report';
+		}
+		$html .= choosology_comment_html($row, $surface, $storyAuthor, ++$number, array_filter($can), $post, $board[0] === 'adv' && $screen === 0);
 	}
 	$html .= '</ul>';
 

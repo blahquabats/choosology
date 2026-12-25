@@ -165,6 +165,23 @@ function choosology_schema_tables(): array
 			KEY adv (adv, status)
 			KEY status (status)
 			KEY reader (reader, created_at)",
+		'comment_reports' => "
+			id int unsigned NOT NULL AUTO_INCREMENT
+			comment_id int unsigned NOT NULL
+			board varchar(45) NOT NULL DEFAULT ''
+			author varchar(45) NOT NULL DEFAULT ''
+			words text NOT NULL
+			reader varchar(45) NOT NULL
+			note varchar(500) NOT NULL DEFAULT ''
+			status varchar(12) NOT NULL DEFAULT 'open'
+			created_at datetime NOT NULL
+			decided_at datetime NULL DEFAULT NULL
+			decided_by varchar(45) NOT NULL DEFAULT ''
+			PRIMARY KEY (id)
+			KEY comment_id (comment_id, status)
+			KEY status (status)
+			KEY author (author)
+			KEY reader (reader, created_at)",
 		'clipboard_pad' => "
 			uname varchar(45) NOT NULL
 			body mediumtext NOT NULL

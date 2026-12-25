@@ -127,6 +127,9 @@
         this.get('#/admin/news', function() {
                 openAdmin({ view: "news", kind: "news", id: 0 });
         });
+        this.get('#/admin/comments', function() {
+                openAdmin({ view: "comments", id: 0 });
+        });
         this.get('#/admin/review', function() {
                 openAdmin({ view: "adventures", id: 0 });
         });

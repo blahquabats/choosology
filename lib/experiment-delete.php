@@ -19,6 +19,7 @@ function choosology_experiment_delete(mysqli $db, int $advid, string $owner): vo
 {
 	choosology_db_transaction($db, static function () use ($db, $advid, $owner): void {
 		choosology_db_must($db, 'DELETE FROM ratings WHERE adv = ?', array($advid));
+		choosology_db_must($db, "UPDATE comment_reports SET status = 'gone', decided_at = NOW(), decided_by = ? WHERE board = ? AND status = 'open'", array($owner, 'adv' . $advid));
 		choosology_db_must($db, 'DELETE FROM comments WHERE whichboard = ?', array('adv' . $advid));
 		choosology_db_must($db, 'DELETE FROM paths WHERE adv = ?', array($advid));
 		choosology_db_must($db, 'DELETE FROM label_reports WHERE adv = ?', array($advid));
