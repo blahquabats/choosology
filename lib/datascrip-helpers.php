@@ -66,6 +66,7 @@ function choosology_datascrip_reward_catalog(): array
 			'lab_initiate' => 25,
 			'screenwright' => 15,
 			'field_release' => 40,
+			'red_letter_day' => 50,
 			'terminal_specimen' => 10,
 			'clipboard_clerk' => 10,
 			'scribbler' => 10,

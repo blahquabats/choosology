@@ -37,6 +37,7 @@ function choosology_office_requirement_types(): array
 		'ratings_given' => array('rating given', 'ratings given'),
 		'login_days' => array('day signed in', 'days signed in'),
 		'endings' => array('ending found', 'endings found'),
+		'daily_stories' => array('Adventure of the Day', 'Adventures of the Day'),
 		'todos_done' => array('to-do finished', 'to-dos finished'),
 		'degrees' => array('Degree earned', 'Degrees earned'),
 	);
@@ -61,6 +62,7 @@ function choosology_office_requirement_label(array $item): string
 		case 'ratings_given': return t('office.req.ratings_given', array('count' => $count));
 		case 'login_days': return t('office.req.login_days', array('count' => $count));
 		case 'endings': return t('office.req.endings', array('count' => $count));
+		case 'daily_stories': return t('office.req.daily_stories', array('count' => $count));
 		case 'degrees': return t('office.req.degrees', array('count' => $count));
 	}
 	return $count . ' ' . $types[$type][$count === 1 ? 0 : 1];
@@ -162,6 +164,10 @@ function choosology_office_requirement_metrics(mysqli $db, string $uname, array 
 			case 'login_days':
 				require_once __DIR__ . '/datascrip-helpers.php';
 				$out[$type] = $count("SELECT COUNT(*) FROM datascrip_ledger WHERE uname = '$esc' AND reason_key = 'daily_login'");
+				break;
+			case 'daily_stories':
+				/* Different experiments, however often each has had its turn. */
+				$out[$type] = $count("SELECT COUNT(DISTINCT a.id) FROM daily_adventures d INNER JOIN advs a ON a.id = d.adv WHERE a.user = '$esc'");
 				break;
 			case 'endings':
 				require_once __DIR__ . '/ending-helpers.php';

@@ -1346,6 +1346,30 @@ def trinket_orientation_complete():
     return cv
 
 
+def trinket_red_letter_day():
+    """A tear-off desk calendar with a gold star on today's page."""
+    cv = icon()
+    cv.box(4, 26, 27, 29, WOOD_DK)             # the stand
+    cv.hline(5, 26, 27, WOOD)
+    cv.box(6, 5, 25, 26, WHITE)
+    cv.hline(7, 24, 25, PAPER_SH)              # pages still to come
+    cv.hline(7, 24, 23, PAPER_SH)
+    cv.rect(7, 6, 24, 10, RED)
+    cv.hline(7, 24, 10, RED_DK)
+    for x in (10, 20):                         # rings
+        cv.rect(x, 3, x + 1, 8, STEEL)
+        cv.put(x, 4, STEEL_LT)
+    star = ["......#......", ".....###.....", ".....###.....", "#############", ".###########.",
+            "...#######...", "...#######...", "..####.####..", "..##.....##.."]
+    for y, row in enumerate(star):
+        for x, c in enumerate(row):
+            if c == "#":
+                edge = any(not (0 <= y + dy < len(star) and 0 <= x + dx < 13 and star[y + dy][x + dx] == "#")
+                           for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+                cv.put(9 + x, 12 + y, BRASS_DK if edge else BRASS_LT)
+    return cv
+
+
 # ---------------------------------------------------------------- trophy room tile
 def trophy_bay_tile():
     """Repeats every 280 CSS px = two 140 px bays; one panel and one picture light per bay."""
@@ -1395,7 +1419,7 @@ TRINKETS = {
     "field_release": trinket_field_release, "clipboard_clerk": trinket_clipboard_clerk,
     "scribbler": trinket_scribbler, "taskmaster": trinket_taskmaster,
     "results_analyst": trinket_results_analyst, "terminal_specimen": trinket_terminal_specimen,
-    "orientation_complete": trinket_orientation_complete,
+    "orientation_complete": trinket_orientation_complete, "red_letter_day": trinket_red_letter_day,
 }
 # Stacking order, back to front (must match mystuff/office.php).
 ORDER = ["window", "wallpaper", "flooring", "frame", "_fixtures", "bookshelf", "corner", "desk", "computer",

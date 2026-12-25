@@ -26,6 +26,7 @@ function choosology_degree_builtin_levels(): array
 		'lab_initiate' => array('experiments', array(3, 10, 25)),
 		'screenwright' => array('screens', array(25, 100, 300)),
 		'field_release' => array('published', array(3, 8, 20)),
+		'red_letter_day' => array('daily_stories', array(), true),
 		'terminal_specimen' => array('endings', array(10, 50, 200), true),
 		'taskmaster' => array('todos_done', array(10, 50, 150)),
 		'results_analyst' => array('plays', array(50, 250, 1000)),

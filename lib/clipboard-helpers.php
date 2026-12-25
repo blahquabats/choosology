@@ -48,6 +48,11 @@ function choosology_achievement_builtins(): array
 			'blurb' => t('office.degree.field_release_blurb'),
 			'group' => 'authoring',
 		),
+		'red_letter_day' => array(
+			'label' => t('office.degree.red_letter_day'),
+			'blurb' => t('office.degree.red_letter_day_blurb'),
+			'group' => 'authoring',
+		),
 		'terminal_specimen' => array(
 			'label' => t('office.degree.terminal_specimen'),
 			'blurb' => t('office.degree.terminal_specimen_blurb'),

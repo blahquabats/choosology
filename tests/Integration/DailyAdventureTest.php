@@ -172,4 +172,41 @@ final class DailyAdventureTest extends TestCase
 		$this->assertSame(1, $shelf['empty']);
 		$this->assertSame(array(), choosology_home_shelf($this->db, 'nobody')['binders']);
 	}
+
+	public function testItsAuthorGetsTheRedLetterDayOnce(): void
+	{
+		require_once CHOOSOLOGY_ROOT . '/lib/office-helpers.php';
+		$forget = function (): void {
+			foreach (array('user_achievements', 'office_inventory', 'datascrip_ledger') as $table) {
+				choosology_db_exec($this->db, "DELETE FROM $table WHERE uname IN ('testuser', 'adminuser')");
+			}
+		};
+		$has = fn(string $who): array => array((int) isset(choosology_degree_held($this->db, $who)['red_letter_day']), (int) in_array('trinket__red_letter_day', choosology_office_owned_keys($this->db, $who), true));
+		$paid = fn(): int => (int) choosology_db_value($this->db, "SELECT COALESCE(SUM(amount), 0) FROM datascrip_ledger WHERE uname = 'testuser'");
+		$forget();
+		$mine = $this->story('Mine');
+		$this->approve($mine);
+		choosology_degree_sync($this->db, 'testuser');
+		$this->assertSame(array(0, 0), $has('testuser'), 'approved is not yet shown');
+
+		choosology_daily_today($this->db);
+		$this->assertSame(array(1, 1), $has('testuser'));
+		$once = $paid();
+		$this->assertGreaterThan(0, $once);
+
+		/* An admin puts another on the same day: its author gets it too, and the first one keeps it. */
+		$theirs = $this->story('Theirs', 'public', 'adminuser');
+		$this->approve($theirs);
+		$this->assertTrue(choosology_daily_use_today($this->db, $theirs)['ok']);
+		$this->assertSame(array(array(1, 1), array(1, 1)), array($has('testuser'), $has('adminuser')));
+		choosology_daily_use_today($this->db, $mine);
+		choosology_degree_sync($this->db, 'testuser');
+		$this->assertSame($once, $paid(), 'paid once');
+
+		/* Someone whose day was before the Degree existed. */
+		$forget();
+		$this->assertSame(array('red_letter_day'), choosology_degree_sync($this->db, 'testuser'));
+		$this->assertSame(array(1, 1), $has('testuser'));
+		$forget();
+	}
 }

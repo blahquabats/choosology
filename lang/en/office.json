@@ -267,6 +267,10 @@
 		"message": "{count, plural, one {# ending found} other {# endings found}}",
 		"context": "Shop goal"
 	},
+	"office.req.daily_stories": {
+		"message": "{count, plural, one {# Adventure of the Day} other {# Adventures of the Day}}",
+		"context": "Shop goal, and what a Degree level takes: different experiments of theirs that were the Adventure of the Day"
+	},
 	"office.req.degrees": {
 		"message": "{count, plural, one {# Degree earned} other {# Degrees earned}}",
 		"context": "Shop goal"
@@ -489,6 +493,14 @@
 	},
 	"office.degree.field_release_blurb": {
 		"message": "Published an experiment for others to play.",
+		"context": "Degree description"
+	},
+	"office.degree.red_letter_day": {
+		"message": "Red-Letter Day",
+		"context": "Degree name: for having an experiment chosen as the Adventure of the Day"
+	},
+	"office.degree.red_letter_day_blurb": {
+		"message": "Wrote an experiment chosen as the Adventure of the Day.",
 		"context": "Degree description"
 	},
 	"office.degree.terminal_specimen": {
@@ -1474,5 +1486,13 @@
 	"office.item.trinket__orientation_complete.blurb": {
 		"message": "Found your way around the lab.",
 		"context": "One-line description of the trinket named 'Orientation Compass'"
+	},
+	"office.item.trinket__red_letter_day.label": {
+		"message": "Red-Letter Calendar",
+		"context": "Name of a trinket"
+	},
+	"office.item.trinket__red_letter_day.blurb": {
+		"message": "Your day on the front page.",
+		"context": "One-line description of the trinket named 'Red-Letter Calendar'"
 	}
 }

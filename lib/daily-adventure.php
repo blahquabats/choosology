@@ -108,10 +108,23 @@ function choosology_daily_today(mysqli $db, ?array $ready = null): ?int
 		/* Two first visits at once: both then read the one that got in. */
 		choosology_db_exec($db, 'INSERT IGNORE INTO daily_adventures (day, adv) VALUES (?, ?)', array($today, $ready[0]));
 		$chosen = choosology_db_value($db, 'SELECT adv FROM daily_adventures WHERE day = ?', array($today));
+		choosology_daily_reward($db, (int) $chosen);
 		return in_array((int) $chosen, $ready, true) ? (int) $chosen : $ready[0];
 	}
 	choosology_db_exec($db, 'UPDATE daily_adventures SET adv = ? WHERE day = ?', array($ready[0], $today));
+	choosology_daily_reward($db, $ready[0]);
 	return $ready[0];
+}
+
+/**
+ * The author's Degree for having the Adventure of the Day, given as the story takes its place:
+ * another one may replace it later the same day. Authors from before the Degree existed get it from
+ * the count (choosology_degree_sync()).
+ */
+function choosology_daily_reward(mysqli $db, int $id): void
+{
+	require_once __DIR__ . '/clipboard-helpers.php';
+	choosology_award_achievement($db, (string) choosology_db_value($db, 'SELECT user FROM advs WHERE id = ?', array($id)), 'red_letter_day');
 }
 
 /**
@@ -188,6 +201,7 @@ function choosology_daily_use_today(mysqli $db, int $id): array
 		return array('ok' => false, 'error' => 'Approve it first: only an approved, public experiment can be shown.');
 	}
 	choosology_db_exec($db, 'INSERT INTO daily_adventures (day, adv) VALUES (?, ?) ON DUPLICATE KEY UPDATE adv = VALUES(adv)', array(date('Y-m-d'), $id));
+	choosology_daily_reward($db, $id);
 	return array('ok' => true, 'id' => $id);
 }
 

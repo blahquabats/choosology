@@ -142,6 +142,7 @@ function choosology_office_catalog_defs(): array
 		array('trinket__results_analyst', 'Results Chart', 'Tiny metrics wall chart.', 'degree:results_analyst'),
 		array('trinket__terminal_specimen', 'Terminal Specimen', 'First cataloged end screen.', 'degree:terminal_specimen'),
 		array('trinket__orientation_complete', 'Orientation Compass', 'Found your way around the lab.', 'degree:orientation_complete'),
+		array('trinket__red_letter_day', 'Red-Letter Calendar', 'Your day on the front page.', 'degree:red_letter_day'),
 	);
 	foreach ($trinkets as $t) {
 		$defs[] = array(
