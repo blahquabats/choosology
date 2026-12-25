@@ -535,7 +535,9 @@ function assembleRating($which, $readonly=true, $smallrat = 0, ?array $card = nu
     $rateScreen = (int) ($_GET['screen'] ?? 0);
     for($x=1; $x<=5; $x++)
     {
-        $output.="<div class='star'><div class='avgstar avgstar$x' id=\"stavg{$x}-$id\"><img src=\"images/icons/ratings/greenstar-o.png\" id=\"stavgs$x\"";
+        /* Filled here, not by a script: Lite has none. showAvgStars() refills them after a rating. */
+        $filled = (int) round(100 * max(0, min(1, (float) $rat - ($x - 1))));
+        $output.="<div class='star'><div class='avgstar avgstar$x' id=\"stavg{$x}-$id\" style='width:{$filled}%'><img src=\"images/icons/ratings/greenstar-o.png\" id=\"stavgs$x\"";
         if(!$readonly) $output.=" onmouseover=\"highlightStars($x, $id)\"";
         $output.="></div>
       <img src=\"images/icons/ratings/star-n.png\" id=\"st{$x}-$id\" ";
@@ -546,11 +548,7 @@ function assembleRating($which, $readonly=true, $smallrat = 0, ?array $card = nu
     if ($anonRater && !$readonly) {
         $ratdesc .= "<br/><span class='rate-anon-note'>" . htmlspecialchars(choosology_rating_anon_note(), ENT_QUOTES, 'UTF-8') . "</span>";
     }
-    $output.= "<div class='rateyours$id' style='margin-left:auto;margin-right:auto;width:auto;text-align:center;white-space:nowrap;font-size:8pt;'>$ratdesc</div>
-      <script>
-          showAvgStars($id);
-      </script>
-      ";
+    $output.= "<div class='rateyours$id' style='margin-left:auto;margin-right:auto;width:auto;text-align:center;white-space:nowrap;font-size:8pt;'>$ratdesc</div>";
     return $output;
 }
 

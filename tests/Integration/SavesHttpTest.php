@@ -404,4 +404,16 @@ final class SavesHttpTest extends TestCase
 		$this->assertSame(array('restricted', 'pending', 'Marked'), $asked());
 		$this->assertSame(0, $this->json('/ajax/saveadvmeta.php', array('advid' => $adv, 'request_rereview' => 1))['ok']);
 	}
+
+	/** 3.1 has none of Classic's scripts: the stars have to arrive filled. */
+	public function testStarsArriveFilled(): void
+	{
+		[$adv] = $this->experiment('Rated');
+		choosology_db_exec($this->db, "UPDATE advs SET avail = 'public', labels_stated = 'all' WHERE id = ?", array($adv));
+		choosology_db_exec($this->db, "INSERT INTO ratings (adv, who, rating, screen, owner) VALUES (?, 'adminuser', 2, 1, 'testuser'), (?, 'someone', 3, 1, 'testuser')", array($adv, $adv));
+		$page = $this->send('/lite/author.php?user=testuser', null, 'text/html', 'visitor')[1];
+		preg_match_all('/id="stavg\d-' . $adv . '" style=\'width:(\d+)%\'/', $page, $m);
+		$this->assertSame(array('100', '100', '50', '0', '0'), $m[1]);
+		$this->assertStringNotContainsString('showAvgStars(' . $adv . ');', $page);
+	}
 }
