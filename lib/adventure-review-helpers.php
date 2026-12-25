@@ -127,6 +127,7 @@ function choosology_adventure_review_on_avail_change(
 			$db,
 			"UPDATE advs
 			 SET review_status='pending',
+			     rereview_at=IF(restricted_mark=1, NOW(), NULL),
 			     review_hold=$hold,
 			     content_flags='$flagsEsc'
 			 WHERE id=$id LIMIT 1"
@@ -175,6 +176,7 @@ function choosology_adventure_review_on_avail_change(
 		$db,
 		"UPDATE advs
 		 SET review_status='none',
+		     rereview_at=NULL,
 		     review_hold=0,
 		     content_flags='$flagsEsc'
 		 WHERE id=$id LIMIT 1"
@@ -257,7 +259,7 @@ function choosology_adventure_review_pending(mysqli $db, int $limit = 100): arra
 	$r = mysqli_query(
 		$db,
 		"SELECT a.id, a.title, a.user, a.avail, a.description, a.tags, a.content_flags, a.content_labels, a.labels_stated, a.labels_by, a.publish_check,
-		        a.review_status, a.review_hold, a.featured, a.featured_at, a.published, a.edited, a.pic,
+		        a.review_status, a.review_hold, a.rereview_at, a.featured, a.featured_at, a.published, a.edited, a.pic,
 		        IFNULL(u.probation,0) AS author_probation
 		 FROM advs a
 		 LEFT JOIN users u ON u.name = a.user
@@ -305,6 +307,7 @@ function choosology_adventure_review_pending(mysqli $db, int $limit = 100): arra
 			'publish_check' => $check['findings'] ?? array(),
 			'review_status' => (string) ($row['review_status'] ?? ''),
 			'review_hold' => $held,
+			'rereview_at' => (string) $row['rereview_at'],
 			'featured' => (int) ($row['featured'] ?? 0) === 1,
 			'featured_at' => (string) ($row['featured_at'] ?? ''),
 			'author_probation' => (int) ($row['author_probation'] ?? 0) === 1,
@@ -403,7 +406,7 @@ function choosology_adventure_review_moderate(
 		$ok = mysqli_query(
 			$db,
 			"UPDATE advs
-			 SET review_status='cleared', review_hold=0, avail='public'
+			 SET review_status='cleared', review_hold=0, avail='public', restricted_mark=0, rereview_at=NULL
 			 WHERE id='$idEsc' LIMIT 1"
 		);
 		if (!$ok) {
@@ -421,7 +424,7 @@ function choosology_adventure_review_moderate(
 		$ok = mysqli_query(
 			$db,
 			"UPDATE advs
-			 SET review_status='restricted', review_hold=0, avail='restricted'
+			 SET review_status='restricted', review_hold=0, avail='restricted', restricted_mark=1, rereview_at=NULL
 			 WHERE id='$idEsc' LIMIT 1"
 		);
 		if (!$ok) {

@@ -378,4 +378,30 @@ final class SavesHttpTest extends TestCase
 		$this->signIn('testuser');
 		$this->assertStringNotContainsString('name="logpass"', $this->send('/lite/login.php', null, 'text/plain')[1]);
 	}
+
+	public function testAnAuthorRequestsReReviewFromBothSettingsPages(): void
+	{
+		$this->signIn('testuser');
+		$adv = (int) $this->json('/ajax/newadventure.php', array('title' => 'Marked'))['id'];
+		$mark = fn() => choosology_db_exec($this->db, "UPDATE advs SET avail = 'restricted', labels_stated = 'all', review_status = 'restricted', restricted_mark = 1, rereview_at = NULL WHERE id = ?", array($adv));
+		$asked = fn(): array => array_values(choosology_db_one($this->db, 'SELECT avail, review_status, title FROM advs WHERE id = ?', array($adv)));
+		$note = t('editor.settings.rereview_asked');
+
+		$mark();
+		$page = $this->send("/lite/story-settings.php?id=$adv", null, 'text/html')[1];
+		$this->assertStringContainsString('value="rereview"', $page);
+		$this->assertLessThan(strpos($page, 'value="rereview"'), strpos($page, 'value="save" class="write-enter"'), 'Enter saves');
+		preg_match('/name="token" value="([^"]+)"/', $page, $m);
+		$page = $this->form("/lite/story-settings.php?id=$adv", array('token' => $m[1], 'title' => 'Not saved yet', 'avail' => 'public', 'labels_stated' => 'all', 'op' => 'rereview'));
+		$this->assertStringContainsString($note, $page);
+		$this->assertStringContainsString('value="Not saved yet"', $page);
+		$this->assertStringNotContainsString(t('editor.settings.review_queued'), $page);
+		$this->assertSame(array('restricted', 'pending', 'Marked'), $asked());
+
+		$mark();
+		$this->assertStringContainsString('id="as_rereview"', $this->send("/vised/advsettings.php?advid=$adv", null, 'text/html')[1]);
+		$this->assertSame($note, $this->json('/ajax/saveadvmeta.php', array('advid' => $adv, 'request_rereview' => 1))['said']);
+		$this->assertSame(array('restricted', 'pending', 'Marked'), $asked());
+		$this->assertSame(0, $this->json('/ajax/saveadvmeta.php', array('advid' => $adv, 'request_rereview' => 1))['ok']);
+	}
 }

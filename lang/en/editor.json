@@ -980,15 +980,27 @@
     "context": "Note when switching to Unpublished"
   },
   "editor.settings.restricted_note": {
-    "message": "A site administrator marked this experiment <strong>Restricted</strong>: only readers who opt in can find it. Keeping Public keeps that; Private or Unpublished takes it down.",
-    "context": "Note on an experiment a moderator restricted"
+    "message": "A site administrator marked this experiment <strong>Restricted</strong>: only readers who opt in can find it. If this is a mistake, or if you edit the experiment to remove the restricted material, you may request re-review.",
+    "context": "Note on an experiment a site administrator restricted"
+  },
+  "editor.settings.restricted_relist": {
+    "message": "Making it Public again lists it as Restricted and requests re-review.",
+    "context": "Under the Restricted note, while the experiment is Private or Unpublished"
+  },
+  "editor.settings.rereview": {
+    "message": "Request Re-review",
+    "context": "Button under the Restricted note: asks a site administrator to look again"
+  },
+  "editor.settings.rereview_asked": {
+    "message": "Re-review requested. The experiment stays Restricted until a site administrator decides.",
+    "context": "Takes the place of the Request Re-review button once it is used"
   },
   "editor.settings.review_held": {
-    "message": "Waiting for review: it stays out of Browse until a site administrator looks at it.",
+    "message": "Awaiting review—it won’t show up in Browse yet.",
     "context": "Note while a flagged experiment waits for review"
   },
   "editor.settings.review_queued": {
-    "message": "Listed, and queued for a routine review by site administration.",
+    "message": "Listed for public browsing!",
     "context": "Note while a listed experiment waits for routine review"
   },
   "editor.settings.reading": {

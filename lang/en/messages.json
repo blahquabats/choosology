@@ -195,7 +195,7 @@
     "context": "Report dialog title"
   },
   "messages.report.hint": {
-    "message": "This sends the original message plus your note to site administrators.",
+    "message": "This will send the original message plus your note to site administrators.",
     "context": "Report dialog"
   },
   "messages.report.why": {

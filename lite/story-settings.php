@@ -9,6 +9,7 @@ choosology_lite_bootstrap();
 require_once dirname(__DIR__) . '/lib/write-helpers.php';
 require_once dirname(__DIR__) . '/lib/experiment-save.php';
 require_once dirname(__DIR__) . '/lib/label-reports.php';
+require_once dirname(__DIR__) . '/lib/restricted-mark.php';
 
 global $db;
 
@@ -45,6 +46,11 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
 		$error = t('write.error_expired');
 	} elseif (strncmp(choosology_post('op'), 'decline:', 8) === 0) {
 		$declined = choosology_label_report_decline($db, $user, $id, substr(choosology_post('op'), 8));
+	} elseif (choosology_post('op') === 'rereview') {
+		/* Like declining a label: what they were typing stays in the form. */
+		if (choosology_rereview_request($db, $user, $id)) {
+			$adv = choosology_db_one($db, 'SELECT * FROM advs WHERE id = ?', array($id));
+		}
 	} elseif (choosology_post('op') !== 'back') {
 		$data = $form + array('check_ack' => choosology_post('check_ack'), 'content_labels' => $labels);
 		$saved = choosology_experiment_settings_save($db, $user, $id, $data, true);
@@ -91,6 +97,8 @@ $options = array(
 <?php if ($error !== '') { ?><p class="write-note write-note--error" role="alert"><?php echo $h($error); ?></p><?php } ?>
 <form class="write-form write-settings" method="post" action="<?php echo $action; ?>">
 	<?php echo choosology_write_token_field(); ?>
+	<?php /* What Enter presses: the form's first button, and others come before Save. */ ?>
+	<button type="submit" name="op" value="save" class="write-enter" tabindex="-1" aria-hidden="true"></button>
 	<div class="write-panel">
 		<label for="title"><?php echo th('editor.settings.title_label'); ?></label>
 		<input type="text" id="title" name="title" maxlength="255" required value="<?php echo $h($form['title']); ?>">
@@ -104,8 +112,8 @@ $options = array(
 			<?php foreach ($options as $value => [$label, $hint]) { ?>
 			<label class="write-radio"><input type="radio" name="avail" value="<?php echo $value; ?>"<?php echo $form['avail'] === $value ? ' checked' : ''; ?>> <span><?php echo $h($label); ?><small><?php echo $h($hint); ?></small></span></label>
 			<?php } ?>
-			<?php if ($story['avail'] === 'restricted') { ?><p class="write-small"><?php echo th('editor.settings.restricted_note'); ?></p><?php } ?>
-			<?php if ((string) ($adv['review_status'] ?? '') === 'pending' && $story['avail'] !== 'none') { ?><p class="write-small"><?php echo empty($adv['review_hold']) ? th('editor.settings.review_queued') : th('editor.settings.review_held'); ?></p><?php } ?>
+			<?php echo choosology_restricted_note_html($adv, 'lite'); ?>
+			<?php if ((string) ($adv['review_status'] ?? '') === 'pending' && $story['avail'] !== 'none' && (!empty($adv['review_hold']) || (int) $adv['restricted_mark'] === 0)) { ?><p class="write-small"><?php echo empty($adv['review_hold']) ? th('editor.settings.review_queued') : th('editor.settings.review_held'); ?></p><?php } ?>
 		</div>
 	</fieldset>
 	<fieldset class="write-who write-labels" id="labels">

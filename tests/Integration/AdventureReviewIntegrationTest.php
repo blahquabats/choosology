@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 use PHPUnit\Framework\TestCase;
 
+require_once CHOOSOLOGY_ROOT . '/lib/experiment-save.php';
+require_once CHOOSOLOGY_ROOT . '/lib/restricted-mark.php';
+
 /**
  * Adventure review queue against choosology_test.
  */
@@ -127,5 +130,45 @@ final class AdventureReviewIntegrationTest extends TestCase
 			"SELECT COUNT(*) AS c FROM messages WHERE to_user='testuser'"
 		))['c'] ?? 0);
 		$this->assertGreaterThan($before, $after);
+	}
+
+	/** What the author picks can't undo a site administrator's decision; another look can. */
+	public function testOnlyAnAdministratorLiftsTheRestrictedMark(): void
+	{
+		$id = $this->makeAdventure('Marked Fixture');
+		$save = function (string $avail, array $more = array()) use ($id): array {
+			$r = choosology_experiment_settings_save($this->db, 'testuser', $id, array('avail' => $avail, 'labels_stated' => 'all') + $more, true);
+			$this->assertSame(1, $r['ok'], (string) json_encode($r));
+			return choosology_db_one($this->db, 'SELECT avail, review_status, review_hold, restricted_mark, rereview_at IS NOT NULL AS asked, title FROM advs WHERE id = ?', array($id));
+		};
+		/* Not the author's to choose. */
+		$this->assertSame('public', $save('restricted')['avail']);
+		$this->assertFalse(choosology_rereview_request($this->db, 'testuser', $id));
+		choosology_adventure_review_moderate($this->db, 'adminuser', 'accept_restricted', $id);
+
+		/* 3.1 sends "public" with any other change. */
+		$row = $save('public', array('title' => 'Marked, renamed'));
+		$this->assertSame(array('restricted', 'restricted', 0, 'Marked, renamed'), array($row['avail'], $row['review_status'], (int) $row['asked'], $row['title']));
+
+		/* Taken down and listed again: still Restricted, and back in the queue by itself. */
+		$this->assertSame(array('private', 'none', 0), array_values(array_map(static fn($v) => is_numeric($v) ? (int) $v : $v, array_intersect_key($save('private'), array('avail' => 1, 'review_status' => 1, 'asked' => 1)))));
+		$this->assertFalse(choosology_rereview_request($this->db, 'testuser', $id), 'nobody reads a private story');
+		$row = $save('public');
+		$this->assertSame(array('restricted', 'pending', 0, 1), array($row['avail'], $row['review_status'], (int) $row['review_hold'], (int) $row['asked']));
+
+		/* Kept Restricted, then asked for, once, by its author only. */
+		choosology_adventure_review_moderate($this->db, 'adminuser', 'accept_restricted', $id);
+		$this->assertFalse(choosology_rereview_request($this->db, 'adminuser', $id));
+		$this->assertTrue(choosology_rereview_request($this->db, 'testuser', $id));
+		$this->assertFalse(choosology_rereview_request($this->db, 'testuser', $id));
+		$pending = array_column(choosology_adventure_review_pending($this->db), null, 'id')[$id];
+		$this->assertSame('restricted', $pending['avail']);
+		$this->assertNotSame('', $pending['rereview_at']);
+
+		/* Accepting it as Public is what lifts it. */
+		choosology_adventure_review_moderate($this->db, 'adminuser', 'accept', $id);
+		$this->assertSame(array('avail' => 'public', 'restricted_mark' => 0, 'rereview_at' => null), array_map(static fn($v) => is_numeric($v) ? (int) $v : $v, choosology_db_one($this->db, 'SELECT avail, restricted_mark, rereview_at FROM advs WHERE id = ?', array($id))));
+		$save('private');
+		$this->assertSame('public', $save('public')['avail']);
 	}
 }

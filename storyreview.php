@@ -159,6 +159,7 @@ $keep = (string) $adv['avail'] === 'restricted';
 	</form>
 	<?php } ?>
 	<?php if ((int) $adv['review_hold'] === 1) { ?><p class="warn">Held: readers can’t find this until you decide.</p><?php } ?>
+	<?php if ($adv['rereview_at'] !== null) { ?><p class="warn">Restricted. Its author asked for another look on <?php echo $h(substr((string) $adv['rereview_at'], 0, 10)); ?>.</p><?php } ?>
 	<?php if (in_array('minor', $categories, true)) { ?><p class="warn">Explicit words, and someone who may be under 18.<?php echo $places('minor'); ?></p><?php } ?>
 	<form method="post" action="<?php echo $h($self . '?id=' . $id); ?>">
 	<?php if ($unasked) { ?>

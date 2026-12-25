@@ -1879,6 +1879,8 @@ p.write-note { margin-bottom: 0.75rem; }
 .write-to:has(#to_new:checked) .write-to-old,
 .write-to:has(#to_old:checked) .write-to-new { display: none; }
 
+.write-small + p > .write-btn { margin-top: 0.5rem; }
+.write-enter { position: absolute; width: 1px; height: 1px; padding: 0; border: 0; opacity: 0; pointer-events: none; }
 .write-save-publish { display: none; }
 .write-settings:has(input[value="public"]:checked) .write-save-publish { display: inline; }
 .write-settings:has(input[value="public"]:checked) .write-save-plain { display: none; }

@@ -73,7 +73,8 @@
         var note = "";
         var listed = savedAvail === "public" || savedAvail === "restricted";
         if (avail === "public" && !listed) {
-            note = root.i18n.t("editor.settings.publish_note_public");
+            /* A Restricted one says what happens in its own note. */
+            note = $("#as_was_restricted").val() === "1" ? "" : root.i18n.t("editor.settings.publish_note_public");
         } else if (avail === "private" && listed) {
             note = root.i18n.t("editor.settings.publish_note_private");
         } else if (avail === "none" && savedAvail !== "none") {
@@ -348,6 +349,28 @@
         }
     }
 
+    /* Its own request: nothing else in the panel is saved or lost. */
+    function requestRereview() {
+        var $button = $("#as_rereview").prop("disabled", true);
+        $.ajax({
+            type: "POST",
+            url: url("ajax/saveadvmeta.php"),
+            contentType: "application/json; charset=utf-8",
+            dataType: "json",
+            data: JSON.stringify({ advid: parseInt($("#as_advid").val(), 10) || 0, request_rereview: 1 })
+        }).done(function (res) {
+            if (res && res.ok) {
+                $button.parent().replaceWith($("<p class='labpanel-note' role='status'>").text(res.said));
+                return;
+            }
+            $button.prop("disabled", false);
+            setStatus("error", (res && res.error) || root.i18n.t("common.network_error"));
+        }).fail(function (xhr) {
+            $button.prop("disabled", false);
+            setStatus("error", root.requestErrorText(xhr));
+        });
+    }
+
     function close() {
         P.closeImagePicker();
         state = null;
@@ -416,6 +439,7 @@
         state.saved = JSON.stringify(payload());
         refreshFooter();
         $("#as_save").on("click", function () { save(); });
+        $("#as_rereview").on("click", requestRereview);
         $("#as_cancel, #as_close").on("click", requestClose);
         /* Enter never saves: this panel can publish, so saving is always a deliberate click. */
         $("#advsettingsform").on("keydown", "input[type=text]:not(#as_tags_input)", function (e) {

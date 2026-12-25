@@ -1,0 +1,60 @@
+<?php
+declare(strict_types=1);
+
+/**
+ * The Restricted mark: a site administrator decided that only readers who opt in may find a story
+ * (Adventure Review, "Accept as Restricted"). advs.restricted_mark holds the decision, apart from
+ * advs.avail, so that taking a story down and listing it again doesn't undo it. Only accepting the
+ * story as Public lifts it. Its author can ask for another look (advs.rereview_at); listing a
+ * marked story again asks by itself.
+ */
+
+require_once __DIR__ . '/db-helpers.php';
+require_once __DIR__ . '/i18n.php';
+
+/** Pure: who can read a story once its author has chosen $avail. "restricted" is never theirs to choose. */
+function choosology_restricted_mark_avail(string $avail, bool $marked): string
+{
+	return in_array($avail, array('public', 'restricted'), true) ? ($marked ? 'restricted' : 'public') : $avail;
+}
+
+/** Pure: whether its author can ask now. @param array<string,mixed> $adv an advs row */
+function choosology_rereview_can_request(array $adv): bool
+{
+	return (int) $adv['restricted_mark'] === 1 && (string) $adv['avail'] === 'restricted'
+		&& $adv['rereview_at'] === null && (int) $adv['review_hold'] === 0;
+}
+
+/** Puts a Restricted story back in the review queue. It stays listed as Restricted meanwhile. */
+function choosology_rereview_request(mysqli $db, string $author, int $advid): bool
+{
+	$adv = choosology_db_one($db, 'SELECT avail, restricted_mark, rereview_at, review_hold FROM advs WHERE id = ? AND user = ?', array($advid, $author));
+	if ($adv === null || !choosology_rereview_can_request($adv)) {
+		return false;
+	}
+	choosology_db_must($db, "UPDATE advs SET review_status = 'pending', rereview_at = NOW() WHERE id = ?", array($advid));
+	return true;
+}
+
+/**
+ * What a marked story's settings say about it, with the button. '' for any other story.
+ *
+ * @param array<string,mixed> $adv an advs row
+ * @param string $surface 'classic' (scripts/adv-settings.js sends the request) or 'lite' (part of the form)
+ */
+function choosology_restricted_note_html(array $adv, string $surface): string
+{
+	if ((int) $adv['restricted_mark'] !== 1) {
+		return '';
+	}
+	$p = '<p class="' . ($surface === 'lite' ? 'write-small' : 'labpanel-note') . '">';
+	$html = $p . th('editor.settings.restricted_note') . '</p>';
+	if ((string) $adv['avail'] !== 'restricted') {
+		return $html . $p . th('editor.settings.restricted_relist') . '</p>';
+	}
+	if (choosology_rereview_can_request($adv)) {
+		return $html . '<p><button class="' . ($surface === 'lite' ? 'write-btn" type="submit" name="op" value="rereview' : 'labpanel-btn" type="button" id="as_rereview') . '">'
+			. th('editor.settings.rereview') . '</button></p>';
+	}
+	return $adv['rereview_at'] === null ? $html : $html . $p . th('editor.settings.rereview_asked') . '</p>';
+}

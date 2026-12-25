@@ -35,6 +35,8 @@ function choosology_schema_tables(): array
 			digest_last_sent datetime NULL DEFAULT NULL
 			review_status varchar(16) NOT NULL DEFAULT 'none'
 			review_hold tinyint(1) NOT NULL DEFAULT 0
+			restricted_mark tinyint(1) NOT NULL DEFAULT 0
+			rereview_at datetime NULL DEFAULT NULL
 			content_flags varchar(255) NOT NULL DEFAULT ''
 			content_labels varchar(255) NOT NULL DEFAULT ''
 			labels_stated varchar(8) NOT NULL DEFAULT ''
@@ -466,6 +468,10 @@ function choosology_schema_changes(mysqli $db, array $added, array &$log): void
 	/* What was listed before Adventure Review existed counts as reviewed. */
 	$run("UPDATE advs SET review_status = 'cleared', review_hold = 0
 		WHERE avail IN ('public', 'restricted') AND review_status = 'none'", 'advs: already listed, marked reviewed');
+	/* Restricted before the mark was kept apart from who can read it (lib/restricted-mark.php). */
+	if (isset($added['advs.restricted_mark'])) {
+		$run("UPDATE advs SET restricted_mark = 1 WHERE avail = 'restricted'", 'advs: Restricted stories keep the mark');
+	}
 	/* What was published before following existed counts as announced (lib/follow-helpers.php). */
 	if (isset($added['advs.followers_notified'])) {
 		$run("UPDATE advs SET followers_notified = NOW()

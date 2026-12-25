@@ -697,6 +697,7 @@
 			$("<p>").addClass("restricted-comment-meta").text(
 				"#" + adv.id + " · " + (adv.user || "?") + " · " + (adv.avail || "") +
 				(adv.featured ? " · APPROVED FOR ADVENTURE OF THE DAY" : "") +
+				(adv.rereview_at ? " · RE-REVIEW REQUESTED " + adv.rereview_at.slice(0, 10) : "") +
 				(holdBits.length ? " · " + holdBits.join(", ") : "") +
 				(adv.published ? " · published " + adv.published : "")
 			).appendTo($body);
@@ -743,8 +744,9 @@
 				.appendTo($actions);
 			/* One nobody has labelled is accepted where it is read. */
 			if (adv.labels_stated) {
-				$("<button>").attr("type", "button").addClass("restricted-btn restricted-btn--primary restricted-adventure-accept").text("Accept").appendTo($actions);
-				$("<button>").attr("type", "button").addClass("restricted-btn restricted-adventure-restricted").text("Accept as Restricted").appendTo($actions);
+				var marked = adv.avail === "restricted";
+				$("<button>").attr("type", "button").addClass("restricted-btn restricted-btn--primary restricted-adventure-accept").text(marked ? "Accept and make it Public" : "Accept").appendTo($actions);
+				$("<button>").attr("type", "button").addClass("restricted-btn restricted-adventure-restricted").text(marked ? "Keep it Restricted" : "Accept as Restricted").appendTo($actions);
 			}
 			$("<button>").attr("type", "button").addClass("restricted-btn restricted-btn--danger restricted-adventure-reject").text("Reject & remove").appendTo($actions);
 			if (adv.user) {

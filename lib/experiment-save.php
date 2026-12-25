@@ -100,6 +100,8 @@ function choosology_experiment_settings_save(mysqli $db, string $user, int $advi
 	if (!in_array($avail, array('public', 'private', 'none', 'restricted'), true)) {
 		$avail = 'none';
 	}
+	require_once __DIR__ . '/restricted-mark.php';
+	$avail = choosology_restricted_mark_avail($avail, (int) $own['restricted_mark'] === 1);
 
 	require_once __DIR__ . '/adventure-review-helpers.php';
 	/* What the author says is in it. A form without the question (an older page) changes nothing. */
