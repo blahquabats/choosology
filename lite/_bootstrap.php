@@ -113,10 +113,11 @@ function choosology_lite_header(array $opts = array()): void
 	echo '<p class="lite-brand">' . th('common.lite.brand') . '</p>' . "\n";
 	/* Who is signed in, and the way in or out: top right on every page. */
 	$loginHere = $active === 'login' ? ' aria-current="page"' : '';
+	$accountHere = $active === 'account' ? ' aria-current="page"' : '';
 	if ($user !== '') {
 		echo '<p class="lite-userbox"><span>' . th('auth.nav.signed_in_as', array('name' => $user))
 			. ($scripFmt !== '' ? ' <span class="lite-scrip">' . $scripFmt . choosology_hint('datascrip') . '</span>' : '') . '</span>'
-			. ' <span class="lite-userbox-links"><a href="' . htmlspecialchars(choosology_lite_url('account.php'), ENT_QUOTES, 'UTF-8') . '">' . th('auth.nav.my_account') . '</a>'
+			. ' <span class="lite-userbox-links"><a href="' . htmlspecialchars(choosology_lite_url('account.php'), ENT_QUOTES, 'UTF-8') . '"' . $accountHere . '>' . th('auth.nav.my_account') . '</a>'
 			. ' · <a href="' . $login . '"' . $loginHere . '>' . th('auth.nav.sign_out') . '</a></span></p>' . "\n";
 	} else {
 		echo '<p class="lite-userbox"><a class="lite-btn lite-mode-btn" href="' . $login . '"' . $loginHere . '>' . th('auth.nav.sign_in') . '</a></p>' . "\n";

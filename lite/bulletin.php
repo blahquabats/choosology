@@ -41,7 +41,7 @@ $accountLink = array(
 	'link_start' => '<a href="' . $h(choosology_lite_url('account.php')) . '">',
 	'link_end' => '</a>',
 );
-choosology_lite_header(array('title' => t('bulletin.stop.title')));
+choosology_lite_header(array('title' => t('bulletin.stop.title'), 'active' => !empty($_SESSION['user']) ? 'account' : ''));
 ?>
 <fieldset class="lite-panel">
 	<legend><?php echo th('bulletin.stop.title'); ?></legend>

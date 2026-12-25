@@ -23,7 +23,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
 	exit;
 }
 
-choosology_lite_header(array('title' => t('labels.settings.title'), 'active' => 'browse'));
+/* Part of My Account for a member; a visitor has none, and it isn't browsing. */
+choosology_lite_header(array('title' => t('labels.settings.title'), 'active' => !empty($_SESSION['user']) ? 'account' : ''));
 ?>
 <fieldset class="lite-panel labels-card">
 	<legend><?php echo th('labels.settings.title'); ?></legend>

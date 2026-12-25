@@ -236,6 +236,13 @@ a:visited { color: #000060; }
 	.lite-userbox-links a { white-space: nowrap; }
 }
 
+.lite-userbox-links a[aria-current="page"] {
+	padding: 0.1rem 0.4rem;
+	background: var(--lite-navy);
+	color: var(--lite-title-text);
+	text-decoration: none;
+}
+
 .lite-userbox strong { color: var(--lite-ink); }
 
 .lite-scrip {

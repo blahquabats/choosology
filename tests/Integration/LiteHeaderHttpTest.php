@@ -64,4 +64,17 @@ final class LiteHeaderHttpTest extends TestCase
 			$this->assertStringNotContainsString('login.php', $this->part($html, '/<nav class="lite-menubar".*?<\/nav>/s'));
 		}
 	}
+
+	public function testMyAccountIsMarkedOnItsOwnPages(): void
+	{
+		$current = '/<a [^>]*aria-current="page"[^>]*>([^<]*)</';
+		$this->assertDoesNotMatchRegularExpression($current, $this->page('/lite/labels.php'), 'a visitor has no account to mark');
+		$this->page('/lite/login.php', array('logname' => 'testuser', 'logpass' => 'testpass'));
+		foreach (array('account.php', 'labels.php', 'bulletin.php') as $path) {
+			preg_match_all($current, $this->page('/lite/' . $path), $m);
+			$this->assertSame(array('My Account'), $m[1], $path);
+		}
+		preg_match_all($current, $this->page('/lite/browse.php'), $m);
+		$this->assertSame(array('Browse'), $m[1]);
+	}
 }
