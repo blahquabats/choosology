@@ -59,7 +59,7 @@ final class I18nPagesTest extends TestCase
 	public function testTermsAndPrivacyRender(): void
 	{
 		$terms = choosology_terms_page();
-		$this->assertSame('Terms and Conditions', $terms['title']);
+		$this->assertSame('Terms of Service', $terms['title']);
 		$this->assertStringStartsWith('<ol class="legal-list"><li>' . htmlspecialchars(choosology_signup_under13_policy(), ENT_QUOTES, 'UTF-8') . '</li>', $terms['html']);
 		$this->assertSame(12, substr_count($terms['html'], '<li>'));
 		$this->assertStringContainsString('<b>Governing law.</b> These terms are governed by California law.', $terms['html']);
@@ -68,7 +68,7 @@ final class I18nPagesTest extends TestCase
 		$this->assertSame('Privacy Policy', $privacy['title']);
 		$this->assertSame(9, substr_count($privacy['html'], '<p>'));
 		$this->assertStringContainsString('<b>Age:</b> ' . htmlspecialchars(choosology_signup_under13_policy(), ENT_QUOTES, 'UTF-8'), $privacy['html']);
-		$this->assertStringContainsString('violates the <a href="/lite/terms.php">Terms and Conditions</a> agreed', $privacy['html']);
+		$this->assertStringContainsString('violates the <a href="/lite/terms.php">Terms of Service</a> agreed', $privacy['html']);
 	}
 
 	public function testFaqComesFromItsDocument(): void
@@ -79,7 +79,7 @@ final class I18nPagesTest extends TestCase
 		$this->assertSame('What is Choosology?', $faq[0]['q']);
 		$this->assertStringContainsString('&quot;<a href="https://www.cyoa.com/">Choose Your Own Adventure</a>&quot; series', $faq[0]['a_html']);
 		$this->assertSame('Nothing. Choosology is now and will always be completely free.', $faq[1]['a_html']);
-		$this->assertStringContainsString('<a href="#/terms">See our Terms and Conditions for more details.</a>', $faq[5]['a_html']);
+		$this->assertStringContainsString('<a href="#/terms">See our Terms of Service for more details.</a>', $faq[5]['a_html']);
 		$lite = choosology_about_faq('/lite/terms.php');
 		$this->assertStringContainsString('<a href="/lite/terms.php">', $lite[5]['a_html']);
 	}

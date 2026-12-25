@@ -30,4 +30,4 @@ While AI tools were helpful in building this iteration of Choosology, the art an
 
 ## What is your policy on using the intellectual property (IP) of others?
 
-Fan fiction has long been an important and sometimes very high-quality art form, and I am not interested in suppressing it. Choosology is a creative, noncommercial platform with little likelihood of being mistaken for official tie-ins, so fair use applies in most cases. Choosology will only remove content which clearly violates the tenets of fair use. [See our Terms and Conditions for more details.]({terms_url})
+Fan fiction has long been an important and sometimes very high-quality art form, and I am not interested in suppressing it. Choosology is a creative, noncommercial platform with little likelihood of being mistaken for official tie-ins, so fair use applies in most cases. Choosology will only remove content which clearly violates the tenets of fair use. [See our Terms of Service for more details.]({terms_url})

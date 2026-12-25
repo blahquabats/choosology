@@ -35,7 +35,7 @@ final class AjaxHttpSmokeTest extends TestCase
 			'/terms.php' => 'Governing law.',
 			'/lite/terms.php' => 'Copyright takedown.',
 			'/privacy.php' => 'Non-Personal Data:',
-			'/lite/privacy.php' => 'terms.php">Terms and Conditions</a>',
+			'/lite/privacy.php' => 'terms.php">Terms of Service</a>',
 		);
 		foreach ($pages as $path => $needle) {
 			[$code, $body] = $this->httpGet($path);

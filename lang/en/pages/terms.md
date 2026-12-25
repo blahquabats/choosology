@@ -1,11 +1,11 @@
 <!--
-Terms and Conditions (Classic #/terms, Lite lite/terms.php).
+Terms of Service (Classic #/terms, Lite lite/terms.php).
 The first "# " line is the page title. Each "1. " starts a numbered term; a blank line separates them.
 {under13_policy} is the under-13 rule from the sign-up form (auth.signup.error_under13_ask), so both always match.
 **bold** and [link text](address) are the only formatting; HTML is shown as typed.
 -->
 
-# Terms and Conditions
+# Terms of Service
 
 1. {under13_policy}
 
