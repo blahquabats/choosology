@@ -332,6 +332,11 @@ function choosology_make_image_thumb(string $src, string $dest, string $mime = '
 		imagefilledrectangle($thumb, 0, 0, $tw, $th, $transparent);
 	}
 	imagecopyresampled($thumb, $im, 0, 0, 0, 0, $tw, $th, $w, $h);
+	if ($mime === 'image/jpeg') {
+		/* A phone says which way up in the file; what is written here doesn't carry that along. */
+		require_once __DIR__ . '/lib/resource-helpers.php';
+		$thumb = choosology_picture_upright($thumb, choosology_jpeg_orientation((string) file_get_contents($src, false, null, 0, 262144)));
+	}
 	$ok = false;
 	if ($mime === 'image/png' && function_exists('imagepng')) {
 		$ok = imagepng($thumb, $dest);

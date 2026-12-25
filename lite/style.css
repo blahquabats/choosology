@@ -1447,6 +1447,7 @@ a.login-signup-link {
 
 /* My Account */
 .lite-account-facts { margin: 0.25rem 0 0.5rem 1.25rem; padding: 0; }
+.lite-form input[type="file"] { max-width: 100%; font: 0.95rem var(--lite-font); }
 .lite-account-pic { max-width: 96px; max-height: 96px; border: 2px inset #c0c0c0; }
 
 .story-picks-by {

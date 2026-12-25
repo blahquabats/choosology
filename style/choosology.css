@@ -4596,6 +4596,7 @@ color:black;
       font-weight: 700;
   }
 
+  #acct_pic_hint.ms-account-status--error,
   #acct_status.ms-account-status--error
   {
       color: #9b1c1c;

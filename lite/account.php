@@ -4,11 +4,13 @@
  * Plain form post (no JavaScript needed except for the removal confirmation).
  * Saves through choosology_account_save(), the same path as Classic's ajax/saveaccount.php.
  */
+define('CHOOSOLOGY_RAW_REQUEST', true);
 require_once __DIR__ . '/_bootstrap.php';
 choosology_lite_bootstrap();
 require_once dirname(__DIR__) . '/lib/account-helpers.php';
 require_once dirname(__DIR__) . '/lib/datascrip-helpers.php';
 require_once dirname(__DIR__) . '/lib/content-labels.php';
+require_once dirname(__DIR__) . '/lib/resource-helpers.php';
 
 global $db;
 
@@ -28,11 +30,13 @@ $token = (string) $_SESSION['lite_account_token'];
 
 $error = '';
 $submitted = null;
+$pictureSaved = false;
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-	/* connect.php escapes $_POST; read what was actually typed. */
-	$rawBody = file_get_contents('php://input');
-	$form = choosology_raw_form_fields($rawBody === false ? '' : $rawBody);
-	if (!hash_equals($token, (string) ($form['token'] ?? ''))) {
+	$form = array_filter($_POST, 'is_string');
+	if (!$form && (int) ($_SERVER['CONTENT_LENGTH'] ?? 0) > choosology_ini_bytes((string) ini_get('post_max_size'))) {
+		/* More than the server takes arrives as nothing at all. */
+		$error = t('account.picture.too_large', array('mb' => choosology_profile_picture_max_mb()));
+	} elseif (!hash_equals($token, (string) ($form['token'] ?? ''))) {
 		$error = t('account.error.form_expired');
 	} else {
 		$data = array();
@@ -56,17 +60,31 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 		if (!$uiChanged) {
 			unset($data['ui_mode']);
 		}
-		$result = choosology_account_save($db, $user, $data);
-		if (!empty($result['ok'])) {
+		/* A new picture, from its own button or along with everything else. It is chosen in the list
+		   too, so it isn't lost if something else on the page can't be saved. */
+		$pictureOnly = ($form['op'] ?? '') === 'picture';
+		$picture = array('ok' => true);
+		if ($pictureOnly || (int) ($_FILES['picture']['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) {
+			$picture = choosology_picture_store($db, $user, is_array($_FILES['picture'] ?? null) ? $_FILES['picture'] : array(), true);
+			if ($picture['ok']) {
+				$data['pic'] = (string) $picture['id'];
+			}
+		}
+		$result = $picture['ok'] ? choosology_account_save($db, $user, $pictureOnly ? array('pic' => $data['pic']) : $data) : $picture;
+		if (!empty($result['ok']) && $pictureOnly) {
+			$pictureSaved = true;
+			$submitted = $data;
+		} elseif (!empty($result['ok'])) {
 			if ($uiChanged && ($result['ui_mode'] ?? '') === 'classic') {
 				header('Location: ' . choosology_lite_url('switch.php?to=classic&next=' . rawurlencode('index.php#/mystuff')));
 				exit;
 			}
 			header('Location: ' . choosology_lite_url('account.php?saved=' . (!empty($result['passwordChanged']) ? 'pw' : '1')));
 			exit;
+		} else {
+			$error = (string) ($result['error'] ?? t('account.save.failed'));
+			$submitted = $data;
 		}
-		$error = (string) ($result['error'] ?? t('account.save.failed'));
-		$submitted = $data;
 	}
 }
 
@@ -107,8 +125,11 @@ $pics = getUserPics($user);
 $picUrl = ($pic !== '' && $pic !== '0' && ctype_digit($pic)) ? getPicUrl((int) $pic, true) : '';
 
 choosology_lite_header(array('title' => t('account.page.title_lite'), 'active' => 'account'));
-$saved = (string) ($_GET['saved'] ?? '');
-if ($saved !== '' && $error === '') {
+$saved = choosology_get('saved');
+if ($pictureSaved) {
+	echo '<p class="lite-ok" role="status">' . th('account.picture.saved') . '</p>';
+}
+if ($saved !== '' && $error === '' && !$pictureSaved) {
 	echo '<p class="lite-ok" role="status">' . th($saved === 'pw' ? 'account.save.saved_password' : 'account.save.saved') . '</p>';
 }
 if ($error !== '') {
@@ -131,13 +152,20 @@ if ($error !== '') {
 	<p class="lite-muted"><?php echo th('account.facts.change_email'); ?></p>
 </fieldset>
 
-<form class="lite-form" method="post" action="<?php echo $h(choosology_lite_url('account.php')); ?>">
+<form class="lite-form" method="post" enctype="multipart/form-data" action="<?php echo $h(choosology_lite_url('account.php')); ?>">
 <input type="hidden" name="token" value="<?php echo $h($token); ?>">
+<?php /* What Enter presses: the form's first button, and the picture's comes before Save. */ ?>
+<button type="submit" name="op" value="save" class="write-enter" tabindex="-1" aria-hidden="true"></button>
 
 <fieldset class="lite-panel">
 	<legend><?php echo th('account.profile.legend'); ?></legend>
-	<label for="acct_pic"><?php echo th('account.profile.image'); ?></label>
+	<p><?php echo th('account.profile.image'); ?></p>
 	<?php if ($picUrl !== '') { ?><p><img src="<?php echo $h($picUrl); ?>" alt="<?php echo ta('account.profile.current_image_alt'); ?>" class="lite-account-pic" onerror="this.hidden=true"></p><?php } ?>
+	<label for="acct_picture"><?php echo th('account.picture.upload_lite'); ?></label>
+	<input type="file" id="acct_picture" name="picture" accept="image/jpeg,image/png,image/gif,image/webp" aria-describedby="acct_picture_hint">
+	<p class="lite-muted" id="acct_picture_hint"><?php echo th('account.picture.hint', array('mb' => choosology_profile_picture_max_mb())); ?></p>
+	<p><button type="submit" name="op" value="picture" class="lite-btn"><?php echo th('account.picture.use'); ?></button></p>
+	<label for="acct_pic"><?php echo th('account.picture.or_choose'); ?></label>
 	<select id="acct_pic" name="pic">
 		<option value="0"<?php echo ($pic === '' || $pic === '0') ? ' selected' : ''; ?>><?php echo th('account.id.no_image'); ?></option>
 		<?php foreach ($pics as $p) {
@@ -149,7 +177,7 @@ if ($error !== '') {
 			echo '<option value="' . $pid . '"' . ((string) $pid === $pic ? ' selected' : '') . '>' . $h($label) . '</option>';
 		} ?>
 	</select>
-	<p class="lite-muted"><?php echo th('account.profile.upload_hint', array(), array('link_start' => '<a href="' . $h(choosology_classic_url('mystuff')) . '">', 'link_end' => '</a>')); ?></p>
+	<p class="lite-muted"><?php echo th('account.picture.manage', array(), array('link_start' => '<a href="' . $h(choosology_classic_url('mystuff')) . '">', 'link_end' => '</a>')); ?></p>
 
 	<label for="acct_about"><?php echo th('account.bio.heading'); ?></label>
 	<textarea id="acct_about" name="about" rows="6"><?php echo $h($about); ?></textarea>
@@ -206,7 +234,7 @@ if ($error !== '') {
 	<input type="password" id="acct_confirm_password" name="confirm_password" autocomplete="new-password">
 </fieldset>
 
-<p><button type="submit" class="lite-btn"><?php echo th('account.save.button_lite'); ?></button></p>
+<p><button type="submit" name="op" value="save" class="lite-btn"><?php echo th('account.save.button_lite'); ?></button></p>
 </form>
 <fieldset class="lite-panel lite-account-remove">
 	<legend><?php echo th('account.remove.legend'); ?></legend>

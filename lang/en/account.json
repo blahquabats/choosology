@@ -72,7 +72,7 @@
 		"context": "Classic: button removing the profile photo"
 	},
 	"account.id.photo_hint": {
-		"message": "Click the image to choose one from your resource library.",
+		"message": "Upload an image, or click the frame to choose one you already have.",
 		"context": "Classic: hint under the profile card"
 	},
 	"account.id.email": {
@@ -95,9 +95,53 @@
 		"message": "{label} (shared)",
 		"context": "Lite image list: an image shared with everyone rather than uploaded by the member"
 	},
-	"account.profile.upload_hint": {
-		"message": "Upload new images from My Office → Resources in {link_start}Classic{link_end}.",
-		"context": "Lite: images can only be uploaded in Classic"
+	"account.picture.upload_lite": {
+		"message": "Upload a new image",
+		"context": "Lite: label over the file button, under Profile image"
+	},
+	"account.picture.upload_classic": {
+		"message": "Upload an image",
+		"context": "Classic: button beside Clear image; opens the file chooser"
+	},
+	"account.picture.hint": {
+		"message": "JPG, PNG, GIF, or WebP, up to {mb} MB.",
+		"context": "Under the upload button on both profile pages. mb = the largest file this server takes"
+	},
+	"account.picture.use": {
+		"message": "Upload and use it",
+		"context": "Lite: button that uploads the chosen file and makes it the profile image at once"
+	},
+	"account.picture.or_choose": {
+		"message": "Or choose one you already have",
+		"context": "Lite: label over the list of the member's pictures"
+	},
+	"account.picture.manage": {
+		"message": "To rename or delete your images, go to My Office → Resources in {link_start}Classic{link_end}.",
+		"context": "Lite: under that list"
+	},
+	"account.picture.saved": {
+		"message": "Your profile image is updated.",
+		"context": "Lite: after Upload and use it"
+	},
+	"account.picture.uploading": {
+		"message": "Uploading…",
+		"context": "Classic: while the image is sent"
+	},
+	"account.picture.uploaded": {
+		"message": "Uploaded. Press “Save information” to use it.",
+		"context": "Classic: after the upload; Save information is the page's save button"
+	},
+	"account.picture.none": {
+		"message": "Choose an image first.",
+		"context": "Lite: Upload and use it was pressed with no file chosen"
+	},
+	"account.picture.too_large": {
+		"message": "That image is over {mb} MB. Try a smaller one.",
+		"context": "Upload error on both profile pages"
+	},
+	"account.picture.too_many_pixels": {
+		"message": "That image has too many pixels for us to shrink. Try a smaller one.",
+		"context": "Upload error: the picture's width and height need more memory than the server allows"
 	},
 	"account.bio.heading": {
 		"message": "Tell people about yourself if you wish",

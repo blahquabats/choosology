@@ -100,7 +100,7 @@ fi
 # 5. PHP built-in server on :8000
 web_code() { curl -s -o /dev/null -w '%{http_code}' --max-time 3 "http://127.0.0.1:8000/index.php?stay=1" 2>/dev/null; }
 if [ "$(web_code)" = "000" ] || [ -z "$(web_code)" ]; then
-	setsid nohup php -S 0.0.0.0:8000 -t "$ROOT" "$ROOT/router.php" >/tmp/choosology-php.log 2>&1 < /dev/null &
+	setsid nohup php -d upload_max_filesize=12M -d post_max_size=13M -S 0.0.0.0:8000 -t "$ROOT" "$ROOT/router.php" >/tmp/choosology-php.log 2>&1 < /dev/null &
 	for _ in $(seq 1 20); do [ "$(web_code)" != "000" ] && break; sleep 0.5; done
 fi
 

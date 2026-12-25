@@ -25,7 +25,7 @@ if errorlevel 1 (
 netstat -ano | findstr /r /c:"127.0.0.1:8000 .*LISTENING" >nul
 if errorlevel 1 (
   echo [local-dev] starting PHP server on http://127.0.0.1:8000
-  start "choosology-php" /min cmd /c ""%RT%\php\php.exe" -S 127.0.0.1:8000 -t "%ROOT%" "%ROOT%\router.php" 1>> "%RT%\logs\php-server.log" 2>&1"
+  start "choosology-php" /min cmd /c ""%RT%\php\php.exe" -d upload_max_filesize=12M -d post_max_size=13M -S 127.0.0.1:8000 -t "%ROOT%" "%ROOT%\router.php" 1>> "%RT%\logs\php-server.log" 2>&1"
 ) else (
   echo [local-dev] PHP server already listening on 127.0.0.1:8000
 )

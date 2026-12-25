@@ -416,4 +416,72 @@ final class SavesHttpTest extends TestCase
 		$this->assertSame(array('100', '100', '50', '0', '0'), $m[1]);
 		$this->assertStringNotContainsString('showAvgStars(' . $adv . ');', $page);
 	}
+
+	/** @param array<string,string> $fields */
+	private function upload(string $path, array $fields, string $field, string $file, string $name = 'IMG_1.jpg'): string
+	{
+		$b = 'b' . bin2hex(random_bytes(8));
+		$body = '';
+		foreach ($fields as $k => $v) {
+			$body .= "--$b\r\nContent-Disposition: form-data; name=\"$k\"\r\n\r\n$v\r\n";
+		}
+		$body .= "--$b\r\nContent-Disposition: form-data; name=\"$field\"; filename=\"$name\"\r\nContent-Type: image/jpeg\r\n\r\n$file\r\n--$b--\r\n";
+		return $this->send($path, $body, "multipart/form-data; boundary=$b")[1];
+	}
+
+	public function testAProfileImageIsUploadedOnTheProfilePage(): void
+	{
+		/* A photo off a phone held upright: over 1 MB, lying on its side, with where it was taken. */
+		$im = imagecreatetruecolor(1600, 1200);
+		for ($i = 0; $i < 60000; $i++) {
+			imagefilledrectangle($im, $x = random_int(0, 1599), $y = random_int(0, 1199), $x + 5, $y + 5, random_int(0, 0xFFFFFF));
+		}
+		ob_start();
+		imagejpeg($im, null, 100);
+		$tiff = 'II' . pack('vVvvvVvvV', 42, 8, 1, 0x0112, 3, 1, 6, 0, 0) . 'GPS-51.5,0.1';
+		$photo = "\xFF\xD8\xFF\xE1" . pack('n', 8 + strlen($tiff)) . "Exif\0\0" . $tiff . substr((string) ob_get_clean(), 2);
+		$this->assertGreaterThan(1048576, strlen($photo));
+		$mine = fn(): array => $this->row('SELECT pic, about FROM users WHERE name = ?', array('testuser'));
+		$stored = fn(int $id): string => $this->send("/ajax/pic.php?id=$id", null, 'text/html')[1];
+
+		$this->signIn('testuser');
+		$before = $mine();
+		preg_match('/name="token" value="([^"]+)"/', $this->send('/lite/account.php', null, 'text/html')[1], $m);
+		$fields = array('token' => $m[1], 'about' => 'Typed <b>and</b> not saved', 'pic' => '0');
+		$page = $this->upload('/lite/account.php', $fields + array('op' => 'picture'), 'picture', $photo);
+		$this->assertStringContainsString(t('account.picture.saved'), $page);
+		$this->assertStringContainsString('Typed &lt;b&gt;and&lt;/b&gt; not saved', $page);
+		$id = (int) $mine()['pic'];
+		$this->assertGreaterThan(0, $id);
+		$this->assertSame($before['about'], $mine()['about']);
+		$this->assertStringContainsString('<option value="' . $id . '" selected>IMG_1</option>', $page);
+		$this->assertSame(array(750, 1000), array_slice(getimagesizefromstring($stored($id)), 0, 2));
+		$this->assertStringNotContainsString('GPS', $stored($id));
+
+		/* With everything else, from the page's own Save. */
+		$this->upload('/lite/account.php', $fields + array('op' => 'save'), 'picture', $photo, 'other.jpg');
+		$this->assertGreaterThan($id, (int) $mine()['pic']);
+		$this->assertStringContainsString('Typed', (string) $mine()['about']);
+		$now = $mine();
+
+		foreach (array(array('not a picture', 'resources.error.type'), array('', 'resources.error.empty_file')) as [$bad, $why]) {
+			$this->assertStringContainsString(t($why), $this->upload('/lite/account.php', $fields + array('op' => 'picture'), 'picture', $bad));
+		}
+		$this->assertStringContainsString(t('account.picture.none'), $this->form('/lite/account.php', $fields + array('op' => 'picture')));
+		$this->assertStringContainsString('over 12 MB', $this->upload('/lite/account.php', $fields + array('op' => 'picture'), 'picture', str_repeat('x', 14 * 1048576)));
+		$this->upload('/lite/account.php', array('token' => 'x') + $fields + array('op' => 'picture'), 'picture', $photo);
+		$this->assertSame($now, $mine());
+
+		/* Classic's button takes the same photo; Resources still keeps to 1 MB. */
+		$sent = json_decode($this->upload('/ajax/uploadresource.php', array('use' => 'profile'), 'image', $photo), true);
+		$this->assertSame(1, $sent['ok']);
+		$this->assertStringContainsString('id=' . $sent['id'] . '&thumb=1', $sent['thumbUrl']);
+		$this->assertSame($now, $mine(), 'used once the page is saved');
+		$this->assertSame(t('resources.error.too_large'), json_decode($this->upload('/ajax/uploadresource.php', array(), 'image', $photo), true)['error']);
+
+		/* Takes the files too. */
+		foreach (choosology_db_all($this->db, "SELECT id FROM pics WHERE user = 'testuser'") as $r) {
+			$this->assertSame(1, $this->json('/ajax/deleteresource.php', array('id' => (int) $r['id']))['ok']);
+		}
+	}
 }

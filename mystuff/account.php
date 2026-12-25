@@ -13,6 +13,7 @@ require_once __DIR__ . '/../lib/lite-helpers.php';
 require_once __DIR__ . '/../lib/visit-helpers.php';
 require_once __DIR__ . '/../lib/bulletin-helpers.php';
 require_once __DIR__ . '/../lib/content-labels.php';
+require_once __DIR__ . '/../lib/resource-helpers.php';
 
 $user = (string) $_SESSION['user'];
 $escUser = mysqli_real_escape_string($db, $user);
@@ -62,9 +63,11 @@ $uiMode = choosology_ui_normalize((string) ($account['ui_mode'] ?? 'classic'));
 						<p class="ms-account-id-name"><?php echo htmlspecialchars($user, ENT_QUOTES, 'UTF-8'); ?></p>
 						<a class="ms-account-id-public" href="#/author/<?php echo rawurlencode($user); ?>"><?php echo th('account.id.public_profile'); ?></a>
 						<div class="ms-account-inline-actions">
+							<input type="file" id="acct_pic_file" accept="image/jpeg,image/png,image/gif,image/webp" hidden>
+							<button type="button" id="acct_pic_upload" aria-describedby="acct_pic_hint"><?php echo th('account.picture.upload_classic'); ?></button>
 							<button type="button" id="acct_pic_clear"><?php echo th('account.id.clear_image'); ?></button>
 						</div>
-						<span class="ms-account-hint"><?php echo th('account.id.photo_hint'); ?></span>
+						<span class="ms-account-hint" id="acct_pic_hint" role="status"><?php echo th('account.id.photo_hint'); ?> <?php echo th('account.picture.hint', array('mb' => choosology_profile_picture_max_mb())); ?></span>
 					</div>
 				</div>
 				<label class="ms-account-label" for="acct_email"><?php echo th('account.id.email'); ?></label>
@@ -433,6 +436,7 @@ $uiMode = choosology_ui_normalize((string) ($account['ui_mode'] ?? 'classic'));
 			}
 			picLibrary = res;
 			var tags = Array.isArray(res.tagOptions) ? res.tagOptions : [];
+			$("#acct_pic_tag option:gt(0)").remove();
 			tags.forEach(function (tag) {
 				$("#acct_pic_tag").append($("<option/>").val(tag).text(tag));
 			});
@@ -458,6 +462,39 @@ $uiMode = choosology_ui_normalize((string) ($account['ui_mode'] ?? 'classic'));
 		$("#acct_pic").val(id);
 		$("#acct_pic_frame").removeClass("acct-preview-frame--empty").html($("<img/>", { id: "acct_pic_preview", src: url, alt: "" }));
 		closePicModal();
+	});
+	var pictureHint = $("#acct_pic_hint").text();
+	function pictureSaid(text, wrong) {
+		$("#acct_pic_hint").toggleClass("ms-account-status--error", !!wrong).text(text);
+	}
+	$("#acct_pic_upload").on("click", function () {
+		$("#acct_pic_file").trigger("click");
+	});
+	/* Uploaded at once, and used once the page is saved, like one chosen from the library. */
+	$("#acct_pic_file").on("change", function () {
+		var file = this.files && this.files[0];
+		var data = new FormData();
+		this.value = "";
+		if (!file) return;
+		data.append("image", file);
+		data.append("use", "profile");
+		$("#acct_pic_upload").prop("disabled", true);
+		pictureSaid(i18n.t("account.picture.uploading"));
+		$.ajax({ type: "POST", url: acctUrl("ajax/uploadresource.php"), data: data, processData: false, contentType: false, dataType: "json" }).done(function (res) {
+			if (!res || !res.ok) {
+				pictureSaid((res && res.error) || i18n.t("resources.upload_failed"), true);
+				return;
+			}
+			accountTouched = true;
+			picLibrary = null;
+			$("#acct_pic").val(String(res.id));
+			$("#acct_pic_frame").removeClass("acct-preview-frame--empty").html($("<img/>", { id: "acct_pic_preview", src: res.thumbUrl, alt: "" }));
+			pictureSaid(i18n.t("account.picture.uploaded"));
+		}).fail(function (xhr) {
+			pictureSaid(requestErrorText(xhr), true);
+		}).always(function () {
+			$("#acct_pic_upload").prop("disabled", false);
+		});
 	});
 	$("#acct_pic_clear").on("click", function () {
 		accountTouched = true;
@@ -552,6 +589,7 @@ $uiMode = choosology_ui_normalize((string) ($account['ui_mode'] ?? 'classic'));
 					tinymce.get("acct_about").save();
 				}
 				accountTouched = false;
+				pictureSaid(pictureHint);
 				markAccountClean();
 				if (res.ui_mode === "lite" && res.switch_url) {
 					window.location.href = res.switch_url;
