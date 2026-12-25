@@ -70,6 +70,12 @@ function choosology_message_preview($body, int $chars): string
 	return choosology_text_clip(trim((string) preg_replace('/\s+/u', ' ', mb_scrub($plain, 'UTF-8'))), $chars);
 }
 
+/** Pure: a notice can be answered when a person sent it (an administrator's decision), not the site itself. */
+function choosology_message_can_reply(string $type, string $from): bool
+{
+	return !in_array($type, array('digest', 'report', 'follow'), true) && ($type !== 'system' || $from !== 'Choosology');
+}
+
 /** Subject for a reply: "Re: <subject>", unless the subject already starts that way. */
 function choosology_message_reply_subject(string $subject): string
 {

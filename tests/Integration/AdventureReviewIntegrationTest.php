@@ -197,6 +197,12 @@ final class AdventureReviewIntegrationTest extends TestCase
 		$this->assertStringNotContainsString('<b>', $told[0][3]);
 		$this->assertStringContainsString('href="#/edit/' . $id . '"', $told[0][3]);
 
+		/* "Just reply" has to be true. */
+		$this->assertTrue(choosology_message_can_reply('system', $told[0][1]));
+		$this->assertFalse(choosology_message_can_reply('system', 'Choosology'));
+		$this->assertFalse(choosology_message_can_reply('report', 'testuser'));
+		$this->assertTrue(choosology_message_can_reply('normal', 'testuser'));
+
 		choosology_rereview_request($this->db, 'testuser', $id);
 		$this->assertSame(t('messages.system.rereview_kept_subject'), $news('accept_restricted')[0][2]);
 
