@@ -72,7 +72,7 @@
 		"context": "Classic: button removing the profile photo"
 	},
 	"account.id.photo_hint": {
-		"message": "Upload an image, or click the frame to choose one you already have.",
+		"message": "Upload an image, or click the frame to choose one from your existing Resources.",
 		"context": "Classic: hint under the profile card"
 	},
 	"account.id.email": {
@@ -104,7 +104,7 @@
 		"context": "Classic: button beside Clear image; opens the file chooser"
 	},
 	"account.picture.hint": {
-		"message": "JPG, PNG, GIF, or WebP, up to {mb} MB.",
+		"message": "JPG, PNG, GIF, or WebP files ({mb} MB max).",
 		"context": "Under the upload button on both profile pages. mb = the largest file this server takes"
 	},
 	"account.picture.use": {
@@ -116,7 +116,7 @@
 		"context": "Lite: label over the list of the member's pictures"
 	},
 	"account.picture.manage": {
-		"message": "To rename or delete your images, go to My Office → Resources in {link_start}Classic{link_end}.",
+		"message": "To rename or delete your images, go to My Office → Resources in {link_start}Modern Classic{link_end} mode.",
 		"context": "Lite: under that list"
 	},
 	"account.picture.saved": {
@@ -128,19 +128,19 @@
 		"context": "Classic: while the image is sent"
 	},
 	"account.picture.uploaded": {
-		"message": "Uploaded. Press “Save information” to use it.",
+		"message": "Uploaded. It’ll take effect when you press “Save information.”",
 		"context": "Classic: after the upload; Save information is the page's save button"
 	},
 	"account.picture.none": {
-		"message": "Choose an image first.",
+		"message": "Choose an image first!",
 		"context": "Lite: Upload and use it was pressed with no file chosen"
 	},
 	"account.picture.too_large": {
-		"message": "That image is over {mb} MB. Try a smaller one.",
+		"message": "That image is over {mb} MB. Please use a smaller one.",
 		"context": "Upload error on both profile pages"
 	},
 	"account.picture.too_many_pixels": {
-		"message": "That image has too many pixels for us to shrink. Try a smaller one.",
+		"message": "That image is too high-quality, much like your character. Please use a smaller one.",
 		"context": "Upload error: the picture's width and height need more memory than the server allows"
 	},
 	"account.bio.heading": {
