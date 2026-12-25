@@ -36,20 +36,21 @@ const CHOOSOLOGY_SHELF_PALETTE = array(
 	'black' => '#2b2b2b',
 );
 const CHOOSOLOGY_SHELF_SORTS = array('hand', 'color', 'title', 'edited');
-/** Spine width in px: an empty experiment, and the most any gets. */
+/** Spine width in px: an empty experiment, and what the longest ones come close to. */
 const CHOOSOLOGY_SHELF_MIN_WIDTH = 36;
-const CHOOSOLOGY_SHELF_MAX_WIDTH = 130;
+const CHOOSOLOGY_SHELF_MAX_WIDTH = 91;
 /** A binder wears a sticky note while its newest comment from someone else is this recent. */
 const CHOOSOLOGY_SHELF_NOTE_DAYS = 14;
 
 /**
  * Spine width for a word count. It grows with the square root, because most experiments run
- * to a few hundred words and a few to many thousands: about 47px at 100 words, 71 at 1,000,
- * 114 at 5,000.
+ * to a few hundred words and a few to many thousands, and levels off towards the maximum so that
+ * long ones still differ: about 46px at 100 words, 62 at 1,000, 78 at 5,000, 88 at 20,000.
  */
 function choosology_shelf_width(int $words): int
 {
-	return (int) min(CHOOSOLOGY_SHELF_MAX_WIDTH, round(CHOOSOLOGY_SHELF_MIN_WIDTH + 1.1 * sqrt(max(0, $words))));
+	$range = CHOOSOLOGY_SHELF_MAX_WIDTH - CHOOSOLOGY_SHELF_MIN_WIDTH;
+	return (int) round(CHOOSOLOGY_SHELF_MIN_WIDTH + $range * (1 - exp(-1.1 * sqrt(max(0, $words)) / $range)));
 }
 
 /** Binder height in px: a little different for each, always the same for one (142 at most, see style/shelf.css). */

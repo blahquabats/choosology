@@ -19,7 +19,8 @@ final class ShelfHelpersTest extends TestCase
 		foreach (array_slice($widths, 1) as $i => $w) {
 			$this->assertGreaterThanOrEqual($widths[$i] + 10, $w);
 		}
-		$this->assertSame(CHOOSOLOGY_SHELF_MAX_WIDTH, choosology_shelf_width(50000));
+		$this->assertGreaterThan($widths[4], choosology_shelf_width(20000));
+		$this->assertSame(CHOOSOLOGY_SHELF_MAX_WIDTH, choosology_shelf_width(1000000));
 		$this->assertSame(1, choosology_shelf_lettering($widths[0])['lines']);
 	}
 
