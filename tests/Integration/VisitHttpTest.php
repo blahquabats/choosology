@@ -83,6 +83,7 @@ final class VisitHttpTest extends TestCase
 		list($adv, $first, $end) = $this->story();
 		$board = array('adv', $adv);
 		$this->assertSame('', choosology_comment_add($this->db, $board, $end, 'adminuser', 'Glub.'));
+		choosology_db_must($this->db, "UPDATE users SET pic = 77 WHERE name = 'adminuser'");
 
 		foreach (array('/storycomments.php?id=', '/lite/comments.php?id=') as $page) {
 			$this->client->clearCookies();
@@ -104,6 +105,8 @@ final class VisitHttpTest extends TestCase
 		$this->assertSame(1, $answer['ok']);
 		$this->assertStringContainsString('Glub.', $answer['html']);
 		$this->assertStringContainsString('drowned', $answer['html']);
+		$this->assertStringContainsString('pic.php?id=77&amp;thumb=1', $answer['html'], 'the badge image of whoever has one');
+		$this->assertStringContainsString('pic.php?id=77&amp;thumb=1', $this->client->request('GET', '/ajax/screenajax.php?screen=' . $end . '&adv=' . $adv)['body'] . $this->client->request('GET', "/view.php?id=$adv&screen=$end")['body']);
 	}
 
 	public function testNewsHasItsDiscussionInLiteToo(): void

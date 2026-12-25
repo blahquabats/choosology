@@ -10,9 +10,12 @@ declare(strict_types=1);
  */
 
 require_once __DIR__ . '/i18n.php';
+require_once dirname(__DIR__) . '/paths-config.php';
 require_once __DIR__ . '/comment-helpers.php';
 require_once __DIR__ . '/play-surface.php';
 require_once __DIR__ . '/date-format-helpers.php';
+require_once __DIR__ . '/lite-helpers.php';
+require_once __DIR__ . '/follow-helpers.php';
 
 /** Comments shown on a Lite ending, above the link to all of them. */
 const CHOOSOLOGY_COMMENTS_AT_ENDING = 3;
