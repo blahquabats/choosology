@@ -8,6 +8,9 @@ paths:
   - "ajax/labels.php"
   - "lite/labels.php"
   - "scripts/labels.js"
+  - "storyreview.php"
+  - "lib/story-review.php"
+  - "style/story-review.css"
 ---
 
 # Content labels
@@ -21,5 +24,6 @@ What is in a story that a reader may want to know about first. The owner's aim: 
 - **Opening one by its link** (`view.php`, `lite/view.php`): `choosology_labels_heads_up()` puts a notice in place of the story, once a visit, before the play is counted. Authors never see it on their own.
 - **On cards and story pages** labels are folded (`choosology_story_labels_html()`), because they can give a story away; the ones the reader asked about are said outright. "Not labelled yet" shows on cards on purpose: without it an unasked story looks like one with nothing in it.
 - **The check only asks** (`lib/label-check.php`, words in `lib/label-check-words.php`; part of the publish check, `admin.md`). It runs when a story is published and whenever a listed story's labels change. It misses a great deal, so never show readers that it found nothing. A story is kept back for a person in two cases only, `choosology_label_check_hold()`: plenty of explicit words without the label, and explicit words together with somebody under 18, whatever the labels say. Labelling an explicit story lets it through; a moderator's decision stands unless the explicit label is taken off. Measured on the owner's 1,506 stories (189 listed) when written: no listed story would be held, 7 unlisted ones would. Measure again before widening what is held.
+- **Old stories** (listed, `labels_stated = ''`) are in the Adventure Review queue without being marked: `choosology_story_review_queue()` finds them, after anything held or new, most played first. They stay listed while they wait, and leave when a moderator or their author labels them. A moderator reads one in `storyreview.php`: every screen in one plain document (the author's colours and sizes are overridden, so nothing is hidden), the words the check found marked and linked, labels and decision beside it, then on to the next. `choosology_adventure_review_moderate()` takes the labels, records who in `advs.labels_by`, and never changes an author's own answer; the author sees a note in their settings and can put it right.
 - The old **Mature** and **Sensitive** flags are retired: nothing sets them, they hold nothing, and they leave a story when its author answers.
 - Not built yet: readers reporting a missing label, warnings on one screen, themes, asking again after an edit to a published story.

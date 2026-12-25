@@ -278,7 +278,7 @@ function choosology_experiment_settings_save(mysqli $db, string $user, int $advi
 	}
 	$saved = choosology_db_exec(
 		$db,
-		'UPDATE advs SET `' . implode('` = ?, `', array_keys($set)) . '` = ?, edited = NOW()' . ($firstListing ? ', published = NOW()' : '') . ($answered ? ', labels_at = NOW()' : '')
+		'UPDATE advs SET `' . implode('` = ?, `', array_keys($set)) . '` = ?, edited = NOW()' . ($firstListing ? ', published = NOW()' : '') . ($answered ? ", labels_at = NOW(), labels_by = ''" : '')
 			. ' WHERE id = ? AND user = ?',
 		array_merge(array_values($set), array($advid, $user))
 	);

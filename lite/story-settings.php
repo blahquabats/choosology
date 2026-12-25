@@ -108,7 +108,7 @@ $options = array(
 	<fieldset class="write-who write-labels">
 		<legend><?php echo th('labels.author.legend'); ?></legend>
 		<div class="write-panel">
-			<?php echo choosology_labels_author_fields_html($labels, $form['labels_stated'], array('check' => 'write-radio', 'hint' => 'write-small', 'checks' => 'write-label-list')); ?>
+			<?php echo choosology_labels_author_fields_html($labels, $form['labels_stated'], array('check' => 'write-radio', 'hint' => 'write-small', 'checks' => 'write-label-list'), (string) $adv['labels_by'] !== ''); ?>
 		</div>
 	</fieldset>
 	<button type="submit" class="write-btn write-btn--main write-save" name="op" value="save"><span class="write-save-plain"><?php echo th('write.screen.save'); ?></span><span class="write-save-publish"><?php echo th('write.settings.save_publish'); ?></span></button>

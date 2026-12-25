@@ -287,7 +287,8 @@ $descMax = 275;
 		<?php echo choosology_labels_author_fields_html(
 			choosology_labels_list($adv['content_labels'] ?? ''),
 			choosology_labels_stated($adv['labels_stated'] ?? ''),
-			array('check' => 'labpanel-check', 'hint' => 'labpanel-hint', 'checks' => 'labpanel-checks')
+			array('check' => 'labpanel-check', 'hint' => 'labpanel-hint', 'checks' => 'labpanel-checks'),
+			(string) ($adv['labels_by'] ?? '') !== ''
 		); ?>
 		<p class="labpanel-error" id="as_labels_error" role="alert" hidden></p>
 	</section>

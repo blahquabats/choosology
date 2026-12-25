@@ -138,6 +138,10 @@
     "message": "Tick everything a reader might want to know before starting. People use these to decide what they see, so they only work if they’re right.",
     "context": "Under that heading"
   },
+  "labels.author.by_lab": {
+    "message": "The lab labelled this story for you. If anything is wrong or missing, change it here.",
+    "context": "Experiment settings (Classic) and story settings (Lite), over the labels: a moderator labelled a story that was published before labels existed"
+  },
   "labels.author.done": {
     "message": "Is that everything?",
     "context": "Over the two answers below the labels"

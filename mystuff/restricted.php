@@ -346,6 +346,7 @@ if (!choosology_restricted_is_admin()) {
 				<h3 id="restricted_adventures_heading">Adventure Review</h3>
 			</div>
 		</div>
+		<p><a class="restricted-btn restricted-btn--primary" id="restricted_read_first" href="<?php echo htmlspecialchars(choosology_site_url('storyreview.php'), ENT_QUOTES, 'UTF-8'); ?>" target="_blank" rel="noopener" data-review-read hidden>Read the first in the queue</a></p>
 		<p class="restricted-note">Publishing stays frictionless. Every new public listing enters this queue. Held rows stay out of browse until you act: authors on probation, stories that look explicit without the label, and explicit stories that mention someone under 18. “Approve for Adventure of the Day” adds one to the list Home draws from.</p>
 		<div class="restricted-card restricted-card--compact restricted-form">
 			<p class="restricted-kicker">Probation</p>
@@ -363,6 +364,11 @@ if (!choosology_restricted_is_admin()) {
 			</form>
 		</div>
 		<div id="restricted_adventures" class="restricted-comments"></div>
+		<div id="restricted_unlabelled" hidden>
+			<h4>Published before content labels</h4>
+			<p class="restricted-note">Nobody has said what’s in these, so readers who hide anything aren’t offered them. They stay listed while they wait. Most played first; one leaves when you or its author labels it.</p>
+			<div class="restricted-unlabelled-list"></div>
+		</div>
 	</section>
 
 	<section class="restricted-view" data-restricted-panel="office" aria-labelledby="restricted_office_heading" hidden>

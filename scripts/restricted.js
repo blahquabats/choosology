@@ -590,11 +590,34 @@
 		});
 	}
 
-	function renderAdventures(adventures) {
+	/* A link that opens the whole story as one document, with the decision beside it (storyreview.php). */
+	function readLink(id, text) {
+		return $("<a>").attr({ href: root.find("#restricted_read_first").attr("href") + "?id=" + id, target: "_blank", rel: "noopener", "data-review-read": "" }).text(text);
+	}
+
+	/* Listed since before content labels, and labelled by nobody yet. */
+	function renderUnlabelled(stories) {
+		root.find("#restricted_unlabelled").prop("hidden", !stories.length);
+		var $table = $("<table>").addClass("restricted-unlabelled").append(
+			$("<tr>").append(["Story", "Author", "Published", "Words", "Plays"].map(function (h) { return $("<th>").attr("scope", "col").text(h)[0]; }))
+		);
+		stories.forEach(function (s) {
+			$("<tr>")
+				.append($("<td>").append(readLink(s.id, s.title || "Untitled")).append(document.createTextNode(s.avail === "restricted" ? " (Restricted)" : "")))
+				.append($("<td>").text(s.user), $("<td>").text(s.published), $("<td>").text(s.words ? s.words.toLocaleString() : ""), $("<td>").text(s.plays.toLocaleString()))
+				.appendTo($table);
+		});
+		root.find(".restricted-unlabelled-list").empty().append($table);
+	}
+
+	function renderAdventures(adventures, unlabelled) {
 		var $wrap = root.find("#restricted_adventures").empty();
-		root.find("#restricted_adventure_badge").text(adventures.length ? "(" + adventures.length + ")" : "");
+		var waiting = adventures.length + unlabelled.length;
+		root.find("#restricted_adventure_badge").text(waiting ? "(" + waiting + ")" : "");
+		root.find("#restricted_read_first").prop("hidden", !waiting);
+		renderUnlabelled(unlabelled);
 		if (!adventures.length) {
-			$wrap.append($("<p>").addClass("restricted-empty").text("Adventure review queue clear."));
+			$wrap.append($("<p>").addClass("restricted-empty").text(waiting ? "Nothing new is waiting." : "Adventure review queue clear."));
 			return;
 		}
 		adventures.forEach(function (adv) {
@@ -639,11 +662,12 @@
 			});
 			$("<p>").addClass("restricted-comment-meta").text(
 				"Labels: " + (adv.content_labels ? adv.content_labels.replace(/_/g, " ").replace(/,/g, ", ") : "none") +
-				(adv.labels_stated === "all" ? " (author: that is everything)" : adv.labels_stated === "unsaid" ? " (author: rather not say)" : " (author never asked)")
+				(adv.labels_by ? " (labelled by " + adv.labels_by + ")" : adv.labels_stated === "all" ? " (author: that is everything)" : adv.labels_stated === "unsaid" ? " (author: rather not say)" : " (author never asked)")
 			).appendTo($body);
 			if ((adv.content_flags || []).length) {
 				$("<p>").addClass("restricted-comment-meta").text("Flags: " + adv.content_flags.join(", ")).appendTo($body);
 			}
+			$("<p>").addClass("restricted-adventure-read").append(readLink(adv.id, adv.labels_stated ? "Read the whole story" : "Read the whole story and label it")).appendTo($body);
 			var $note = $("<label>").text("Reject note ").append(
 				$("<input>").attr({
 					type: "text",
@@ -660,8 +684,11 @@
 			}).addClass("restricted-btn restricted-adventure-feature")
 				.text(adv.featured ? "Take off Adventure of the Day" : "Approve for Adventure of the Day")
 				.appendTo($actions);
-			$("<button>").attr("type", "button").addClass("restricted-btn restricted-btn--primary restricted-adventure-accept").text("Accept").appendTo($actions);
-			$("<button>").attr("type", "button").addClass("restricted-btn restricted-adventure-restricted").text("Accept as Restricted").appendTo($actions);
+			/* One nobody has labelled is accepted where it is read. */
+			if (adv.labels_stated) {
+				$("<button>").attr("type", "button").addClass("restricted-btn restricted-btn--primary restricted-adventure-accept").text("Accept").appendTo($actions);
+				$("<button>").attr("type", "button").addClass("restricted-btn restricted-adventure-restricted").text("Accept as Restricted").appendTo($actions);
+			}
 			$("<button>").attr("type", "button").addClass("restricted-btn restricted-btn--danger restricted-adventure-reject").text("Reject & remove").appendTo($actions);
 			if (adv.user) {
 				$("<button>").attr({
@@ -742,7 +769,7 @@
 		}
 
 		renderComments(state.comments || []);
-		renderAdventures(state.adventures || []);
+		renderAdventures(state.adventures || [], state.unlabelled || []);
 		updateMascotPreview();
 	}
 
@@ -1003,6 +1030,15 @@
 			if (window.confirm("Approve every comment currently awaiting review?")) {
 				mutate("moderate_comment", { mode: "approve_all" }, "Review queue approved.");
 			}
+		});
+
+		/* Decisions are made in the tab the story opens in: catch up when this one is back in view. */
+		root.on("click.restricted auxclick.restricted", "[data-review-read]", function () {
+			$(window).off("focus.review").one("focus.review", function () {
+				if ($.contains(document.documentElement, root[0])) {
+					reload({});
+				}
+			});
 		});
 
 		root.on("click.restricted", ".restricted-adventure-feature", function () {

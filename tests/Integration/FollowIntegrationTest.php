@@ -41,7 +41,7 @@ final class FollowIntegrationTest extends TestCase
 	{
 		choosology_db_exec(
 			$this->db,
-			"INSERT INTO advs (user, created, title, status, edited, avail, review_hold, review_status, totalwordcount) VALUES ('testuser', NOW(), ?, '0', NOW(), ?, ?, 'pending', 0)",
+			"INSERT INTO advs (user, created, title, status, edited, avail, review_hold, review_status, labels_stated, totalwordcount) VALUES ('testuser', NOW(), ?, '0', NOW(), ?, ?, 'pending', 'all', 0)",
 			array($title, $avail, $hold)
 		);
 		return choosology_db_insert_id();

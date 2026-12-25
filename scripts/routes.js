@@ -127,6 +127,9 @@
         this.get('#/admin/news', function() {
                 openAdmin({ view: "news", kind: "news", id: 0 });
         });
+        this.get('#/admin/review', function() {
+                openAdmin({ view: "adventures", id: 0 });
+        });
         /* #/admin/daily/12 has that story ready to approve (scripts/daily-admin.js). */
         this.get('#/admin/daily', function() {
                 openAdmin({ view: "daily", id: 0 });

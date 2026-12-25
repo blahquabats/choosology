@@ -256,7 +256,7 @@ function choosology_adventure_review_pending(mysqli $db, int $limit = 100): arra
 	$out = array();
 	$r = mysqli_query(
 		$db,
-		"SELECT a.id, a.title, a.user, a.avail, a.description, a.tags, a.content_flags, a.content_labels, a.labels_stated, a.publish_check,
+		"SELECT a.id, a.title, a.user, a.avail, a.description, a.tags, a.content_flags, a.content_labels, a.labels_stated, a.labels_by, a.publish_check,
 		        a.review_status, a.review_hold, a.featured, a.featured_at, a.published, a.edited, a.pic,
 		        IFNULL(u.probation,0) AS author_probation
 		 FROM advs a
@@ -301,6 +301,7 @@ function choosology_adventure_review_pending(mysqli $db, int $limit = 100): arra
 			'content_flags' => $flags,
 			'content_labels' => (string) $row['content_labels'],
 			'labels_stated' => (string) $row['labels_stated'],
+			'labels_by' => (string) $row['labels_by'],
 			'publish_check' => $check['findings'] ?? array(),
 			'review_status' => (string) ($row['review_status'] ?? ''),
 			'review_hold' => $held,
@@ -342,6 +343,8 @@ function choosology_adventure_review_delete(mysqli $db, int $advid): array
 }
 
 /**
+ * @param list<string>|null $labels for a story nobody has labelled: what the moderator says is in
+ *   it. An author's own answer is never changed here.
  * @return array{ok:bool,error?:string,action?:string,id?:int,message_id?:int}
  */
 function choosology_adventure_review_moderate(
@@ -349,7 +352,8 @@ function choosology_adventure_review_moderate(
 	string $admin,
 	string $action,
 	int $advid,
-	string $note = ''
+	string $note = '',
+	?array $labels = null
 ): array {
 	require_once __DIR__ . '/follow-helpers.php';
 	$admin = trim($admin);
@@ -365,15 +369,26 @@ function choosology_adventure_review_moderate(
 	$idEsc = mysqli_real_escape_string($db, (string) $advid);
 	$r = mysqli_query(
 		$db,
-		"SELECT id, title, user, avail, review_status
+		"SELECT id, title, user, avail, review_status, labels_stated
 		 FROM advs WHERE id='$idEsc' LIMIT 1"
 	);
 	$row = $r ? mysqli_fetch_assoc($r) : null;
 	if (!$row) {
 		return array('ok' => false, 'error' => 'Experiment not found.');
 	}
-	if ((string) ($row['review_status'] ?? '') !== 'pending') {
+	$unlabelled = in_array((string) $row['avail'], array('public', 'restricted'), true) && (string) $row['labels_stated'] === '';
+	if ((string) ($row['review_status'] ?? '') !== 'pending' && !$unlabelled) {
 		return array('ok' => false, 'error' => 'Experiment is not awaiting review.');
+	}
+	if ($unlabelled && $action !== 'reject') {
+		if ($labels === null) {
+			return array('ok' => false, 'error' => 'Nobody has labelled this one yet: read it and say what is in it.');
+		}
+		choosology_db_must(
+			$db,
+			"UPDATE advs SET content_labels = ?, labels_stated = 'all', labels_at = NOW(), labels_by = ? WHERE id = ? AND labels_stated = ''",
+			array(implode(',', choosology_labels_list($labels)), $admin, $advid)
+		);
 	}
 
 	$title = choosology_plain_text($row['title'] ?? 'Untitled');

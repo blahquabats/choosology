@@ -10,6 +10,7 @@ declare(strict_types=1);
  *                        'unsaid' the author would rather not say (explicit still has to be labelled)
  *                        ''       never asked: everything published before the labels existed
  *   advs.labels_at       when they last answered
+ *   advs.labels_by       the moderator who answered for an old story; '' when it was the author
  * A public story needs an answer (lib/experiment-save.php). Only 'all' lets a reader trust that
  * something isn't there, so anyone who hides a label isn't offered the other two either.
  *
@@ -319,11 +320,12 @@ function choosology_story_labels_html(array $adv, bool $card = false): string
  *
  * @param list<string> $labels
  * @param array{check:string,hint:string,checks:string} $p class names
+ * @param bool $byLab a moderator answered, so the author is told to put it right
  */
-function choosology_labels_author_fields_html(array $labels, string $stated, array $p): string
+function choosology_labels_author_fields_html(array $labels, string $stated, array $p, bool $byLab = false): string
 {
 	$h = static fn(string $s): string => htmlspecialchars($s, ENT_QUOTES, 'UTF-8');
-	$out = '<p class="' . $p['hint'] . '">' . th('labels.author.intro') . '</p><div class="' . $p['checks'] . '">';
+	$out = ($byLab ? '<p><strong>' . th('labels.author.by_lab') . '</strong></p>' : '') . '<p class="' . $p['hint'] . '">' . th('labels.author.intro') . '</p><div class="' . $p['checks'] . '">';
 	foreach (CHOOSOLOGY_CONTENT_LABELS as $id) {
 		[$name, $about] = choosology_label_text($id);
 		$out .= '<label class="' . $p['check'] . '"><input type="checkbox" name="content_labels[]" value="' . $id . '"' . (in_array($id, $labels, true) ? ' checked' : '') . '> <span>'

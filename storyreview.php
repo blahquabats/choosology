@@ -1,0 +1,158 @@
+<?php
+/**
+ * Adventure Review: a whole story in one plain document, with its content labels and the decision
+ * beside it. Opened from Admin -> Adventure Review; ?id=, or the first in the queue without one.
+ * Admins only. See lib/story-review.php.
+ */
+define('CHOOSOLOGY_RAW_REQUEST', true);
+require_once __DIR__ . '/connect.php';
+require_once __DIR__ . '/auxfuncs.php';
+require_once __DIR__ . '/messagesfunc.php';
+require_once __DIR__ . '/lib/restricted-helpers.php';
+require_once __DIR__ . '/lib/story-review.php';
+require_once __DIR__ . '/lib/story-metrics.php';
+
+if (!choosology_restricted_is_admin()) {
+	header('Location: ' . choosology_site_url('index.php'), true, 302);
+	exit;
+}
+header('Cache-Control: no-store');
+
+$h = static fn($s): string => htmlspecialchars((string) $s, ENT_QUOTES, 'UTF-8');
+$self = choosology_site_url('storyreview.php');
+$queue = choosology_story_review_queue($db);
+$id = choosology_get_int('id') ?: ($queue[0] ?? 0);
+$error = '';
+$chosen = null;
+
+if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
+	$next = choosology_story_review_after($queue, $id);
+	$chosen = choosology_labels_list($_POST['content_labels'] ?? array());
+	$done = choosology_adventure_review_moderate($db, (string) $_SESSION['user'], choosology_post('mode'), $id, choosology_post('note'), $chosen);
+	if ($done['ok']) {
+		header('Location: ' . $self . '?done=' . ($done['action'] === 'reject' ? 'removed' : 'saved') . ($next !== null ? '&id=' . $next : ''), true, 303);
+		exit;
+	}
+	$error = (string) $done['error'];
+}
+
+$story = $id > 0 ? choosology_story_review_open($db, $id) : null;
+$at = array_search($id, $queue, true);
+$admin = choosology_site_url('index.php') . '#/admin/review';
+$title = $story !== null ? choosology_title_text($story['adv']['title']) : 'Adventure Review';
+$said = array('saved' => 'Saved.', 'removed' => 'Removed, and its author has been sent your note.')[choosology_get('done')] ?? '';
+?>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title><?php echo $h($title); ?> — Adventure Review</title>
+<link rel="stylesheet" href="<?php echo choosology_asset('style/story-review.css'); ?>">
+</head>
+<body>
+<header class="bar">
+	<a href="<?php echo $h($admin); ?>">&lsaquo; Admin</a>
+	<span><?php echo $queue ? ($at === false ? '' : ($at + 1) . ' of ') . count($queue) . ' in the queue' : 'The queue is clear'; ?></span>
+	<?php if ($said !== '') { ?><strong role="status"><?php echo $h($said); ?></strong><?php } ?>
+	<?php if ($at !== false && ($skip = choosology_story_review_after($queue, $id)) !== null) { ?><a class="skip" href="<?php echo $h($self . '?id=' . $skip); ?>">Skip to the next &rsaquo;</a><?php } ?>
+</header>
+<?php
+if ($story === null) { ?>
+<main class="empty"><p><?php echo $id > 0 ? 'That story isn’t listed, so it isn’t here to review.' : 'Nothing is waiting for review.'; ?></p></main>
+</body></html>
+	<?php
+	exit;
+}
+
+$adv = $story['adv'];
+$unasked = (string) $adv['labels_stated'] === '';
+$marks = new ChoosologyStoryReviewMarks($story['findings']);
+$number = array_flip(array_map('intval', array_column($story['screens'], 'id')));
+$names = array();
+foreach ($story['screens'] as $s) {
+	$names[(int) $s['id']] = choosology_plain_text($s['name']);
+}
+
+/* The document first: marking it is what counts the places the panel links to. */
+ob_start(); ?>
+<main class="doc">
+	<h1><?php echo $marks->in($h($title !== '' ? $title : 'Untitled')); ?></h1>
+	<p class="by">#<?php echo $id; ?> by <?php echo $h($adv['user']); ?> · <?php echo count($story['screens']) === 1 ? '1 screen' : count($story['screens']) . ' screens'; ?> · <?php echo number_format(choosology_story_words($story['screens'])); ?> words · published <?php echo $h(substr((string) ($adv['published'] ?? $adv['created']), 0, 10)); ?> · <?php echo $h($adv['avail']); ?>
+		· <a href="<?php echo $h(choosology_site_url('index.php') . '#/view/' . $id); ?>" target="_blank" rel="noopener">Play it</a></p>
+	<?php if (($description = choosology_description_html($adv['description'] ?? '')) !== '') { ?><div class="about"><?php echo $marks->in($description); ?></div><?php } ?>
+	<?php if (($tags = choosology_plain_text($adv['tags'])) !== '') { ?><p class="about">Tags: <?php echo $marks->in($h(str_replace(',', ', ', $tags))); ?></p><?php } ?>
+	<?php foreach ($story['screens'] as $s) {
+		$sid = (int) $s['id'];
+		$body = choosology_screen_body_html($s['text']); ?>
+	<section id="screen-<?php echo $sid; ?>">
+		<h2><?php echo $number[$sid] + 1; ?><?php echo $names[$sid] !== '' ? ' · ' . $marks->in($h($names[$sid])) : ''; ?><?php echo (string) $sid === (string) $adv['begin'] ? ' <em>start</em>' : ''; ?></h2>
+		<div class="words"><?php echo choosology_publish_check_screen_empty((string) $s['text']) ? '<p class="none">Nothing on this screen.</p>' : $marks->in($body); ?></div>
+		<?php $choices = '';
+		for ($i = 1; $i <= 8; $i++) {
+			[$label, $to] = array_pad(explode(choosology_choice_delimiter(), (string) ($s['choice' . $i] ?? ''), 2), 2, '');
+			$label = choosology_choice_label_html($label);
+			if ($label !== '') {
+				$choices .= '<li>' . $marks->in($label) . (isset($number[(int) $to]) ? ' <a href="#screen-' . (int) $to . '">' . ($number[(int) $to] + 1) . '</a>' : '') . '</li>';
+			}
+		}
+		echo $choices !== '' ? '<ul class="choices">' . $choices . '</ul>' : ''; ?>
+	</section>
+	<?php } ?>
+</main>
+<?php $document = ob_get_clean();
+
+/** The places a label's words were found, as links into the document. */
+$places = static function (string $label) use ($marks): string {
+	$n = $marks->count[$label] ?? 0;
+	$out = '';
+	for ($i = 1; $i <= min($n, 12); $i++) {
+		$out .= ' <a href="#found-' . $label . '-' . $i . '">' . $i . '</a>';
+	}
+	return $out === '' ? '' : '<span class="found">Found:' . $out . ($n > 12 ? ' and ' . ($n - 12) . ' more' : '') . '</span>';
+};
+$categories = array_column($story['findings'], 'category');
+$keep = (string) $adv['avail'] === 'restricted';
+?>
+<div class="page">
+<aside class="panel">
+	<?php if ($error !== '') { ?><p class="error" role="alert"><?php echo $h($error); ?></p><?php } ?>
+	<?php if ((int) $adv['review_hold'] === 1) { ?><p class="warn">Held: readers can’t find this until you decide.</p><?php } ?>
+	<?php if (in_array('minor', $categories, true)) { ?><p class="warn">Explicit words, and someone who may be under 18.<?php echo $places('minor'); ?></p><?php } ?>
+	<form method="post" action="<?php echo $h($self . '?id=' . $id); ?>">
+	<?php if ($unasked) { ?>
+		<h2>What’s in it?</h2>
+		<p class="hint">Nobody has labelled this. Tick what applies; leaving them all empty says none of it does. The words marked in the story are only a guide.</p>
+		<?php foreach (CHOOSOLOGY_CONTENT_LABELS as $label) {
+			[$name, $about] = choosology_label_text($label); ?>
+		<div class="label"><label title="<?php echo $h($about); ?>"><input type="checkbox" name="content_labels[]" value="<?php echo $label; ?>"<?php echo in_array($label, $chosen ?? array(), true) ? ' checked' : ''; ?>> <?php echo $h($name); ?></label><?php echo $places($label); ?></div>
+		<?php } ?>
+	<?php } else {
+		$labels = choosology_labels_list($adv['content_labels']); ?>
+		<h2>Its labels</h2>
+		<?php if ($labels) { ?><ul class="own"><?php foreach ($labels as $label) { ?><li><?php echo $h(choosology_label_text($label)[0]) . $places($label); ?></li><?php } ?></ul><?php } ?>
+		<p class="hint"><?php echo (string) $adv['labels_stated'] === 'unsaid' ? 'Its author would rather not say what else is in it.' : ($labels ? 'That’s everything, according to its author.' : 'None apply, according to its author.'); ?></p>
+		<?php foreach (choosology_publish_check_to_warn($story['findings'], $labels) as $f) {
+			if (isset($f['label'])) { ?><p class="label">Not labelled: <?php echo $h(choosology_label_text($f['label'])[0]) . $places($f['label']); ?></p><?php }
+		} ?>
+	<?php } ?>
+	<?php if ($at !== false) {
+		$save = $unasked ? 'Save labels' : 'Accept'; ?>
+		<div class="decide">
+			<button type="submit" class="main" name="mode" value="<?php echo $keep ? 'accept_restricted' : 'accept'; ?>"><?php echo $save . ($keep ? ' (stays Restricted)' : ''); ?></button>
+			<button type="submit" name="mode" value="<?php echo $keep ? 'accept' : 'accept_restricted'; ?>"><?php echo $save . ($keep ? ' and make it Public' : ', but make it Restricted'); ?></button>
+		</div>
+		<details>
+			<summary>Reject and remove…</summary>
+			<p class="hint">Deletes the story for good and sends its author this note.</p>
+			<label>Note <textarea name="note" rows="3" maxlength="500"></textarea></label>
+			<button type="submit" class="danger" name="mode" value="reject">Delete the story and send the note</button>
+		</details>
+	<?php } else { ?><p class="hint">This one isn’t waiting for anything.</p><?php } ?>
+	</form>
+</aside>
+<?php echo $document; ?>
+</div>
+</body>
+</html>

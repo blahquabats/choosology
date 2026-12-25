@@ -9136,6 +9136,21 @@ label.restricted-check input
     border: 2px solid var(--restricted-ink);
     background: #ddd;
 }
+.restricted-unlabelled
+{
+    width: 100%;
+    margin-top: 0.5rem;
+    border-collapse: collapse;
+    font-size: 0.85rem;
+}
+.restricted-unlabelled th,
+.restricted-unlabelled td
+{
+    padding: 4px 10px 4px 0;
+    border-bottom: 1px solid #d3cbb9;
+    text-align: left;
+    vertical-align: top;
+}
 .restricted-adventure-body
 {
     flex: 1 1 auto;

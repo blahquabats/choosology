@@ -39,6 +39,7 @@ function choosology_schema_tables(): array
 			content_labels varchar(255) NOT NULL DEFAULT ''
 			labels_stated varchar(8) NOT NULL DEFAULT ''
 			labels_at datetime NULL DEFAULT NULL
+			labels_by varchar(45) NOT NULL DEFAULT ''
 			publish_check text NULL
 			featured tinyint(1) NOT NULL DEFAULT 0
 			featured_at datetime NULL DEFAULT NULL

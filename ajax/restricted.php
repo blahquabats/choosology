@@ -11,6 +11,7 @@ require_once __DIR__ . '/../lib/office-admin-helpers.php';
 require_once __DIR__ . '/../lib/guide-admin-helpers.php';
 require_once __DIR__ . '/../lib/news-admin-helpers.php';
 require_once __DIR__ . '/../lib/adventure-review-helpers.php';
+require_once __DIR__ . '/../lib/story-review.php';
 require_once __DIR__ . '/../lib/daily-adventure.php';
 ob_end_clean();
 
@@ -69,6 +70,7 @@ if ($action === 'state') {
 		'news' => choosology_news_admin_desk($db),
 		'comments' => choosology_restricted_pending_comments($db),
 		'adventures' => choosology_adventure_review_pending($db),
+		'unlabelled' => choosology_story_review_unlabelled($db),
 		'events' => choosology_guide_event_registry(),
 		'features' => choosology_guide_feature_registry(),
 		'poses' => $poses,
