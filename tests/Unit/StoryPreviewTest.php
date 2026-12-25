@@ -26,7 +26,7 @@ final class StoryPreviewTest extends TestCase
 		$this->assertSame('Private', choosology_story_preview_state($this->adv('private'), 'Ada')['state']);
 		$this->assertSame(array('state' => 'Public', 'note' => 'listed in Browse'), choosology_story_preview_state($this->adv('public'), 'Ada'));
 		$this->assertSame('listed for opt-in readers', choosology_story_preview_state($this->adv('restricted'), 'Ada')['note']);
-		$this->assertSame(array('state' => 'Public', 'note' => 'held for lab review; not listed yet'), choosology_story_preview_state($this->adv('public', 1), 'Ada'));
+		$this->assertSame(array('state' => 'Public', 'note' => 'held for review; not listed yet'), choosology_story_preview_state($this->adv('public', 1), 'Ada'));
 	}
 
 	public function testClassicStampLinksBackToTheEditor(): void

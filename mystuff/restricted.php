@@ -363,6 +363,18 @@ if (!choosology_restricted_is_admin()) {
 				</div>
 			</form>
 		</div>
+		<div class="restricted-card restricted-card--compact restricted-form">
+			<p class="restricted-kicker">Suspend an account</p>
+			<p class="restricted-note">They’re signed out everywhere and can’t sign in again. Trying shows them your reason and the admin email address. Their stories and comments stay as they are.</p>
+			<form id="restricted_suspend_form" class="restricted-fields restricted-fields--two" onsubmit="return false;">
+				<label>Researcher <input id="restricted_suspend_user" list="restricted_users" maxlength="45" autocomplete="off" required></label>
+				<label>Reason (they see this) <input id="restricted_suspend_reason" maxlength="500" autocomplete="off" required></label>
+				<div class="restricted-actions">
+					<button type="submit" class="restricted-btn restricted-btn--danger">Suspend</button>
+				</div>
+			</form>
+			<div id="restricted_suspended"></div>
+		</div>
 		<div id="restricted_story_reports" hidden>
 			<h4>Reported for breaking the Terms</h4>
 			<p class="restricted-note">Only admins see these; the author isn’t told. Hiding a story puts it in the queue below, where accepting it brings it back and rejecting it removes it.</p>

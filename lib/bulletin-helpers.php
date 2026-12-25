@@ -306,7 +306,7 @@ function choosology_bulletin_compose(mysqli $db, array $row, ?int $now = null): 
 function choosology_bulletin_run(mysqli $db, bool $send, ?string $onlyName = null, ?int $now = null): array
 {
 	$now = $now ?? time();
-	$where = 'newsletter = 1';
+	$where = 'newsletter = 1 AND suspended_at IS NULL';
 	if ($onlyName !== null && $onlyName !== '') {
 		$where .= " AND name = '" . mysqli_real_escape_string($db, $onlyName) . "'";
 	}

@@ -51,6 +51,7 @@ function eatCookies($user, $c1 = "", $c2 = "")
 }
 
 
+require_once __DIR__ . '/lib/suspension.php';
 if (empty($_SESSION['user']) && array_key_exists('choosologyLogin', $_COOKIE))
 {
 	/* connect.php leaves cookies untouched: everything here is validated before use. */
@@ -68,7 +69,7 @@ if (empty($_SESSION['user']) && array_key_exists('choosologyLogin', $_COOKIE))
 			 WHERE oven.user = ? AND oven.code1 = ? AND oven.code2 = ? AND oven.assigned > NOW() - INTERVAL ? DAY LIMIT 1',
 			array($cuser[0], $cuser[1], $cuser[2], CHOOSOLOGY_REMEMBER_DAYS)
 		);
-		if ($cresult)
+		if ($cresult && !choosology_is_suspended($cresult))
 		{
 			/* Signing back in with the Remember-me cookie is a sign-in like any other. */
 			require_once __DIR__ . '/lib/signin-helpers.php';

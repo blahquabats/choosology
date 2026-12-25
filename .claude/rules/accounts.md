@@ -6,6 +6,7 @@ paths:
   - "ajax/{authentajax,signup,signupchallenge,passwordreset,saveaccount,removeaccount}.php"
   - "lib/{account,signin,signup,session,password,password-reset,visit}-helpers.php"
   - "lib/account-removal.php"
+  - "lib/suspension.php"
   - "lib/play-surface.php"
   - "mystuff/account.php"
   - "lite/{account,login,signup,forgot,author}.php"
@@ -25,3 +26,4 @@ paths:
 - **Signing up while trying it out** goes straight to the kept draft: the page only notes the new address (`history.replaceState`) and reloads. Setting `location.hash` there would open the draft twice, first as a visitor.
 - **Remember me** (`choosologyLogin` cookie, `authent.php`): two random 40-hex codes in `oven`, valid 30 days (`CHOOSOLOGY_REMEMBER_DAYS`); cookie values are format-checked before any query. Cookies are never touched by `connect.php`'s escaping, so escape them yourself.
 - **Removing an account** (`choosology_account_remove()` in `lib/account-removal.php`, for Classic and Lite) saves everything in one step or changes nothing, then deletes the picture files. Experiments stay as empty rows (`avail = 'removed'`): title, notes, tags, screens, choices and publish-check quotes are erased. **A new column that holds something an author wrote must be erased there too.** The Clipboard notepad and to-dos are deleted; CLIC messages stay, because the other person has them too. The database upgrade erases what earlier removals left behind (`choosology_account_erase_leftovers()`). Comments become "[deleted]" by "[deleted user]".
+- **Suspending an account** (`lib/suspension.php`, Admin -> Adventure Review; `users.suspended_at` / `_by` / `_reason`): signed out everywhere at their next request (`connect.php` turns the session into a visitor's), Remember-me codes deleted, no bulletins, and signing in with the right password answers with the reason. Nothing they made changes. Admins can't be suspended.

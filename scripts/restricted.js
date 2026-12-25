@@ -655,6 +655,17 @@
 		});
 	}
 
+	function renderSuspended(accounts) {
+		var $list = root.find("#restricted_suspended").empty();
+		accounts.forEach(function (a) {
+			$("<div>").addClass("restricted-comment").append(
+				$("<p>").addClass("restricted-comment-text").append($("<b>").text(a.name), document.createTextNode(": " + a.reason)),
+				$("<p>").addClass("restricted-comment-meta").text("Suspended " + a.since + " by " + a.by),
+				$("<div>").addClass("restricted-actions").append($("<button>").attr({ type: "button", "data-user": a.name }).addClass("restricted-btn restricted-unsuspend").text("Lift the suspension"))
+			).appendTo($list);
+		});
+	}
+
 	function renderAdventures(adventures, unlabelled, reports, toRead) {
 		var $wrap = root.find("#restricted_adventures").empty();
 		var waiting = toRead + reports.filter(function (r) { return r.needs_lab; }).length;
@@ -817,6 +828,7 @@
 		renderComments(state.comments || []);
 		renderAdventures(state.adventures || [], state.unlabelled || [], state.label_reports || [], state.to_read || 0);
 		renderStoryReports(state.story_reports || []);
+		renderSuspended(state.suspended || []);
 		updateMascotPreview();
 	}
 
@@ -1147,6 +1159,21 @@
 				user: user,
 				probation: on ? 1 : 0
 			}, on ? "Author placed on probation." : "Probation cleared.");
+		});
+
+		root.on("submit.restricted", "#restricted_suspend_form", function () {
+			var user = value("#restricted_suspend_user");
+			if (window.confirm("Suspend " + user + "? They’ll be signed out and unable to sign in until you lift it.")) {
+				mutate("suspend", { user: user, reason: value("#restricted_suspend_reason") }, "Account suspended.").done(function (res) {
+					if (res && res.ok) {
+						root.find("#restricted_suspend_form")[0].reset();
+					}
+				});
+			}
+		});
+
+		root.on("click.restricted", ".restricted-unsuspend", function () {
+			mutate("unsuspend", { user: $(this).attr("data-user") }, "Suspension lifted.");
 		});
 
 		root.on("submit.restricted", "#restricted_probation_form", function () {

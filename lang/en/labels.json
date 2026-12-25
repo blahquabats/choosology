@@ -139,7 +139,7 @@
     "context": "Under that heading"
   },
   "labels.author.by_lab": {
-    "message": "The lab labeled this story for you. If anything is wrong or missing, change it here.",
+    "message": "Site administration labeled this story for you. If anything is wrong or missing, change it here.",
     "context": "Experiment settings (Classic) and story settings (Lite), over the labels: a moderator labeled a story that was published before labels existed"
   },
   "labels.author.done": {
@@ -251,7 +251,7 @@
     "context": "Checkbox for members, off to begin with"
   },
   "labels.settings.explicit_hint": {
-    "message": "For adults only. This also shows stories a moderator has marked Restricted.",
+    "message": "For adults only. This also shows stories a site administrator has marked Restricted.",
     "context": "Under that checkbox"
   },
   "labels.settings.explicit_visitor": {

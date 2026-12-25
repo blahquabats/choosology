@@ -195,7 +195,7 @@
     "context": "Report dialog title"
   },
   "messages.report.hint": {
-    "message": "This sends the original message plus your note to Lab admins.",
+    "message": "This sends the original message plus your note to site administrators.",
     "context": "Report dialog"
   },
   "messages.report.why": {
@@ -383,7 +383,7 @@
     "context": "Subject when a moderator rejects a listing"
   },
   "messages.system.rejected_body": {
-    "message": "Your experiment “{title}” was not accepted for public listing and has been removed.<br><br>Moderator note:<br>{note}",
+    "message": "Your experiment “{title}” was not accepted for public listing and has been removed.<br><br>Administrator’s note:<br>{note}",
     "context": "Notice when a moderator rejects a listing"
   },
   "messages.digest.subject": {

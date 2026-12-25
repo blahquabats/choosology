@@ -13,6 +13,7 @@ require_once __DIR__ . '/../lib/news-admin-helpers.php';
 require_once __DIR__ . '/../lib/adventure-review-helpers.php';
 require_once __DIR__ . '/../lib/story-review.php';
 require_once __DIR__ . '/../lib/label-reports.php';
+require_once __DIR__ . '/../lib/suspension.php';
 require_once __DIR__ . '/../lib/daily-adventure.php';
 ob_end_clean();
 
@@ -74,6 +75,7 @@ if ($action === 'state') {
 		'unlabelled' => choosology_story_review_unlabelled($db),
 		'label_reports' => choosology_label_reports_waiting($db),
 		'story_reports' => choosology_story_reports_waiting($db),
+		'suspended' => choosology_suspended_accounts($db),
 		'to_read' => count(choosology_story_review_queue($db)),
 		'events' => choosology_guide_event_registry(),
 		'features' => choosology_guide_feature_registry(),
@@ -184,6 +186,14 @@ if ($action === 'moderate_adventure') {
 		(int) ($data['adventure_id'] ?? 0),
 		(string) ($data['note'] ?? '')
 	));
+}
+
+if ($action === 'suspend') {
+	choosology_restricted_json(choosology_suspend($db, $admin, (string) ($data['user'] ?? ''), (string) ($data['reason'] ?? '')));
+}
+
+if ($action === 'unsuspend') {
+	choosology_restricted_json(choosology_unsuspend($db, (string) ($data['user'] ?? '')));
 }
 
 if ($action === 'set_probation') {

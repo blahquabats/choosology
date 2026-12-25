@@ -5,7 +5,8 @@ require_once("../connect.php");
 require_once("../auxfuncs.php");
 
 /* Answers: the account name when signed in, "2" for a wrong name or password,
-   "3" when too many attempts failed (scripts/index.js). */
+   "3" when too many attempts failed (scripts/index.js). A suspended account answers 403 with
+   {ok: 0, suspended: 1, error}. */
 if (isset($_POST['loginsubmit']))
 {
     require_once __DIR__ . '/../lib/signin-helpers.php';
@@ -26,6 +27,12 @@ if (isset($_POST['loginsubmit']))
         $_SESSION['usertype'] = false;
         $_SESSION['view_restricted'] = 0;
         unset($_SESSION['label_prefs']);
+        if ($attempt['status'] === 'suspended') {
+            http_response_code(403);
+            header('Content-Type: application/json; charset=utf-8');
+            echo json_encode(array('ok' => 0, 'suspended' => 1, 'error' => $attempt['message']), JSON_UNESCAPED_UNICODE);
+            exit;
+        }
         echo $attempt['status'] === 'throttled' ? "3" : "2";
     }
     exit;

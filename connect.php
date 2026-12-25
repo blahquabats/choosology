@@ -84,3 +84,9 @@ if (session_status() === PHP_SESSION_NONE) {
 	choosology_session_prepare();
 	session_start();
 }
+
+/* Here, not in authent.php, so that no page can miss it. */
+if (!empty($_SESSION['user'])) {
+	require_once __DIR__ . '/lib/suspension.php';
+	choosology_suspension_check_session($db);
+}

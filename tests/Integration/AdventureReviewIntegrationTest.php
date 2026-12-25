@@ -118,7 +118,7 @@ final class AdventureReviewIntegrationTest extends TestCase
 		$notice = mysqli_fetch_assoc(mysqli_query($this->db, 'SELECT title, body FROM messages WHERE id=' . (int) $rejected['message_id']));
 		$this->assertSame('Experiment not accepted', $notice['title']);
 		$this->assertStringContainsString('Your experiment “Reject Fixture” was not accepted', $notice['body']);
-		$this->assertStringContainsString('Moderator note:<br>Please revise the &lt;b&gt;opening&lt;/b&gt; scene.<br>' . "\n" . 'Thanks.', $notice['body']);
+		$this->assertStringContainsString('Administrator’s note:<br>Please revise the &lt;b&gt;opening&lt;/b&gt; scene.<br>' . "\n" . 'Thanks.', $notice['body']);
 		$this->advId = $id; /* id2 already deleted */
 		$gone = mysqli_fetch_assoc(mysqli_query($this->db, "SELECT id FROM advs WHERE id=$id2"));
 		$this->assertNull($gone);

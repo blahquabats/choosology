@@ -345,4 +345,37 @@ final class SavesHttpTest extends TestCase
 		$this->cookies['after'] = array('choosologyLogin' => $this->cookies['home']['choosologyLogin']);
 		$this->assertFalse($in('after'), 'signing out ends it');
 	}
+
+	public function testASuspendedMemberIsSignedOutAndToldWhy(): void
+	{
+		$this->signIn('testuser', array('rememberlogin' => '1'));
+		$this->signIn('adminuser');
+		$this->assertArrayHasKey('choosologyLogin', $this->cookies['testuser']);
+
+		/* Not by members, not without a reason, and never an admin. */
+		$this->assertNotSame(200, $this->send('/ajax/restricted.php', '{"action":"suspend","user":"adminuser","reason":"x"}', 'application/json')[0]);
+		foreach (array(array('testuser', ' '), array('adminuser', 'x'), array('nobody at all', 'x')) as [$user, $reason]) {
+			$this->assertStringNotContainsString('"ok":true', $this->send('/ajax/restricted.php', (string) json_encode(array('action' => 'suspend', 'user' => $user, 'reason' => $reason)), 'application/json', 'adminuser')[1]);
+		}
+		$this->assertSame(0, (int) choosology_db_value($this->db, 'SELECT COUNT(*) FROM users WHERE suspended_at IS NOT NULL'));
+
+		$this->json('/ajax/restricted.php', array('action' => 'suspend', 'user' => 'testuser', 'reason' => 'Fake <b>reports</b>'), 'adminuser');
+		/* The page they had open, the box that never loads authent.php, and Remember me: all a visitor's now. */
+		$comments = (int) choosology_db_value($this->db, 'SELECT COUNT(*) FROM comments');
+		$this->form('/ajax/fetchcomments.php', array('action' => 'add', 'name' => 'news1', 'screen' => 0, 'text' => 'still here'));
+		$this->assertSame($comments, (int) choosology_db_value($this->db, 'SELECT COUNT(*) FROM comments'));
+		$this->assertStringContainsString('name="logpass"', $this->send('/lite/login.php', null, 'text/plain')[1]);
+
+		/* Only the right password is told. */
+		$this->assertStringNotContainsString('suspended', $this->form('/lite/login.php', array('logname' => 'testuser', 'logpass' => 'wrong')));
+		$this->assertStringContainsString('Fake &lt;b&gt;reports&lt;/b&gt;', $this->form('/lite/login.php', array('logname' => 'testuser', 'logpass' => 'testpass')));
+		[$code, $body] = $this->send('/ajax/authentajax.php', 'loginsubmit=1&logname=testuser&logpass=testpass', 'application/x-www-form-urlencoded');
+		$this->assertSame(array(403, 1), array($code, json_decode($body, true)['suspended']));
+
+		$state = $this->json('/ajax/restricted.php', array('action' => 'state'), 'adminuser');
+		$this->assertSame(array('testuser', 'adminuser'), array($state['suspended'][0]['name'], $state['suspended'][0]['by']));
+		$this->json('/ajax/restricted.php', array('action' => 'unsuspend', 'user' => 'testuser'), 'adminuser');
+		$this->signIn('testuser');
+		$this->assertStringNotContainsString('name="logpass"', $this->send('/lite/login.php', null, 'text/plain')[1]);
+	}
 }

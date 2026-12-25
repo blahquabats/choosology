@@ -47,7 +47,7 @@ function choosology_account_remove(mysqli $db, string $username, string $passwor
 			/* Not a hash of anything: no password can match it (choosology_password_verify()). */
 			choosology_db_must(
 				$db,
-				"UPDATE users SET pass = ?, email = '', about = '', pic = 0, hint = '', authent = '' WHERE name = ?",
+				"UPDATE users SET pass = ?, email = '', about = '', pic = 0, hint = '', authent = '', suspended_at = NULL, suspended_by = '', suspended_reason = '' WHERE name = ?",
 				array('!removed-' . bin2hex(random_bytes(16)), $username)
 			);
 			choosology_db_must($db, 'DELETE FROM oven WHERE user = ?', array($username));

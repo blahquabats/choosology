@@ -98,8 +98,9 @@ function choosology_signin_find_account(mysqli $db, string $identity, string $pa
 }
 
 /**
- * Check a sign-in. status: 'ok' (with 'user'), 'empty', 'wrong' or 'throttled'.
- * Wrong and throttled answers say nothing about whether the account exists.
+ * Check a sign-in. status: 'ok' (with 'user'), 'empty', 'wrong', 'throttled' or 'suspended'.
+ * Wrong and throttled answers say nothing about whether the account exists; suspended is only
+ * said to somebody with the right password.
  *
  * @return array{status:string,user?:array<string,mixed>,message:string}
  */
@@ -120,6 +121,10 @@ function choosology_signin_attempt(mysqli $db, string $identity, string $passwor
 		return array('status' => 'wrong', 'message' => t('auth.signin.error_wrong'));
 	}
 	choosology_signin_clear_failures($db, $identity);
+	require_once __DIR__ . '/suspension.php';
+	if (choosology_is_suspended($row)) {
+		return array('status' => 'suspended', 'message' => t('auth.signin.error_suspended', array('reason' => (string) $row['suspended_reason'])));
+	}
 	return array('status' => 'ok', 'user' => $row, 'message' => '');
 }
 

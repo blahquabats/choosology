@@ -564,6 +564,14 @@ $(function() {
                             $("#loginpass").val("").trigger("focus");
                         }
                     }).fail(function(xhr, status, err) {
+                        if (xhr.responseJSON && xhr.responseJSON.suspended) {
+                            /* Stays until they try again: there is a reason to read. */
+                            $("#loginbox-inner").find(".wrongpass").remove().end()
+                                .append($("<p class='wrongpass' role='alert'>").text(xhr.responseJSON.error));
+                            $('#loginsubmit').prop('disabled', false);
+                            $("#loginpass").val("");
+                            return;
+                        }
                         var msg = (xhr.responseText && xhr.responseText.length < 500) ? xhr.responseText : (err || status || i18n.t("common.network_error"));
                         $("#topbox").append("<p class='login-ajax-error' role='alert'>" + i18n.th("auth.signin.error_request", { status: xhr.status, message: msg }) + "</p>");
                         $('#loginsubmit').prop('disabled', false);

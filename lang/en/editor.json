@@ -968,7 +968,7 @@
     "context": "Publishing option hint"
   },
   "editor.settings.publish_note_public": {
-    "message": "Saving lists it in Browse for everyone, and adds it to the lab’s routine review.",
+    "message": "Saving lists it in Browse for everyone, and adds it to site administration’s routine review.",
     "context": "Note when switching to Public"
   },
   "editor.settings.publish_note_private": {
@@ -980,15 +980,15 @@
     "context": "Note when switching to Unpublished"
   },
   "editor.settings.restricted_note": {
-    "message": "A moderator marked this experiment <strong>Restricted</strong>: only readers who opt in can find it. Keeping Public keeps that; Private or Unpublished takes it down.",
+    "message": "A site administrator marked this experiment <strong>Restricted</strong>: only readers who opt in can find it. Keeping Public keeps that; Private or Unpublished takes it down.",
     "context": "Note on an experiment a moderator restricted"
   },
   "editor.settings.review_held": {
-    "message": "Waiting for lab review: it stays out of Browse until a moderator looks at it.",
+    "message": "Waiting for review: it stays out of Browse until a site administrator looks at it.",
     "context": "Note while a flagged experiment waits for review"
   },
   "editor.settings.review_queued": {
-    "message": "Listed, and queued for a routine lab review.",
+    "message": "Listed, and queued for a routine review by site administration.",
     "context": "Note while a listed experiment waits for routine review"
   },
   "editor.settings.reading": {

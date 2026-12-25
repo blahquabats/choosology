@@ -61,6 +61,9 @@ function choosology_schema_tables(): array
 			newsletter tinyint(1) NOT NULL DEFAULT 0
 			welcome_pending tinyint(1) NOT NULL DEFAULT 0
 			probation tinyint(1) NOT NULL DEFAULT 0
+			suspended_at datetime NULL DEFAULT NULL
+			suspended_by varchar(45) NOT NULL DEFAULT ''
+			suspended_reason varchar(500) NOT NULL DEFAULT ''
 			reset_token varchar(64) NULL DEFAULT NULL
 			reset_expires datetime NULL DEFAULT NULL
 			date_format varchar(8) NOT NULL DEFAULT 'mdy'

@@ -45,6 +45,8 @@ describe("Admin hub wiring", () => {
     expect(src).toContain("daily_approve");
     expect(src).toContain("restricted-adventure-feature");
     expect(src).toContain("set_probation");
+    expect(src).toContain('mutate("suspend"');
+    expect(src).toContain('mutate("unsuspend"');
     expect(src).toContain("restricted_preview_mascot");
     expect(src).toContain("scan_poses");
     expect(src).toContain('.val("__new")');

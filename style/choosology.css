@@ -8804,6 +8804,10 @@ body.clipboard-modal-open
     color: #76252d;
     border-color: #8e555a;
 }
+#restricted_suspended:not(:empty)
+{
+    margin-top: 0.75rem;
+}
 .restricted-global-status
 {
     min-height: 1.2rem;
