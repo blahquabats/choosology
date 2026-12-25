@@ -699,6 +699,8 @@ button.lite-btn:active {
 }
 
 .lite-ending {
+	min-width: 0; /* a fieldset is otherwise as wide as its longest word */
+	overflow-wrap: anywhere;
 	border: 1px solid var(--lite-navy);
 	background: #e8e8f8;
 	color: var(--lite-ink); /* its own light box, whatever the story's panel */

@@ -1088,8 +1088,11 @@
 			}, mode === "delete" ? "Comment deleted." : "Comment approved.");
 		});
 		root.on("click.restricted", "#restricted_comments_approve_all", function () {
-			if (window.confirm("Approve every comment currently awaiting review?")) {
-				mutate("moderate_comment", { mode: "approve_all" }, "Review queue approved.");
+			var shown = root.find("#restricted_comments .restricted-comment").map(function () {
+				return parseInt($(this).attr("data-comment-id"), 10) || 0;
+			}).get();
+			if (shown.length && window.confirm("Approve the " + shown.length + " comments listed here?")) {
+				mutate("moderate_comment", { mode: "approve_all", comment_ids: shown }, "Those comments are approved.");
 			}
 		});
 

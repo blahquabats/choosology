@@ -125,6 +125,16 @@ final class RestrictedAdminIntegrationTest extends TestCase
 		$this->assertCount(0, choosology_restricted_pending_comments($this->db));
 	}
 
+	public function testApproveAllTakesOnlyTheCommentsShown(): void
+	{
+		mysqli_query($this->db, "INSERT INTO comments (author, date, text, whichboard) VALUES ('testuser', NOW(), 'a', 'adv1'), ('testuser', NOW(), 'b', 'adv1')");
+		$shown = array_column(choosology_restricted_pending_comments($this->db), 'id');
+		mysqli_query($this->db, "INSERT INTO comments (author, date, text, whichboard) VALUES ('testuser', NOW(), 'arrived since', 'adv1')");
+		$this->assertFalse(choosology_restricted_moderate_comment($this->db, 'approve_all')['ok']);
+		$this->assertSame(array('ok' => true, 'affected' => 2), choosology_restricted_moderate_comment($this->db, 'approve_all', 0, $shown));
+		$this->assertSame(array('arrived since'), array_column(choosology_restricted_pending_comments($this->db), 'text'));
+	}
+
 	private function clearPoseFiles(): void
 	{
 		$dir = dirname(__DIR__, 2) . '/images/mascots/admin_test_guide';

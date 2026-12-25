@@ -743,7 +743,6 @@ function choosology_build_ending_panel_html(mysqli $db, int $advid, int $screeni
 	$html .= '<p class="ending-panel-lede">' . th('reader.ending.lede') . '</p>';
 	$html .= '<p class="ending-panel-progress-count">' . $foundLabel . '</p>';
 	$html .= choosology_ending_tabs_html($db, $advid, $screenid, 'classic');
-	$html .= choosology_ending_comments_html($db, $advid, $screenid);
 	$html .= '</fieldset>';
 	if ($moreHtml !== '') {
 		$html .= '<div class="ending-panel-progress">';

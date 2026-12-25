@@ -705,6 +705,13 @@ body.choosology-screen-loading #lastscreen
     /* Leave color/font to the adventure’s .choices / box styling */
     font-size: inherit;
     line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+/* A fieldset is otherwise as wide as its longest word. */
+.ending-panel-notice
+{
+    min-width: 0;
 }
 
 /* Set with the panel's colour (choosology_panel_text_css()). */

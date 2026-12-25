@@ -150,7 +150,8 @@ if ($action === 'moderate_comment') {
 	choosology_restricted_json(choosology_restricted_moderate_comment(
 		$db,
 		(string) ($data['mode'] ?? ''),
-		(int) ($data['comment_id'] ?? 0)
+		(int) ($data['comment_id'] ?? 0),
+		is_array($data['comment_ids'] ?? null) ? $data['comment_ids'] : array()
 	));
 }
 

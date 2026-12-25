@@ -233,7 +233,7 @@ function checkSendMessage($user, $board, $screen = 0)
 		if ($owner === '' || $owner === $user) {
 			return false;
 		}
-		if ((string) ($adv['avail'] ?? '') !== 'public') {
+		if (!in_array((string) ($adv['avail'] ?? ''), array('public', 'restricted'), true)) {
 			return false;
 		}
 		$screenQ = ((int) $screen > 0) ? ('&screen=' . (int) $screen) : '';
@@ -262,7 +262,7 @@ function choosology_run_adventure_digests(?string $onlyOwner = null): int
 	$due = choosology_db_all($db, "SELECT id, user, title, digest_notify, digest_last_sent, published
 		FROM advs
 		WHERE digest_notify IN ('daily','weekly')
-		  AND avail = 'public'
+		  AND avail IN ('public', 'restricted')
 		  AND IFNULL(review_hold,0)=0" . ($oneOwner ? ' AND user = ?' : ''), $oneOwner ? array($onlyOwner) : array());
 	$sent = 0;
 	$now = time();
@@ -277,7 +277,7 @@ function choosology_run_adventure_digests(?string $onlyOwner = null): int
 		$since = date('Y-m-d H:i:s', $lastTs ?: $now - $hours * 3600);
 		$advid = (int) $adv['id'];
 
-		$commentCount = (int) choosology_db_value($db, 'SELECT COUNT(*) FROM comments WHERE whichboard = ? AND `date` > ?', array('adv' . $advid, $since));
+		$commentCount = (int) choosology_db_value($db, 'SELECT COUNT(*) FROM comments WHERE whichboard = ? AND `date` > ? AND author <> ?', array('adv' . $advid, $since, (string) $adv['user']));
 
 		/* Every rating so far, not only new ones: older ratings carry no date. */
 		$rRow = choosology_db_one(

@@ -120,6 +120,24 @@ final class MessagesIntegrationTest extends TestCase
 		$this->assertSame('system', $row['message_type']);
 	}
 
+	public function testRestrictedStoriesHearOfCommentsAndADigestCountsOnlyOtherPeoples(): void
+	{
+		$db = ChoosologyTestDb::mysqli();
+		choosology_db_must($db, "INSERT INTO advs (user, created, title, status, edited, avail, pass, totalwordcount, digest_notify, digest_last_sent) VALUES ('testuser', NOW(), 'T', '0', NOW(), 'restricted', '', 0, 'daily', DATE_SUB(NOW(), INTERVAL 3 DAY))");
+		$adv = choosology_db_insert_id();
+		$this->assertTrue(checkSendMessage('adminuser', 'adv' . $adv));
+		choosology_db_must($db, "UPDATE advs SET avail = 'none' WHERE id = ?", array($adv));
+		$this->assertFalse(checkSendMessage('adminuser', 'adv' . $adv), 'nobody else can read an unlisted one');
+		choosology_db_must($db, "UPDATE advs SET avail = 'restricted' WHERE id = ?", array($adv));
+
+		choosology_db_must($db, "INSERT INTO comments (author, text, date, whichboard) VALUES ('testuser', 'my own', NOW(), ?)", array('adv' . $adv));
+		$this->assertSame(0, choosology_run_adventure_digests('testuser'), 'their own comment is no news');
+		choosology_db_must($db, "UPDATE advs SET digest_last_sent = DATE_SUB(NOW(), INTERVAL 3 DAY) WHERE id = ?", array($adv));
+		choosology_db_must($db, "INSERT INTO comments (author, text, date, whichboard) VALUES ('adminuser', 'hello', NOW(), ?)", array('adv' . $adv));
+		$this->assertSame(1, choosology_run_adventure_digests('testuser'));
+		$this->assertStringContainsString(th('messages.digest.comments', array('count' => 1)), (string) choosology_db_value($db, "SELECT body FROM messages WHERE to_user = 'testuser' ORDER BY id DESC LIMIT 1"));
+	}
+
 	public function testSubjectsAreCutWithoutBreakingCharacters(): void
 	{
 		$cut = choosology_message_subject(str_repeat('é', 80));

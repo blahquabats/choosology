@@ -25,26 +25,23 @@ if ($board === null) {
 	exit;
 }
 
+$readable = choosology_comment_can_read($db, $board, $user, $isAdmin);
 $insertion = 0;
 $deletion = 0;
 $error = '';
 if ($posting && choosology_post('action') === 'add') {
-	$error = choosology_comment_add($db, $board, $screen, $user, choosology_post('text'));
+	$error = $readable || $user === '' ? choosology_comment_add($db, $board, $screen, $user, choosology_post('text')) : t(choosology_comment_board_open($db, $board, $user) ? 'messages.comments.finish_first' : 'messages.comments.unavailable');
 	$insertion = $error === '' ? 1 : -1;
 } elseif ($posting && choosology_post('action') === 'delete') {
 	$error = choosology_comment_delete($db, choosology_post_int('cid'), $user, $isAdmin);
 	$deletion = $error === '' ? 1 : -1;
 }
 
-$found = choosology_comment_board_open($db, $board, $user)
+$found = $readable
 	? choosology_comment_page($db, $board, $screen, $page)
 	: array('total' => 0, 'rows' => array());
 /* The page with every comment (screen 0) says which ending each was left at. */
-$showEnding = false;
-if ($board[0] === 'adv' && $screen === 0) {
-	$adv = choosology_db_one($db, 'SELECT * FROM advs WHERE id = ?', array($board[1]));
-	$showEnding = $adv !== null && choosology_comment_can_read_all($db, $adv, $user, $isAdmin);
-}
+$showEnding = $board[0] === 'adv' && $screen === 0;
 $stars = choosology_comment_author_stars($db, array_column($found['rows'], 'author'));
 
 $xml = static function (string $s): string { return htmlspecialchars($s, ENT_XML1 | ENT_QUOTES, 'UTF-8'); };

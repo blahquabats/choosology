@@ -90,6 +90,9 @@ final class VisitHttpTest extends TestCase
 			$this->assertStringNotContainsString('Glub.', $seen['body'], $page . ' would give an ending away');
 			$this->assertStringContainsString(t('messages.comments.finish_first'), html_entity_decode($seen['body'], ENT_QUOTES | ENT_HTML5));
 			$this->assertStringContainsString(t('reader.unavailable.browse_all'), $this->client->request('GET', $page . '999999999')['body'], $page);
+			foreach (array('', '&screen=' . $end) as $screen) {
+				$this->assertStringNotContainsString('Glub.', $this->client->request('GET', '/ajax/fetchcomments.php?name=adv' . $adv . $screen)['body'], 'nor does asking for them directly');
+			}
 			$this->signIn('testuser');
 			$seen = $this->client->request('GET', $page . $adv);
 			$this->assertSame(200, $seen['code'], $page);

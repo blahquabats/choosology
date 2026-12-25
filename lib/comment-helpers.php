@@ -48,6 +48,16 @@ function choosology_comment_can_read_all(mysqli $db, array $adv, string $user, b
 		|| ($user !== '' && choosology_db_value($db, 'SELECT screen FROM ending_finds WHERE uname = ? AND adv = ? LIMIT 1', array($user, $id)) !== null));
 }
 
+/** Whether $user may read and add to a board: any news post, or a story by the rule above. */
+function choosology_comment_can_read(mysqli $db, array $board, string $user, bool $isAdmin): bool
+{
+	if ($board[0] === 'news') {
+		return choosology_comment_board_open($db, $board, $user);
+	}
+	$adv = choosology_db_one($db, 'SELECT * FROM advs WHERE id = ?', array($board[1]));
+	return $adv !== null && choosology_comment_can_read_all($db, $adv, $user, $isAdmin);
+}
+
 /** Pure: what a member typed, as it is stored. */
 function choosology_comment_store_text(string $typed): string
 {

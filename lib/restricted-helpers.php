@@ -198,13 +198,16 @@ function choosology_restricted_pending_comments(mysqli $db, int $limit = 100): a
 function choosology_restricted_moderate_comment(
 	mysqli $db,
 	string $action,
-	int $commentId = 0
+	int $commentId = 0,
+	array $shown = array()
 ): array {
 	if ($action === 'approve_all') {
-		$ok = mysqli_query($db, 'UPDATE comments SET reviewed=1 WHERE reviewed=0');
-		return $ok
-			? array('ok' => true, 'affected' => mysqli_affected_rows($db))
-			: array('ok' => false, 'error' => 'Comments could not be approved.');
+		/* Only the ones on the admin's screen: more may be waiting than it lists, or have just arrived. */
+		$ids = array_values(array_unique(array_filter(array_map('intval', $shown), static fn(int $id): bool => $id > 0)));
+		if (!$ids) {
+			return array('ok' => false, 'error' => 'No comments to approve.');
+		}
+		return array('ok' => true, 'affected' => choosology_db_must($db, 'UPDATE comments SET reviewed = 1 WHERE reviewed = 0 AND id IN (' . implode(',', array_fill(0, count($ids), '?')) . ')', $ids));
 	}
 	if ($commentId < 1 || !in_array($action, array('approve', 'delete'), true)) {
 		return array('ok' => false, 'error' => 'Invalid comment action.');
