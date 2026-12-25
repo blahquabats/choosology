@@ -10966,6 +10966,17 @@ label.restricted-check input
     background: #17496b;
 }
 
+.labels-link
+{
+    padding: 0;
+    border: 0;
+    background: none;
+    color: #1f5f8b;
+    font: inherit;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
 .labels-headsup
 {
     max-width: 34rem;

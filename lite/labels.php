@@ -1,6 +1,6 @@
 <?php
 /**
- * "Choose what you see": the reader's content label settings. Also takes "Read it" from the notice
+ * "Content and Theme Control": the reader's content label settings. Also takes "Read it" from the notice
  * before a story (op=read), and goes on to that story.
  */
 define('CHOOSOLOGY_RAW_REQUEST', true);
@@ -23,10 +23,10 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
 	exit;
 }
 
-choosology_lite_header(array('title' => t('labels.choose'), 'active' => 'browse'));
+choosology_lite_header(array('title' => t('labels.settings.title'), 'active' => 'browse'));
 ?>
 <fieldset class="lite-panel labels-card">
-	<legend><?php echo th('labels.choose'); ?></legend>
+	<legend><?php echo th('labels.settings.title'); ?></legend>
 	<?php echo choosology_label_settings_form_html('lite', choosology_get('saved') === '1'); ?>
 </fieldset>
 <?php

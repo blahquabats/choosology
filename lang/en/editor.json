@@ -1276,11 +1276,11 @@
     "context": "Publish warning: ends a long list of words"
   },
   "editor.publish_check.label_note": {
-    "message": "These words often go with this subject, but not always. Add the label if it fits.",
+    "message": "These words suggest this subject. Please indicate the content label if accurate.",
     "context": "Publish warning, under a content label’s name: words were found that often go with it"
   },
   "editor.publish_check.label_hold": {
-    "message": "If you publish without this label, the story waits for a person to look at it before readers can find it.",
+    "message": "If you publish without this label, the story will be reviewed prior to appearing in Browse.",
     "context": "Publish warning, under Explicit sexual content when there is a lot of it"
   },
   "editor.publish_check.minor": {
@@ -1288,7 +1288,7 @@
     "context": "Publish warning heading: the story has explicit sexual words and also mentions an age or school year under 18"
   },
   "editor.publish_check.minor_note": {
-    "message": "Sexual content involving anyone under 18 isn’t allowed here. If that isn’t what this is, you can still publish, but the story waits for a person to look at it before readers can find it.",
+    "message": "Sexual content involving anyone under 18 isn’t allowed here. If that isn’t what this is, you can still publish, but the story will be reviewed prior to appearing in Browse.",
     "context": "Under that heading"
   },
   "editor.publish_check.add_label": {
@@ -1308,8 +1308,8 @@
     "context": "Settings field error"
   },
   "editor.settings.error_labels": {
-    "message": "Say whether that’s everything on the list, or that you’d rather not say. Public stories need an answer.",
-    "context": "Error when saving a public story with neither answer chosen"
+    "message": "Experiments cannot be made Public until one of these options is selected.",
+    "context": "Under “Is that everything?” in the author’s settings (Classic and Lite), and the error when saving a public story with neither option chosen"
   },
   "editor.settings.error_begin": {
     "message": "Choose a starting screen before sharing the experiment.",

@@ -131,11 +131,11 @@
     "context": "Content label “Flashing images or sudden sounds”: what it covers, under its name in the author’s and readers’ settings"
   },
   "labels.author.legend": {
-    "message": "What’s in it",
+    "message": "Themes and content",
     "context": "Experiment settings (Classic) and story settings (Lite): heading over the content labels"
   },
   "labels.author.intro": {
-    "message": "Tick everything a reader might want to know before starting. People use these to decide what they see, so they only work if they’re right.",
+    "message": "Select anything a reader may want to know before getting started. These topics are allowed, they just need to be indicated.",
     "context": "Under that heading"
   },
   "labels.author.by_lab": {
@@ -147,28 +147,20 @@
     "context": "Over the two answers below the labels"
   },
   "labels.author.all": {
-    "message": "That’s everything on this list",
-    "context": "First answer. With nothing ticked it says the story has none of them"
-  },
-  "labels.author.all_hint": {
-    "message": "Nothing else here applies.",
-    "context": "Under the first answer"
+    "message": "Yes, nothing else applies",
+    "context": "First answer to “Is that everything?”. With nothing ticked it says the story has none of them"
   },
   "labels.author.unsaid": {
     "message": "I’d rather not say",
     "context": "Second answer"
   },
   "labels.author.unsaid_hint": {
-    "message": "Readers who hide any of these won’t be shown the story. Explicit sexual content still has to be ticked.",
+    "message": "Readers with any content restrictions won’t be shown the story. Explicit sexual content <strong>must</strong> be indicated.",
     "context": "Under the second answer"
-  },
-  "labels.author.only_public": {
-    "message": "A story needs an answer here before it can be Public.",
-    "context": "Under the two answers"
   },
   "labels.choose": {
     "message": "Choose what you see",
-    "context": "Title of the reader’s content label settings, and the link to them: under Browse’s search, on account pages, on a story and on the notice before one"
+    "context": "Link to the reader’s content label settings: under Browse’s search, on account pages, on the notice before a story"
   },
   "labels.browse.hidden": {
     "message": "{n, plural, one {# story is} other {# stories are}} hidden by your content label settings.",
@@ -191,12 +183,12 @@
     "context": "On a story’s page when its author says nothing on the list is in it"
   },
   "labels.story.unsaid": {
-    "message": "The author would rather not say what’s in it",
+    "message": "The author declined to label this one",
     "context": "On a story’s page and card"
   },
   "labels.story.unsaid_more": {
-    "message": "The author would rather not say if there’s more",
-    "context": "Under a story’s labels"
+    "message": "Labels may not be exhaustive",
+    "context": "Under a story’s labels, when its author would rather not say if there’s more"
   },
   "labels.story.unanswered": {
     "message": "Not labelled yet",
@@ -211,11 +203,11 @@
     "context": "On that notice, before the labels"
   },
   "labels.headsup.unsaid": {
-    "message": "Its author hasn’t said everything that’s in it, so it could have something you hide.",
+    "message": "It’s possible some themes are not labelled, including those you prefer to avoid.",
     "context": "On that notice"
   },
   "labels.headsup.explicit": {
-    "message": "This story has explicit sexual content. Only members who have turned that on can read it.",
+    "message": "This story has explicit sexual content. Only logged-in members who have opted in can read it.",
     "context": "On that notice"
   },
   "labels.headsup.read": {
@@ -226,8 +218,12 @@
     "message": "Back to Browse",
     "context": "Button on that notice"
   },
+  "labels.settings.title": {
+    "message": "Content and Theme Control",
+    "context": "Title of the reader’s content label settings, in Classic and Lite"
+  },
   "labels.settings.intro": {
-    "message": "Authors label their stories from this list. You see everything until you change it here.",
+    "message": "Authors use this list to label their stories. You can leave this alone to see everything, or customize your preferences here.",
     "context": "Top of the reader’s settings"
   },
   "labels.settings.show": {
@@ -243,11 +239,11 @@
     "context": "Choice beside each label"
   },
   "labels.settings.unsaid": {
-    "message": "When I hide something, also hide stories that might have it",
+    "message": "When I hide something, also hide stories that <em>might</em> have it",
     "context": "Checkbox under the labels, on to begin with"
   },
   "labels.settings.unsaid_hint": {
-    "message": "That’s any story whose author would rather not say, and older ones that haven’t been labelled yet.",
+    "message": "(When the author has declined to label or wrote it before labelling was possible)",
     "context": "Under that checkbox"
   },
   "labels.settings.explicit": {
@@ -271,11 +267,11 @@
     "context": "Beside the Save button after saving"
   },
   "labels.settings.kept_member": {
-    "message": "Kept with your account. Nobody else sees what you choose.",
+    "message": "This is saved as private information. Nobody else can see your choices.",
     "context": "Bottom of the reader’s settings, for members"
   },
   "labels.settings.kept_visitor": {
-    "message": "Kept in this browser. If you sign up here, your choices go with you.",
-    "context": "Bottom of the reader’s settings, for visitors"
+    "message": "This is saved in your browser for now. If you choose to {link_start}sign up{link_end}, your choices will be saved permanently.",
+    "context": "Bottom of the reader’s settings, for visitors; {link_start} and {link_end} mark the link to signing up"
   }
 }

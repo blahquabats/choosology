@@ -1,5 +1,5 @@
 /**
- * Content labels in Classic, for readers: saving "Choose what you see" (labels.php), going on from
+ * Content labels in Classic, for readers: saving "Content and Theme Control" (labels.php), going on from
  * the notice before a story, and labels that open on a card. Server: ajax/labels.php.
  */
 (function (root, $) {
@@ -24,6 +24,9 @@
 		})
 		.on("change", "#labelswindow .labels-form input", function () {
 			$(this).closest("form").find("[role='status']").text("");
+		})
+		.on("click", "[data-labels-signup]", function () {
+			$("#opensignup").trigger("click");
 		})
 		.on("click", "[data-labels-read]", function () {
 			var $button = $(this).prop("disabled", true);

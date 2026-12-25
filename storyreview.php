@@ -122,7 +122,7 @@ $keep = (string) $adv['avail'] === 'restricted';
 	<?php if (in_array('minor', $categories, true)) { ?><p class="warn">Explicit words, and someone who may be under 18.<?php echo $places('minor'); ?></p><?php } ?>
 	<form method="post" action="<?php echo $h($self . '?id=' . $id); ?>">
 	<?php if ($unasked) { ?>
-		<h2>What’s in it?</h2>
+		<h2>Themes and content</h2>
 		<p class="hint">Nobody has labelled this. Tick what applies; leaving them all empty says none of it does. The words marked in the story are only a guide.</p>
 		<?php foreach (CHOOSOLOGY_CONTENT_LABELS as $label) {
 			[$name, $about] = choosology_label_text($label); ?>

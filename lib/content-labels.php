@@ -332,10 +332,10 @@ function choosology_labels_author_fields_html(array $labels, string $stated, arr
 			. $h($name) . '<small>' . $h($about) . '</small></span></label>';
 	}
 	$out .= '</div><fieldset class="labels-stated" id="as_labels" tabindex="-1"><legend>' . th('labels.author.done') . '</legend>';
-	foreach (array('all' => array(t('labels.author.all'), t('labels.author.all_hint')), 'unsaid' => array(t('labels.author.unsaid'), t('labels.author.unsaid_hint'))) as $value => [$text, $hint]) {
-		$out .= '<label class="' . $p['check'] . '"><input type="radio" name="labels_stated" value="' . $value . '"' . ($stated === $value ? ' checked' : '') . '> <span>' . $h($text) . '<small>' . $h($hint) . '</small></span></label>';
+	foreach (array('all' => array(th('labels.author.all'), ''), 'unsaid' => array(th('labels.author.unsaid'), '<small>' . th('labels.author.unsaid_hint') . '</small>')) as $value => [$text, $hint]) {
+		$out .= '<label class="' . $p['check'] . '"><input type="radio" name="labels_stated" value="' . $value . '"' . ($stated === $value ? ' checked' : '') . '> <span>' . $text . $hint . '</span></label>';
 	}
-	return $out . '</fieldset><p class="' . $p['hint'] . '">' . th('labels.author.only_public') . '</p>';
+	return $out . '</fieldset><p class="' . $p['hint'] . ' labels-needed">' . th('editor.settings.error_labels') . '</p>';
 }
 
 /** Under Browse's search: how many stories the reader's choices keep back, and where to change them. */
@@ -406,7 +406,9 @@ function choosology_label_settings_form_html(string $surface, bool $saved = fals
 		? '<label><input type="checkbox" name="explicit" value="1"' . ((int) ($_SESSION['view_restricted'] ?? 0) === 1 ? ' checked' : '') . '> ' . th('labels.settings.explicit') . '</label><p>' . th('labels.settings.explicit_hint') . '</p>'
 		: '<strong>' . $h($explicit) . '</strong><p>' . th('labels.settings.explicit_visitor') . '</p>') . '</div>';
 	return $out . '<p class="labels-save"><button type="submit" class="' . ($surface === 'lite' ? 'lite-btn' : 'labels-btn labels-btn--main') . '">' . th('labels.settings.save') . '</button> <span role="status">'
-		. ($saved ? th('labels.settings.saved') : '') . '</span></p><p class="labels-kept">' . ($member ? th('labels.settings.kept_member') : th('labels.settings.kept_visitor')) . '</p></form>';
+		. ($saved ? th('labels.settings.saved') : '') . '</span></p><p class="labels-kept">' . ($member ? th('labels.settings.kept_member') : th('labels.settings.kept_visitor', array(), $surface === 'lite'
+			? array('link_start' => '<a href="' . $h(choosology_lite_url('signup.php')) . '">', 'link_end' => '</a>')
+			: array('link_start' => '<button type="button" class="labels-link" data-labels-signup>', 'link_end' => '</button>'))) . '</p></form>';
 }
 
 /** Save the settings page (Classic ajax/labels.php, Lite labels.php). */

@@ -1424,3 +1424,9 @@ textarea.labpanel-input
     margin-top: 8px;
     font-weight: 700;
 }
+
+/* The same sentence is the error: once is enough. */
+.adv-labels .labels-stated.is-invalid + .labels-needed
+{
+    display: none;
+}
