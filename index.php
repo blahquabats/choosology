@@ -216,7 +216,7 @@ $liteBtnDismissed = choosology_lite_btn_dismissed();
 	        $clipIcon = htmlspecialchars(choosology_site_url('images/icons/linecons-black/clip.png'), ENT_QUOTES, 'UTF-8');
 	        $mailIcon = htmlspecialchars(choosology_site_url('images/icons/linecons-black/mail.png'), ENT_QUOTES, 'UTF-8');
 	        echo "<div class='msg-login-row msg-login-row--compact'>";
-	        echo "<span class='msg-login-as'>" . th('auth.strip.logged_in_as', array('name' => (string) $_SESSION['user'])) . "</span>";
+	        echo "<span class='msg-login-as'>" . th('auth.strip.logged_in_as', array('name' => (string) $_SESSION['user']), array('link_start' => "<a href='#/mystuff/account'>", 'link_end' => '</a>')) . "</span>";
 	        echo "<span class='msg-login-scrip'><strong class='msg-login-scrip-amt'>{$scripFmtHtml}</strong>" . choosology_hint('datascrip', '', 'right') . "</span>";
 	        echo "<button type='button' class='msg-login-notify msg-login-icon-btn ms-clipboard-btn' id='clipboard_office_btn' title='" . ta('common.header.clipboard') . "' aria-label='" . ta('common.header.clipboard') . "'>";
 	        echo "<img class='msg-login-icon' src='{$clipIcon}' alt='' width='16' height='14' decoding='async'>";

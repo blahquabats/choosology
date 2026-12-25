@@ -52,6 +52,24 @@ describe("My Office loading", () => {
     expect(sent).toHaveLength(2);
   });
 
+  test("the member's name opens their profile, again too once its panel was closed", () => {
+    expect(read("index.php")).toContain("<a href='#/mystuff/account'>");
+    const from = js.indexOf("$(document).on(\"click\", \"a[href^='#/mystuff/']\"");
+    const opened = jest.fn();
+    new Function("$", "openOffice", js.slice(from, js.indexOf("\n});\n", from) + 4))(window.$, opened);
+    document.body.innerHTML = '<a href="#/mystuff/account">me</a><div id="ms_room_overlay" class="ms-room-overlay--hidden"></div>';
+    const link = document.querySelector("a");
+    window.location.hash = "#/browse";
+    window.$(link).trigger("click");
+    expect(opened).not.toHaveBeenCalled(); /* the router's to open */
+    window.location.hash = "#/mystuff/account";
+    window.$(link).trigger("click");
+    expect(opened.mock.calls).toEqual([["account"]]);
+    document.querySelector("#ms_room_overlay").className = "";
+    window.$(link).trigger("click");
+    expect(opened).toHaveBeenCalledTimes(1); /* open already: nothing typed there is lost */
+  });
+
   test("the room is on its way while the window slides in, and nothing else mounts it", () => {
     const show = js.slice(js.indexOf("function showMenuOption("));
     expect(show.indexOf("openOffice(pendingMystuffTab, true);")).toBeGreaterThan(-1);

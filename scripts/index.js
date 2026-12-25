@@ -662,6 +662,14 @@ function openOffice(loc, fresh)
     });
 }
 
+/* Closing a panel leaves its address, so a link to that panel changes nothing the router would see. */
+$(document).on("click", "a[href^='#/mystuff/']", function () {
+    var href = this.getAttribute("href");
+    if (href === location.hash && $("#ms_room_overlay").hasClass("ms-room-overlay--hidden")) {
+        openOffice(href.split("?")[0].split("/")[2]);
+    }
+});
+
 /* How a window comes and goes (scripts/effects.js). */
 function windowMotion(conf)
 {
