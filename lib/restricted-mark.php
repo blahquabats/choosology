@@ -37,6 +37,33 @@ function choosology_rereview_request(mysqli $db, string $author, int $advid): bo
 }
 
 /**
+ * Tells an author what was decided, from the administrator who decided it, so that they can answer.
+ *
+ * @param string $what 'restricted', 'rereview_lifted' or 'rereview_kept'
+ * @param array<string,mixed> $adv id, user and title
+ */
+function choosology_restricted_tell_author(string $what, array $adv, string $admin): void
+{
+	if ((string) $adv['user'] === $admin) {
+		return;
+	}
+	[$subject, $body] = array(
+		'restricted' => array('messages.system.restricted_subject', 'messages.system.restricted_body'),
+		'rereview_lifted' => array('messages.system.rereview_lifted_subject', 'messages.system.rereview_lifted_body'),
+		'rereview_kept' => array('messages.system.rereview_kept_subject', 'messages.system.rereview_kept_body'),
+	)[$what];
+	require_once dirname(__DIR__) . '/messagesfunc.php';
+	choosology_send_message(
+		(string) $adv['user'],
+		$admin,
+		t($subject),
+		'<p>' . th($body, array('title' => choosology_message_story_title($adv['title']))) . '</p>'
+			. '<p><a href="#/edit/' . (int) $adv['id'] . '">' . th('messages.system.open_experiment') . '</a></p>',
+		'system'
+	);
+}
+
+/**
  * Pure: the settings line about where a story stands, as a message key: held, listed for everyone,
  * or '' (not listed, or Restricted, which has its own note). @param array<string,mixed> $adv
  */

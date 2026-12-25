@@ -359,6 +359,7 @@ function choosology_adventure_review_moderate(
 	?array $labels = null
 ): array {
 	require_once __DIR__ . '/follow-helpers.php';
+	require_once __DIR__ . '/restricted-mark.php';
 	$admin = trim($admin);
 	$action = trim($action);
 	$note = trim($note);
@@ -372,7 +373,7 @@ function choosology_adventure_review_moderate(
 	$idEsc = mysqli_real_escape_string($db, (string) $advid);
 	$r = mysqli_query(
 		$db,
-		"SELECT id, title, user, avail, review_status, labels_stated
+		"SELECT id, title, user, avail, review_status, labels_stated, restricted_mark, rereview_at
 		 FROM advs WHERE id='$idEsc' LIMIT 1"
 	);
 	$row = $r ? mysqli_fetch_assoc($r) : null;
@@ -417,6 +418,9 @@ function choosology_adventure_review_moderate(
 		}
 		/* One that was held is findable from now on; others were announced when published. */
 		choosology_follow_notify_published($db, $advid);
+		if ((int) $row['restricted_mark'] === 1) {
+			choosology_restricted_tell_author('rereview_lifted', $row, $admin);
+		}
 		return array('ok' => true, 'action' => 'accept', 'id' => $advid);
 	}
 
@@ -434,6 +438,10 @@ function choosology_adventure_review_moderate(
 			choosology_story_reports_finish($db, $advid, 'closed', $admin);
 		}
 		choosology_follow_notify_published($db, $advid);
+		/* One already Restricted that nobody asked about again is no news to its author. */
+		if ((int) $row['restricted_mark'] !== 1 || $row['rereview_at'] !== null) {
+			choosology_restricted_tell_author((int) $row['restricted_mark'] === 1 ? 'rereview_kept' : 'restricted', $row, $admin);
+		}
 		return array('ok' => true, 'action' => 'accept_restricted', 'id' => $advid);
 	}
 

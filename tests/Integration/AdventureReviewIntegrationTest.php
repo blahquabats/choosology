@@ -180,4 +180,35 @@ final class AdventureReviewIntegrationTest extends TestCase
 		$this->assertSame('editor.settings.review_held', $key('restricted', 1));
 		$this->assertSame(array('', '', ''), array($key('restricted', 0), $key('private', 0), $key('none', 0)));
 	}
+
+	public function testTheAuthorHearsWhatWasDecided(): void
+	{
+		choosology_db_exec($this->db, 'DELETE FROM messages');
+		$id = $this->makeAdventure('Fish & <b>Chips</b>');
+		choosology_db_exec($this->db, "UPDATE advs SET labels_stated = 'all' WHERE id = ?", array($id));
+		choosology_adventure_review_on_avail_change($this->db, $id, 'testuser', 'public', 'none', '');
+		$news = function (string $decision) use ($id): array {
+			choosology_db_exec($this->db, 'DELETE FROM messages');
+			$this->assertTrue(choosology_adventure_review_moderate($this->db, 'adminuser', $decision, $id)['ok']);
+			return array_map(static fn(array $m): array => array($m['to_user'], $m['from_user'], $m['title'], $m['body']), choosology_db_all($this->db, "SELECT * FROM messages WHERE message_type = 'system'"));
+		};
+		$told = $news('accept_restricted');
+		$this->assertSame(array('testuser', 'adminuser', t('messages.system.restricted_subject')), array_slice($told[0], 0, 3));
+		$this->assertStringNotContainsString('<b>', $told[0][3]);
+		$this->assertStringContainsString('href="#/edit/' . $id . '"', $told[0][3]);
+
+		choosology_rereview_request($this->db, 'testuser', $id);
+		$this->assertSame(t('messages.system.rereview_kept_subject'), $news('accept_restricted')[0][2]);
+
+		/* Reviewed for another reason (a report), and still Restricted: nothing new to say. */
+		choosology_db_exec($this->db, "UPDATE advs SET review_status = 'pending' WHERE id = ?", array($id));
+		$this->assertSame(array(), $news('accept_restricted'));
+
+		choosology_rereview_request($this->db, 'testuser', $id);
+		$this->assertSame(t('messages.system.rereview_lifted_subject'), $news('accept')[0][2]);
+
+		/* An ordinary accept says nothing. */
+		choosology_db_exec($this->db, "UPDATE advs SET review_status = 'pending' WHERE id = ?", array($id));
+		$this->assertSame(array(), $news('accept'));
+	}
 }

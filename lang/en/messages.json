@@ -378,6 +378,30 @@
     "message": "You received the <strong>{degree}</strong> Degree from lab admin {admin}.",
     "context": "Notice when an admin grants a Degree"
   },
+  "messages.system.restricted_subject": {
+    "message": "Your experiment was marked Restricted",
+    "context": "Subject of the CLIC notice to an author when a site administrator marks an experiment Restricted (cut at 55 characters)"
+  },
+  "messages.system.restricted_body": {
+    "message": "A site administrator marked your experiment “{title}” <strong>Restricted</strong>: only readers who opt in can find it. If this is a mistake, or if you edit the experiment to remove the restricted material, you may request re-review in Experiment Settings. If you have a question about it, just reply.",
+    "context": "CLIC notice body, from the site administrator, before the Open experiment link"
+  },
+  "messages.system.rereview_lifted_subject": {
+    "message": "Your experiment is no longer Restricted",
+    "context": "Subject of the CLIC notice when a site administrator lifts the Restricted mark (cut at 55 characters)"
+  },
+  "messages.system.rereview_lifted_body": {
+    "message": "A site administrator reviewed your experiment “{title}” again, and it’s no longer Restricted. It’s now listed for public browsing!",
+    "context": "CLIC notice body, before the Open experiment link"
+  },
+  "messages.system.rereview_kept_subject": {
+    "message": "Your experiment is still Restricted",
+    "context": "Subject of the CLIC notice when a re-review keeps the Restricted mark (cut at 55 characters)"
+  },
+  "messages.system.rereview_kept_body": {
+    "message": "A site administrator reviewed your experiment “{title}” again, and it stays <strong>Restricted</strong>: only readers who opt in can find it. If you have a question about it, just reply.",
+    "context": "CLIC notice body, from the site administrator, before the Open experiment link"
+  },
   "messages.system.rejected_subject": {
     "message": "Experiment not accepted",
     "context": "Subject when a moderator rejects a listing"
