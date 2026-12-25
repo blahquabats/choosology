@@ -37,6 +37,21 @@ function choosology_rereview_request(mysqli $db, string $author, int $advid): bo
 }
 
 /**
+ * Pure: the settings line about where a story stands, as a message key: held, listed for everyone,
+ * or '' (not listed, or Restricted, which has its own note). @param array<string,mixed> $adv
+ */
+function choosology_listed_note_key(array $adv): string
+{
+	if (!in_array((string) $adv['avail'], array('public', 'restricted'), true)) {
+		return '';
+	}
+	if ((int) $adv['review_hold'] === 1) {
+		return 'editor.settings.review_held';
+	}
+	return (string) $adv['avail'] === 'public' ? 'editor.settings.listed' : '';
+}
+
+/**
  * What a marked story's settings say about it, with the button. '' for any other story.
  *
  * @param array<string,mixed> $adv an advs row

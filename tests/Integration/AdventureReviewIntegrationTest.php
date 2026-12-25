@@ -171,4 +171,13 @@ final class AdventureReviewIntegrationTest extends TestCase
 		$save('private');
 		$this->assertSame('public', $save('public')['avail']);
 	}
+
+	public function testSettingsSayWhereAStoryStands(): void
+	{
+		$key = static fn(string $avail, int $hold): string => choosology_listed_note_key(array('avail' => $avail, 'review_hold' => $hold));
+		$this->assertSame('editor.settings.listed', $key('public', 0));
+		$this->assertSame('editor.settings.review_held', $key('public', 1));
+		$this->assertSame('editor.settings.review_held', $key('restricted', 1));
+		$this->assertSame(array('', '', ''), array($key('restricted', 0), $key('private', 0), $key('none', 0)));
+	}
 }

@@ -46,8 +46,6 @@ if (!in_array($avail, array('none', 'private', 'public', 'restricted'), true)) {
 require_once __DIR__ . '/../lib/content-labels.php';
 require_once __DIR__ . '/../lib/label-reports.php';
 require_once __DIR__ . '/../lib/restricted-mark.php';
-$reviewStatus = (string) ($adv['review_status'] ?? 'none');
-$reviewHold = (int) ($adv['review_hold'] ?? 0) === 1;
 $beginVal = trim((string) ($adv['begin'] ?? ''));
 $picVal = trim((string) ($adv['pic'] ?? ''));
 $bgpicVal = (int) ($adv['bgpic'] ?? 0);
@@ -157,8 +155,8 @@ $descMax = 275;
 		<input type="hidden" id="as_was_restricted" value="<?php echo (int) $adv['restricted_mark']; ?>">
 		<p class="labpanel-note" id="as_publish_note" hidden></p>
 		<?php echo choosology_restricted_note_html($adv, 'classic'); ?>
-		<?php if ($reviewStatus === 'pending' && ($reviewHold || (int) $adv['restricted_mark'] === 0)) { ?>
-		<p class="labpanel-note"><?php echo th($reviewHold ? 'editor.settings.review_held' : 'editor.settings.review_queued'); ?></p>
+		<?php if (($listedNote = choosology_listed_note_key($adv)) !== '') { ?>
+		<p class="labpanel-note" id="as_listed_note"><?php echo th($listedNote); ?></p>
 		<?php } ?>
 
 		<div class="labpanel-field">

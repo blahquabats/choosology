@@ -1881,6 +1881,8 @@ p.write-note { margin-bottom: 0.75rem; }
 
 .write-small + p > .write-btn { margin-top: 0.5rem; }
 .write-enter { position: absolute; width: 1px; height: 1px; padding: 0; border: 0; opacity: 0; pointer-events: none; }
+/* True of the story as saved; gone once another choice is made. */
+.write-settings:not(:has(input[value="public"]:checked)) .write-listed { display: none; }
 .write-save-publish { display: none; }
 .write-settings:has(input[value="public"]:checked) .write-save-publish { display: inline; }
 .write-settings:has(input[value="public"]:checked) .write-save-plain { display: none; }

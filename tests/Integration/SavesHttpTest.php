@@ -395,7 +395,7 @@ final class SavesHttpTest extends TestCase
 		$page = $this->form("/lite/story-settings.php?id=$adv", array('token' => $m[1], 'title' => 'Not saved yet', 'avail' => 'public', 'labels_stated' => 'all', 'op' => 'rereview'));
 		$this->assertStringContainsString($note, $page);
 		$this->assertStringContainsString('value="Not saved yet"', $page);
-		$this->assertStringNotContainsString(t('editor.settings.review_queued'), $page);
+		$this->assertStringNotContainsString(t('editor.settings.listed'), $page);
 		$this->assertSame(array('restricted', 'pending', 'Marked'), $asked());
 
 		$mark();

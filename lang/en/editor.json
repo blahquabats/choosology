@@ -999,9 +999,9 @@
     "message": "Awaiting review—it won’t show up in Browse yet.",
     "context": "Note while a flagged experiment waits for review"
   },
-  "editor.settings.review_queued": {
+  "editor.settings.listed": {
     "message": "Listed for public browsing!",
-    "context": "Note while a listed experiment waits for routine review"
+    "context": "Under who can read it, while the experiment is Public and not held for review"
   },
   "editor.settings.reading": {
     "message": "Reading",

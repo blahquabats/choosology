@@ -80,6 +80,7 @@
         } else if (avail === "none" && savedAvail !== "none") {
             note = root.i18n.t("editor.settings.publish_note_none");
         }
+        $("#as_listed_note").prop("hidden", avail !== "public");
         $("#as_publish_note").text(note).prop("hidden", note === "");
         if (!$("#as_status").hasClass("is-error") && !$("#as_status").hasClass("is-saving")) {
             setStatus(isDirty() ? "dirty" : "", isDirty() ? root.i18n.t("editor.settings.unsaved") : "");

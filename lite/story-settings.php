@@ -113,7 +113,7 @@ $options = array(
 			<label class="write-radio"><input type="radio" name="avail" value="<?php echo $value; ?>"<?php echo $form['avail'] === $value ? ' checked' : ''; ?>> <span><?php echo $h($label); ?><small><?php echo $h($hint); ?></small></span></label>
 			<?php } ?>
 			<?php echo choosology_restricted_note_html($adv, 'lite'); ?>
-			<?php if ((string) ($adv['review_status'] ?? '') === 'pending' && $story['avail'] !== 'none' && (!empty($adv['review_hold']) || (int) $adv['restricted_mark'] === 0)) { ?><p class="write-small"><?php echo empty($adv['review_hold']) ? th('editor.settings.review_queued') : th('editor.settings.review_held'); ?></p><?php } ?>
+			<?php if (($listedNote = choosology_listed_note_key($adv)) !== '') { ?><p class="write-small write-listed"><?php echo th($listedNote); ?></p><?php } ?>
 		</div>
 	</fieldset>
 	<fieldset class="write-who write-labels" id="labels">
