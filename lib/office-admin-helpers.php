@@ -37,7 +37,7 @@ function choosology_office_requirement_types(): array
 		'ratings_given' => array('rating given', 'ratings given'),
 		'login_days' => array('day signed in', 'days signed in'),
 		'endings' => array('ending found', 'endings found'),
-		'daily_stories' => array('Adventure of the Day', 'Adventures of the Day'),
+		'daily_stories' => array('Experiment of the Day', 'Experiments of the Day'),
 		'todos_done' => array('to-do finished', 'to-dos finished'),
 		'degrees' => array('Degree earned', 'Degrees earned'),
 	);

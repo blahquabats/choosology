@@ -696,7 +696,7 @@
 			var $body = $("<div>").addClass("restricted-adventure-body").appendTo($row);
 			$("<p>").addClass("restricted-comment-meta").text(
 				"#" + adv.id + " · " + (adv.user || "?") + " · " + (adv.avail || "") +
-				(adv.featured ? " · APPROVED FOR ADVENTURE OF THE DAY" : "") +
+				(adv.featured ? " · APPROVED FOR EXPERIMENT OF THE DAY" : "") +
 				(adv.rereview_at ? " · RE-REVIEW REQUESTED " + adv.rereview_at.slice(0, 10) : "") +
 				(holdBits.length ? " · " + holdBits.join(", ") : "") +
 				(adv.published ? " · published " + adv.published : "")
@@ -740,7 +740,7 @@
 				type: "button",
 				"data-featured": adv.featured ? "1" : "0"
 			}).addClass("restricted-btn restricted-adventure-feature")
-				.text(adv.featured ? "Take off Adventure of the Day" : "Approve for Adventure of the Day")
+				.text(adv.featured ? "Take off Experiment of the Day" : "Approve for Experiment of the Day")
 				.appendTo($actions);
 			/* One nobody has labelled is accepted where it is read. */
 			if (adv.labels_stated) {
@@ -1126,7 +1126,7 @@
 			mutate("daily_approve", {
 				adventure_id: parseInt($item.attr("data-adventure-id"), 10) || 0,
 				on: turnOn ? 1 : 0
-			}, turnOn ? "Approved for Adventure of the Day." : "Taken off Adventure of the Day.");
+			}, turnOn ? "Approved for Experiment of the Day." : "Taken off Experiment of the Day.");
 		});
 
 		root.on("click.restricted", ".restricted-adventure-accept, .restricted-adventure-restricted, .restricted-adventure-reject", function () {

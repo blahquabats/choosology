@@ -1,5 +1,5 @@
 /**
- * Classic Home (scripts/home.js) and Admin's Adventure of the Day (scripts/daily-admin.js).
+ * Classic Home (scripts/home.js) and Admin's Experiment of the Day (scripts/daily-admin.js).
  */
 const fs = require("fs");
 const path = require("path");
@@ -90,7 +90,7 @@ describe("Home", () => {
   });
 });
 
-describe("Admin: Adventure of the Day", () => {
+describe("Admin: Experiment of the Day", () => {
   test("changed stories say why and can be approved again; the route's story is looked up", async () => {
     window.eval(read("scripts/daily-admin.js"));
     document.body.innerHTML = '<div id="c"><span id="daily_admin_badge"></span><form id="daily_admin_find"><input id="daily_admin_term"></form><div id="daily_admin_found"></div><div id="daily_admin_list"></div></div>';

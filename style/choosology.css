@@ -894,7 +894,7 @@ body[data-logged-in="1"] #logoutsubmit a
 .home-beside .home-card-note { -webkit-line-clamp: 1; }
 .home-beside .home-card-length { margin-top: 0; }
 
-/* Members: the Adventure of the Day, then more to read. */
+/* Members: the Experiment of the Day, then more to read. */
 .home-read { display: grid; grid-template-rows: minmax(min-content, 1fr); gap: 14px; }
 .home-read--daily { grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); }
 .home-daily
@@ -10808,7 +10808,7 @@ label.restricted-check input
   white-space: pre-wrap;
 }
 
-/* Admin → Adventure of the Day. */
+/* Admin → Experiment of the Day. */
 .daily-admin-row
 {
   display: flex;

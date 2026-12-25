@@ -1,7 +1,7 @@
 <?php
 /**
- * The Adventure of the Day: the story Classic and Lite Home open for visitors and highlight for
- * members. It only ever comes from the list an admin approved (Admin → Adventure of the Day):
+ * The Experiment of the Day: the story Classic and Lite Home open for visitors and highlight for
+ * members. It only ever comes from the list an admin approved (Admin → Experiment of the Day):
  *
  *   advs.featured        on the approved list
  *   advs.featured_at     when it was approved
@@ -10,7 +10,7 @@
  *   daily_adventures     which story each day showed; an approved story comes round again once
  *                        the others have had their turn
  *
- * Nothing approved means no Adventure of the Day: Home then shows a wall of experiments instead.
+ * Nothing approved means no Experiment of the Day: Home then shows a wall of experiments instead.
  * It is never filled from anywhere else.
  */
 
@@ -117,7 +117,7 @@ function choosology_daily_today(mysqli $db, ?array $ready = null): ?int
 }
 
 /**
- * The author's Degree for having the Adventure of the Day, given as the story takes its place:
+ * The author's Degree for having the Experiment of the Day, given as the story takes its place:
  * another one may replace it later the same day. Authors from before the Degree existed get it from
  * the count (choosology_degree_sync()).
  */
@@ -184,7 +184,7 @@ function choosology_daily_approve(mysqli $db, int $id, bool $on): array
 		return array('ok' => true, 'id' => $id, 'featured' => 0);
 	}
 	if ((string) $row['avail'] !== 'public') {
-		return array('ok' => false, 'error' => 'Only a public experiment can be the Adventure of the Day.');
+		return array('ok' => false, 'error' => 'Only a public experiment can be the Experiment of the Day.');
 	}
 	choosology_db_exec($db, 'UPDATE advs SET featured = 1, featured_at = NOW(), featured_hash = ? WHERE id = ?', array(choosology_daily_fingerprint($db, $id), $id));
 	return array('ok' => true, 'id' => $id, 'featured' => 1);

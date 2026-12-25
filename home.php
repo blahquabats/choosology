@@ -1,8 +1,8 @@
 <?php
 /**
- * Classic Home. Visitors meet the Adventure of the Day with its first page already open, and more
+ * Classic Home. Visitors meet the Experiment of the Day with its first page already open, and more
  * to read beside it. Members get their binders first, one click from the editor, then the same
- * Adventure of the Day and more to read. What is shown: lib/home-helpers.php; behaviour:
+ * Experiment of the Day and more to read. What is shown: lib/home-helpers.php; behaviour:
  * scripts/home.js; look: "Home" in style/choosology.css and the binders in style/shelf.css.
  */
 define('CHOOSOLOGY_RAW_REQUEST', true);
@@ -121,7 +121,7 @@ $footNews = $news === null
 		if ($fresh) {
 			echo th('browse.home.new_comment', array('title' => $fresh['title']), array('link_start' => '<a href="#/view/' . $fresh['id'] . '/comments">', 'link_end' => '</a>'));
 		} elseif ($isAdmin && !$story) {
-			echo 'No Adventure of the Day is approved. <a href="#/admin/daily">Choose some</a>.';
+			echo 'No Experiment of the Day is approved. <a href="#/admin/daily">Choose some</a>.';
 		} elseif (!$binders) {
 			echo '<a href="#/mystuff">' . th('browse.home.see_office') . '</a>';
 		}

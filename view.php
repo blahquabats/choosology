@@ -91,9 +91,9 @@ $choosologyPreviewHtml = choosology_story_preview_html($adv, (string) ($_SESSION
 /* Signed-in readers can follow the author (nothing for the author, or signed out). */
 require_once __DIR__ . '/lib/follow-helpers.php';
 $choosologyFollowHtml = choosology_follow_button_html($db, (string) ($_SESSION['user'] ?? ''), (string) ($adv['user'] ?? ''), 'classic', 'choice view-sidebar-action');
-/* Admins, having read it: approve it for Home (Admin → Adventure of the Day). */
+/* Admins, having read it: approve it for Home (Admin → Experiment of the Day). */
 if ((int) ($_SESSION['usertype'] ?? 0) >= 1 && (string) $adv['avail'] === 'public') {
-	$choosologyDailyHtml = "<button type='button' class='choice view-sidebar-action' onclick=\"location.hash='#/admin/daily/" . (int) $id . "'\">Adventure of the Day&hellip;</button>";
+	$choosologyDailyHtml = "<button type='button' class='choice view-sidebar-action' onclick=\"location.hash='#/admin/daily/" . (int) $id . "'\">Experiment of the Day&hellip;</button>";
 }
 $isAuthorPreview = empty($tryMode) && choosology_story_is_author_preview($adv, (string) ($_SESSION['user'] ?? ''));
 /* Readers meet comments at the endings; the author reads them all in one place. */

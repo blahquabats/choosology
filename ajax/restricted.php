@@ -154,7 +154,7 @@ if ($action === 'moderate_comment') {
 	));
 }
 
-/* The Adventure of the Day: its approved list, and finding stories to approve (scripts/daily-admin.js). */
+/* The Experiment of the Day: its approved list, and finding stories to approve (scripts/daily-admin.js). */
 if ($action === 'daily') {
 	choosology_restricted_json(array(
 		'ok' => 1,

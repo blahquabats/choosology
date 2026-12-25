@@ -8,7 +8,7 @@
   },
   "browse.home.hello": {
     "message": "At Choosology Labs, we develop stories to advance the study of human choice. Pick one and start reading, or write your own.",
-    "context": "Home, signed out, when no Adventure of the Day is approved: the one line beside the logo"
+    "context": "Home, signed out, when no Experiment of the Day is approved: the one line beside the logo"
   },
   "browse.home.hello_story": {
     "message": "At Choosology Labs, we develop stories to advance the study of human choice. Here’s one to try, if you like:",
@@ -32,11 +32,11 @@
   },
   "browse.home.start_reading": {
     "message": "Start reading",
-    "context": "Home: opens the Adventure of the Day"
+    "context": "Home: opens the Experiment of the Day"
   },
   "browse.home.byline": {
     "message": "by {author}",
-    "context": "Home, under the open story and the Adventure of the Day. author = linked author name"
+    "context": "Home, under the open story and the Experiment of the Day. author = linked author name"
   },
   "browse.home.or_these": {
     "message": "Or one of these {experiments}",
@@ -44,7 +44,7 @@
   },
   "browse.home.to_try": {
     "message": "Some {experiments} to try",
-    "context": "Home, signed out, when no Adventure of the Day is approved: heading of the wall of stories. experiments = the word 'experiments' with a help bubble"
+    "context": "Home, signed out, when no Experiment of the Day is approved: heading of the wall of stories. experiments = the word 'experiments' with a help bubble"
   },
   "browse.home.experiments_word": {
     "message": "experiments",
@@ -124,7 +124,7 @@
   },
   "browse.home.daily_yours": {
     "message": "This one is yours!",
-    "context": "Home: in place of the author, when the Adventure of the Day is the member's own"
+    "context": "Home: in place of the author, when the Experiment of the Day is the member's own"
   },
   "browse.home.to_read": {
     "message": "Something to read",

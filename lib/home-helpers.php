@@ -2,8 +2,8 @@
 /**
  * What Home shows, Classic (home.php, ajax/homestory.php) and Lite (lite/index.php):
  *
- *   visitors  the Adventure of the Day with its first page open, and more to read beside it
- *   members   their binders (one click from the editor), the Adventure of the Day, more to read
+ *   visitors  the Experiment of the Day with its first page open, and more to read beside it
+ *   members   their binders (one click from the editor), the Experiment of the Day, more to read
  *
  * The open story is only ever one an admin approved (lib/daily-adventure.php). The cards beside
  * it fill themselves: mostly top rated, some just published, some nobody has rated yet.

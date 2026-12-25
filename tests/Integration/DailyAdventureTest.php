@@ -5,7 +5,7 @@ use PHPUnit\Framework\TestCase;
 
 require_once CHOOSOLOGY_ROOT . '/lib/home-helpers.php';
 
-/** The Adventure of the Day only ever comes from what an admin approved, as it was approved. */
+/** The Experiment of the Day only ever comes from what an admin approved, as it was approved. */
 final class DailyAdventureTest extends TestCase
 {
 	private mysqli $db;

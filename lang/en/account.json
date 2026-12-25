@@ -120,7 +120,7 @@
 		"context": "Lite: under that list"
 	},
 	"account.picture.saved": {
-		"message": "Your profile image is updated.",
+		"message": "Your badge image is updated.",
 		"context": "Lite: after Upload and use it"
 	},
 	"account.picture.uploading": {
@@ -348,19 +348,19 @@
 		"context": "Server error: the member's record is missing"
 	},
 	"account.error.pic_invalid": {
-		"message": "Invalid profile image.",
+		"message": "Invalid badge image.",
 		"context": "Server error"
 	},
 	"account.error.pic_not_found": {
-		"message": "Profile image not found.",
+		"message": "Badge image not found.",
 		"context": "Server error"
 	},
 	"account.error.pic_not_yours": {
-		"message": "You may not use that profile image.",
+		"message": "You may not use that badge image.",
 		"context": "Server error: the image belongs to someone else"
 	},
 	"account.picker.title": {
-		"message": "Choose profile image",
+		"message": "Choose badge image",
 		"context": "Classic: image chooser dialog title"
 	},
 	"account.picker.search": {

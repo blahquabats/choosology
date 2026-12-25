@@ -33,7 +33,7 @@ if (!choosology_restricted_is_admin()) {
 		<button type="button" class="restricted-nav-btn" data-restricted-view="office">Office Shop</button>
 		<button type="button" class="restricted-nav-btn" data-restricted-view="comments">Comment Review <span id="restricted_comment_badge"></span></button>
 		<button type="button" class="restricted-nav-btn" data-restricted-view="adventures">Adventure Review <span id="restricted_adventure_badge"></span></button>
-		<button type="button" class="restricted-nav-btn" data-restricted-view="daily">Adventure of the Day <span id="daily_admin_badge"></span></button>
+		<button type="button" class="restricted-nav-btn" data-restricted-view="daily">Experiment of the Day <span id="daily_admin_badge"></span></button>
 	</nav>
 
 	<p class="restricted-global-status" id="restricted_global_status" aria-live="polite"></p>
@@ -347,7 +347,7 @@ if (!choosology_restricted_is_admin()) {
 			</div>
 		</div>
 		<p><a class="restricted-btn restricted-btn--primary" id="restricted_read_first" href="<?php echo htmlspecialchars(choosology_site_url('storyreview.php'), ENT_QUOTES, 'UTF-8'); ?>" target="_blank" rel="noopener" data-review-read hidden>Read the first in the queue</a></p>
-		<p class="restricted-note">Publishing stays frictionless. Every new public listing enters this queue. Held rows stay out of browse until you act: authors on probation, stories that look explicit without the label, and explicit stories that mention someone under 18. “Approve for Adventure of the Day” adds one to the list Home draws from.</p>
+		<p class="restricted-note">Publishing stays frictionless. Every new public listing enters this queue. Held rows stay out of browse until you act: authors on probation, stories that look explicit without the label, and explicit stories that mention someone under 18. “Approve for Experiment of the Day” adds one to the list Home draws from.</p>
 		<div class="restricted-card restricted-card--compact restricted-form">
 			<p class="restricted-kicker">Probation</p>
 			<form id="restricted_probation_form" class="restricted-fields restricted-fields--two" onsubmit="return false;">
@@ -443,7 +443,7 @@ if (!choosology_restricted_is_admin()) {
 		<div class="restricted-section-head">
 			<div>
 				<p class="restricted-kicker">Front page</p>
-				<h3 id="daily_admin_heading">Adventure of the Day</h3>
+				<h3 id="daily_admin_heading">Experiment of the Day</h3>
 			</div>
 		</div>
 		<p class="restricted-note">Home opens this story for visitors and highlights it for members. Only stories on this list are ever used, one a day, each coming round again after the others. If a story’s words or pictures change, it leaves Home until you approve it again. With nothing here, Home shows a wall of experiments instead.</p>

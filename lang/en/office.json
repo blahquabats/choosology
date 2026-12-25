@@ -268,8 +268,8 @@
 		"context": "Shop goal"
 	},
 	"office.req.daily_stories": {
-		"message": "{count, plural, one {# Adventure of the Day} other {# Adventures of the Day}}",
-		"context": "Shop goal, and what a Degree level takes: different experiments of theirs that were the Adventure of the Day"
+		"message": "{count, plural, one {# Experiment of the Day} other {# Experiments of the Day}}",
+		"context": "Shop goal, and what a Degree level takes: different experiments of theirs that were the Experiment of the Day"
 	},
 	"office.req.degrees": {
 		"message": "{count, plural, one {# Degree earned} other {# Degrees earned}}",
@@ -497,10 +497,10 @@
 	},
 	"office.degree.red_letter_day": {
 		"message": "Red-Letter Day",
-		"context": "Degree name: for having an experiment chosen as the Adventure of the Day"
+		"context": "Degree name: for having an experiment chosen as the Experiment of the Day"
 	},
 	"office.degree.red_letter_day_blurb": {
-		"message": "Wrote an experiment chosen as the Adventure of the Day.",
+		"message": "Wrote an experiment chosen as the Experiment of the Day.",
 		"context": "Degree description"
 	},
 	"office.degree.terminal_specimen": {
@@ -652,7 +652,7 @@
 		"context": "Clipboard line: e.g. '3 new comments on The Beaker'. link = the linked count"
 	},
 	"office.clip.lab_note": {
-		"message": "Lab note: {link}",
+		"message": "Lab update: {link}",
 		"context": "Clipboard line for new site news. link = the linked headline"
 	},
 	"office.clip.since_nothing": {

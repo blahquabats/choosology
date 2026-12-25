@@ -1,5 +1,5 @@
 /**
- * Admin → Adventure of the Day: the approved list Home draws from, and finding stories to
+ * Admin → Experiment of the Day: the approved list Home draws from, and finding stories to
  * approve (API ajax/restricted.php, rules lib/daily-adventure.php). #/admin/daily/12 opens
  * with experiment 12 found. Loads before restricted.js reads and clears the route's focus.
  */

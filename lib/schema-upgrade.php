@@ -122,7 +122,7 @@ function choosology_schema_tables(): array
 			PRIMARY KEY (id)
 			UNIQUE KEY ending_finds_user_adv_screen (uname, adv, screen)
 			KEY ending_finds_adv_user (adv, uname)",
-		/* The Adventure of the Day each day showed (lib/daily-adventure.php). */
+		/* The Experiment of the Day each day showed (lib/daily-adventure.php). */
 		'daily_adventures' => "
 			day date NOT NULL
 			adv int unsigned NOT NULL
