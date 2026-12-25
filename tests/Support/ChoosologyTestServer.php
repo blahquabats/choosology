@@ -29,7 +29,8 @@ final class ChoosologyTestServer
 		if (php_ini_loaded_file()) {
 			array_push($cmd, '-c', (string) php_ini_loaded_file());
 		}
-		array_push($cmd, '-d', 'upload_max_filesize=12M', '-d', 'post_max_size=13M', '-S', "127.0.0.1:$port", '-t', CHOOSOLOGY_ROOT, CHOOSOLOGY_ROOT . '/router.php');
+		/* Xdebug (on GitHub's machines) crashes the server when a request is over post_max_size. */
+		array_push($cmd, '-d', 'xdebug.mode=off', '-d', 'upload_max_filesize=12M', '-d', 'post_max_size=13M', '-S', "127.0.0.1:$port", '-t', CHOOSOLOGY_ROOT, CHOOSOLOGY_ROOT . '/router.php');
 		$log = array('file', sys_get_temp_dir() . '/choosology-test-server.log', 'w');
 		self::$process = proc_open($cmd, array(array('pipe', 'r'), $log, $log), $pipes, CHOOSOLOGY_ROOT, array('CHOOSOLOGY_DB_DATABASE' => 'choosology_test') + getenv());
 		register_shutdown_function(static function (): void {
