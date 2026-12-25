@@ -32,7 +32,7 @@ if ($user !== '') {
 choosology_lite_header(array('title' => t('browse.lite_home.title'), 'active' => 'home', 'guide_feature' => 'first_login'));
 ?>
 <?php if ($followNews) { ?>
-<fieldset class="lite-panel">
+<fieldset class="lite-panel lite-home-panel">
 	<legend><?php echo th('browse.lite_home.follow'); ?></legend>
 	<ul class="lite-list">
 		<?php foreach ($followNews as $item) { ?>
@@ -56,7 +56,7 @@ choosology_lite_header(array('title' => t('browse.lite_home.title'), 'active' =>
 	<a class="lite-btn" href="<?php echo $url('about.php'); ?>"><?php echo th('browse.home.about'); ?></a>
 </div>
 <?php } elseif ($binders) { ?>
-<fieldset class="lite-panel">
+<fieldset class="lite-panel lite-home-panel">
 	<legend><?php echo th('browse.lite_home.yours'); ?></legend>
 	<ul class="lite-list">
 		<?php foreach ($binders as $b) { ?>
@@ -74,7 +74,7 @@ choosology_lite_header(array('title' => t('browse.lite_home.title'), 'active' =>
 	</p>
 </fieldset>
 <?php } else { ?>
-<fieldset class="lite-panel">
+<fieldset class="lite-panel lite-home-panel">
 	<legend><?php echo th('browse.home.first_title'); ?></legend>
 	<p><?php echo th('browse.home.first_text'); ?></p>
 	<p class="lite-btn-row"><a class="lite-btn" href="<?php echo $url('write.php#new'); ?>"><?php echo th('browse.lite_home.first_go'); ?></a></p>
@@ -86,7 +86,7 @@ choosology_lite_header(array('title' => t('browse.lite_home.title'), 'active' =>
 	$style = static fn(string $css): string => $css === '' ? '' : ' style="' . htmlspecialchars($css, ENT_QUOTES, 'UTF-8') . '"';
 	$length = choosology_story_metrics_html($story['adv'], 'lite');
 	?>
-<fieldset class="lite-panel">
+<fieldset class="lite-panel lite-home-panel">
 	<legend><?php echo $story['id'] === $today ? th('browse.home.daily') : th('browse.home.also_picked'); ?></legend>
 	<h2 class="lite-home-title"><a href="<?php echo $url('view.php?id=' . $story['id']); ?>"><?php echo $h($story['title']); ?></a></h2>
 	<p class="lite-muted"><?php echo $user !== '' && strcasecmp($story['user'], $user) === 0 ? th('browse.home.daily_yours') : th('browse.home.byline', array(), array('author' => choosology_author_byline_html($story['user'], 'lite'))); ?><?php echo $length !== '' ? ' · ' . $length : ''; ?></p>
@@ -111,7 +111,7 @@ choosology_lite_header(array('title' => t('browse.lite_home.title'), 'active' =>
 </fieldset>
 <?php } ?>
 
-<fieldset class="lite-panel">
+<fieldset class="lite-panel lite-home-panel">
 	<legend><?php echo $user !== '' ? th('browse.home.to_read') : ($story ? th('browse.home.or_these', array('experiments' => t('browse.home.experiments_word'))) : th('browse.home.to_try', array('experiments' => t('browse.home.experiments_word')))); ?></legend>
 	<ul class="lite-list">
 		<?php foreach ($reading as $row) {
@@ -130,7 +130,7 @@ choosology_lite_header(array('title' => t('browse.lite_home.title'), 'active' =>
 </fieldset>
 
 <?php if ($user === '') { ?>
-<fieldset class="lite-panel">
+<fieldset class="lite-panel lite-home-panel">
 	<legend><?php echo th('browse.home.try'); ?></legend>
 	<p><?php echo th('browse.home.try_note'); ?></p>
 	<p class="lite-btn-row">

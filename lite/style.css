@@ -1627,6 +1627,8 @@ button.lite-btn--small {
 }
 .lite-home-hello p { margin: 0; }
 .lite-home-hello .lite-btn { flex: none; }
+/* Black headings here: nearly everything under them is a blue link. */
+fieldset.lite-home-panel legend { color: var(--lite-ink); font-weight: bold; }
 .lite-home-title { margin: 0; font-size: 1.15rem; }
 .lite-home-read { margin: 0.5rem 0 0; }
 .lite-home-long { max-height: 16rem; max-height: 10lh; overflow: hidden; }
