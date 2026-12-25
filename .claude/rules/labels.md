@@ -13,6 +13,7 @@ paths:
   - "style/story-review.css"
   - "lib/label-reports.php"
   - "lite/suggest-label.php"
+  - "lib/story-reports.php"
 ---
 
 # Content labels
@@ -30,4 +31,6 @@ What is in a story that a reader may want to know about first. The owner's aim: 
 - The old **Mature** and **Sensitive** flags are retired: nothing sets them, they hold nothing, and they leave a story when its author answers.
 - **Readers suggest a missing label** (`lib/label-reports.php`, table `label_reports`, one row per story, label and member; the states are at the top of the file). Members only, never on their own story, 20 a day. The author comes first: one private CLIC notice for a label's first suggestion, never naming the reader; they add the label or press "It doesn't apply" in the story's settings (Lite's list of screens points there too). Two readers and a week without an answer, and the story's page says readers mention it. A moderator decides (`#/admin/review`, `storyreview.php`) once an author has said no and another reader suggests it, and always for the explicit label. That decision stands: a label they add is locked in the author's form (`choosology_label_reports_upheld()`), one they turn down can't be suggested again. An author who would rather not say is only ever asked about the explicit label.
 - `advs.labels_suggested` holds what is waiting for an answer, so lists cost no extra query: `choosology_label_reader_sql()` keeps those stories from readers who avoid the label, and the heads-up says something may be unlabeled without naming it. Change `label_reports` only through that file, which keeps the column right.
-- Not built yet: warnings on one screen, themes, asking again after an edit to a published story.
+- **Reporting a story** (`lib/story-reports.php`, table `story_reports`) sits under the labels in the same form, for what the Terms prohibit. It goes to admins only (one CLIC message per story, then Admin and `storyreview.php`, first in the queue, with the reporter's name because malicious reports matter); the author is never told. A report hides nothing by itself. An admin closes it, or hides the story while deciding, which holds it (`choosology_story_reports_holding()` keeps it held when its author saves settings) until it is accepted or rejected. Rows outlive the story, as a record.
+- In what members read about labels and reports, the people deciding are "site administration" or "site administrators".
+- Not built yet: suspending an account (the report form says it can happen; there is only probation), warnings on one screen, themes, asking again after an edit to a published story.

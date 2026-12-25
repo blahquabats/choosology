@@ -61,3 +61,6 @@ mark:target { outline: 3px solid #c0392b; }
 
 .settle { margin-top: 12px; padding-top: 10px; border-top: 2px solid #aaa18f; }
 .settle p { margin: 0 0 5px; }
+
+.reported { margin: 0 0 14px; padding: 10px 12px; border: 2px solid #8a2432; background: #f7e4e0; }
+.reported p { margin: 4px 0 7px; overflow-wrap: anywhere; }

@@ -143,6 +143,22 @@ function choosology_schema_tables(): array
 			UNIQUE KEY one_each (adv, label, reader)
 			KEY status (status)
 			KEY reader (reader, created_at)",
+		'story_reports' => "
+			id int unsigned NOT NULL AUTO_INCREMENT
+			adv int unsigned NOT NULL
+			title varchar(255) NOT NULL DEFAULT ''
+			author varchar(45) NOT NULL DEFAULT ''
+			reader varchar(45) NOT NULL
+			screen int unsigned NULL DEFAULT NULL
+			note varchar(500) NOT NULL DEFAULT ''
+			status varchar(12) NOT NULL DEFAULT 'open'
+			created_at datetime NOT NULL
+			decided_at datetime NULL DEFAULT NULL
+			decided_by varchar(45) NOT NULL DEFAULT ''
+			PRIMARY KEY (id)
+			KEY adv (adv, status)
+			KEY status (status)
+			KEY reader (reader, created_at)",
 		'clipboard_pad' => "
 			uname varchar(45) NOT NULL
 			body mediumtext NOT NULL

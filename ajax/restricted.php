@@ -73,6 +73,8 @@ if ($action === 'state') {
 		'adventures' => choosology_adventure_review_pending($db),
 		'unlabelled' => choosology_story_review_unlabelled($db),
 		'label_reports' => choosology_label_reports_waiting($db),
+		'story_reports' => choosology_story_reports_waiting($db),
+		'to_read' => count(choosology_story_review_queue($db)),
 		'events' => choosology_guide_event_registry(),
 		'features' => choosology_guide_feature_registry(),
 		'poses' => $poses,
@@ -164,6 +166,10 @@ if ($action === 'daily_approve') {
 }
 if ($action === 'daily_today') {
 	choosology_restricted_json(choosology_daily_use_today($db, (int) ($data['adventure_id'] ?? 0)));
+}
+
+if ($action === 'settle_report') {
+	choosology_restricted_json(choosology_story_report_settle($db, $admin, (int) ($data['adventure_id'] ?? 0), (string) ($data['answer'] ?? '')));
 }
 
 if ($action === 'settle_label') {

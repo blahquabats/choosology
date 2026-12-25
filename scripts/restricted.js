@@ -629,9 +629,34 @@
 		});
 	}
 
-	function renderAdventures(adventures, unlabelled, reports) {
+	/* Stories members reported, one card each however many reported it. */
+	function renderStoryReports(reports) {
+		root.find("#restricted_story_reports").prop("hidden", !reports.length);
+		var $list = root.find(".restricted-story-reports").empty();
+		var cards = {};
+		reports.forEach(function (r) {
+			var $item = cards[r.adv];
+			if (!$item) {
+				$item = cards[r.adv] = $("<article>").addClass("restricted-comment").attr("data-adventure-id", r.adv).appendTo($list);
+				$("<p>").addClass("restricted-comment-text").append(readLink(r.adv, r.title || "Untitled"), document.createTextNode(" by " + r.author + (r.held ? " (hidden from readers)" : ""))).appendTo($item);
+				if (!r.held) {
+					$("<div>").addClass("restricted-actions").append(
+						$("<button>").attr("type", "button").addClass("restricted-btn restricted-btn--primary restricted-report-settle").attr("data-answer", "hold").text("Hide it while I decide"),
+						$("<button>").attr("type", "button").addClass("restricted-btn restricted-report-settle").attr("data-answer", "close").text("Nothing wrong: close this")
+					).appendTo($item);
+				}
+			}
+			var $said = $("<p>").addClass("restricted-comment-meta").text(r.at + " · " + r.reader + (r.note ? ": " + r.note : ""));
+			if ($item.children(".restricted-actions").length) {
+				$said.insertBefore($item.children(".restricted-actions"));
+			} else {
+				$said.appendTo($item);
+			}
+		});
+	}
+
+	function renderAdventures(adventures, unlabelled, reports, toRead) {
 		var $wrap = root.find("#restricted_adventures").empty();
-		var toRead = adventures.length + unlabelled.length;
 		var waiting = toRead + reports.filter(function (r) { return r.needs_lab; }).length;
 		renderLabelReports(reports);
 		root.find("#restricted_adventure_badge").text(waiting ? "(" + waiting + ")" : "");
@@ -790,7 +815,8 @@
 		}
 
 		renderComments(state.comments || []);
-		renderAdventures(state.adventures || [], state.unlabelled || [], state.label_reports || []);
+		renderAdventures(state.adventures || [], state.unlabelled || [], state.label_reports || [], state.to_read || 0);
+		renderStoryReports(state.story_reports || []);
 		updateMascotPreview();
 	}
 
@@ -1060,6 +1086,14 @@
 					reload({});
 				}
 			});
+		});
+
+		root.on("click.restricted", ".restricted-report-settle", function () {
+			var answer = $(this).attr("data-answer");
+			mutate("settle_report", {
+				adventure_id: parseInt($(this).closest("[data-adventure-id]").attr("data-adventure-id"), 10) || 0,
+				answer: answer
+			}, answer === "hold" ? "Hidden. Accept or reject it when you’ve decided." : "Closed.");
 		});
 
 		root.on("click.restricted", ".restricted-label-settle", function () {

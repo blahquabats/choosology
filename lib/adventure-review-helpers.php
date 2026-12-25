@@ -395,6 +395,9 @@ function choosology_adventure_review_moderate(
 
 	$title = choosology_plain_text($row['title'] ?? 'Untitled');
 	$owner = (string) ($row['user'] ?? '');
+	/* Accepting a story hidden over a report, or removing one, answers whoever reported it. */
+	require_once __DIR__ . '/story-reports.php';
+	$reported = choosology_story_reports_holding($db, $advid);
 
 	if ($action === 'accept') {
 		$ok = mysqli_query(
@@ -405,6 +408,9 @@ function choosology_adventure_review_moderate(
 		);
 		if (!$ok) {
 			return array('ok' => false, 'error' => 'Could not accept experiment.');
+		}
+		if ($reported) {
+			choosology_story_reports_finish($db, $advid, 'closed', $admin);
 		}
 		/* One that was held is findable from now on; others were announced when published. */
 		choosology_follow_notify_published($db, $advid);
@@ -421,6 +427,9 @@ function choosology_adventure_review_moderate(
 		if (!$ok) {
 			return array('ok' => false, 'error' => 'Could not mark experiment Restricted.');
 		}
+		if ($reported) {
+			choosology_story_reports_finish($db, $advid, 'closed', $admin);
+		}
 		choosology_follow_notify_published($db, $advid);
 		return array('ok' => true, 'action' => 'accept_restricted', 'id' => $advid);
 	}
@@ -434,6 +443,8 @@ function choosology_adventure_review_moderate(
 	if (empty($deleted['ok'])) {
 		return array('ok' => false, 'error' => $deleted['error'] ?? 'Could not remove experiment.');
 	}
+	/* Deleting it marked them "gone", as when an author does it. */
+	choosology_db_must($db, "UPDATE story_reports SET status = 'removed', decided_by = ? WHERE adv = ? AND status = 'gone'", array($admin, $advid));
 
 	$messageId = 0;
 	if ($owner !== '' && function_exists('choosology_send_message')) {

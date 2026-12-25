@@ -279,7 +279,7 @@
     "context": "Under a story’s labels, for signed-in readers: opens the form; also the form’s title"
   },
   "labels.suggest.intro": {
-    "message": "Check anything this story has that isn’t labeled. The author will be told privately, without your name, and gets the first say.",
+    "message": "Check anything this story has that isn’t labeled. The author will be told anonymously. If additional users report the same label, it may be escalated to site administration.",
     "context": "Top of that form"
   },
   "labels.suggest.here": {
@@ -339,11 +339,39 @@
     "context": "After pressing that button"
   },
   "labels.author.lab_decides": {
-    "message": "The lab will take a look at this one.",
+    "message": "Site administrators will double-check this one.",
     "context": "Instead of the button: another reader suggested it after the author said no, or it’s Explicit sexual content"
   },
   "labels.author.upheld": {
-    "message": "Added by the lab.",
+    "message": "Added by site administration.",
     "context": "After a label’s description in the author’s settings, when a moderator added it and the author can’t remove it"
+  },
+  "labels.report.open": {
+    "message": "Report the story as violating Choosology’s Terms of Service",
+    "context": "Under the labels a reader can suggest: opens the question below"
+  },
+  "labels.report.terms": {
+    "message": "Read the Terms of Service",
+    "context": "Link under that option; opens the Terms in a new tab"
+  },
+  "labels.report.sure": {
+    "message": "Are you sure? Any content labels listed above <strong>do not</strong> violate the site terms and should be used instead if applicable. If stories are reported in a frivolous or malicious manner, your account may be suspended.",
+    "context": "After choosing to report a story"
+  },
+  "labels.report.note": {
+    "message": "What should we look for? (optional)",
+    "context": "Over a text box under that question; site administrators read it"
+  },
+  "labels.report.send": {
+    "message": "Report the story",
+    "context": "Button under that question"
+  },
+  "labels.report.thanks": {
+    "message": "Thank you. Site administrators will review the story.",
+    "context": "After reporting"
+  },
+  "labels.report.error_limit": {
+    "message": "That’s a lot of reports for one day. Please try again tomorrow.",
+    "context": "Error after 10 reports in a day"
   }
 }

@@ -7,6 +7,7 @@ require_once CHOOSOLOGY_ROOT . '/messagesfunc.php';
 require_once CHOOSOLOGY_ROOT . '/lib/experiment-save.php';
 require_once CHOOSOLOGY_ROOT . '/lib/label-reports.php';
 require_once CHOOSOLOGY_ROOT . '/lib/experiment-delete.php';
+require_once CHOOSOLOGY_ROOT . '/lib/story-review.php';
 
 /** Readers suggesting a missing label: the author first, a second reader, then a moderator. */
 final class LabelReportsTest extends TestCase
@@ -21,7 +22,7 @@ final class LabelReportsTest extends TestCase
 		ChoosologyTestDb::resetFixtures();
 		$this->db = ChoosologyTestDb::mysqli();
 		$GLOBALS['db'] = $this->db;
-		foreach (array('advs', 'advscreens', 'label_reports', 'messages') as $table) {
+		foreach (array('advs', 'advscreens', 'label_reports', 'story_reports', 'messages') as $table) {
 			choosology_db_exec($this->db, "DELETE FROM $table");
 		}
 		$_SESSION = $_COOKIE = array();
@@ -31,6 +32,7 @@ final class LabelReportsTest extends TestCase
 	{
 		$_SESSION = $_COOKIE = array();
 		choosology_db_exec($this->db, 'DELETE FROM label_reports');
+		choosology_db_exec($this->db, 'DELETE FROM story_reports');
 		ChoosologyTestDb::resetFixtures();
 	}
 
@@ -198,5 +200,75 @@ final class LabelReportsTest extends TestCase
 		$this->assertSame('abuse', $this->adv($id)['labels_suggested']);
 		choosology_experiment_delete($this->db, $id, 'testuser');
 		$this->assertSame(0, (int) choosology_db_value($this->db, 'SELECT COUNT(*) FROM label_reports'));
+	}
+
+	/** @return list<string> */
+	private function reports(int $id): array
+	{
+		return array_column(choosology_db_all($this->db, 'SELECT status FROM story_reports WHERE adv = ? ORDER BY id', array($id)), 'status');
+	}
+
+	public function testAReportGoesToTheAdminsAndNotTheAuthor(): void
+	{
+		$id = $this->story();
+		$this->assertSame(1, choosology_story_report_send($this->db, 'ann', $id, " Look <b>here</b>\n", (int) $this->adv($id)['begin'])['ok']);
+		$this->assertSame(array(), $this->inbox());
+		$told = choosology_db_all($this->db, "SELECT to_user, from_user, title, body FROM messages");
+		$this->assertSame(array('adminuser'), array_column($told, 'to_user'));
+		$this->assertStringContainsString('Look &lt;b&gt;here&lt;/b&gt;', $told[0]['body']);
+		$this->assertStringContainsString("storyreview.php?id=$id", $told[0]['body']);
+		$this->assertSame('none', $this->adv($id)['review_status'], 'one report changes nothing by itself');
+		$this->assertTrue($this->listed($id));
+
+		$this->assertSame(0, choosology_story_report_send($this->db, 'ann', $id, '')['ok'], 'once at a time');
+		$this->assertSame(0, choosology_story_report_send($this->db, 'testuser', $id, '')['ok'], 'not your own');
+		$this->assertSame(0, choosology_story_report_send($this->db, '', $id, '')['ok'], 'not a visitor');
+		$this->assertSame(1, choosology_story_report_send($this->db, 'bob', $id, '')['ok']);
+		$this->assertSame(1, (int) choosology_db_value($this->db, 'SELECT COUNT(*) FROM messages'), 'one message a story');
+		$other = $this->story('', '');
+		$this->assertSame(array($id, $other), choosology_story_review_queue($this->db), 'reported ones first');
+
+		$this->assertTrue(choosology_story_report_settle($this->db, 'adminuser', $id, 'close')['ok']);
+		$this->assertSame(array('closed', 'closed'), $this->reports($id));
+		$this->assertSame(array($other), choosology_story_review_queue($this->db));
+		$this->assertSame(1, choosology_story_report_send($this->db, 'ann', $id, 'again')['ok']);
+	}
+
+	public function testHidingAReportedStoryLastsUntilAnAdminDecides(): void
+	{
+		$id = $this->story();
+		choosology_story_report_send($this->db, 'ann', $id, '');
+		$this->assertTrue(choosology_story_report_settle($this->db, 'adminuser', $id, 'hold')['ok']);
+		$this->assertSame(1, (int) $this->adv($id)['review_hold']);
+		$this->assertFalse(choosology_story_report_settle($this->db, 'adminuser', $id, 'close')['ok'], 'it is decided in the queue');
+		/* Its author saving it, or taking it down and putting it back, doesn't bring it back. */
+		foreach (array(array('title' => 'Neap'), array('avail' => 'none'), array('avail' => 'public')) as $save) {
+			$this->assertSame(1, choosology_experiment_settings_save($this->db, 'testuser', $id, $save, true)['ok']);
+		}
+		$this->assertSame(array('public', 1), array($this->adv($id)['avail'], (int) $this->adv($id)['review_hold']));
+		$this->assertTrue(choosology_adventure_review_moderate($this->db, 'adminuser', 'accept', $id)['ok']);
+		$this->assertSame(0, (int) $this->adv($id)['review_hold']);
+		$this->assertSame(array('closed'), $this->reports($id));
+	}
+
+	public function testReportsOutliveTheStory(): void
+	{
+		$id = $this->story();
+		choosology_story_report_send($this->db, 'ann', $id, '');
+		choosology_story_report_settle($this->db, 'adminuser', $id, 'hold');
+		$this->assertTrue(choosology_adventure_review_moderate($this->db, 'adminuser', 'reject', $id, 'Not allowed here.')['ok']);
+		$this->assertSame(array('removed'), $this->reports($id));
+		$own = $this->story();
+		choosology_story_report_send($this->db, 'ann', $own, '');
+		choosology_experiment_delete($this->db, $own, 'testuser');
+		$this->assertSame(array('gone'), $this->reports($own));
+		choosology_story_reports_remove_account($this->db, 'ann');
+		$this->assertSame(array('[deleted user]'), array_column(choosology_db_all($this->db, 'SELECT DISTINCT reader FROM story_reports'), 'reader'));
+
+		/* Labeling an old story isn't an answer to a report about it. */
+		$old = $this->story('', '');
+		choosology_story_report_send($this->db, 'bob', $old, '');
+		choosology_adventure_review_moderate($this->db, 'adminuser', 'accept', $old, '', array());
+		$this->assertSame(array('open'), $this->reports($old));
 	}
 }

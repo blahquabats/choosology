@@ -135,7 +135,13 @@ final class SavesHttpTest extends TestCase
 		preg_match('/name="token" value="([^"]+)"/', $page, $m);
 		$this->form("/lite/story-settings.php?id=$adv", array('token' => $m[1], 'title' => 'Tide', 'avail' => 'public', 'labels_stated' => 'all', 'op' => 'decline:abuse'));
 		$this->assertSame('', $this->row('SELECT labels_suggested FROM advs WHERE id = ?', array($adv))['labels_suggested']);
+		$page = $this->send("/lite/suggest-label.php?id=$adv", null, 'text/html', 'adminuser')[1];
+		$this->assertStringContainsString('lite/terms.php', $page);
+		$this->assertStringContainsString('<strong>do not</strong>', $page);
+		$this->assertSame(0, json_decode($this->form('/ajax/labels.php', array('op' => 'report', 'id' => $adv)), true)['ok'], 'not your own story');
+		$this->assertSame(1, json_decode($this->form('/ajax/labels.php', array('op' => 'report', 'id' => $adv, 'screen' => $screen), 'adminuser'), true)['ok']);
 		choosology_db_exec($this->db, 'DELETE FROM label_reports');
+		choosology_db_exec($this->db, 'DELETE FROM story_reports');
 	}
 
 	public function testAScreenIsSavedAsTyped(): void

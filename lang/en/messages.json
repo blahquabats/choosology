@@ -311,7 +311,7 @@
     "context": "Last line of the same CLIC notice"
   },
   "messages.system.label_subject": {
-    "message": "A reader suggested a label",
+    "message": "Label suggestion",
     "context": "Subject of the CLIC notice to an author when a reader suggests a content label (cut at 55 characters)"
   },
   "messages.system.label_body": {
@@ -319,24 +319,36 @@
     "context": "CLIC notice body; {labels} is a list of label names"
   },
   "messages.system.label_how": {
-    "message": "If so, please add it under Themes and content in Experiment Settings.",
+    "message": "If so, please add it under “Themes and content” in Experiment Settings.",
     "context": "Second line of that notice"
   },
   "messages.system.label_later": {
-    "message": "If not, you can say so there. Other readers can’t see this suggestion, but if a second reader makes the same one and you haven’t answered after a week, the story’s page will mention it.",
+    "message": "If not, you can dismiss the suggestion there. Other readers can’t see this suggestion, but if additional readers suggest the same one and you haven’t responded after a week, the story’s page will mention it.",
     "context": "Third line of that notice, before the Open experiment link; not when the only label is Explicit sexual content"
   },
   "messages.system.label_lab": {
-    "message": "The lab will take a look at “{label}” too, since those stories are only shown to members who opt in.",
+    "message": "Site administration will take a look at “{label}” too, since those stories are only shown to members who opt in.",
     "context": "Line in that notice when a reader suggested Explicit sexual content; {label} is that label’s name"
   },
   "messages.system.label_added_subject": {
-    "message": "The lab added a label",
+    "message": "An administrator added a label",
     "context": "Subject of the CLIC notice to an author when a moderator adds a content label"
   },
   "messages.system.label_added_body": {
-    "message": "Readers suggested it, and after a look the lab added <strong>{label}</strong> to <em>{title}</em>. If you think that’s wrong, just reply.",
+    "message": "Based on a reader suggestion, a site administrator added the “{label}” label to your experiment titled “{title}.” If you think that’s wrong, just reply.",
     "context": "CLIC notice body, from the moderator, before the Open experiment link"
+  },
+  "messages.system.story_report_subject": {
+    "message": "Story reported: {title}",
+    "context": "Subject of the CLIC message to admins when a member reports a story (cut at 55 characters)"
+  },
+  "messages.system.story_report_body": {
+    "message": "<strong>{name}</strong> reported <em>{title}</em> by {author} as violating the Terms of Service.",
+    "context": "CLIC message to admins; the reader’s note and a link follow"
+  },
+  "messages.system.story_report_open": {
+    "message": "Open the story in Adventure Review",
+    "context": "Link in that message"
   },
   "messages.system.report_subject": {
     "message": "Report: message #{id}",

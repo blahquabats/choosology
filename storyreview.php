@@ -32,6 +32,11 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
 		header('Location: ' . $self . '?id=' . $id . ($done['ok'] ? '&done=saved' : ''), true, 303);
 		exit;
 	}
+	if (choosology_post('op') === 'report') {
+		$done = choosology_story_report_settle($db, (string) $_SESSION['user'], $id, choosology_post('answer'));
+		header('Location: ' . $self . '?id=' . $id . ($done['ok'] ? '&done=saved' : ''), true, 303);
+		exit;
+	}
 	$next = choosology_story_review_after($queue, $id);
 	$chosen = choosology_labels_list($_POST['content_labels'] ?? array());
 	$done = choosology_adventure_review_moderate($db, (string) $_SESSION['user'], choosology_post('mode'), $id, choosology_post('note'), $chosen);
@@ -136,6 +141,23 @@ $keep = (string) $adv['avail'] === 'restricted';
 <div class="page">
 <aside class="panel">
 	<?php if ($error !== '') { ?><p class="error" role="alert"><?php echo $h($error); ?></p><?php } ?>
+	<?php $told = choosology_story_reports_waiting($db, $id);
+	if ($told) {
+		$hidden = in_array(true, array_column($told, 'held'), true); ?>
+	<form class="reported" method="post" action="<?php echo $h($self . '?id=' . $id); ?>">
+		<h2>Reported for breaking the Terms</h2>
+		<?php foreach ($told as $r) { ?>
+		<p><b><?php echo $h($r['reader']); ?></b>, <?php echo $h($r['at']); ?><?php if (isset($number[$r['screen']])) { ?>, reading screen <a href="#screen-<?php echo $r['screen']; ?>"><?php echo $number[$r['screen']] + 1; ?></a><?php } ?><?php echo $r['note'] !== '' ? '<br>“' . nl2br($h($r['note'])) . '”' : ''; ?></p>
+		<?php } ?>
+		<input type="hidden" name="op" value="report">
+		<?php if ($hidden) { ?>
+		<p class="hint">Hidden from readers. Accept the story to bring it back and close this, or reject it to remove it.</p>
+		<?php } else { ?>
+		<button type="submit" name="answer" value="hold">Hide it while I decide</button>
+		<button type="submit" name="answer" value="close">Nothing wrong: close this</button>
+		<?php } ?>
+	</form>
+	<?php } ?>
 	<?php if ((int) $adv['review_hold'] === 1) { ?><p class="warn">Held: readers can’t find this until you decide.</p><?php } ?>
 	<?php if (in_array('minor', $categories, true)) { ?><p class="warn">Explicit words, and someone who may be under 18.<?php echo $places('minor'); ?></p><?php } ?>
 	<form method="post" action="<?php echo $h($self . '?id=' . $id); ?>">
@@ -155,7 +177,7 @@ $keep = (string) $adv['avail'] === 'restricted';
 			if (isset($f['label'])) { ?><p class="label">Not labeled: <?php echo $h(choosology_label_text($f['label'])[0]) . $places($f['label']); ?></p><?php }
 		} ?>
 	<?php } ?>
-	<?php if ($at !== false) {
+	<?php if ($unasked || (string) $adv['review_status'] === 'pending') {
 		$save = $unasked ? 'Save labels' : 'Accept'; ?>
 		<div class="decide">
 			<button type="submit" class="main" name="mode" value="<?php echo $keep ? 'accept_restricted' : 'accept'; ?>"><?php echo $save . ($keep ? ' (stays Restricted)' : ''); ?></button>
@@ -167,7 +189,7 @@ $keep = (string) $adv['avail'] === 'restricted';
 			<label>Note <textarea name="note" rows="3" maxlength="500"></textarea></label>
 			<button type="submit" class="danger" name="mode" value="reject">Delete the story and send the note</button>
 		</details>
-	<?php } elseif (!$reports) { ?><p class="hint">This one isn’t waiting for anything.</p><?php } ?>
+	<?php } elseif (!$reports && !$told) { ?><p class="hint">This one isn’t waiting for anything.</p><?php } ?>
 	</form>
 	<?php if (!$unasked) {
 		foreach ($reports as $label => $r) { ?>

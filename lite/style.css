@@ -2024,3 +2024,7 @@ p.write-note { margin-bottom: 0.75rem; }
 .labels-suggested p { margin: 0.25rem 0; }
 .labels-suggested ul { margin: 0.4rem 0 0; padding: 0; list-style: none; }
 .labels-suggested li { padding: 0.45rem 0 0; }
+
+.labels-report { margin: 1rem 0; padding: 0.7rem 0 0; border-top: 1px solid #808080; }
+.labels-report summary { cursor: pointer; font-weight: bold; color: #a00; }
+.labels-report textarea { display: block; box-sizing: border-box; width: 100%; margin-top: 0.25rem; font: inherit; }

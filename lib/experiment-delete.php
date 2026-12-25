@@ -6,6 +6,7 @@
  */
 
 require_once __DIR__ . '/db-helpers.php';
+require_once __DIR__ . '/story-reports.php';
 
 /**
  * Delete one experiment with its screens, ratings and comments: everything, or (when something
@@ -21,6 +22,7 @@ function choosology_experiment_delete(mysqli $db, int $advid, string $owner): vo
 		choosology_db_must($db, 'DELETE FROM comments WHERE whichboard = ?', array('adv' . $advid));
 		choosology_db_must($db, 'DELETE FROM paths WHERE adv = ?', array($advid));
 		choosology_db_must($db, 'DELETE FROM label_reports WHERE adv = ?', array($advid));
+		choosology_story_reports_finish($db, $advid, 'gone', $owner);
 		/* Very old screens name their story as ":12:". */
 		choosology_db_must($db, 'DELETE FROM advscreens WHERE advused IN (?, ?) AND user = ?', array((string) $advid, ':' . $advid . ':', $owner));
 		if (choosology_db_must($db, 'DELETE FROM advs WHERE id = ? AND user = ?', array($advid, $owner)) !== 1) {

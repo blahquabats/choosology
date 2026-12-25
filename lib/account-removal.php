@@ -41,6 +41,7 @@ function choosology_account_remove(mysqli $db, string $username, string $passwor
 			choosology_db_must($db, 'DELETE FROM ratings WHERE who = ?', array($username));
 			choosology_follow_remove_account($db, $username);
 			choosology_label_reports_remove_account($db, $username);
+			choosology_story_reports_remove_account($db, $username);
 			choosology_account_remove_experiments($db, $username);
 			choosology_account_erase_clipboard($db, $username);
 			/* Not a hash of anything: no password can match it (choosology_password_verify()). */

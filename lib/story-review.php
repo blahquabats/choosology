@@ -5,7 +5,8 @@ declare(strict_types=1);
  * Reviewing a story by reading it: the whole of it in one document (storyreview.php), for the
  * Adventure Review queue. Admins only; the page checks. Admin text, so not in the catalogs.
  *
- * The queue is what waits for a decision (review_status 'pending'), held stories first, and then
+ * The queue is stories somebody reported (lib/story-reports.php), then what waits for a decision
+ * (review_status 'pending'), held stories first, and then
  * every listed story nobody has labelled: those published before content labels existed. They stay
  * listed while they wait. Nothing marks them; they leave the queue when a moderator or their
  * author says what is in them.
@@ -13,6 +14,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/adventure-review-helpers.php';
 require_once __DIR__ . '/publish-check.php';
+require_once __DIR__ . '/story-reports.php';
 
 /** SQL: listed, and never labelled by anyone. */
 function choosology_story_review_unlabelled_sql(string $alias = 'a'): string
@@ -20,13 +22,14 @@ function choosology_story_review_unlabelled_sql(string $alias = 'a'): string
 	return "($alias.avail IN ('public', 'restricted') AND $alias.labels_stated = '')";
 }
 
-/** @return list<int> everything in the queue, in the order to read it: held, new, then the older ones most played first */
+/** @return list<int> everything in the queue, in the order to read it: reported, held, new, then the older ones most played first */
 function choosology_story_review_queue(mysqli $db): array
 {
 	$old = choosology_story_review_unlabelled_sql('a');
+	$reported = 'EXISTS (SELECT 1 FROM story_reports r WHERE r.adv = a.id AND r.' . CHOOSOLOGY_STORY_REPORT_WAITING . ')';
 	return array_map('intval', array_column(choosology_db_all($db, "SELECT a.id FROM advs a
-		WHERE a.review_status = 'pending' OR $old
-		ORDER BY a.review_status <> 'pending', IF(a.review_status = 'pending', a.review_hold, 0) DESC,
+		WHERE a.review_status = 'pending' OR $old OR (a.avail IN ('public', 'restricted') AND $reported)
+		ORDER BY $reported DESC, a.review_status <> 'pending', IF(a.review_status = 'pending', a.review_hold, 0) DESC,
 			IF(a.review_status = 'pending', COALESCE(a.published, a.edited), NULL), a.play_starts DESC, a.id"), 'id'));
 }
 

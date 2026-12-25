@@ -296,7 +296,7 @@ function choosology_experiment_settings_save(mysqli $db, string $user, int $advi
 		$avail,
 		$oldAvail,
 		$contentFlagsCsv,
-		(bool) $holdWhy,
+		$holdWhy || choosology_story_reports_holding($db, $advid),
 		$lookAgain
 	);
 	if (empty($review['ok'])) {

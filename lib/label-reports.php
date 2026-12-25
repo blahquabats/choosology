@@ -23,6 +23,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/i18n.php';
 require_once __DIR__ . '/adventure-review-helpers.php';
+require_once __DIR__ . '/story-reports.php';
 
 /** How long an author has before other readers can see that two readers agree. */
 const CHOOSOLOGY_LABEL_REPORT_DAYS = 7;
@@ -291,7 +292,8 @@ function choosology_label_reports_remove_account(mysqli $db, string $name): void
 
 /**
  * Under a story's labels: what readers mention, what this member has suggested, and the way to
- * suggest one. Nothing for the author, and only the first of these for a visitor.
+ * suggest one, with the way to report the story under it (lib/story-reports.php). Nothing for the
+ * author, and only the first of these for a visitor.
  */
 function choosology_label_suggest_html(mysqli $db, array $adv, string $viewer, string $surface, int $screen = 0): string
 {
@@ -308,11 +310,17 @@ function choosology_label_suggest_html(mysqli $db, array $adv, string $viewer, s
 	if ($viewer !== '' && $mine) {
 		$out .= '<p class="story-labels-line">' . th('labels.suggest.mine', array('labels' => choosology_label_names($mine))) . '</p>';
 	}
-	if ($offered = choosology_label_report_offered($adv, $reports, $viewer)) {
+	$offered = choosology_label_report_offered($adv, $reports, $viewer);
+	$report = choosology_story_report_allowed($db, $adv, $viewer);
+	if ($offered || $report) {
+		$open = $offered ? th('labels.suggest.open') : th('labels.report.open');
 		$out .= $surface === 'lite'
-			? '<p class="story-labels-line"><a href="' . htmlspecialchars(choosology_lite_url('suggest-label.php?id=' . (int) $adv['id'] . '&screen=' . $screen), ENT_QUOTES, 'UTF-8') . '">' . th('labels.suggest.open') . '</a></p>'
-			: '<p class="story-labels-line"><button type="button" class="labels-link" data-labels-suggest>' . th('labels.suggest.open') . '</button></p>'
-				. '<dialog class="labels-dialog" aria-labelledby="labels_suggest_title"><h2 id="labels_suggest_title">' . th('labels.suggest.open') . '</h2>' . choosology_label_suggest_form_html((int) $adv['id'], $offered, 'classic', $screen) . '</dialog>';
+			? '<p class="story-labels-line"><a href="' . htmlspecialchars(choosology_lite_url('suggest-label.php?id=' . (int) $adv['id'] . '&screen=' . $screen), ENT_QUOTES, 'UTF-8') . '">' . $open . '</a></p>'
+			: '<p class="story-labels-line"><button type="button" class="labels-link" data-labels-suggest>' . $open . '</button></p>'
+				. '<dialog class="labels-dialog" aria-labelledby="labels_suggest_title"><h2 id="labels_suggest_title">' . $open . '</h2>'
+				. ($offered ? choosology_label_suggest_form_html((int) $adv['id'], $offered, 'classic', $screen) : '')
+				. ($report ? choosology_story_report_html((int) $adv['id'], 'classic', $screen) : '')
+				. '<p class="labels-dialog-close"><button type="button" class="labels-btn" data-labels-close>' . th('common.close') . '</button></p></dialog>';
 	}
 	return $out === '' ? '' : '<div class="story-labels story-suggest">' . $out . '</div>';
 }
@@ -334,7 +342,7 @@ function choosology_label_suggest_form_html(int $advid, array $offered, string $
 		$out .= '<label class="labels-suggest-here"><input type="checkbox" name="here" value="1"> <span>' . th('labels.suggest.here') . '</span></label>';
 	}
 	return $out . '<p class="labels-suggest-actions"><button type="submit" class="' . ($lite ? 'lite-btn' : 'labels-btn labels-btn--main') . '">' . th('labels.suggest.send') . '</button>'
-		. ($lite ? '' : ' <button type="button" class="labels-btn" data-labels-close>' . th('common.cancel') . '</button>') . ' <span role="status"></span></p></form>';
+		. ' <span role="status"></span></p></form>';
 }
 
 /**
