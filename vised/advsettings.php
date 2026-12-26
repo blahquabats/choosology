@@ -270,7 +270,9 @@ $descMax = 275;
 					if ($groupFonts === array()) {
 						continue;
 					}
-					echo '<optgroup label="' . $h($groupLabel) . '">';
+					/* Names in Wingdings can't be read: those show some of the font beside the name. */
+					$pictures = (reset($groupFonts)['group'] ?? '') === 'symbol';
+					echo '<optgroup label="' . $h($groupLabel) . '"' . ($pictures ? ' data-sample="abcdeft"' : '') . '>';
 					foreach ($groupFonts as $fkey => $fmeta) {
 						echo '<option value="' . $h($fkey) . '" data-stack="' . $h($fmeta['stack']) . '"' . $selected($fkey === $defaultFontKey) . '>' . $h($fmeta['label']) . '</option>';
 					}

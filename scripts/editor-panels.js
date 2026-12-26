@@ -325,7 +325,124 @@
         });
     }
 
+    /**
+     * A font dropdown that shows each font in itself, which a browser's own list doesn't everywhere.
+     * The <select> stays, hidden, and holds the choice: options with data-stack, in groups; a
+     * group with data-sample is of picture fonts, whose names nobody could read in them.
+     */
+    function fontPicker(select) {
+        var $select = $(select);
+        var $label = $("label[for='" + select.id + "']");
+        var id = select.id + "_list";
+        var labelId = select.id + "_label";
+        var at = -1;
+        var typed = "";
+        var typedAt = 0;
+        var $button = $("<button type='button' class='labpanel-input fontpick-button' aria-haspopup='listbox' aria-expanded='false'/>")
+            .attr({ id: select.id + "_button", "aria-controls": id, "aria-labelledby": labelId + " " + select.id + "_button", "aria-describedby": $select.attr("aria-describedby") || null });
+        var $list = $("<div class='fontpick-list' role='listbox' tabindex='-1' hidden/>").attr({ id: id, "aria-labelledby": labelId });
+        var $options = $();
+
+        function name($o, text, stack, sample) {
+            var $name = $("<span/>").text(text).appendTo($o.empty());
+            if (sample) $("<span class='fontpick-sample' aria-hidden='true'/>").text(sample).css("font-family", stack).appendTo($o);
+            else $name.css("font-family", stack);
+        }
+
+        $select.children("optgroup").each(function (g) {
+            var sample = this.getAttribute("data-sample") || "";
+            var $group = $("<div role='group'/>").attr("aria-labelledby", id + "_g" + g).appendTo($list);
+            $("<div class='fontpick-group' role='presentation'/>").attr("id", id + "_g" + g).text(this.label).appendTo($group);
+            $(this).children("option").each(function () {
+                var $o = $("<div class='fontpick-option' role='option' aria-selected='false'/>")
+                    .attr({ id: id + "_" + this.value, "data-value": this.value }).appendTo($group);
+                name($o, $(this).text(), this.getAttribute("data-stack"), sample);
+                $options = $options.add($o);
+            });
+        });
+
+        function show() {
+            var o = select.options[select.selectedIndex];
+            name($button, $(o).text(), o.getAttribute("data-stack"), o.parentNode.getAttribute("data-sample") || "");
+            $options.attr("aria-selected", function () { return this.getAttribute("data-value") === select.value ? "true" : "false"; });
+        }
+
+        function move(i) {
+            at = Math.max(0, Math.min($options.length - 1, i));
+            $options.removeClass("is-at");
+            var o = $options.eq(at).addClass("is-at")[0];
+            $list.attr("aria-activedescendant", o.id);
+            var top = o.offsetTop;
+            if (top < $list[0].scrollTop + 30) $list[0].scrollTop = top - 30; /* its group's name stays in view */
+            else if (top + o.offsetHeight > $list[0].scrollTop + $list[0].clientHeight) $list[0].scrollTop = top + o.offsetHeight - $list[0].clientHeight;
+        }
+
+        function close(back) {
+            if ($list.prop("hidden")) return;
+            $list.prop("hidden", true);
+            $button.attr("aria-expanded", "false");
+            if (back) $button.trigger("focus");
+        }
+
+        function open() {
+            $list.prop("hidden", false).removeClass("is-above");
+            $button.attr("aria-expanded", "true");
+            var box = $button[0].getBoundingClientRect();
+            var panel = ($button.closest(".labpanel-body")[0] || document.documentElement).getBoundingClientRect();
+            $list.toggleClass("is-above", panel.bottom - box.bottom < $list[0].offsetHeight + 8 && box.top - panel.top > $list[0].offsetHeight + 8);
+            $list.trigger("focus");
+            move($options.index($options.filter("[aria-selected='true']")));
+        }
+
+        function pick(i) {
+            var value = $options.eq(i).attr("data-value");
+            close(true);
+            if (value === select.value) return;
+            select.value = value;
+            show();
+            $select.trigger("change");
+        }
+
+        $label.attr({ id: labelId, "for": select.id + "_button" });
+        $select.prop("hidden", true).after($("<div class='fontpick'/>").append($button, $list));
+        $button.on("click", function () { if ($list.prop("hidden")) open(); else close(true); })
+            .on("keydown", function (e) {
+                if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+                e.preventDefault();
+                open();
+            })
+            .on("mousedown", function (e) { if (!$list.prop("hidden")) e.preventDefault(); }); /* or the list closes first and opens again */
+        $list.on("blur", function () { close(false); })
+            .on("mousedown", function (e) { if (e.target !== this) e.preventDefault(); })
+            .on("mousemove", ".fontpick-option", function () { if ($options.index(this) !== at) { at = $options.index(this); $options.removeClass("is-at"); $(this).addClass("is-at"); $list.attr("aria-activedescendant", this.id); } })
+            .on("click", ".fontpick-option", function () { pick($options.index(this)); })
+            .on("keydown", function (e) {
+                var key = e.key;
+                var to = { ArrowDown: at + 1, ArrowUp: at - 1, Home: 0, End: $options.length - 1, PageDown: at + 7, PageUp: at - 7 }[key];
+                if (to !== undefined) move(to);
+                else if (key === "Enter" || key === " ") pick(at);
+                else if (key === "Escape") close(true);
+                else if (key === "Tab") { close(true); return; }
+                else if (key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
+                    /* Typing goes to the font of that name; the same letter again, to the next. */
+                    typed = Date.now() - typedAt > 700 ? key.toLowerCase() : typed + key.toLowerCase();
+                    typedAt = Date.now();
+                    var again = typed.length > 1 && typed.split("").every(function (c) { return c === typed[0]; });
+                    var want = again ? typed[0] : typed;
+                    for (var k = 0; k < $options.length; k++) {
+                        var i = (at + (typed.length === 1 || again ? 1 : 0) + k) % $options.length;
+                        if ($options.eq(i).children().first().text().toLowerCase().indexOf(want) === 0) { move(i); break; }
+                    }
+                } else return;
+                e.preventDefault();
+                e.stopPropagation(); /* Escape closes the list, not the panel around it */
+            });
+        show();
+        return { refresh: show };
+    }
+
     return {
+        fontPicker: fontPicker,
         readableColor: readableColor,
         saveLabel: saveLabel,
         settingsProblems: settingsProblems,

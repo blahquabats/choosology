@@ -1467,3 +1467,41 @@ textarea.labpanel-input
 .private-link-new { margin-top: 6px; font-size: 0.85rem; }
 .private-link-new summary { width: max-content; color: #1f5f8b; cursor: pointer; }
 .private-link-new p { margin: 6px 0 8px; }
+
+/* ---- Fonts, each shown in itself (ChoosologyPanels.fontPicker) ---- */
+.labpanel select.labpanel-input[hidden] { display: none; }
+.fontpick { position: relative; }
+.labpanel .fontpick-button
+{
+    padding-right: 30px;
+    background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%234a5f73' stroke-width='1.8'/%3E%3C/svg%3E") no-repeat right 10px center;
+    text-align: left;
+    white-space: nowrap;
+    overflow: hidden;
+    height: 38px;
+    cursor: pointer;
+}
+.fontpick-button > span, .fontpick-option > span { font-size: 1.05rem; line-height: 1.35; }
+.fontpick-list
+{
+    position: absolute;
+    z-index: 5;
+    top: calc(100% + 3px);
+    left: 0;
+    right: 0;
+    max-height: 300px;
+    overflow: auto;
+    padding: 4px 0 6px;
+    border: 1px solid #9aa8b6;
+    border-radius: 4px;
+    background: #fff;
+    box-shadow: 0 6px 18px rgba(20, 35, 50, 0.24);
+    outline: 0;
+}
+.fontpick-list[hidden] { display: none; }
+.fontpick-list.is-above { top: auto; bottom: calc(100% + 3px); }
+.fontpick-group { padding: 8px 10px 3px; font: 700 0.68rem var(--lp-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--lp-muted); }
+.fontpick-option { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 5px 10px 5px 26px; cursor: pointer; }
+.fontpick-option.is-at { background: #dcebf6; }
+.fontpick-option[aria-selected="true"]::before { content: "\2713"; position: absolute; left: 9px; }
+.fontpick-sample { margin-left: 12px; }

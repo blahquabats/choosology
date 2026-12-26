@@ -444,6 +444,7 @@
         if (typeof $.fn.minicolors === "function") {
             $("#advsettingsform .adv-color").minicolors({ theme: "default", change: lookChanged });
         }
+        P.fontPicker($("#as_font")[0]);
         $("#advsettingsform").on("input change", "input, select, textarea", function (e) {
             var id = e.target.id || "";
             if (/^as_(bg|box|border|borderwidth|textcolor|linkcolor|font|use_auto_text|use_auto_link)$/.test(id)) {
