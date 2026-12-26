@@ -93,7 +93,11 @@ function choosology_comment_option_html(string $action, string $surface, array $
 		'report' => array('labels.report.note', 'note', 2, 500),
 	)[$action] ?? null;
 	$lite = $surface === 'lite';
-	return ' <details class="comment-undo"' . ($draft !== null ? ' open' : '') . '><summary>' . th($open) . '</summary>'
+	/* Open, the reply link says that it closes the box again (the styles show one or the other). */
+	$link = $action === 'reply'
+		? '<span class="comment-when-shut">' . th($open) . '</span><span class="comment-when-open">' . th('messages.comments.reply_cancel') . '</span>'
+		: th($open);
+	return ' <details class="comment-undo"' . ($draft !== null ? ' open' : '') . '><summary>' . $link . '</summary>'
 		. '<form method="post" action="' . ($lite ? choosology_comment_esc(choosology_lite_url('comments.php')) : '') . '" data-comment-undo>'
 		. choosology_comment_hidden_html($post)
 		. ($sure !== '' ? '<span>' . th($sure) . '</span> ' : '')

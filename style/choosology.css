@@ -5926,6 +5926,10 @@ body.signup-modal-open
 .comment-undo summary::-webkit-details-marker {
   display: none;
 }
+details:not([open]) > summary > .comment-when-open,
+details[open] > summary > .comment-when-shut {
+  display: none;
+}
 /* What is open goes under the other links. */
 .comment-undo[open] {
   flex: 1 1 100%;

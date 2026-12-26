@@ -522,6 +522,10 @@
     "message": "reply",
     "context": "Link on a comment, for members (lower case is the look)"
   },
+  "messages.comments.reply_cancel": {
+    "message": "actually, don't reply",
+    "context": "The \"reply\" link while its box is open: closes the box"
+  },
   "messages.comments.reply_label": {
     "message": "Your reply",
     "context": "Over the box that opens under \"reply\""
