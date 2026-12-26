@@ -177,6 +177,23 @@ final class VisitHttpTest extends TestCase
 				choosology_db_must($this->db, 'DELETE FROM comments WHERE whichboard = ?', array("adv$adv"));
 			}
 		}
+		/* Four more screens within reach: three of seven is too few, four is enough, starting over included. */
+		$last = $lobby;
+		$more = array();
+		for ($i = 0; $i < 4; $i++) {
+			choosology_db_must($this->db, "INSERT INTO advscreens (user, title, name, text, created, advused, xpos, ypos, deleted, choice1) VALUES ('adminuser', '', 'More', 'More.', NOW(), ?, 0, 0, 0, ?)", array((string) $adv, "On$d$stairs"));
+			$more[] = choosology_db_insert_id();
+			choosology_db_must($this->db, 'UPDATE advscreens SET choice2 = ? WHERE id = ?', array("More$d$more[$i]", $last));
+			$last = $more[$i];
+		}
+		foreach (array($classic, $lite) as $go) {
+			$this->client->clearCookies();
+			foreach (array(array($lobby, 0), array($stairs, $lobby), array($roof, $stairs), array($stairs, $roof), array($lobby, 0), array($more[0], $lobby), array($stairs, $more[0]), array($roof, $stairs)) as [$screen, $from]) {
+				$this->assertStringNotContainsString($note, $go($screen, $from));
+			}
+			$this->assertStringContainsString($note, $go($stairs, $roof));
+		}
+
 		/* With an ending to reach, circling is nothing special. */
 		choosology_db_must($this->db, 'UPDATE advscreens SET choice1 = ? WHERE id = ?', array('', $roof));
 		$this->client->clearCookies();

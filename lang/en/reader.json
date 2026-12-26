@@ -134,7 +134,7 @@
 	},
 	"reader.loop.note": {
 		"message": "You’ve come full circle. This experiment has no ending, so rate it or comment whenever you like.",
-		"context": "Under the choices, in a story whose paths all circle back, once the reader returns to a screen they have been through"
+		"context": "Under the choices, in a story whose paths all circle back, once the reader has seen half of the screens and returns to one they have been through"
 	},
 	"reader.loop.label": {
 		"message": "Rating and comments",

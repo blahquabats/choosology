@@ -527,8 +527,8 @@
     "context": "That page, for a reader who has not finished the story"
   },
   "messages.comments.loop_first": {
-    "message": "This experiment has no ending. Comments open once you’ve come full circle.",
-    "context": "That page, for a story whose paths all circle back, to a reader who hasn’t been round yet"
+    "message": "This experiment has no ending. Comments open once you’ve seen more of it.",
+    "context": "That page, for a story whose paths all circle back, to a reader who hasn’t yet returned to a screen they had been through with half of the story seen"
   },
   "messages.comments.at_ending": {
     "message": "at “{ending}”",

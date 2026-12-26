@@ -36,38 +36,33 @@ function choosology_screens_within_reach(array $screens, int $begin): array
 }
 
 /**
+ * A story's live screens, its first one, and which of them a reader can get to.
+ *
+ * @return array{begin:string,screens:array<int,array<string,mixed>>,reach:array<int,true>}
+ */
+function choosology_adventure_map(mysqli $db, int $advid): array
+{
+	$begin = $advid > 0 ? (string) choosology_db_value($db, 'SELECT `begin` FROM advs WHERE id = ?', array($advid)) : '';
+	$screens = $advid > 0
+		? array_column(choosology_db_all($db, "SELECT * FROM advscreens WHERE advused = ? AND IFNULL(deleted, 0) NOT IN (1, '1')", array((string) $advid)), null, 'id')
+		: array();
+	return array('begin' => $begin, 'screens' => $screens, 'reach' => choosology_screens_within_reach($screens, (int) $begin));
+}
+
+/**
  * Every ending of a story => whether a reader can get to it. A screen nothing leads to has no
  * choices either, so it looks like an ending, but nobody can find it.
  *
+ * @param array<string,mixed>|null $map choosology_adventure_map(), when the caller has it
  * @return array<int,bool>
  */
-function choosology_adventure_endings(mysqli $db, int $advid): array
+function choosology_adventure_endings(mysqli $db, int $advid, ?array $map = null): array
 {
-	$advid = max(0, $advid);
-	if ($advid < 1) {
-		return array();
-	}
-	$begin = '';
-	$br = mysqli_query($db, 'SELECT begin FROM advs WHERE id = ' . $advid . ' LIMIT 1');
-	if ($br && ($row = mysqli_fetch_assoc($br))) {
-		$begin = (string) ($row['begin'] ?? '');
-	}
-	$sr = mysqli_query(
-		$db,
-		'SELECT * FROM advscreens WHERE advused = ' . $advid . ' AND IFNULL(deleted, 0) NOT IN (1, \'1\')'
-	);
-	if (!$sr) {
-		return array();
-	}
-	$screens = array();
-	while ($screen = mysqli_fetch_assoc($sr)) {
-		$screens[(int) $screen['id']] = $screen;
-	}
-	$reach = choosology_screens_within_reach($screens, (int) $begin);
+	$map = $map ?? choosology_adventure_map($db, $advid);
 	$endings = array();
-	foreach ($screens as $id => $screen) {
-		if (choosology_screen_is_ending($screen, $begin)) {
-			$endings[$id] = isset($reach[$id]);
+	foreach ($map['screens'] as $id => $screen) {
+		if (choosology_screen_is_ending($screen, $map['begin'])) {
+			$endings[$id] = isset($map['reach'][$id]);
 		}
 	}
 	return $endings;

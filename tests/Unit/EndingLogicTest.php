@@ -58,5 +58,9 @@ final class EndingLogicTest extends TestCase
 		$this->assertSame(array(false, false, false, false), $walk(array(array(0, 1), array(1, 2), array(0, 1), array(1, 2))), 'started over');
 		$this->assertSame(array(false, false, false, true, true, true), $walk(array(array(0, 1), array(1, 2), array(2, 3), array(3, 2), array(0, 2), array(3, 2))), 'refreshed, either way');
 		$this->assertSame(array(false, false), $walk(array(array(7, 8), array(8, 9))), 'came in part-way');
+
+		$reach = array_fill_keys(range(1, 5), true);
+		$this->assertFalse(choosology_loop_seen_enough(array(1 => 1, 2 => 1, 99 => 1), $reach), 'a screen out of reach is not counted');
+		$this->assertTrue(choosology_loop_seen_enough(array(1 => 1, 2 => 1, 3 => 1), $reach));
 	}
 }
