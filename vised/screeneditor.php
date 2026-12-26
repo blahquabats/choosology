@@ -87,6 +87,7 @@ for ($c = 1; $c <= 8; $c++) {
 		'target' => $targetId,
 		'dest' => $dest,
 		'destState' => $destState,
+		'hidden' => $targetId !== '' && $targetId === trim((string) ($adv['begin'] ?? '')),
 	);
 }
 
@@ -118,7 +119,7 @@ $config = array(
 			echo $advTitle !== '' ? th('editor.screen.eyebrow_in', array('title' => $advTitle, 'screen' => $screenTag)) : $h($screenTag);
 			?>
 			<?php if ($isStart) { ?><span class="labpanel-badge labpanel-badge--start"><?php echo th('editor.screen.badge_start'); ?></span><?php } ?>
-			<?php if (!$choices) { ?><span class="labpanel-badge labpanel-badge--end"><?php echo th('editor.screen.badge_end'); ?></span><?php } ?>
+			<?php if (!array_filter($choices, static fn(array $c): bool => !$c['hidden'])) { ?><span class="labpanel-badge labpanel-badge--end"><?php echo th('editor.screen.badge_end'); ?></span><?php } ?>
 		</p>
 		<div class="screened-label">
 			<label class="labpanel-sr" for="screenlabel"><?php echo th('editor.screen.label'); ?></label>
@@ -156,6 +157,7 @@ $config = array(
 				</div>
 				<div class="choicetext screened-choice-label" id="choice<?php echo $ch['n']; ?>" role="textbox" aria-label="<?php echo ta('editor.screen.choice_label', array('n' => $ch['n'], 'dest' => $ch['dest'])); ?>"><?php echo $ch['label']; ?></div>
 				<p class="labpanel-error" id="choice<?php echo $ch['n']; ?>_error" hidden></p>
+				<?php if ($ch['hidden']) { ?><p class="labpanel-hint screened-choice-hidden"><?php echo th('editor.screen.back_to_start'); ?></p><?php } ?>
 				<input type="hidden" id="choice<?php echo $ch['n']; ?>id" value="<?php echo $h($ch['target']); ?>">
 			</div>
 			<?php } ?>

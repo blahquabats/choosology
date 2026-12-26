@@ -40,10 +40,11 @@ function choosology_rating_anon_key(bool $create = false): string
 	return $key;
 }
 
-/** A signed-out reader may rate a story once they've reached one of its endings this visit. */
+/** A signed-out reader may rate a story once they've reached one of its endings this visit, or come full circle in one without. */
 function choosology_rating_anon_eligible(int $advid): bool
 {
-	return $advid > 0 && !empty($_SESSION['ending_finds'][$advid]) && is_array($_SESSION['ending_finds'][$advid]);
+	return $advid > 0 && (!empty($_SESSION['looped'][$advid])
+		|| (!empty($_SESSION['ending_finds'][$advid]) && is_array($_SESSION['ending_finds'][$advid])));
 }
 
 /**

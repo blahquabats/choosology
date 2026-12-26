@@ -130,7 +130,15 @@
 	},
 	"reader.ending.comments_lite": {
 		"message": "Read or add a comment",
-		"context": "Lite end screen: link to the comments left at this ending"
+		"context": "Lite end screen: link to the comments left at this ending; also where a story without an ending has come full circle"
+	},
+	"reader.loop.note": {
+		"message": "You’ve come full circle. This experiment has no ending, so rate it or comment whenever you like.",
+		"context": "Under the choices, in a story whose paths all circle back, once the reader returns to a screen they have been through"
+	},
+	"reader.loop.label": {
+		"message": "Rating and comments",
+		"context": "Read out by screen readers: the box that line, the stars and the comments are in"
 	},
 	"reader.suggest.more_by": {
 		"message": "More by {author}",

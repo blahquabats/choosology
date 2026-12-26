@@ -39,4 +39,24 @@ final class EndingLogicTest extends TestCase
 		);
 		$this->assertTrue(choosology_screen_is_ending($screen, '1'));
 	}
+
+	public function testAReaderComesFullCircleByAChoiceOnly(): void
+	{
+		require_once CHOOSOLOGY_ROOT . '/lib/story-loops.php';
+		$walk = static function (array $steps): array {
+			$path = array();
+			$closed = array();
+			foreach ($steps as [$from, $to]) {
+				$step = choosology_loop_step($path, $from, $to);
+				$path = $step['path'];
+				$closed[] = $step['closed'];
+			}
+			return $closed;
+		};
+		$this->assertSame(array(false, false, false, true), $walk(array(array(0, 1), array(1, 2), array(2, 3), array(3, 2))));
+		$this->assertSame(array(false, false, false, false, false), $walk(array(array(0, 1), array(1, 2), array(2, 3), array(1, 2), array(2, 3))), 'back, then on again');
+		$this->assertSame(array(false, false, false, false), $walk(array(array(0, 1), array(1, 2), array(0, 1), array(1, 2))), 'started over');
+		$this->assertSame(array(false, false, false, true, true, true), $walk(array(array(0, 1), array(1, 2), array(2, 3), array(3, 2), array(0, 2), array(3, 2))), 'refreshed, either way');
+		$this->assertSame(array(false, false), $walk(array(array(7, 8), array(8, 9))), 'came in part-way');
+	}
 }

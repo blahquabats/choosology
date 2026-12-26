@@ -702,6 +702,7 @@ body.choosology-screen-loading #lastscreen
 }
 
 /* ---- End-of-experiment panel (light structure; inherits adventure styling) ---- */
+.loop-panel,
 .ending-panel
 {
     display: block;
@@ -726,6 +727,7 @@ body.choosology-screen-loading #lastscreen
 }
 
 /* Set with the panel's colour (choosology_panel_text_css()). */
+.loop-panel a:not([class]),
 .ending-panel a:not([class])
 {
     color: var(--panel-link, #0000ee);
@@ -850,6 +852,19 @@ body.choosology-screen-loading #lastscreen
     white-space: normal !important;
 }
 
+/* Under the choices of a story that never ends (lib/story-loops.php). */
+.loop-panel
+{
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid currentColor;
+}
+
+.loop-panel .ending-panel-lede
+{
+    margin-bottom: 12px;
+}
+
 .ending-panel-rule
 {
     border: 0;
@@ -890,6 +905,7 @@ body.choosology-screen-loading #lastscreen
 }
 
 /* Comment buttons match the choices. */
+.loop-panel .comments .choosology-btn,
 .ending-panel .comments .choosology-btn
 {
     padding: 8px 14px;

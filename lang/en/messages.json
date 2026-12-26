@@ -526,6 +526,10 @@
     "message": "Comments can give an ending away. Reach one first, then come back.",
     "context": "That page, for a reader who has not finished the story"
   },
+  "messages.comments.loop_first": {
+    "message": "This experiment has no ending. Comments open once you’ve come full circle.",
+    "context": "That page, for a story whose paths all circle back, to a reader who hasn’t been round yet"
+  },
   "messages.comments.at_ending": {
     "message": "at “{ending}”",
     "context": "Beside a comment on that page: the ending it was left at"

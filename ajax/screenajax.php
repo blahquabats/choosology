@@ -52,6 +52,12 @@ if (isset($_GET['screen']))
     if($choices == "") 
     {
         $choices = choosology_build_ending_panel_html($db, (int) $advused, (int) $screenid);
+    } else {
+        require_once dirname(__DIR__) . '/lib/story-loops.php';
+        $from = choosology_get_int('from');
+        if (choosology_loop_arrive($db, (int) $advused, $from, (int) $screenid)) {
+            $choices .= choosology_loop_panel_html($db, (int) $advused, (int) $screenid, $from, 'classic');
+        }
     }
     $choices .= "<input type='hidden' name='advid' id='advid' value='$advused'>";
     $choices .= "<input type='hidden' name='screenid' id='screenid' value='$screenid'>";

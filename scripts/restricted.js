@@ -725,7 +725,7 @@
 			}
 			/* What the publish check found (the author saw it, unless their labels say it). */
 			(adv.publish_check || []).forEach(function (finding) {
-				var names = { slur: "slurs", strong: "strong language", sexual: "sexual words", empty: "empty screens", minor: "EXPLICIT, WITH SOMEONE UNDER 18" };
+				var names = { slur: "slurs", strong: "strong language", sexual: "sexual words", empty: "empty screens", back: "choices back to the start", minor: "EXPLICIT, WITH SOMEONE UNDER 18" };
 				$("<p>").addClass("restricted-comment-meta restricted-adventure-check").text(
 					"Publish check, " + (names[finding.category] || String(finding.label || finding.category).replace(/_/g, " ")) + ": " +
 					(finding.items || []).map(function (item) {

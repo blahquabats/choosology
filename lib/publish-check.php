@@ -32,6 +32,7 @@ function choosology_publish_checks(): array
 		'language' => 'choosology_publish_check_language',
 		'labels' => 'choosology_publish_check_labels',
 		'empty_screens' => 'choosology_publish_check_empty_screens',
+		'back_to_start' => 'choosology_publish_check_back_to_start',
 	);
 }
 
@@ -75,9 +76,10 @@ function choosology_publish_check_screen_empty(string $html): bool
  * saved, not yet in the database.
  *
  * @param list<array<string,mixed>> $screenRows advscreens rows
- * @return list<array{place:array<string,mixed>,text:string,empty?:bool}>
+ * @param int $begin the first screen, or 0 when it isn't known
+ * @return list<array{place:array<string,mixed>,text:string,empty?:bool,back?:bool}>
  */
-function choosology_publish_check_story(string $title, string $description, string $tags, array $screenRows): array
+function choosology_publish_check_story(string $title, string $description, string $tags, array $screenRows, int $begin = 0): array
 {
 	$parts = array(
 		array('place' => array('field' => 'title'), 'text' => choosology_publish_check_plain($title)),
@@ -88,12 +90,16 @@ function choosology_publish_check_story(string $title, string $description, stri
 	foreach ($screenRows as $row) {
 		$name = choosology_publish_check_plain((string) ($row['name'] ?? ''));
 		$text = array($name, choosology_publish_check_plain((string) ($row['text'] ?? '')));
+		$back = false;
 		for ($i = 1; $i <= 8; $i++) {
-			$text[] = choosology_publish_check_plain(explode($delim, (string) ($row['choice' . $i] ?? ''))[0]);
+			$choice = explode($delim, (string) ($row['choice' . $i] ?? ''), 2);
+			$text[] = choosology_publish_check_plain($choice[0]);
+			$back = $back || ($begin > 0 && (int) ($choice[1] ?? 0) === $begin);
 		}
 		$parts[] = array(
 			'place' => array('field' => 'screen', 'id' => (int) ($row['id'] ?? 0), 'name' => $name),
 			'empty' => choosology_publish_check_screen_empty((string) ($row['text'] ?? '')),
+			'back' => $back,
 			/* The bar keeps the end of one piece from joining the start of the next. */
 			'text' => implode(' | ', array_filter($text, static function (string $t): bool {
 				return $t !== '';
@@ -231,15 +237,22 @@ function choosology_publish_check_language(array $story): array
 /** Check: screens with nothing in them. */
 function choosology_publish_check_empty_screens(array $story): array
 {
-	$places = array();
-	foreach ($story as $part) {
-		if (!empty($part['empty'])) {
-			$places[] = $part['place'];
-		}
-	}
+	return choosology_publish_check_marked_screens($story, 'empty', 'empty_screens', 'empty');
+}
+
+/** Check: choices that lead back to the first screen. Readers never see one: "Start over" does that. */
+function choosology_publish_check_back_to_start(array $story): array
+{
+	return choosology_publish_check_marked_screens($story, 'back', 'back_to_start', 'back');
+}
+
+/** One finding naming every screen that choosology_publish_check_story() marked $mark. */
+function choosology_publish_check_marked_screens(array $story, string $mark, string $check, string $category): array
+{
+	$places = array_column(array_filter($story, static fn(array $part): bool => !empty($part[$mark])), 'place');
 	return $places ? array(array(
-		'check' => 'empty_screens',
-		'category' => 'empty',
+		'check' => $check,
+		'category' => $category,
 		'items' => array(array('word' => '', 'count' => count($places), 'places' => $places)),
 	)) : array();
 }
@@ -350,7 +363,7 @@ function choosology_publish_check_trim(array $findings): array
 }
 
 /** Check a stored story, using the title, notes and tags about to be saved. */
-function choosology_publish_check_for(mysqli $db, int $advid, string $title, string $description, string $tags): array
+function choosology_publish_check_for(mysqli $db, int $advid, string $title, string $description, string $tags, int $begin): array
 {
 	$screens = choosology_db_all(
 		$db,
@@ -358,7 +371,7 @@ function choosology_publish_check_for(mysqli $db, int $advid, string $title, str
 		 FROM advscreens WHERE advused = ? AND IFNULL(deleted, 0) <> 1 ORDER BY id',
 		array((string) $advid)
 	);
-	return choosology_publish_check_run(choosology_publish_check_story($title, $description, $tags, $screens));
+	return choosology_publish_check_run(choosology_publish_check_story($title, $description, $tags, $screens, $begin));
 }
 
 /**

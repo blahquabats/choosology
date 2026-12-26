@@ -655,6 +655,10 @@
     "message": "nowhere yet",
     "context": "A choice that doesn't lead anywhere yet; appears after an arrow"
   },
+  "editor.screen.back_to_start": {
+    "message": "Readers won’t see this choice: they already have “Start over” and “Return to previous screen.”",
+    "context": "Under a choice that leads to the first screen (Classic screen editor and Lite), and a short message when one is drawn on the graph. The two quoted names are the readers’ buttons, reader.nav.start_over and reader.nav.previous"
+  },
   "editor.screen.choice_label": {
     "message": "Choice {n}, leads to {dest}",
     "context": "Accessible name of a choice's text box (screen readers only)"
@@ -1290,6 +1294,14 @@
   "editor.publish_check.empty_note": {
     "message": "Readers who get here find nothing to read. These screens have gray cards on the graph.",
     "context": "Publish warning, under the Empty screens heading"
+  },
+  "editor.publish_check.back_to_start": {
+    "message": "Choices back to the start",
+    "context": "Publish warning group: choices that lead to the first screen"
+  },
+  "editor.publish_check.back_to_start_note": {
+    "message": "Readers won’t see these: they already have “Start over” and “Return to previous screen.” A screen with no other choice is an ending.",
+    "context": "Publish warning, under that heading"
   },
   "editor.publish_check.screens": {
     "message": "{n, plural, one {# screen} other {# screens}}: {places}",

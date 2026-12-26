@@ -229,7 +229,7 @@ function choosology_experiment_settings_save(mysqli $db, string $user, int $advi
 	 * the warning they saw. A story never disappears for review without its author being told.
 	 */
 	require_once __DIR__ . '/publish-check.php';
-	$checkFindings = $listingNow ? choosology_publish_check_for($db, $advid, $title, $description, $tags) : array();
+	$checkFindings = $listingNow ? choosology_publish_check_for($db, $advid, $title, $description, $tags, (int) $begin) : array();
 	$holdWhy = choosology_label_check_hold($checkFindings, $labels);
 	/* Cleared by a moderator: only taking the explicit label off brings it back to them. */
 	$lookAgain = in_array('unlabelled_explicit', $holdWhy, true) && in_array('explicit', choosology_labels_list($own['content_labels']), true);

@@ -359,7 +359,7 @@ choosology_write_header($name, $bar, $menu, true);
 		<div class="write-choice">
 			<div><b><?php echo $h($c['text']); ?></b><br><span class="write-small"><?php echo th('write.screen.goes_to', array(), array(
 				'screen' => '<button type="submit" class="write-link" name="op" value="open' . $c['target'] . '">' . $h(choosology_write_name($story['screens'][$c['target']])) . '</button>',
-			)); ?></span> <?php if (choosology_write_is_empty($story['screens'][$c['target']])) { ?><span class="write-empty"><?php echo th('write.list.empty'); ?></span><?php } ?></div>
+			)); ?></span> <?php if (choosology_write_is_empty($story['screens'][$c['target']])) { ?><span class="write-empty"><?php echo th('write.list.empty'); ?></span><?php } ?><?php if ($c['target'] === $story['begin']) { ?><br><span class="write-small"><?php echo th('editor.screen.back_to_start'); ?></span><?php } ?></div>
 			<button type="submit" class="write-btn" name="op" value="change<?php echo $slot; ?>" aria-label="<?php echo ta('write.screen.change_label', array('choice' => $c['text'])); ?>"><?php echo th('write.screen.change'); ?></button>
 		</div>
 		<?php } ?>
@@ -368,7 +368,7 @@ choosology_write_header($name, $bar, $menu, true);
 		<?php } else { ?>
 		<p class="write-small"><?php echo th('write.screen.eight'); ?></p>
 		<?php } ?>
-		<?php if (!$choices) { ?><p class="write-small"><?php echo th('write.screen.ending'); ?></p><?php } ?>
+		<?php if (!array_filter($choices, static fn(array $c): bool => $c['target'] !== $story['begin'])) { ?><p class="write-small"><?php echo th('write.screen.ending'); ?></p><?php } ?>
 	</div>
 	<button type="submit" class="write-btn write-btn--main write-save" name="op" value="save"><?php echo th('write.screen.save'); ?></button>
 	<?php if ($sid !== $story['begin']) { ?><p class="write-remove"><button type="submit" class="write-link write-link--drop" name="op" value="remove"><?php echo th('write.screen.remove'); ?></button></p><?php } ?>

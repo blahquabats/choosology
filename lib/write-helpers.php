@@ -532,6 +532,7 @@ function choosology_write_check_html(array $story, array $findings): string
 		'strong' => array(t('editor.publish_check.strong'), t('editor.publish_check.strong_note')),
 		'sexual' => array(t('editor.publish_check.sexual'), t('editor.publish_check.sexual_note')),
 		'empty' => array(t('editor.publish_check.empty'), t('write.settings.check_empty_note')),
+		'back' => array(t('editor.publish_check.back_to_start'), t('editor.publish_check.back_to_start_note')),
 		'minor' => array(t('editor.publish_check.minor'), t('editor.publish_check.minor_note')),
 	);
 	$place = static function (array $p) use ($story): string {

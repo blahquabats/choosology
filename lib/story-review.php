@@ -68,7 +68,7 @@ function choosology_story_review_open(mysqli $db, int $id): ?array
 	return array(
 		'adv' => $adv,
 		'screens' => $screens,
-		'findings' => choosology_publish_check_run(choosology_publish_check_story((string) $adv['title'], (string) $adv['description'], (string) $adv['tags'], $screens)),
+		'findings' => choosology_publish_check_run(choosology_publish_check_story((string) $adv['title'], (string) $adv['description'], (string) $adv['tags'], $screens, (int) $adv['begin'])),
 	);
 }
 

@@ -80,7 +80,7 @@ choosology_lite_header(array('title' => $heading, 'active' => $news > 0 ? 'news'
 		echo choosology_comments_page_html($db, $board, $screen, $page, $user, $isAdmin, 'lite', $error !== '' && choosology_post('action') === 'reply' ? array(choosology_post_int('cid'), $typed) : array());
 		echo choosology_comments_form_html($board, $screen, $user, 'lite', $adding ? $typed : '', $adding ? $error : '');
 	} else { ?>
-	<p><?php echo th('messages.comments.finish_first'); ?></p>
+	<p><?php echo htmlspecialchars(choosology_comment_wait_text($db, $id), ENT_QUOTES, 'UTF-8'); ?></p>
 	<?php } ?>
 	<p class="lite-btn-row"><?php if ($news > 0) { ?><a class="lite-btn" href="<?php echo $url('news.php?id=' . $news); ?>"><?php echo th('messages.comments.open_post'); ?></a><?php } else { ?><a class="lite-btn" href="<?php echo $url('view.php?id=' . $id); ?>"><?php echo th('messages.comments.open_story'); ?></a><?php } ?></p>
 </fieldset>

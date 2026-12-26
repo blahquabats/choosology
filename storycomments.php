@@ -35,6 +35,6 @@ $own = $user !== '' && strcasecmp((string) $adv['user'], $user) === 0;
 	<?php if (choosology_comment_can_read_all($db, $adv, $user, choosology_restricted_is_admin())) {
 		echo choosology_comments_box_html($db, array('adv', $id), 0, $user, choosology_restricted_is_admin());
 	} else { ?>
-	<p><?php echo th('messages.comments.finish_first'); ?></p>
+	<p><?php echo htmlspecialchars(choosology_comment_wait_text($db, $id), ENT_QUOTES, 'UTF-8'); ?></p>
 	<?php } ?>
 </div>

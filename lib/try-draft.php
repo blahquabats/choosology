@@ -305,7 +305,8 @@ function choosology_try_ending_html(string $surface): string
 		. '</div>';
 }
 
-function choosology_try_choice_markup(array $screen, string $fromId): string
+/** $begin: a choice back to the first screen isn't shown, as in a saved story. */
+function choosology_try_choice_markup(array $screen, string $fromId, string $begin): string
 {
 	$choices = '';
 	for ($i = 1; $i <= 8; $i++) {
@@ -316,7 +317,7 @@ function choosology_try_choice_markup(array $screen, string $fromId): string
 		$parts = explode('|Q-D-|', $raw, 2);
 		$label = $parts[0] ?? '';
 		$target = $parts[1] ?? '';
-		if ($label === '' || $target === '') {
+		if ($label === '' || $target === '' || $target === $begin) {
 			continue;
 		}
 		/* Same as a saved adventure: decode stored HTML and emit it so a
@@ -372,7 +373,7 @@ function choosology_try_screen_payload(array $draft, string $screenId): array
 	return array(
 		'success' => 1,
 		'text' => $body,
-		'choices' => choosology_try_choice_markup($screen, (string) ($screen['id'] ?? '')),
+		'choices' => choosology_try_choice_markup($screen, (string) ($screen['id'] ?? ''), (string) ($adv['begin'] ?? '1')),
 		'bg' => 'background-color: ' . $bgColor,
 		'box' => 'background-color: ' . $boxColor,
 		'panel_text' => choosology_panel_text_css($boxColor),

@@ -116,6 +116,19 @@ final class PublishCheckTest extends TestCase
 		$this->assertCount(1, choosology_publish_check_to_warn($more, CHOOSOLOGY_CONTENT_LABELS, 'unsaid'));
 	}
 
+	public function testChoicesBackToTheStartAreFound(): void
+	{
+		$d = choosology_choice_delimiter();
+		$rows = array(
+			array('id' => 5, 'name' => 'Cellar', 'text' => 'Dark.', 'choice1' => 'Up' . $d . '6'),
+			array('id' => 6, 'name' => 'Roof', 'text' => 'Windy.', 'choice2' => 'Again' . $d . '5', 'choice3' => 'Once more' . $d . '5'),
+		);
+		$found = choosology_publish_check_run(choosology_publish_check_story('T', '', '', $rows, 5));
+		$this->assertSame(array('back'), array_column($found, 'category'));
+		$this->assertSame(array(array('field' => 'screen', 'id' => 6, 'name' => 'Roof')), $found[0]['items'][0]['places']);
+		$this->assertSame(array(), choosology_publish_check_run(choosology_publish_check_story('T', '', '', $rows)), 'no first screen known');
+	}
+
 	public function testABrokenCheckIsSkipped(): void
 	{
 		$old = ini_set('error_log', '/dev/null');

@@ -38,7 +38,7 @@ if ($posting && $user === '') {
 	$answer(array('ok' => 0, 'error' => t('messages.comments.signed_out')));
 }
 if (!choosology_comment_can_read($db, $board, $user, $isAdmin)) {
-	$answer(array('ok' => 0, 'error' => t(choosology_comment_board_open($db, $board, $user) ? 'messages.comments.finish_first' : 'messages.comments.unavailable')));
+	$answer(array('ok' => 0, 'error' => $board[0] === 'adv' && choosology_comment_board_open($db, $board, $user) ? choosology_comment_wait_text($db, $board[1]) : t('messages.comments.unavailable')));
 }
 
 $said = '';

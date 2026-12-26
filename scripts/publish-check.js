@@ -21,6 +21,7 @@
         case "strong": return T("editor.publish_check.strong");
         case "sexual": return T("editor.publish_check.sexual");
         case "empty": return T("editor.publish_check.empty");
+        case "back": return T("editor.publish_check.back_to_start");
         default: return T("editor.publish_check.other");
         }
     }
@@ -33,6 +34,7 @@
         case "strong": return T("editor.publish_check.strong_note");
         case "sexual": return T("editor.publish_check.sexual_note");
         case "empty": return T("editor.publish_check.empty_note");
+        case "back": return T("editor.publish_check.back_to_start_note");
         default: return "";
         }
     }

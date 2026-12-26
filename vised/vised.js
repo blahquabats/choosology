@@ -1303,6 +1303,9 @@
         layers['lines'].draw();
         layers['boxes'].draw();
         visedSaveQuietly();
+        if (currinfo['adv'] && b2 === "box_" + currinfo['adv']['begin']) {
+            showAlert(i18n.t("editor.screen.back_to_start"), "warning");
+        }
         return false;
         // add to connto/connfrom
         

@@ -283,7 +283,11 @@ choosology_lite_guide_panel('view', $guideNext);
 							</a>
 						<?php } ?>
 					</div>
-				<?php } ?>
+					<?php require_once dirname(__DIR__) . '/lib/story-loops.php';
+					if (empty($tryMode) && choosology_loop_arrive($db, (int) $id, (int) $from, (int) $sid)) {
+						echo choosology_loop_panel_html($db, (int) $id, (int) $sid, (int) $from, 'lite');
+					}
+				} ?>
 			</div>
 		</details>
 

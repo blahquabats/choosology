@@ -138,4 +138,50 @@ final class VisitHttpTest extends TestCase
 		$post(array('action' => 'delete', 'cid' => $id));
 		$this->assertStringNotContainsString('Was it a real fire?', $this->client->request('GET', $page)['body']);
 	}
+
+	/** No ending: rating and comments wait until a choice brings the reader back to where they have been. */
+	public function testAStoryWithoutAnEndingOffersCommentsAfterFullCircle(): void
+	{
+		list($adv, $lobby, $stairs) = $this->story();
+		$d = choosology_choice_delimiter();
+		choosology_db_must($this->db, "INSERT INTO advscreens (user, title, name, text, created, advused, xpos, ypos, deleted) VALUES ('adminuser', '', 'Roof', '<p>Wind.</p>', NOW(), ?, 0, 0, 0)", array((string) $adv));
+		$roof = choosology_db_insert_id();
+		choosology_db_must($this->db, "UPDATE advs SET user = 'adminuser', avail = 'public' WHERE id = ?", array($adv));
+		choosology_db_must($this->db, 'UPDATE advscreens SET choice1 = ? WHERE id = ?', array("Climb$d$roof", $stairs));
+		choosology_db_must($this->db, 'UPDATE advscreens SET choice1 = ? WHERE id = ?', array("In$d$stairs", $lobby));
+		choosology_db_must($this->db, 'UPDATE advscreens SET choice1 = ?, choice2 = ? WHERE id = ?', array("Down$d$stairs", "Lobby$d$lobby", $roof));
+
+		$classic = fn(int $screen, int $from): string => (string) json_decode($this->client->request('GET', "/ajax/screenajax.php?screen=$screen&from=$from")['body'], true)['choices'];
+		$lite = fn(int $screen, int $from): string => $this->client->request('GET', "/lite/view.php?id=$adv&screen=$screen&from=$from")['body'];
+		$note = '>' . htmlspecialchars(t('reader.loop.note'), ENT_QUOTES, 'UTF-8') . '</p>'; /* the scripts' word list has it too */
+		foreach (array($classic, $lite) as $n => $go) {
+			$this->client->clearCookies();
+			$this->signIn('testuser');
+			$this->assertStringContainsString(t('messages.comments.loop_first'), html_entity_decode($this->client->request('GET', "/lite/comments.php?id=$adv")['body'], ENT_QUOTES | ENT_HTML5));
+			foreach (array(array($lobby, 0), array($stairs, $lobby), array($roof, $stairs), array($stairs, $lobby), array($roof, $stairs)) as [$screen, $from]) {
+				$this->assertStringNotContainsString($note, $go($screen, $from), 'going back is not coming full circle');
+			}
+			$this->assertStringNotContainsString('Lobby</', $go($roof, $stairs), 'a choice back to the start is not shown');
+			$there = $go($stairs, $roof);
+			$this->assertStringContainsString($note, $there);
+			$this->assertStringContainsString('Climb', $there, 'the story goes on');
+			$this->assertStringNotContainsString('-pill"', $there);
+			$this->assertStringNotContainsString(t('messages.comments.loop_first'), html_entity_decode($this->client->request('GET', "/lite/comments.php?id=$adv")['body'], ENT_QUOTES | ENT_HTML5));
+			if ($n === 0) {
+				$said = json_decode($this->client->request('POST', '/ajax/fetchcomments.php', http_build_query(array('action' => 'add', 'name' => "adv$adv", 'screen' => 0, 'text' => 'Round again.')))['body'], true);
+				$this->assertSame(1, $said['ok'], (string) json_encode($said));
+				/* Another visit: whoever has commented may come back to it. */
+				$this->client->clearCookies();
+				$this->signIn('testuser');
+				$this->assertStringContainsString('Round again.', $this->client->request('GET', "/lite/comments.php?id=$adv")['body']);
+				choosology_db_must($this->db, 'DELETE FROM comments WHERE whichboard = ?', array("adv$adv"));
+			}
+		}
+		/* With an ending to reach, circling is nothing special. */
+		choosology_db_must($this->db, 'UPDATE advscreens SET choice1 = ? WHERE id = ?', array('', $roof));
+		$this->client->clearCookies();
+		foreach (array(array($stairs, $lobby), array($roof, $stairs), array($stairs, $roof)) as [$screen, $from]) {
+			$this->assertStringNotContainsString($note, $classic($screen, $from));
+		}
+	}
 }

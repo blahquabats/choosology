@@ -202,7 +202,7 @@ list($r, $g, $b) = sscanf($hex, "#%02x%02x%02x");
 $choiceborder= "border: 2px solid rgb($r, $g, $b);border: 2px solid rgba($r, $g, $b, .5)";
 $choices = "";
 if (!empty($tryMode)) {
-	$choices = choosology_try_choice_markup($screen, (string) $sid);
+	$choices = choosology_try_choice_markup($screen, (string) $sid, (string) ($adv['begin'] ?? ''));
 } else {
 for ($i=1; $i <= 8; $i++)
 {
@@ -214,6 +214,12 @@ for ($i=1; $i <= 8; $i++)
         $choicetext = choosology_choice_label_html($c[0]);
         $choices .= "<button type='button' class='choice' onclick = \"goToScreen('".(int) $c[1]."', '".(int) $sid."', 0, this)\">$choicetext</button>";
     }
+}
+if ($choices !== '') {
+	require_once __DIR__ . '/lib/story-loops.php';
+	if (choosology_loop_arrive($db, (int) $id, 0, (int) $sid)) {
+		$choices .= choosology_loop_panel_html($db, (int) $id, (int) $sid, 0, 'classic');
+	}
 }
 if ($choices === '') {
 	$choices = choosology_build_ending_panel_html($db, (int) $id, (int) $sid);

@@ -38,15 +38,24 @@ function choosology_comment_board_open(mysqli $db, array $board, string $user): 
 
 /**
  * Whether $user may read every comment on a story in one place: its author, an admin, or a
- * reader who has reached an ending (comments sit at the endings because they give them away).
+ * reader who has reached an ending (comments sit at the endings because they give them away) or, in
+ * a story without one, come full circle (lib/story-loops.php). Whoever has commented may come back.
  */
 function choosology_comment_can_read_all(mysqli $db, array $adv, string $user, bool $isAdmin): bool
 {
 	$id = (int) $adv['id'];
 	return choosology_adventure_can_view($adv, $user) && ($isAdmin
 		|| ($user !== '' && strcasecmp((string) $adv['user'], $user) === 0)
-		|| !empty($_SESSION['ending_finds'][$id])
+		|| !empty($_SESSION['ending_finds'][$id]) || !empty($_SESSION['looped'][$id])
+		|| ($user !== '' && choosology_db_value($db, 'SELECT id FROM comments WHERE author = ? AND whichboard = ? LIMIT 1', array($user, 'adv' . $id)) !== null)
 		|| ($user !== '' && choosology_db_value($db, 'SELECT screen FROM ending_finds WHERE uname = ? AND adv = ? LIMIT 1', array($user, $id)) !== null));
+}
+
+/** Why someone who may open the story can't read its comments yet. */
+function choosology_comment_wait_text(mysqli $db, int $advid): string
+{
+	require_once __DIR__ . '/story-loops.php';
+	return t(choosology_story_is_looping($db, $advid) ? 'messages.comments.loop_first' : 'messages.comments.finish_first');
 }
 
 /** Whether $user may read and add to a board: any news post, or a story by the rule above. */
