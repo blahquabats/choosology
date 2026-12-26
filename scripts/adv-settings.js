@@ -81,6 +81,7 @@
             note = root.i18n.t("editor.settings.publish_note_none");
         }
         $("#as_listed_note").prop("hidden", avail !== "public");
+        $("#advsettings_panel [data-private-link]").prop("hidden", avail !== "private");
         $("#as_publish_note").text(note).prop("hidden", note === "");
         if (!$("#as_status").hasClass("is-error") && !$("#as_status").hasClass("is-saving")) {
             setStatus(isDirty() ? "dirty" : "", isDirty() ? root.i18n.t("editor.settings.unsaved") : "");
@@ -307,7 +308,17 @@
             if (res && res.ok) {
                 state.saved = snapshot;
                 if (typeof root.showAlert === "function") {
-                    root.showAlert(root.i18n.t(res.review_hold ? "editor.settings.review_held" : "editor.settings.saved"), res.review_hold ? "info" : "success");
+                    /* Just made Private: its link is what the author wants next. */
+                    var copy = res.private_link && state.savedAvail !== "private" && root.choosologyCopyLink && {
+                        label: root.i18n.t("editor.settings.copy_link"),
+                        run: function () {
+                            root.choosologyCopyLink(res.private_link, function (ok) {
+                                if (ok) root.showAlert(root.i18n.t("reader.share.copied"), "success");
+                                else $("#vised_opensettings").trigger("click"); /* the link is in there */
+                            });
+                        }
+                    };
+                    root.showAlert(root.i18n.t(res.review_hold ? "editor.settings.review_held" : "editor.settings.saved"), res.review_hold ? "info" : "success", copy ? { action: copy } : undefined);
                 }
                 if (typeof root.loadAdv === "function" && typeof root.advid !== "undefined") {
                     root.loadAdv(String(root.advid));

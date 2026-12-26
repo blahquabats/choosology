@@ -108,9 +108,9 @@ function choosology_preview_meta_html(array $meta): string
 }
 
 /** Share button / link markup; works as a plain link without JavaScript. */
-function choosology_share_button_html(int $advId, string $title, string $class): string
+function choosology_share_button_html(int $advId, string $title, string $class, string $url = ''): string
 {
-	$url = choosology_story_share_url($advId);
+	$url = $url !== '' ? $url : choosology_story_share_url($advId); /* a private story has its own: lib/private-link.php */
 	return '<a href="' . htmlspecialchars($url, ENT_QUOTES, 'UTF-8') . '" class="' . htmlspecialchars($class, ENT_QUOTES, 'UTF-8')
 		. '" data-share-url="' . htmlspecialchars($url, ENT_QUOTES, 'UTF-8') . '" data-share-title="'
 		. htmlspecialchars($title, ENT_QUOTES, 'UTF-8') . '" title="' . ta('reader.share.button_title') . '">' . th('reader.share.button') . '</a>';

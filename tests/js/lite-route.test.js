@@ -14,6 +14,8 @@ describe("liteTarget", () => {
     ["#/view/1166", "lite/view.php?id=1166"],
     ["#/view/1166/comments", "lite/comments.php?id=1166"],
     ["#/view/12/34", "lite/view.php?id=12&screen=34"],
+    ["#/view/abcdefghij2345678kmn", "lite/view.php?key=abcdefghij2345678kmn"],
+    ["#/view/abcdefghij2345678kmn/34", "lite/view.php?key=abcdefghij2345678kmn&screen=34"],
     ["#/viewadv/42", "lite/view.php?id=42"],
     ["#/browse", "lite/browse.php"],
     ["#/news/7", "lite/news.php?id=7"],
@@ -76,5 +78,7 @@ describe("the Lite button", () => {
     expect(liteHere("#/view/6", place)).toBe("lite/view.php?id=6");
     expect(liteHere("#/browse", place)).toBe("lite/browse.php");
     expect(liteHere("#/view/5", null)).toBe("lite/view.php?id=5");
+    const byKey = { story: "abcdefghij2345678kmn", screen: "77", from: "70" };
+    expect(liteHere("#/view/abcdefghij2345678kmn", byKey)).toBe("lite/view.php?key=abcdefghij2345678kmn&screen=77&from=70");
   });
 });

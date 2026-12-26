@@ -60,6 +60,8 @@ function choosology_schema_tables(): array
 			words_counted_at datetime NULL DEFAULT NULL
 			shelf_pos int NULL DEFAULT NULL
 			shelf_color varchar(7) NULL DEFAULT NULL
+			share_key char(20) NULL DEFAULT NULL
+			UNIQUE KEY advs_share_key (share_key)
 			KEY idx_advs_featured (featured, featured_at)",
 		'users' => "
 			newsletter tinyint(1) NOT NULL DEFAULT 0

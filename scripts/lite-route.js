@@ -14,7 +14,8 @@
 		var m;
 		if (h === "" || h === "#" || h === "#/" || /^#\/home\b/.test(h)) return "lite/index.php";
 		if ((m = h.match(/^#\/view\/(\d+)\/comments\b/))) return "lite/comments.php?id=" + m[1];
-		if ((m = h.match(/^#\/(?:view|viewadv)\/(\d+)(?:\/(\d+))?/))) return "lite/view.php?id=" + m[1] + (m[2] ? "&screen=" + m[2] : "");
+		/* By number, or a private story by the key in its link (lib/private-link.php). */
+		if ((m = h.match(/^#\/(?:view|viewadv)\/(\d+|[a-z][a-z0-9]{19})(?:\/(\d+))?(?:$|[/?])/))) return "lite/view.php?" + (/^\d/.test(m[1]) ? "id=" : "key=") + m[1] + (m[2] ? "&screen=" + m[2] : "");
 		if (/^#\/(?:browse|search)\b/.test(h)) return "lite/browse.php";
 		if ((m = h.match(/^#\/news\/(\d+)/))) return "lite/news.php?id=" + m[1];
 		if (/^#\/news\b/.test(h)) return "lite/news.php";
@@ -63,7 +64,7 @@
 	/* The Lite page for where the reader is now, part-way through a story included. */
 	function liteHere(hash, place) {
 		var t = liteTarget(hash);
-		var m = String(hash || "").match(/^#\/view\/(\d+)$/);
+		var m = String(hash || "").match(/^#\/view\/(\d+|[a-z][a-z0-9]{19})$/);
 		return t && m && place && place.story === m[1] && place.screen
 			? t + "&screen=" + encodeURIComponent(place.screen) + "&from=" + encodeURIComponent(place.from || 0)
 			: t;

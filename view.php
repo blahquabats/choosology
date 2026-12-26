@@ -40,6 +40,7 @@ if ($tryMode) {
 	$draft = choosology_try_draft_get(true);
 	$adv = $draft['adv'];
 	$id = 'try';
+	$address = 'try';
 	$showExpMap = false;
 	$sid = isset($_GET['screen']) ? (string) $_GET['screen'] : (string) ($adv['begin'] ?? '1');
 	if (!isset($draft['screens'][$sid])) {
@@ -65,6 +66,12 @@ function choosology_classic_story_unavailable(int $id): void
 }
 
 $idRaw = trim((string) ($_GET['id'] ?? ''));
+/* A private story's link has a key where others have a number (lib/private-link.php). */
+$address = $idRaw;
+$byKey = choosology_private_link_open($db, $idRaw);
+if ($byKey > 0) {
+	$idRaw = (string) $byKey;
+}
 if ($idRaw === '' || !ctype_digit($idRaw) || (int) $idRaw < 1) {
 	choosology_classic_story_unavailable(0);
 }
@@ -80,8 +87,13 @@ if ($headsUp !== null && ($headsUp['explicit'] || choosology_adventure_can_view(
 if (!is_array($adv) || !choosology_adventure_can_view($adv, (string) ($_SESSION['user'] ?? ''))) {
 	choosology_classic_story_unavailable((int) $id);
 }
-if (choosology_story_is_shareable($adv)) {
-	$choosologyShareHtml = choosology_share_button_html((int) $id, choosology_plain_text($adv['title'] ?? ''), 'choice view-sidebar-action view-share');
+if ($byKey === 0 || !choosology_private_link_works($adv)) {
+	$address = $id;
+}
+/* A private story's link is for its author to hand out. */
+$privateUrl = (string) ($_SESSION['user'] ?? '') === (string) $adv['user'] ? choosology_private_link_url($db, $adv) : '';
+if (choosology_story_is_shareable($adv) || $privateUrl !== '') {
+	$choosologyShareHtml = choosology_share_button_html((int) $id, choosology_plain_text($adv['title'] ?? ''), 'choice view-sidebar-action view-share', $privateUrl);
 }
 
 /* The author previewing their own experiment sees a "Preview" stamp with its state and a way back to the editor. */
@@ -273,7 +285,7 @@ choosology_title_html($adv['title'] ?? '').
 ".$choosologyCommentsHtml."
 </div>
 </div>
-<div class='viewcol2' id='story_here' data-story='$id' data-screen='$sid' data-from='$openedFrom'>
+<div class='viewcol2' id='story_here' data-story='$address' data-screen='$sid' data-from='$openedFrom'>
 <br/>
 <div class='text'><span id='innards'> 
 <div class='realinnards adv-play-text' style='$box;$border;'>".

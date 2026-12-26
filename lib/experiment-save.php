@@ -334,8 +334,11 @@ function choosology_experiment_settings_save(mysqli $db, string $user, int $advi
 		choosology_follow_notify_published($db, $advid);
 	}
 
+	require_once __DIR__ . '/private-link.php';
+	$link = $avail === 'private' ? choosology_private_link_url($db, (array) choosology_db_one($db, 'SELECT id, avail, share_key, takedown_at FROM advs WHERE id = ?', array($advid))) : '';
 	return array(
 		'ok' => 1,
+		'private_link' => $link,
 		'review_status' => $review['review_status'] ?? null,
 		'review_hold' => !empty($review['review_hold']) ? 1 : 0,
 	);

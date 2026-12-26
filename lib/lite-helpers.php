@@ -120,12 +120,12 @@ function choosology_classic_url(string $hash = ''): string
  * hasn't chosen Lite, goes on to the same story in Classic (sharedTarget() in
  * scripts/lite-route.js). Without scripts, and for link previews, the page stays as it is.
  */
-function choosology_lite_shared_link_html(mysqli $db, int $id): string
+function choosology_lite_shared_link_html(mysqli $db, string $story): string
 {
 	if (choosology_ui_preferred_mode($db) === 'lite') {
 		return '';
 	}
-	return '<script>window.CHOOSOLOGY_SHARED = ' . json_encode(array('classic' => choosology_classic_url('view/' . $id)), JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) . ';</script>'
+	return '<script>window.CHOOSOLOGY_SHARED = ' . json_encode(array('classic' => choosology_classic_url('view/' . $story)), JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) . ';</script>'
 		. '<script src="' . htmlspecialchars(choosology_site_url(choosology_asset('scripts/lite-route.js')), ENT_QUOTES, 'UTF-8') . '"></script>' . "\n";
 }
 

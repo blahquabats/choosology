@@ -987,6 +987,14 @@
     "message": "Saving takes it out of Browse and closes it to readers, link or not.",
     "context": "Note when switching to Unpublished"
   },
+  "editor.settings.private_link": {
+    "message": "Private link",
+    "context": "Over the link to a Private experiment, with a Share button beside it. Settings in both views, and Lite after saving"
+  },
+  "editor.settings.copy_link": {
+    "message": "Copy link",
+    "context": "Button on the “saved” note, right after an experiment is made Private"
+  },
   "editor.settings.restricted_note": {
     "message": "A site administrator marked this experiment <strong>Restricted</strong>: only readers who opt in can find it. If this is a mistake, or if you edit the experiment to remove the restricted material, you may request re-review.",
     "context": "Note on an experiment a site administrator restricted"

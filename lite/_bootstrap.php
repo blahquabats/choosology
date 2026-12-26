@@ -174,7 +174,9 @@ function choosology_lite_classic_equivalent(): string
 	switch ($script) {
 		case 'view.php':
 			$at = (int) ($_GET['screen'] ?? 0);
-			$route = $id > 0 ? '#/view/' . $id . ($at > 0 ? '/' . $at : '') : '#/browse';
+			$key = choosology_get('key');
+			$story = preg_match(CHOOSOLOGY_PRIVATE_KEY, $key) ? $key : ($id > 0 ? (string) $id : '');
+			$route = $story !== '' ? '#/view/' . $story . ($at > 0 ? '/' . $at : '') : '#/browse';
 			break;
 		case 'comments.php':
 			$news = (int) ($_GET['news'] ?? 0);

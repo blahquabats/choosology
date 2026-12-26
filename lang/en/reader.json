@@ -309,7 +309,7 @@
 		"context": "Preview stamp, after 'Restricted'"
 	},
 	"reader.preview.note_private": {
-		"message": "not listed; only you can see it",
+		"message": "not listed; anyone with the link can read it",
 		"context": "Preview stamp, after 'Private'"
 	},
 	"reader.preview.note_unpublished": {

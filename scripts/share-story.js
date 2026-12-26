@@ -59,6 +59,16 @@
 		return (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) || (navigator.maxTouchPoints || 0) > 0;
 	}
 
+	/* done(true) once the link is on the clipboard, done(false) when it can't be. */
+	function copyLink(url, done) {
+		if (navigator.clipboard && navigator.clipboard.writeText) {
+			navigator.clipboard.writeText(url).then(function () { done(true); }, function () { done(copyFallback(url)); });
+			return;
+		}
+		done(copyFallback(url));
+	}
+	window.choosologyCopyLink = copyLink;
+
 	document.addEventListener('click', function (e) {
 		var el = e.target && e.target.closest ? e.target.closest('[data-share-url]') : null;
 		if (!el) {
@@ -71,14 +81,8 @@
 			navigator.share({ title: title, url: url }).catch(function () { /* cancelled */ });
 			return;
 		}
-		if (navigator.clipboard && navigator.clipboard.writeText) {
-			navigator.clipboard.writeText(url).then(function () {
-				flash(el, window.i18n.t('reader.share.copied'));
-			}, function () {
-				if (copyFallback(url)) { flash(el, window.i18n.t('reader.share.copied')); } else { failed(el, url); }
-			});
-			return;
-		}
-		if (copyFallback(url)) { flash(el, window.i18n.t('reader.share.copied')); } else { failed(el, url); }
+		copyLink(url, function (ok) {
+			if (ok) { flash(el, window.i18n.t('reader.share.copied')); } else { failed(el, url); }
+		});
 	});
 })();

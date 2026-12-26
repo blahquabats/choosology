@@ -7,6 +7,7 @@
 require_once __DIR__ . '/db-helpers.php';
 require_once __DIR__ . '/choosology-core.php';
 require_once __DIR__ . '/content-labels.php';
+require_once __DIR__ . '/private-link.php';
 
 /** Content flags that force a discovery hold until review. What a story is about never does: that is what its labels are for (lib/content-labels.php). */
 const CHOOSOLOGY_REVIEW_HOLD_FLAGS = array('force_hold');
@@ -220,7 +221,8 @@ function choosology_adventure_discovery_sql(string $alias = 'a', ?bool $includeR
 }
 
 /**
- * Whether a viewer may open an adventure outside browse (direct link / play).
+ * Whether a viewer may open an adventure outside browse (direct link / play). A private one opens
+ * for whoever was given its link; what needs opting in when it is listed needs it here too.
  *
  * @param array<string,mixed> $adv
  */
@@ -245,6 +247,10 @@ function choosology_adventure_can_view(array $adv, string $viewer = ''): bool
 	$optedIn = !empty($_SESSION['view_restricted']) && (int) $_SESSION['view_restricted'] === 1;
 	if ($avail === 'public') {
 		return $optedIn || !in_array('explicit', explode(',', (string) ($adv['content_labels'] ?? '')), true);
+	}
+	if ($avail === 'private') {
+		return choosology_private_link_given($adv)
+			&& ($optedIn || ((int) $adv['restricted_mark'] === 0 && !in_array('explicit', explode(',', (string) $adv['content_labels']), true)));
 	}
 	return $avail === 'restricted' && $optedIn;
 }

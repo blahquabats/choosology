@@ -155,7 +155,7 @@ $descMax = 275;
 		</fieldset>
 		<input type="hidden" id="as_was_restricted" value="<?php echo (int) $adv['restricted_mark']; ?>">
 		<p class="labpanel-note" id="as_publish_note" hidden></p>
-		<?php echo choosology_takedown_note_html($adv, 'classic') . choosology_restricted_note_html($adv, 'classic'); ?>
+		<?php echo choosology_private_link_html($db, $adv, 'classic') . choosology_takedown_note_html($adv, 'classic') . choosology_restricted_note_html($adv, 'classic'); ?>
 		<?php if (($listedNote = choosology_listed_note_key($adv)) !== '') { ?>
 		<p class="labpanel-note" id="as_listed_note"><?php echo th($listedNote); ?></p>
 		<?php } ?>

@@ -24,6 +24,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/i18n.php';
 require_once __DIR__ . '/db-helpers.php';
+require_once __DIR__ . '/private-link.php';
 
 /** Label ids, in the order shown. */
 const CHOOSOLOGY_CONTENT_LABELS = array(
@@ -241,7 +242,7 @@ function choosology_labels_heads_up(array $adv, string $viewer): ?array
 		return null;
 	}
 	$labels = choosology_labels_list($adv['content_labels'] ?? '');
-	if (in_array('explicit', $labels, true) && (string) $adv['avail'] === 'public' && (int) $adv['review_hold'] === 0 && !choosology_label_explicit_on()) {
+	if (in_array('explicit', $labels, true) && ((string) $adv['avail'] === 'public' || choosology_private_link_given($adv)) && (int) $adv['review_hold'] === 0 && !choosology_label_explicit_on()) {
 		return array('explicit' => true, 'labels' => array(), 'unsaid' => false);
 	}
 	$prefs = choosology_label_prefs();

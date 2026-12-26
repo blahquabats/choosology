@@ -1458,3 +1458,9 @@ textarea.labpanel-input
 {
     margin-top: 8px;
 }
+
+/* The link to a private story, with Share beside it. */
+.private-link { margin: 10px 0; }
+.private-link-row { display: flex; gap: 8px; align-items: center; }
+.private-link-row input { flex: 1; min-width: 0; }
+.private-link-row .labpanel-btn { flex: none; text-decoration: none; }

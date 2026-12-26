@@ -15,6 +15,7 @@ if ($tryMode) {
 	$draft = choosology_try_draft_get(true);
 	$adv = $draft['adv'];
 	$id = 0;
+	$at = '';
 	$begin = (string) ($adv['begin'] ?? '1');
 	$sid = isset($_GET['screen']) ? (string) $_GET['screen'] : $begin;
 	if (!isset($draft['screens'][$sid])) {
@@ -39,6 +40,12 @@ $liteUnavailable = function (int $id) use ($db, $sessionUser): void {
 };
 
 $idRaw = trim((string) ($_GET['id'] ?? ''));
+/* A private story's link has a key in place of the number (lib/private-link.php). */
+$key = choosology_get('key');
+$byKey = choosology_private_link_open($db, $key);
+if ($byKey > 0) {
+	$idRaw = (string) $byKey;
+}
 if ($idRaw === '' || !ctype_digit($idRaw) || (int) $idRaw < 1) {
 	$liteUnavailable(0);
 }
@@ -58,6 +65,8 @@ if ($headsUp !== null && ($headsUp['explicit'] || choosology_adventure_can_view(
 if (!$adv || !choosology_adventure_can_view($adv, $sessionUser)) {
 	$liteUnavailable($id);
 }
+/* How this story's own links name it: by the key it was opened with, while that is what opens it. */
+$at = $byKey > 0 && choosology_private_link_works($adv) ? 'key=' . $key : 'id=' . $id;
 
 $begin = (int) ($adv['begin'] ?? 0);
 $from = isset($_GET['from']) ? (int) $_GET['from'] : 0;
@@ -150,13 +159,13 @@ if (!empty($tryMode)) {
 		: '';
 } else {
 $writeUrl = choosology_lite_url('screen.php?id=' . $id . '&screen=' . (int) $sid);
-$startUrl = choosology_lite_url('view.php?id=' . $id);
+$startUrl = choosology_lite_url('view.php?' . $at);
 $returnUrl = $from > 0
-	? choosology_lite_url('view.php?id=' . $id . '&screen=' . $from)
+	? choosology_lite_url('view.php?' . $at . '&screen=' . $from)
 	: '';
 }
 
-$guideNext = 'view.php?id=' . $id;
+$guideNext = 'view.php?' . $at;
 if (isset($_GET['screen'])) {
 	$guideNext .= '&screen=' . $sid;
 }
@@ -174,10 +183,15 @@ if (empty($tryMode)) {
 	$headHtml = choosology_preview_meta_html(choosology_story_preview_meta($adv, (int) $id));
 	/* Shared links are Lite's, for link previews. On a computer the reader goes on to Classic. */
 	if (!isset($_GET['screen'])) {
-		$headHtml .= choosology_lite_shared_link_html($db, (int) $id);
+		$headHtml .= choosology_lite_shared_link_html($db, strncmp($at, 'key=', 4) === 0 ? $key : (string) $id);
 	}
-	if (choosology_story_is_shareable($adv)) {
-		$shareHtml = choosology_share_button_html((int) $id, $title, 'lite-share');
+	if ((string) $adv['avail'] === 'private') {
+		$headHtml .= '<meta name="robots" content="noindex">' . "\n";
+	}
+	/* A private story's link is for its author to hand out. */
+	$privateUrl = $isAuthorPreview ? choosology_private_link_url($db, $adv) : '';
+	if (choosology_story_is_shareable($adv) || $privateUrl !== '') {
+		$shareHtml = choosology_share_button_html((int) $id, $title, 'lite-share', $privateUrl);
 	}
 }
 /* Reading your own story isn't browsing. */
@@ -261,7 +275,7 @@ choosology_lite_guide_panel('view', $guideNext);
 							if (!empty($tryMode)) {
 								$href = choosology_lite_url('view.php?try=1&screen=' . (int) $c['target'] . '&from=' . rawurlencode((string) $sid));
 							} else {
-								$href = choosology_lite_url('view.php?id=' . $id . '&screen=' . (int) $c['target'] . '&from=' . $sid);
+								$href = choosology_lite_url('view.php?' . $at . '&screen=' . (int) $c['target'] . '&from=' . $sid);
 							}
 							?>
 							<a class="lite-read-choice" href="<?php echo htmlspecialchars($href, ENT_QUOTES, 'UTF-8'); ?>"<?php echo $read['choice'] !== '' ? ' style="' . htmlspecialchars($read['choice'], ENT_QUOTES, 'UTF-8') . '"' : ''; ?>>
