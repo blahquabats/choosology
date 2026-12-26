@@ -67,7 +67,8 @@ final class DataScripIntegrationTest extends TestCase
 			}
 			$this->assertLessThanOrEqual(2, $queries() - $before);
 			/* A change in the same request shows at once. */
-			@choosology_date_format_save($db, 'mdy');
+			mysqli_query($db, "UPDATE users SET date_format = 'mdy' WHERE name = 'testuser'");
+			choosology_date_format_forget();
 			$this->assertSame('12/31/2025', nicedatetime('2025-12-31 10:00:00', 'date'));
 		} finally {
 			unset($_SESSION['user'], $_COOKIE[CHOOSOLOGY_DATE_FMT_COOKIE]);

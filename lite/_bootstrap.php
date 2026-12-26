@@ -228,28 +228,6 @@ function choosology_lite_footer(): void
 }
 
 /**
- * Compact date-format preference form for Lite pages.
- */
-function choosology_lite_date_format_form(string $nextPath = 'ledger.php'): void
-{
-	global $db;
-	$current = choosology_date_format_preferred($db instanceof mysqli ? $db : null);
-	$action = htmlspecialchars(choosology_lite_url('prefs.php'), ENT_QUOTES, 'UTF-8');
-	$next = htmlspecialchars($nextPath, ENT_QUOTES, 'UTF-8');
-	$mdy = ($current === CHOOSOLOGY_DATE_FMT_MDY) ? ' checked' : '';
-	$dmy = ($current === CHOOSOLOGY_DATE_FMT_DMY) ? ' checked' : '';
-	echo '<fieldset class="lite-panel lite-prefs">' . "\n";
-	echo '<legend>' . th('common.prefs.date_format') . '</legend>' . "\n";
-	echo '<form method="post" action="' . $action . '" class="lite-date-form">' . "\n";
-	echo '<input type="hidden" name="next" value="' . $next . '">' . "\n";
-	echo '<label class="lite-radio"><input type="radio" name="date_format" value="mdy"' . $mdy . '> mm/dd/yyyy</label> ';
-	echo '<label class="lite-radio"><input type="radio" name="date_format" value="dmy"' . $dmy . '> dd/mm/yyyy</label> ';
-	echo '<button type="submit" class="lite-btn">' . th('common.prefs.save') . '</button>' . "\n";
-	echo '</form>' . "\n";
-	echo '</fieldset>' . "\n";
-}
-
-/**
  * Lab guide offer for this Lite page, when an interaction matches.
  */
 function choosology_lite_guide_panel(string $feature, string $nextPath): void

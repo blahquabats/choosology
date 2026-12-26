@@ -97,28 +97,6 @@ function choosology_date_format_preferred(?mysqli $db = null): string
 	return choosology_date_format_anonymous();
 }
 
-function choosology_date_format_save(?mysqli $db, string $fmt): void
-{
-	$fmt = choosology_date_format_normalize($fmt);
-	choosology_date_format_forget();
-	choosology_date_format_cookie_set($fmt);
-	if (!($db instanceof mysqli)) {
-		if (isset($GLOBALS['db']) && $GLOBALS['db'] instanceof mysqli) {
-			$db = $GLOBALS['db'];
-		} else {
-			return;
-		}
-	}
-	if (!empty($_SESSION['user'])) {
-		try {
-			$esc = mysqli_real_escape_string($db, (string) $_SESSION['user']);
-			mysqli_query($db, "UPDATE users SET date_format='$fmt' WHERE name='$esc' LIMIT 1");
-		} catch (Throwable $e) {
-			/* Preference still stored in cookie. */
-		}
-	}
-}
-
 /**
  * PHP date() pattern for the preferred format.
  * @param 'date'|'datetime'|'time' $kind

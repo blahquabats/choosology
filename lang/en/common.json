@@ -255,14 +255,6 @@
     "message": "Database unavailable.",
     "context": "Lite: the database can't be reached"
   },
-  "common.prefs.date_format": {
-    "message": "Date format",
-    "context": "Lite preferences panel"
-  },
-  "common.prefs.save": {
-    "message": "Save",
-    "context": "Lite preferences button"
-  },
   "common.stars.none": {
     "message": "No rating yet",
     "context": "Tooltip on empty rating stars"

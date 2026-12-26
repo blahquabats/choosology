@@ -140,5 +140,4 @@ choosology_lite_header(array('title' => t('browse.lite_news.title'), 'active' =>
 	<?php } ?>
 </fieldset>
 <?php
-choosology_lite_date_format_form('news.php' . ($newsId > 0 ? ('?id=' . $newsId) : ''));
 choosology_lite_footer();

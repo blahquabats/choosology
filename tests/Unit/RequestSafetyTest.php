@@ -61,9 +61,9 @@ final class RequestSafetyTest extends TestCase
 	public function testOnlyOneReturnPathCheckRemains(): void
 	{
 		$this->assertFalse(function_exists('choosology_guide_safe_return'));
-		$prefs = (string) file_get_contents(CHOOSOLOGY_ROOT . '/lite/prefs.php');
-		$this->assertStringContainsString('choosology_safe_lite_page(', $prefs);
-		$this->assertStringNotContainsString('strpos($next', $prefs);
+		$follow = (string) file_get_contents(CHOOSOLOGY_ROOT . '/lite/follow.php');
+		$this->assertStringContainsString('choosology_safe_lite_page(', $follow);
+		$this->assertStringNotContainsString('strpos($next', $follow);
 	}
 
 	public function testOriginCheck(): void
@@ -135,7 +135,7 @@ final class RequestSafetyTest extends TestCase
 		}
 		sort($raw);
 		/* Pages moved so far; the list only grows. */
-		foreach (array('ajax/authentajax.php', 'ajax/screenajax.php', 'lite/guide.php', 'lite/login.php', 'lite/prefs.php', 'lite/switch.php', 'searchadv.php', 'vised/advsettings.php', 'vised/screeneditor.php', 'ajax/addchoicescreen.php', 'lite/bulletin.php', 'mystuff/ledger.php', 'mystuff/experiments.php', 'ajax/shelf.php', 'vised/saveadv.php', 'ajax/fetchcomments.php', 'ratjax.php',
+		foreach (array('ajax/authentajax.php', 'ajax/screenajax.php', 'lite/guide.php', 'lite/login.php', 'lite/switch.php', 'searchadv.php', 'vised/advsettings.php', 'vised/screeneditor.php', 'ajax/addchoicescreen.php', 'lite/bulletin.php', 'mystuff/ledger.php', 'mystuff/experiments.php', 'ajax/shelf.php', 'vised/saveadv.php', 'ajax/fetchcomments.php', 'ratjax.php',
 			'ajax/deleteadventure.php', 'ajax/deleteresource.php', 'ajax/messages.php', 'ajax/newadventure.php', 'ajax/passwordreset.php', 'ajax/saveadvmeta.php', 'ajax/saveresource.php', 'ajax/uploadresource.php', 'vised/saveadvscreen.php', 'lite/write.php', 'lite/screen.php', 'lite/story-settings.php', 'lite/story-todos.php', 'lite/try.php') as $page) {
 			$this->assertContains($page, $raw);
 		}

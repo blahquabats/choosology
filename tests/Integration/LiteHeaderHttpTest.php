@@ -78,6 +78,14 @@ final class LiteHeaderHttpTest extends TestCase
 		}
 	}
 
+	public function testTheDateFormatIsOnlyChosenInMyAccount(): void
+	{
+		$this->assertStringNotContainsString('date_format', $this->page('/lite/news.php'));
+		$this->page('/lite/login.php', array('logname' => 'testuser', 'logpass' => 'testpass'));
+		$this->assertStringNotContainsString('date_format', $this->page('/lite/ledger.php') . $this->page('/lite/news.php'));
+		$this->assertStringContainsString('name="date_format"', $this->page('/lite/account.php'));
+	}
+
 	public function testAWrongPasswordIsAnnounced(): void
 	{
 		$html = $this->page('/lite/login.php', array('logname' => 'testuser', 'logpass' => 'wrong'));
