@@ -152,6 +152,14 @@ function requestErrorText(xhr)
     return typeof said === "string" && said !== "" ? said : window.i18n.t('common.network_error');
 }
 
+/* Show where the focus is once someone moves by keyboard, and stop at the next click (html.by-keyboard). */
+document.addEventListener("keydown", function (e) {
+    if (e.key === "Tab" || /^Arrow/.test(e.key)) document.documentElement.classList.add("by-keyboard");
+}, true);
+document.addEventListener("pointerdown", function () {
+    document.documentElement.classList.remove("by-keyboard");
+}, true);
+
 /* Comments boxes (lib/comment-box.php): every form and page button goes to ajax/fetchcomments.php,
    which answers with the page of comments to show. */
 function commentsSend($from, type, data, done)

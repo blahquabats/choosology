@@ -49,12 +49,12 @@ $userEsc = htmlspecialchars((string) $_SESSION['user'], ENT_QUOTES, 'UTF-8');
 			</div>
 		</aside>
 
-		<section class="msg-read-pane" id="msg_read_pane" aria-live="polite">
+		<section class="msg-read-pane" id="msg_read_pane">
 			<div class="msg-read-empty" id="msg_read_empty">
 				<p class="msg-read-empty-eyebrow"><?php echo th('messages.clic.no_selection'); ?></p>
 				<p><?php echo th('messages.clic.pick'); ?></p>
 			</div>
-			<article class="msg-read" id="msg_read" hidden>
+			<article class="msg-read" id="msg_read" aria-labelledby="msg_read_title" hidden>
 				<header class="msg-read-head">
 					<p class="msg-read-meta" id="msg_read_meta"></p>
 					<h3 class="msg-read-title" id="msg_read_title"></h3>

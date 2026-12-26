@@ -15,6 +15,7 @@ describe("CLIC wording", () => {
     load("scripts/vendor/jquery-3.8.0/jquery.min.js");
     require("./helpers/i18n")(["common", "messages"]);
     load("scripts/lib/choosology-utils.js");
+    load("scripts/dialogs.js");
     load("scripts/messages.js");
     window.$.ajax = (opts) => {
       const payload = JSON.parse(opts.data);

@@ -110,6 +110,10 @@
     "message": "(no subject)",
     "context": "Message without a subject"
   },
+  "messages.clic.unread_item": {
+    "message": "{title}, unread",
+    "context": "Name of an unread message in the list, for screen readers"
+  },
   "messages.clic.newer": {
     "message": "Newer",
     "context": "Message list pager"

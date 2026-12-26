@@ -290,13 +290,13 @@ function choosology_try_ending_html(string $surface): string
 		'link_end' => '</a>',
 	));
 	if ($surface === 'lite') {
-		return '<fieldset class="lite-ending" role="status">'
+		return '<fieldset class="lite-ending">'
 			. '<legend class="lite-ending-legend"><span class="lite-ending-pill">' . th('reader.ending.pill') . '</span></legend>'
 			. '<p>' . th('editor.try.ending_lede') . '</p>'
 			. '<p>' . $note . '</p>'
 			. '</fieldset>';
 	}
-	return '<div class="ending-panel" role="status" aria-label="' . ta('reader.ending.label') . '">'
+	return '<div class="ending-panel focus-quiet" role="group" tabindex="-1" aria-label="' . ta('reader.ending.label') . '">'
 		. '<fieldset class="ending-panel-notice">'
 		. '<legend class="ending-panel-legend"><span class="ending-panel-pill">' . th('reader.ending.pill') . '</span></legend>'
 		. '<p class="ending-panel-lede">' . th('editor.try.ending_lede') . '</p>'
@@ -322,10 +322,10 @@ function choosology_try_choice_markup(array $screen, string $fromId): string
 		/* Same as a saved adventure: decode stored HTML and emit it so a
 		   paragraph shows as words, not as a visible <p> tag. */
 		$labelHtml = choosology_choice_label_html($label);
-		$choices .= "<div class='choice' onclick=\"goToScreen('"
+		$choices .= "<button type='button' class='choice' onclick=\"goToScreen('"
 			. htmlspecialchars($target, ENT_QUOTES, 'UTF-8') . "','"
 			. htmlspecialchars($fromId, ENT_QUOTES, 'UTF-8') . "',0,this)\">"
-			. $labelHtml . "</div>";
+			. $labelHtml . "</button>";
 	}
 	if ($choices === '') {
 		$choices = choosology_try_ending_html('classic');

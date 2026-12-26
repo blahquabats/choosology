@@ -36,6 +36,7 @@
     function closeAdvSettings() {
         var w = $("#advsettingswindow");
         w.removeClass("advsettings-open").addClass("advsettings-hidden").attr("aria-hidden", "true");
+        dialogClosed(w[0]);
         $("#advsettingscontents").empty();
         $(document).off("keydown.advsettings");
     }
@@ -132,6 +133,7 @@
             }
             if (window.ChoosologyAdvSettings) window.ChoosologyAdvSettings.init();
         });
+        dialogOpened(w[0]); /* Escape is below */
         /* Escape asks before throwing away unsaved settings (and closes an open image picker first). */
         $(document).off("keydown.advsettings").on("keydown.advsettings", function (e) {
             if (e.key !== "Escape") return;

@@ -95,6 +95,10 @@
     "message": "Back to {page}",
     "context": "Classic: link back to the previous page. page = e.g. 'Home'"
   },
+  "common.nav.label": {
+    "message": "Main menu",
+    "context": "Name of the Classic menu, for screen readers"
+  },
   "common.nav.logo_alt": {
     "message": "Choosology",
     "context": "Alt text of the header logo"
@@ -210,6 +214,10 @@
   "common.lite.page_title": {
     "message": "{title} — Choosology 3.1",
     "context": "Lite browser tab title"
+  },
+  "common.page_title": {
+    "message": "{title} — Choosology",
+    "context": "Classic browser tab title. title = a page or a story"
   },
   "common.lite.titlebar": {
     "message": "Choosology 3.1 — Lab Terminal",

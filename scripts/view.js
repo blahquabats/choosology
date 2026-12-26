@@ -87,6 +87,15 @@ function clearSelectedChoicePending()
     $(".choice-spinner").remove();
 }
 
+/* Put the focus on something that is read, not used: no outline, and the page doesn't jump. */
+function quietFocus(node)
+{
+    if (!node) return;
+    node.classList.add("focus-quiet");
+    if (!node.hasAttribute("tabindex")) node.setAttribute("tabindex", "-1");
+    node.focus({ preventScroll: true });
+}
+
 function finishScreenNav()
 {
     screenNavBusy = false;
@@ -238,6 +247,9 @@ function goToScreen(screenid, fromscreen, reverse, selected, depth)
             slideCurrentScreen(showDirection, function () {
                 if (gen !== screenNavGen) return;
                 finishScreenNav();
+                /* The choice that had the focus is gone: go on from the new screen's text, which is
+                   also how a screen reader hears it. The same at an ending as anywhere else. */
+                quietFocus($(".realinnards")[0]);
             });
         });
     })
@@ -408,6 +420,9 @@ function bindChoiceReveal($box)
     $box.off("click.choiceReveal").on("click.choiceReveal", ".choicecover", function (e) {
         e.preventDefault();
         revealChoices($box, { animate: true, flair: true });
+        /* The cover that was pressed is hidden now. */
+        /* The group, not its first choice: a second press of Enter must not choose for anyone. */
+        quietFocus($box.find(".ending-panel")[0] || $box.find("#choicemeat")[0]);
     });
 }
 

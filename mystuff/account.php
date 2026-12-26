@@ -446,10 +446,12 @@ $uiMode = choosology_ui_normalize((string) ($account['ui_mode'] ?? 'classic'));
 	}
 	function openPicModal() {
 		$("#acct_picmodal").removeClass("acct-picmodal--hidden").attr("aria-hidden", "false");
+		window.dialogOpened($("#acct_picmodal [role=dialog]")[0], closePicModal);
 		loadPics(redrawPics);
 	}
 	function closePicModal() {
 		$("#acct_picmodal").addClass("acct-picmodal--hidden").attr("aria-hidden", "true");
+		window.dialogClosed($("#acct_picmodal [role=dialog]")[0]);
 	}
 	$("#acct_pic_open").on("click", openPicModal);
 	$("#acct_picmodal_close, #acct_picmodal .acct-picmodal-backdrop").on("click", closePicModal);

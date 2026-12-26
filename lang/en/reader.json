@@ -200,6 +200,10 @@
 		"message": "Click to rate!",
 		"context": "Tooltip on each star"
 	},
+	"reader.rating.star": {
+		"message": "{n, plural, one {# star} other {# stars}}",
+		"context": "Name of each rating star, for screen readers"
+	},
 	"reader.rating.average_lite": {
 		"message": "Average rating {average} ({count_label})",
 		"context": "Lite rating form summary. count_label = a rounded count such as '10–50 ratings'"

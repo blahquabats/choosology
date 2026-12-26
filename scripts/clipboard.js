@@ -75,11 +75,6 @@
 			'</div>';
 		$("body").append(html);
 		$("#clipboard_modal_close, #clipboard_modal .clip-modal-backdrop").on("click", close);
-		$(document).on("keydown.clipboardModal", function (e) {
-			if (e.key === "Escape" && !$("#clipboard_modal").hasClass("clip-modal--hidden")) {
-				close();
-			}
-		});
 	}
 
 	function showLoadingState() {
@@ -514,6 +509,7 @@
 		showLoadingState();
 		$("#clipboard_modal").removeClass("clip-modal--hidden").attr("aria-hidden", "false");
 		$("body").addClass("clipboard-modal-open");
+		window.dialogOpened($("#clipboard_modal .clip-modal-panel")[0], close);
 		if (window.ChoosologyGuide) {
 			window.ChoosologyGuide.signal("clipboard");
 		}
@@ -558,6 +554,7 @@
 		$panel.off("transitionend.clipExpand").removeClass("clip-modal-panel--loading").css("max-height", "");
 		$("#clipboard_modal").addClass("clip-modal--hidden").attr("aria-hidden", "true");
 		$("body").removeClass("clipboard-modal-open");
+		window.dialogClosed($panel[0]);
 		if (wasOpen) {
 			$(document).trigger("choosology:clipboard-closed");
 		}

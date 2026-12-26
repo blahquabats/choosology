@@ -209,7 +209,7 @@ function makeStars($rating, $tiny = 0)
 	} else {
 		$ratetext = ta('common.stars.n', array('rating' => $rating));
 	}
-	$output = " <div class='tinystarsholder' title='$ratetext'>";
+	$output = " <div class='tinystarsholder' title='$ratetext'" . ($rating == 0 ? '' : " role='img' aria-label='$ratetext'") . ">";
 	if ($rating == 0) {
 		return $output . '<span class="tinystarsholder-norating">' . th('common.stars.not_rated') . '</span></div>';
 	}
@@ -220,8 +220,8 @@ function makeStars($rating, $tiny = 0)
 			$y = $rating - $x + 1;
 			$w = $y * 100;
 		}
-		$output .= "<div class='star'><div class='avgstar' style='width: $w%'><img src=\"images/icons/ratings/greenstar-o-sm.png\"></div>
-      <img src=\"images/icons/ratings/star-n-sm.png\" ></div>";
+		$output .= "<div class='star'><div class='avgstar' style='width: $w%'><img src=\"images/icons/ratings/greenstar-o-sm.png\" alt=\"\"></div>
+      <img src=\"images/icons/ratings/star-n-sm.png\" alt=\"\"></div>";
 	}
 	$output .= '</div>';
 	return $output;

@@ -200,7 +200,7 @@ for ($i=1; $i <= 8; $i++)
         if(!$c[1] || !$c[0]) continue;
         if ($c[1] == $adv['begin']) continue;
         $choicetext = choosology_choice_label_html($c[0]);
-        $choices .= "<div class='choice' onclick = \"goToScreen('".(int) $c[1]."', '".(int) $sid."', 0, this)\">$choicetext</div>";
+        $choices .= "<button type='button' class='choice' onclick = \"goToScreen('".(int) $c[1]."', '".(int) $sid."', 0, this)\">$choicetext</button>";
     }
 }
 if ($choices === '') {
@@ -258,12 +258,12 @@ choosology_title_html($adv['title'] ?? '').
 ".(empty($tryMode) ? choosology_story_labels_html($adv) . choosology_label_suggest_html($db, $adv, (string) ($_SESSION['user'] ?? ''), 'classic', (int) $sid) : '')."
 </div>
 <div class='view-sidebar-nav' role='navigation' aria-label='".ta('reader.nav.label')."'>
-<div class='choice view-sidebar-action".(choosology_play_show_start_over($sid, $adv['begin'] ?? '') ? '' : ' is-opening-screen')."' id='firstscreen' data-begin='".htmlspecialchars((string) ($adv['begin'] ?? ''), ENT_QUOTES, 'UTF-8')."' onclick=\"goToScreen('".$adv['begin']."', 0,1,this)\">
+<button type='button' class='choice view-sidebar-action".(choosology_play_show_start_over($sid, $adv['begin'] ?? '') ? '' : ' is-opening-screen')."' id='firstscreen' data-begin='".htmlspecialchars((string) ($adv['begin'] ?? ''), ENT_QUOTES, 'UTF-8')."' onclick=\"goToScreen('".$adv['begin']."', 0,1,this)\">
     ".th('reader.nav.start_over')."
-</div>
-<div class='choice view-sidebar-action' id='lastscreen'".($openedFrom > 0 ? " style='display:block' onclick=\"previousScreen($openedFrom, ".(int) $sid.", this)\"" : "").">
+</button>
+<button type='button' class='choice view-sidebar-action' id='lastscreen'".($openedFrom > 0 ? " style='display:block' onclick=\"previousScreen($openedFrom, ".(int) $sid.", this)\"" : "").">
     ".th('reader.nav.previous')."
-</div>
+</button>
 <button type='button' class='choice view-sidebar-action' id='theater_toggle' aria-pressed='false' title='".ta('reader.theater.enter_title')."'>
     ".th('reader.theater.enter')."
 </button>
@@ -286,7 +286,7 @@ $text.
                 <span class='choicecover-label'>".th('reader.choices.reveal')."</span>
                 <span class='choicecover-cue' aria-hidden='true'>&#9662;</span>
             </button>
-        <div id='choicemeat' class='choicemeat' aria-hidden='" . ($blindOn ? 'true' : 'false') . "'>
+        <div id='choicemeat' class='choicemeat' role='group' aria-label='".ta('reader.choices.label')."' aria-hidden='" . ($blindOn ? 'true' : 'false') . "'>
         $choices
         </div>
         </div>

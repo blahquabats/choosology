@@ -175,7 +175,8 @@
 							.addClass("msg-list-item" + (!it.seen && state.folder === "inbox" ? " is-unread" : "") + (it.id === state.selectedId ? " is-selected" : ""))
 							.attr("data-id", it.id)
 							.append($("<span class='msg-list-from'/>").text(state.folder === "sent" ? T("messages.clic.to", { name: it.to }) : it.from))
-							.append($("<span class='msg-list-title'/>").text(it.title || T("messages.clic.no_subject")))
+							.append($("<button type='button' class='msg-list-title'/>").text(it.title || T("messages.clic.no_subject"))
+								.attr({ "aria-label": !it.seen && state.folder === "inbox" ? T("messages.clic.unread_item", { title: it.title || T("messages.clic.no_subject") }) : null, "aria-current": it.id === state.selectedId ? "true" : null }))
 							.append($("<span class='msg-list-preview'/>").text(it.preview || ""))
 							.append($("<time class='msg-list-time'/>").text(it.sent || ""));
 						$ul.append($li);
@@ -209,7 +210,7 @@
 			$("#msg_report_btn").toggle(!!msg.can_report);
 		}
 
-		function openMessage(id, andReport) {
+		function openMessage(id, andReport, moveFocus) {
 			state.selectedId = id;
 			post("get", { id: id }).done(function (res) {
 				if (!res || !res.ok) {
@@ -220,6 +221,8 @@
 				}
 				updateBadges(res.unread);
 				showRead(res.message);
+				/* The list is drawn again; the message itself is what comes next. */
+				if (moveFocus) $("#msg_read").addClass("focus-quiet").attr("tabindex", "-1")[0].focus({ preventScroll: true });
 				if (andReport && res.message && res.message.can_report) {
 					openReport(id);
 				}
@@ -236,20 +239,24 @@
 			$("#msg_compose_status").text("");
 			$("#msg_compose_title").text(opts.replyTo ? T("messages.clic.reply") : T("messages.clic.compose"));
 			$("#msg_compose").removeClass("msg-compose--hidden").attr("aria-hidden", "false");
+			window.dialogOpened($("#msg_compose [role=dialog]")[0], closeCompose, $(opts.replyTo ? "#msg_body" : "#msg_to")[0]);
 		}
 
 		function closeCompose() {
 			$("#msg_compose").addClass("msg-compose--hidden").attr("aria-hidden", "true");
+			window.dialogClosed($("#msg_compose [role=dialog]")[0]);
 		}
 
 		function openReport(id) {
 			$("#msg_report_id").val(String(id));
 			$("#msg_report_note").val("");
 			$("#msg_report").removeClass("msg-report--hidden").attr("aria-hidden", "false");
+			window.dialogOpened($("#msg_report [role=dialog]")[0], closeReport, $("#msg_report_note")[0]);
 		}
 
 		function closeReport() {
 			$("#msg_report").addClass("msg-report--hidden").attr("aria-hidden", "true");
+			window.dialogClosed($("#msg_report [role=dialog]")[0]);
 		}
 
 		$(".msg-folder", root).on("click", function () {
@@ -274,7 +281,7 @@
 		$("#msg_list").on("click", ".msg-list-item", function () {
 			var id = parseInt($(this).attr("data-id"), 10) || 0;
 			if (id) {
-				openMessage(id);
+				openMessage(id, false, true);
 			}
 		});
 
@@ -302,9 +309,11 @@
 			$("#msg_scrip_scope_one").prop("checked", true);
 			$("#msg_scrip_to").prop("disabled", false);
 			$("#msg_scrip").removeClass("msg-compose--hidden").attr("aria-hidden", "false");
+			window.dialogOpened($("#msg_scrip [role=dialog]")[0], closeScripAward, $("#msg_scrip_to")[0]);
 		}
 		function closeScripAward() {
 			$("#msg_scrip").addClass("msg-compose--hidden").attr("aria-hidden", "true");
+			window.dialogClosed($("#msg_scrip [role=dialog]")[0]);
 		}
 		$("#msg_scrip_open").on("click", openScripAward);
 		$("#msg_scrip_close, #msg_scrip_cancel, #msg_scrip_backdrop").on("click", closeScripAward);
@@ -648,11 +657,6 @@
 					}
 				}
 			});
-		$(document).on("keydown.msgQuick", function (e) {
-			if (e.key === "Escape" && !$("#msg_quick_modal").hasClass("msg-quick--hidden")) {
-				closeModal();
-			}
-		});
 	}
 
 	function openModal() {
@@ -662,12 +666,14 @@
 		$("#msg_quick_body").html("<p class='msg-hint msg-quick-empty'>" + esc(T("messages.clic.loading")) + "</p>");
 		$("#msg_quick_modal").removeClass("msg-quick--hidden").attr("aria-hidden", "false");
 		$("body").addClass("msg-quick-open");
+		window.dialogOpened($("#msg_quick_modal .msg-quick-panel")[0], closeModal);
 		loadQuickItems();
 	}
 
 	function closeModal() {
 		$("#msg_quick_modal").addClass("msg-quick--hidden").attr("aria-hidden", "true");
 		$("body").removeClass("msg-quick-open");
+		window.dialogClosed($("#msg_quick_modal .msg-quick-panel")[0]);
 	}
 
 	window.ChoosologyMessages = {

@@ -46,7 +46,7 @@ if (isset($_GET['screen']))
             if(!$c[1] || !$c[0]) continue;
             if($c[1] == $screen['begin']) continue;
             $choicetext = choosology_choice_label_html($c[0] ?? '');
-            $choices .= "<div class='choice' onclick = \"goToScreen('".(int) $c[1]."',$screenid,0,this)\">$choicetext</div>";
+            $choices .= "<button type='button' class='choice' onclick = \"goToScreen('".(int) $c[1]."',$screenid,0,this)\">$choicetext</button>";
         }
     }
     if($choices == "") 

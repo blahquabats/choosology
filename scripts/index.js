@@ -326,6 +326,7 @@ $(function() {
                 }
                 $m.addClass("signup-modal--hidden").attr("aria-hidden", "true");
                 $("body").removeClass("signup-modal-open");
+                dialogClosed($m.find("[role=dialog]")[0]);
                 $("#forgot-status").removeClass("signup-status--error").text("");
             }
 
@@ -338,7 +339,7 @@ $(function() {
                 $("#forgot-status").removeClass("signup-status--error").text("");
                 $m.removeClass("signup-modal--hidden").attr("aria-hidden", "false");
                 $("body").addClass("signup-modal-open");
-                $("#forgot-identity").trigger("focus");
+                dialogOpened($m.find("[role=dialog]")[0], choosologyCloseForgotModal, $("#forgot-identity")[0]);
             }
 
             function choosologyCloseSignupModal() {
@@ -348,6 +349,7 @@ $(function() {
                 }
                 $m.addClass("signup-modal--hidden").attr("aria-hidden", "true");
                 $("body").removeClass("signup-modal-open");
+                dialogClosed($m.find("[role=dialog]")[0]);
                 $("#signup-status").removeClass("signup-status--error").text("");
             }
 
@@ -366,6 +368,7 @@ $(function() {
                 $("#signup-status").removeClass("signup-status--error").text(i18n.t("auth.signup.preparing"));
                 $m.removeClass("signup-modal--hidden").attr("aria-hidden", "false");
                 $("body").addClass("signup-modal-open");
+                dialogOpened($m.find("[role=dialog]")[0], choosologyCloseSignupModal);
                 $.ajax({
                     type: "GET",
                     url: "ajax/signupchallenge.php",
@@ -399,17 +402,6 @@ $(function() {
             });
             $(document).on("click", "#forgotmodal_close, #forgot-cancel, #forgotmodal .signup-modal-backdrop", function() {
                 choosologyCloseForgotModal();
-            });
-            $(document).on("keydown", function(e) {
-                if (e.key !== "Escape") {
-                    return;
-                }
-                if ($("#signupmodal").length && !$("#signupmodal").hasClass("signup-modal--hidden")) {
-                    choosologyCloseSignupModal();
-                }
-                if ($("#forgotmodal").length && !$("#forgotmodal").hasClass("signup-modal--hidden")) {
-                    choosologyCloseForgotModal();
-                }
             });
             $(document).on("submit", "#forgot-form", function(e) {
                 e.preventDefault();
@@ -696,6 +688,22 @@ function explainSignedOut()
 }
 $(function () { window.setTimeout(explainSignedOut, 600); });
 
+/**
+ * A window has arrived: its name goes in the browser's tab, and the keyboard goes to it, which is
+ * how a screen reader hears that the page changed. Not on the way in, nor from under someone typing.
+ */
+function windowArrived(conf, first)
+{
+    var $w = $(conf.show);
+    var title = ["viewadv", "storycomments", "author"].indexOf(conf.id) > -1 ? $w.find("h2").first().text().trim() : "";
+    title = title || conf.name;
+    document.title = conf.id === "home" ? "Choosology" : window.i18n.t("common.page_title", { title: title });
+    $w.addClass("focus-quiet").attr({ tabindex: "-1", role: "main", "aria-label": title });
+    var at = document.activeElement;
+    if (first || topDialog() || (at && $(at).is("input, textarea, select") && $(at).is(":visible"))) return;
+    $w[0].focus({ preventScroll: true });
+}
+
 function showMenuOption(which, param)
 {
     if (activemenu == which && !param) return false;
@@ -754,8 +762,8 @@ function showMenuOption(which, param)
         });
     }
 
-    $("#"+activemenu+"_nav").addClass("navdisabled").animate({ left: "-=22" }, 400);
-    $("#"+which+"_nav").removeClass("navdisabled").animate({ left: "+=22" }, 400);
+    $("#"+activemenu+"_nav").addClass("navdisabled").removeAttr("aria-current").animate({ left: "-=22" }, 400);
+    $("#"+which+"_nav").removeClass("navdisabled").attr("aria-current", "page").animate({ left: "+=22" }, 400);
     activemenu = which;
 
 
@@ -773,6 +781,7 @@ function showMenuOption(which, param)
             if (hideconf && hideconf.show === conf.show) emptyHidden();
             windowEffect(toshow, true, windowMotion(conf), function () {
                 if (gen !== menuNavGen) return;
+                if (!conf.load) windowArrived(conf, !hideconf);
                 if (conf.load) {
                     var url = conf.load + (param ? "?" + param : "");
                     ready.done(function () {
@@ -781,8 +790,8 @@ function showMenuOption(which, param)
                             if (gen !== menuNavGen || signInChanged(xhr)) return;
                             if (status === "error") {
                                 toshow.html(loadErrorHtml(xhr));
-                                return;
                             }
+                            windowArrived(conf, !hideconf);
                         });
                     }).fail(function () {
                         if (gen === menuNavGen) toshow.html(loadErrorHtml());
@@ -810,11 +819,7 @@ function showMenuOption(which, param)
                 var backname = hideconf.name;
                 var backid= hideconf.id;   
             }
-            $("#contextlink").html(window.i18n.th("common.nav.back_to", { page: backname }));
-            $("#contextlink").off();
-            $("#contextlink").on("click", function() {
-                location.href='#/'+backid;
-            });
+            $("#contextlink").empty().append($("<a>").attr("href", "#/" + backid).text(window.i18n.t("common.nav.back_to", { page: backname })));
             $("#contextlink").slideDown("slow");
         }
         else $("#contextlink").slideUp("slow")

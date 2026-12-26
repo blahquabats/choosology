@@ -182,7 +182,7 @@ function choosology_lite_ending_panel_html(mysqli $db, int $advid, int $screenid
 		? ''
 		: '<p>' . htmlspecialchars($outcomeNote, ENT_QUOTES, 'UTF-8') . '</p>';
 
-	$html = '<fieldset class="lite-ending" role="status">';
+	$html = '<fieldset class="lite-ending">';
 	if (!function_exists('choosology_hint')) {
 		require_once __DIR__ . '/hints.php';
 	}

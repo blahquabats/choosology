@@ -135,10 +135,10 @@ function buildAdvFlag(array $r, $user, $mini = 0, $applyBrowseAdvTone = false, s
         }
         $out .= "</div>\n<div class='miniflag-main'>\n";
         $out .= "<div class='miniflag-titlebar'>";
-        $out .= "<div class='miniflag-title'>$title</div>";
+        $out .= "<div class='miniflag-title'><a href='#/view/$id'>$title</a></div>";
         if($mine)
         {
-            $out .= "<div class='miniflag-actions'><div class='editadvbutton' data-advid='$id' id='edit-$id'>" . th('browse.card.edit') . "</div></div>\n";
+            $out .= "<div class='miniflag-actions'><button type='button' class='editadvbutton' data-advid='$id' id='edit-$id'>" . th('browse.card.edit') . "</button></div>\n";
         }
         $out .= "</div>\n";
         $out .= "<hr class='miniflag-rule' />\n";
@@ -172,7 +172,7 @@ function buildAdvFlag(array $r, $user, $mini = 0, $applyBrowseAdvTone = false, s
     } else {
         $out = "
     <div class='slidefolder' style = \"background-color: $bg; $bgpic\">";
-        $titleHtml = "<a class='link' onclick=\"location.href='#/view/$id'\">$title</a>";
+        $titleHtml = "<a class='link' href='#/view/$id'>$title</a>";
         $byHtml = choosology_author_byline_html((string) $r['advuser'], 'classic', 'link');
         $cardClose = "</div>";
     }

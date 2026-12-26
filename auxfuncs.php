@@ -532,22 +532,25 @@ function assembleRating($which, $readonly=true, $smallrat = 0, ?array $card = nu
     //return $noratingsoutput;
     if(!$avg) $avg = th('reader.rating.not_enough');
     $id=$which;
-    $output= "<div class='rateresponse$id' data-count-label='" . htmlspecialchars($countLabel, ENT_QUOTES, 'UTF-8') . "' style='margin-left:auto;margin-right:auto;width:auto;text-align:center;white-space:nowrap;font-size:8pt;'>$avg</div>";
+    $output= "<div class='rateresponse$id' role='status' data-count-label='" . htmlspecialchars($countLabel, ENT_QUOTES, 'UTF-8') . "' style='margin-left:auto;margin-right:auto;width:auto;text-align:center;white-space:nowrap;font-size:8pt;'>$avg</div>";
     $output.= "<div class='starsholder' id='starsholder$id'>
 	<input type='hidden' value='$rat' class='starsrating$id'>
-		<div class='loading starsloading$id'>&nbsp;</div>
+		<div class='loading starsloading$id' aria-hidden='true'>&nbsp;</div>
 		";
+    if(!$readonly) $output = str_replace("<div class='starsholder'", "<div class='starsholder' role='group' aria-label='" . ta('reader.ending.rate_prompt') . "'", $output);
     $rateScreen = (int) ($_GET['screen'] ?? 0);
     for($x=1; $x<=5; $x++)
     {
         /* Filled here, not by a script: Lite has none. showAvgStars() refills them after a rating. */
         $filled = (int) round(100 * max(0, min(1, (float) $rat - ($x - 1))));
-        $output.="<div class='star'><div class='avgstar avgstar$x' id=\"stavg{$x}-$id\" style='width:{$filled}%'><img src=\"images/icons/ratings/greenstar-o.png\" id=\"stavgs$x\"";
+        $output.="<div class='star'><div class='avgstar avgstar$x' id=\"stavg{$x}-$id\" style='width:{$filled}%'><img src=\"images/icons/ratings/greenstar-o.png\" id=\"stavgs$x\" alt=\"\"";
         if(!$readonly) $output.=" onmouseover=\"highlightStars($x, $id)\"";
-        $output.="></div>
-      <img src=\"images/icons/ratings/star-n.png\" id=\"st{$x}-$id\" ";
-        if(!$readonly) $output.= " class=\"link ratingstar$x\" onmouseout=\"showAvgStars($id)\" onclick=\"sendRating($x,{$id},{$rateScreen});\" onmouseover=\"highlightStars($x, $id)\"  alt=\"" . ta('reader.rating.click_to_rate') . "\" title=\"" . ta('reader.rating.click_to_rate') . "\"";
-        $output.= "></div>";
+        $output.="></div>\n      ";
+        /* The words beside the stars give the average; the stars are pictures of it, or buttons. */
+        $star = "<img src=\"images/icons/ratings/star-n.png\" id=\"st{$x}-$id\" alt=\"\"" . ($readonly ? '' : " class=\"ratingstar$x\"") . ">";
+        $output .= $readonly ? $star : "<button type='button' class='rate-star' onclick=\"sendRating($x,{$id},{$rateScreen});\" onmouseover=\"highlightStars($x, $id)\" onfocus=\"highlightStars($x, $id)\" onmouseout=\"showAvgStars($id)\" onblur=\"showAvgStars($id)\""
+            . " title=\"" . ta('reader.rating.click_to_rate') . "\" aria-label=\"" . ta('reader.rating.star', array('n' => $x)) . "\">$star</button>";
+        $output.= "</div>";
     }
     $output.= "</div>";
     if ($anonRater && !$readonly) {
@@ -737,7 +740,7 @@ function choosology_build_ending_panel_html(mysqli $db, int $advid, int $screeni
 	$isAuthor = $viewer !== '' && choosology_ending_viewer_is_author($db, $advid, $viewer);
 	$ratePrompt = t($isAuthor ? 'reader.ending.rate_prompt_author' : 'reader.ending.rate_prompt');
 
-	$html = '<div class="ending-panel" role="status" aria-label="' . ta('reader.ending.label') . '">';
+	$html = '<div class="ending-panel focus-quiet" role="group" tabindex="-1" aria-label="' . ta('reader.ending.label') . '">';
 	$html .= '<fieldset class="ending-panel-notice">';
 	$html .= '<legend class="ending-panel-legend"><span class="ending-panel-pill">' . th('reader.ending.pill') . '</span>' . choosology_hint('end_node') . '</legend>';
 	$html .= '<p class="ending-panel-lede">' . th('reader.ending.lede') . '</p>';

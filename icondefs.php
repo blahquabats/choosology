@@ -52,6 +52,6 @@ function icon($name, $size="medium", $color= "inherit")
          $icon = "&#xe018;";
          break;
  }
-    return "<span style=\"font-family:Linecons; font-size:$size; color: $color\">$icon</span>";
+    return "<span aria-hidden=\"true\" style=\"font-family:Linecons; font-size:$size; color: $color\">$icon</span>";
 }
 ?>

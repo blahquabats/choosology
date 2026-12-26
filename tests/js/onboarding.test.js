@@ -57,7 +57,7 @@ describe("Onboarding surfaces", () => {
     const tryMenu = index.slice(index.indexOf("tryedit:"), index.indexOf("tryplay:"));
     expect(tryMenu).toContain("id: 'try'");
     expect(tryMenu).not.toContain("tryedit'");
-    expect(index).toContain("location.href='#/'+backid");
+    expect(index).toContain('.attr("href", "#/" + backid)');
     const routes = fs.readFileSync(path.join(__dirname, "../../scripts/routes.js"), "utf8");
     expect(routes).toContain("#/try");
     expect(routes).not.toContain("#/tryedit");

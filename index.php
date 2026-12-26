@@ -105,6 +105,7 @@
     <script src="<?php echo choosology_asset('scripts/lib/choosology-utils.js'); ?>"></script>
     <script src="<?php echo choosology_asset('scripts/toasts.js'); ?>"></script>
     <script src="<?php echo choosology_asset('scripts/effects.js'); ?>"></script>
+    <script src="<?php echo choosology_asset('scripts/dialogs.js'); ?>"></script>
     <script src="<?php echo choosology_asset('scripts/choosology.js'); ?>"></script>
     <script src="scripts/vendor/sammy-0.7.5/sammy.min.js"></script>
     
@@ -138,39 +139,41 @@
 
 </div>
 
-<div class='navbutton red navdisabled' id='home_nav' data-guide-target="home" onclick="location.href='#/home'">
+<nav aria-label="<?php echo ta('common.nav.label'); ?>">
+<a class='navbutton red navdisabled' id="home_nav" data-guide-target="home" href="#/home">
     <?php echo icon("world", "64px"); ?><br />
     <?php echo th('common.nav.home'); ?>
-</div>
-<div class='navbutton green navdisabled' id="news_nav" data-guide-target="news" onclick="location.href='#/news'">
+</a>
+<a class='navbutton green navdisabled' id="news_nav" data-guide-target="news" href="#/news">
     <?php echo icon("news", "64px"); ?><br />
     <?php echo th('common.nav.news'); ?>
-</div>
-<div class='navbutton purple navdisabled' id="browse_nav" data-guide-target="browse" onclick="location.href='#/search'">
+</a>
+<a class='navbutton purple navdisabled' id="browse_nav" data-guide-target="browse" href="#/search">
     <?php echo icon("beaker", "64px"); ?><br />
     <?php echo th('common.nav.browse'); ?>
-</div>
+</a>
 <?php if (!empty($_SESSION['user'])) { ?>
-<div class='navbutton orange navdisabled' id="mystuff_nav" data-guide-target="office" onclick="location.href='#/mystuff'" >
+<a class='navbutton orange navdisabled' id="mystuff_nav" data-guide-target="office" href="#/mystuff">
     <?php echo icon("person", "64px"); ?><br />
     <?php echo str_replace(' ', '&nbsp;', th('common.nav.office_plain')); /* keeps the button label on one line */ ?>
-</div>
+</a>
 <?php if (!empty($_SESSION['usertype']) && (int) $_SESSION['usertype'] >= 1) { ?>
-<div class='navbutton maroon navdisabled' id="admin_nav" onclick="location.href='#/admin'" >
+<a class='navbutton maroon navdisabled' id="admin_nav" href="#/admin">
     <?php echo icon("lock", "64px"); ?><br />
     <?php echo th('common.nav.admin'); ?>
-</div>
+</a>
 <?php } ?>
 <?php } ?>
+</nav>
 <?php
 $liteSwitchHref = htmlspecialchars(choosology_lite_url('switch.php?to=lite'), ENT_QUOTES, 'UTF-8');
 $liteSwitchTitle = t('common.lite_btn.title');
 $liteBtnDismissed = choosology_lite_btn_dismissed();
 ?>
 <div class="classic-logo-cluster">
-	<div class="header" id="toplogo" style="cursor: pointer;" onclick="location.href='#/home'">
+	<a class="header" id="toplogo" href="#/home">
 		<img src="images/logo_horizontal_sm.png" alt="<?php echo ta('common.nav.logo_alt'); ?>" />
-	</div>
+	</a>
 	<?php if (!$liteBtnDismissed) { ?>
 	<div class="header" id="litebox">
 		<span class="classic-lite-wrap">

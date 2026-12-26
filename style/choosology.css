@@ -33,9 +33,16 @@ q:before, q:after {
     content: none;
 }
 
-/* remember to define focus styles! */
+/* The outline shows for people using the keyboard, not the mouse (scripts/choosology.js sets
+   by-keyboard). Black on a white edge, so it can be seen on any story's colors. */
 :focus {
     outline: 0;
+}
+html.by-keyboard :focus:not(.focus-quiet),
+html.by-keyboard form:has(#ms_resource_file:focus) .ms-resources-dropzone {
+    outline: 2px solid #000 !important;
+    outline-offset: 2px !important;
+    box-shadow: 0 0 0 2px #fff, 0 0 0 6px #fff !important;
 }
 
 /* remember to highlight inserts somehow! */
@@ -219,6 +226,9 @@ label.sel:before {
 
 .navbutton
 {
+    display: block;
+    color: inherit;
+    text-decoration: none;
     /*font-family: "ZX Spectrum";*/
     width: 150px;
     height: 100px;
@@ -635,6 +645,17 @@ body[data-logged-in="1"] #logoutsubmit a
 {
     display: none;
     cursor: pointer;
+}
+
+#toplogo
+{
+    display: block;
+}
+#contextlink a
+{
+    display: block;
+    color: inherit;
+    text-decoration: none;
 }
 
 #contextlink:hover, #toplogo:hover
@@ -3285,6 +3306,8 @@ h2.browse-program-eyebrow
 
 .link {cursor:pointer;border:none !important;}
 /* STARS */
+.rate-star {appearance:none;display:block;margin:0;padding:0;border:0;background:none;cursor:pointer;line-height:0;}
+.miniflag-title a {color:inherit;text-decoration:none;}
 .starsholder {position:relative;width:105px;padding:0px;margin-left:auto;margin-right:auto;height:20px;}
 .tinystarsholder {position:relative;width:65px;padding:0px;margin-left:auto;margin-right:auto;height:12px;}
 
@@ -3400,6 +3423,17 @@ h2.browse-program-eyebrow
       color: #f6fffa;
       font-size: 0.62rem;
       letter-spacing: 0.12em;
+  }
+
+  .vised-toolbar a.vised-list-button
+  {
+      text-decoration: none;
+  }
+  .vised-toolbar .vised-list-button::before
+  {
+      content: "\2261";
+      letter-spacing: 0;
+      font-size: 0.62rem;
   }
 
   /* Undo shares .vised-settings-button; only its tag and disabled state differ. */
@@ -6427,10 +6461,18 @@ h3.msg-read-title,
     grid-column: 2;
     grid-row: 1;
     font-size: 0.68rem;
-    color: #7a8a9a;
+    color: #5f6f80;
     white-space: nowrap;
 }
-.msg-list-title {
+.msg-list-item .msg-list-title {
+    appearance: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
     grid-column: 1 / -1;
     font-size: 0.92rem;
     color: #1a2a3a;
@@ -6464,7 +6506,7 @@ h3.msg-read-title,
     font-size: 0.62rem;
     letter-spacing: 0.14em;
     text-transform: uppercase;
-    color: #98a6b8;
+    color: #5f6f80;
 }
 .msg-read {
     display: flex;
@@ -6706,7 +6748,7 @@ body.msg-quick-open {
     color: var(--clic-accent, #b45309);
 }
 .msg-quick-item-top time {
-    color: #7a8a9a;
+    color: #5f6f80;
     font-size: 0.68rem;
 }
 .msg-quick-item-title {
@@ -6736,7 +6778,7 @@ body.msg-quick-open {
 }
 .msg-quick-sep {
     margin: 0 4px;
-    color: #98a6b8;
+    color: #5f6f80;
 }
 .msg-quick-footer {
     padding: 8px 12px;
@@ -6869,7 +6911,7 @@ body.msg-quick-open {
     cursor: pointer;
     font: inherit;
 }
-.ms-office-sep { margin: 0 6px; color: #98a6b8; }
+.ms-office-sep { margin: 0 6px; color: #5f6f80; }
 .ms-office-checklist,
 .ms-office-todos,
 .ms-degrees-list
@@ -6893,7 +6935,7 @@ body.msg-quick-open {
 .ms-office-todo.is-done .ms-office-todo-label span
 {
     text-decoration: line-through;
-    color: #7a8a9a;
+    color: #5f6f80;
 }
 .ms-office-check-label,
 .ms-degrees-item-label
@@ -7019,7 +7061,7 @@ body.msg-quick-open {
     display: block;
     text-transform: uppercase;
     letter-spacing: 0.04em;
-    color: #7a8a9a;
+    color: #5f6f80;
 }
 /* Degree levels: plain, copper, silver, gold (the metals of the display shelf's pedestals). */
 .degree-level
@@ -7104,7 +7146,7 @@ body.msg-quick-open {
     flex: 0 1 260px;
 }
 .ms-degrees-earned { color: #275522; font-weight: 700; }
-.ms-degrees-locked { color: #98a6b8; }
+.ms-degrees-locked { color: #5f6f80; }
 .ms-degrees-foot
 {
     margin-top: 16px;
@@ -7286,7 +7328,7 @@ body.clipboard-modal-open
     margin: 0 0 8px;
 }
 .clip-hint--foot { margin-top: 8px; }
-.clip-sep { margin: 0 6px; color: #98a6b8; }
+.clip-sep { margin: 0 6px; color: #5f6f80; }
 .clip-activity-line { margin: 0 0 4px; font-size: 0.9rem; }
 .clip-checklist,
 .clip-todos,
@@ -7311,7 +7353,7 @@ body.clipboard-modal-open
 .clip-todo.is-done .clip-todo-label span
 {
     text-decoration: line-through;
-    color: #7a8a9a;
+    color: #5f6f80;
 }
 .clip-check-label,
 .clip-results-title
@@ -7345,7 +7387,7 @@ body.clipboard-modal-open
     border: 1px solid transparent;
     border-radius: 3px;
     background: transparent;
-    color: #98a6b8;
+    color: #5f6f80;
     font-size: 1rem;
     line-height: 18px;
     cursor: pointer;

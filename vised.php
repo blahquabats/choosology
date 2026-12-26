@@ -28,14 +28,16 @@ if (empty($_SESSION['user'])) {
 <div class='ajaxloader' id = 'visedloader'></div>
 <div class='vised-toolbar'>
 <?php if ($tryMode) { ?>
-	<span class='fakebutton vised-settings-button' id='vised_try_save'><?php echo th('editor.toolbar.try_save'); ?></span>
+	<button type='button' class='fakebutton vised-settings-button' id='vised_try_save'><?php echo th('editor.toolbar.try_save'); ?></button>
 	<a class='fakebutton vised-settings-button' id='vised_try_preview' data-guide-target='try_preview' href='#/try/play'><?php echo th('editor.toolbar.try_preview'); ?></a>
-	<span class='fakebutton vised-settings-button vised-undo-button is-disabled' id='vised_undo' role='button' tabindex='0' aria-disabled='true'><?php echo th('editor.toolbar.undo'); ?></span>
+	<button type='button' class='fakebutton vised-settings-button vised-undo-button is-disabled' id='vised_undo' aria-disabled='true'><?php echo th('editor.toolbar.undo'); ?></button>
 	<label class='vised-snap' title='<?php echo ta('editor.toolbar.snap_title'); ?>'><input type='checkbox' id='vised_snap'> <?php echo th('editor.toolbar.snap'); ?></label>
 	<p class='try-draft-note'><?php echo th('editor.toolbar.try_note'); ?></p>
 <?php } else { ?>
-	<span class='fakebutton vised-settings-button' id='vised_opensettings' data-guide-target='settings'><?php echo th('editor.toolbar.settings'); ?></span>
-	<span class='fakebutton vised-settings-button vised-undo-button is-disabled' id='vised_undo' role='button' tabindex='0' aria-disabled='true'><?php echo th('editor.toolbar.undo'); ?></span>
+	<button type='button' class='fakebutton vised-settings-button' id='vised_opensettings' data-guide-target='settings'><?php echo th('editor.toolbar.settings'); ?></button>
+	<button type='button' class='fakebutton vised-settings-button vised-undo-button is-disabled' id='vised_undo' aria-disabled='true'><?php echo th('editor.toolbar.undo'); ?></button>
+	<?php /* The map is a drawing. This is the way to the same screens for a keyboard or a screen reader. */ ?>
+	<a class='fakebutton vised-settings-button vised-list-button' id='vised_list' href='<?php echo htmlspecialchars(choosology_site_url('lite/write.php?id=' . (int) $id), ENT_QUOTES, 'UTF-8'); ?>' title='<?php echo ta('editor.toolbar.list_title'); ?>'><?php echo th('editor.toolbar.list'); ?></a>
 	<?php /* Shown by vised.js once it knows there is only the starting screen. */ ?>
 	<span class='vised-structure' id='vised_structure' title='<?php echo ta('editor.toolbar.structure_hint'); ?>' hidden>
 		<select id='vised_structure_select' class='vised-structure-select' aria-label='<?php echo ta('editor.toolbar.structure_label'); ?>'>
@@ -44,10 +46,10 @@ if (empty($_SESSION['user'])) {
 			<option value='<?php echo htmlspecialchars($skey, ENT_QUOTES, 'UTF-8'); ?>'><?php echo htmlspecialchars($slabel, ENT_QUOTES, 'UTF-8'); ?></option>
 <?php } ?>
 		</select>
-		<span class='fakebutton vised-settings-button vised-structure-add is-disabled' id='vised_structure_add' role='button' tabindex='0' aria-disabled='true'><?php echo th('editor.toolbar.structure_add'); ?></span>
+		<button type='button' class='fakebutton vised-settings-button vised-structure-add is-disabled' id='vised_structure_add' aria-disabled='true'><?php echo th('editor.toolbar.structure_add'); ?></button>
 	</span>
 	<label class='vised-snap' title='<?php echo ta('editor.toolbar.snap_title'); ?>'><input type='checkbox' id='vised_snap'> <?php echo th('editor.toolbar.snap'); ?></label>
-	<span class='fakebutton vised-settings-button vised-todo-button' id='vised_todos' role='button' tabindex='0' aria-pressed='false' aria-controls='vised_todo_panel' title='<?php echo ta('editor.todos.toggle_show'); ?>'><?php echo th('editor.toolbar.todos'); ?><span class='vised-todo-button-count' aria-hidden='true'></span></span>
+	<button type='button' class='fakebutton vised-settings-button vised-todo-button' id='vised_todos' aria-pressed='false' aria-controls='vised_todo_panel' title='<?php echo ta('editor.todos.toggle_show'); ?>'><?php echo th('editor.toolbar.todos'); ?><span class='vised-todo-button-count' aria-hidden='true'></span></button>
 <?php } ?>
 </div>
 <div id='visedcontainer' class='intabs'>
@@ -55,7 +57,7 @@ if (empty($_SESSION['user'])) {
     
 </div>
 
-<div id="advsettingswindow" class="advsettings-hidden" aria-hidden="true">
+<div id="advsettingswindow" class="advsettings-hidden" role="dialog" aria-modal="true" aria-label="<?php echo ta('editor.settings.title'); ?>" aria-hidden="true">
 	<div id="advsettingscontents"></div>
 </div>
 

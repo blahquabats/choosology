@@ -154,7 +154,7 @@ describe("Click-to-reveal choices and ending flair", () => {
     expect(classicPhp).not.toContain("You have reached an end");
     expect(classicPhp).not.toContain("Terminal outcome");
 
-    expect(litePhp).toContain('<fieldset class="lite-ending" role="status">');
+    expect(litePhp).toContain('<fieldset class="lite-ending">');
     expect(litePhp).toContain(
       `<legend class="lite-ending-legend"><span class="lite-ending-pill">' . th('reader.ending.pill') . '</span>' . choosology_hint('end_node') . '</legend>`
     );

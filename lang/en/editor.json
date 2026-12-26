@@ -387,6 +387,14 @@
     "message": "Experiment settings…",
     "context": "Graph editor toolbar button opening the settings panel"
   },
+  "editor.toolbar.list": {
+    "message": "Edit as a list",
+    "context": "Visual editor toolbar: link to this experiment on the Choosology 3.1 writing pages"
+  },
+  "editor.toolbar.list_title": {
+    "message": "The same screens as a list, in Choosology 3.1. Works with a keyboard or a screen reader.",
+    "context": "Tooltip on that link"
+  },
   "editor.toolbar.structure_label": {
     "message": "Starting structure",
     "context": "Accessible name of the Starting structure picker (screen readers only)"

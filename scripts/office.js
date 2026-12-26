@@ -157,6 +157,7 @@
     var $ov = $root.find("#ms_room_overlay");
     $ov.removeClass("ms-room-overlay--full").addClass("ms-room-overlay--hidden").attr("aria-hidden", "true");
     $root.find("#ms_room_panel_body").empty();
+    window.dialogClosed($ov.find(".ms-room-overlay-panel")[0]);
   }
 
   function openOverlay(title, htmlOrUrl, isUrl, done) {
@@ -172,6 +173,7 @@
     } else {
       $body.html(htmlOrUrl);
     }
+    window.dialogOpened($ov.find(".ms-room-overlay-panel")[0], closeOverlay);
   }
 
   /* The open Furnishings tab, kept while the page is open: "all", a décor slot or "trinket". */
@@ -369,7 +371,8 @@
       html += '<button type="button" class="ms-room-swap-choice" data-swap="' + p.index + '"><img src="' + esc(p.asset_url) + '" alt=""><span>' + esc(p.label) + "</span></button>";
     });
     html += '</div><button type="button" class="ms-room-btn" data-swap-cancel="1">' + window.i18n.th("common.cancel") + "</button></div></div>";
-    $root.find(".ms-room-overlay-panel").append(html).find("[data-swap]").first().trigger("focus");
+    var swap = $root.find(".ms-room-overlay-panel").append(html).find(".ms-room-swap")[0];
+    window.dialogOpened(swap, closeSwap, $(swap).find("[data-swap]")[0]);
   }
 
   /* Close it and put the keyboard back on the trinket it was about. */
@@ -377,6 +380,7 @@
     var $swap = $root ? $root.find(".ms-room-swap") : $();
     if (!$swap.length) return false;
     var key = $swap.attr("data-swap-for");
+    window.dialogClosed($swap[0]);
     $swap.remove();
     var btn = findTile(key).find("button")[0];
     if (btn) btn.focus({ preventScroll: true });
@@ -660,9 +664,8 @@
           if ($(e.target).closest(".minicolors").length) {
             return;
           }
-          if (closeSwap()) return;
+          /* An open window closes itself (dialogOpened); here it is a trinket's card. */
           $(document.activeElement).closest(".ms-room-pedestal").find(":focus").trigger("blur");
-          closeOverlay();
         }
       });
   }

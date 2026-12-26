@@ -141,7 +141,7 @@
 
 		$("#oecont").on("click", ".miniflag", function (e) {
 			/* Opening a card's content labels isn't opening the story. */
-			if ($(e.target).closest(".story-labels-fold").length) return;
+			if ($(e.target).closest(".story-labels-fold, a").length) return;
 			window.location.href = "#/view/" + $(this).attr("data-viewid");
 		});
 		load("gs", 1);

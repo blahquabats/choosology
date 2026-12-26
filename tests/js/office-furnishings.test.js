@@ -45,6 +45,8 @@ describe("Furnishings", () => {
       return { ok: 1, state };
     };
     window.$.ajax = jest.fn((o) => window.$.Deferred().resolve(answer(JSON.parse(o.data))));
+    Element.prototype.getClientRects = () => [{}]; /* jsdom lays nothing out: everything counts as visible */
+    window.eval(read("scripts/dialogs.js"));
     window.eval(read("scripts/office.js"));
     window.ChoosologyOffice.mount(document.getElementById("ms_room_page"));
     window.ChoosologyOffice.openHotspot("furnishings");

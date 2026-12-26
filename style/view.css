@@ -605,6 +605,21 @@ a.view-sidebar-author
     background-clip: padding-box; /* for IE9+, Firefox 4+, Opera, Chrome */
     
 }
+/* Buttons that look like the story's own text in the story's own frame. :where() keeps this weaker
+   than the font and link colour an author picked (#adv_play_type). */
+:where(#choicemeat, .view-sidebar-nav) button:where(.choice:not(#theater_toggle))
+{
+    appearance: none;
+    background: none;
+    color: inherit;
+}
+:where(#choicemeat) button:where(.choice)
+{
+    font: inherit;
+    letter-spacing: inherit;
+    text-align: inherit;
+}
+
 .choice:hover
 {
     border-width: 5px !important;
@@ -715,7 +730,8 @@ body.choosology-screen-loading #lastscreen
     color: var(--panel-link, #0000ee);
 }
 
-.ending-panel-rate .star > img[src*="star-n"]
+.ending-panel-rate .star > img[src*="star-n"],
+.ending-panel-rate .rate-star > img[src*="star-n"]
 {
     filter: var(--panel-star, none);
 }
