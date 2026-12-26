@@ -1505,3 +1505,14 @@ textarea.labpanel-input
 .fontpick-option.is-at { background: #dcebf6; }
 .fontpick-option[aria-selected="true"]::before { content: "\2713"; position: absolute; left: 9px; }
 .fontpick-sample { margin-left: 12px; }
+
+/* ---- Writing a screen: its choices, with the experiment's to-dos beside them ---- */
+.screened-lower { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 14px 18px; margin-top: 14px; }
+.labpanel--screen .screened-lower .screened-choices { flex: 3 1 420px; margin-top: 0; }
+.screened-todos { flex: 1 1 250px; min-width: 0; }
+.screened-todos:empty { display: none; }
+.screened-todos .vised-todos { position: static; width: auto; max-height: none; box-shadow: none; }
+.screened-todos .vised-todos-body { max-height: 150px; }
+.screened-todos .vised-todos-x { display: none; }
+.screened-todos span.vised-todo-screen { cursor: default; }
+.screened-todos .vised-todo-screen.is-here { font-weight: 700; }

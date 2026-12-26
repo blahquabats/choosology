@@ -2092,3 +2092,11 @@ p.write-note { margin-bottom: 0.75rem; }
 .private-link-new { margin-top: 0.4rem; }
 .private-link-new summary { width: max-content; color: var(--lite-navy); text-decoration: underline; cursor: pointer; }
 .write-page .private-link-new p { margin: 0.4rem 0; }
+
+/* To-dos under the screen being written */
+.write-todos { margin-top: 1.25rem; }
+.write-todos > summary { cursor: pointer; }
+.write-page .write-todos > summary h2 { display: inline; margin: 0; }
+.write-todos > .write-panel { margin-top: 0.5rem; }
+.write-todo > .write-todo-buttons { display: flex; flex: 0 0 auto; gap: 0.4rem; }
+#todo_add { margin-top: 0.75rem; }

@@ -201,6 +201,14 @@
         });
         doc.addEventListener("selectionchange", showTools);
 
+        /* Enter in the to-do field adds the to-do; without scripts it saves the screen as well. */
+        var todo = doc.getElementById("todo_body");
+        if (todo) todo.addEventListener("keydown", function (e) {
+            if (e.key !== "Enter" || e.isComposing) return;
+            e.preventDefault();
+            doc.getElementById("todo_add").click();
+        });
+
         form.addEventListener("submit", function () {
             leaving = true;
             var old = form.elements.text;

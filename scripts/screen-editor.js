@@ -37,6 +37,9 @@
             $panel.prop("hidden", false);
         }
 
+        /* This experiment's to-dos, beside the choices, with this screen picked. */
+        if (root.ChoosologyEditorTodos) root.ChoosologyEditorTodos.attach(screenId);
+
         if (typeof root.tinymce === "undefined") {
             ready();
             return;
@@ -374,6 +377,7 @@
         function requestClose() {
             if (!autosave) {
                 teardown();
+                if (root.ChoosologyEditorTodos) root.ChoosologyEditorTodos.detach();
                 root.closeScreenEditor(screenId);
                 return;
             }
@@ -383,6 +387,7 @@
                     return;
                 }
                 teardown();
+                if (root.ChoosologyEditorTodos) root.ChoosologyEditorTodos.detach();
                 root.closeScreenEditor(screenId);
             });
         }
@@ -428,6 +433,7 @@
 
         function reloadEditor() {
             teardown();
+            if (root.ChoosologyEditorTodos) root.ChoosologyEditorTodos.detach(true);
             if (root.tinymce && typeof root.tinymce.remove === "function") {
                 try { root.tinymce.remove(); } catch (e) { /* ignore */ }
             }

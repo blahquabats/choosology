@@ -220,6 +220,37 @@ final class WriteHttpTest extends TestCase
 		$this->assertStringContainsString('login.php?next=story-todos.php', $this->send($at, null, 'nobody')[2]);
 	}
 
+	public function testToDosWhileWritingAScreen(): void
+	{
+		[$adv, $start] = $this->story('Tide', 'quick');
+		$at = "/lite/screen.php?id=$adv&screen=$start";
+		$page = $this->get($at);
+		$this->assertMatchesRegularExpression('/<details class="write-todos" id="todos">/', $page, 'shut: nothing to do here');
+		$this->assertMatchesRegularExpression('/<option value="' . $start . '" selected>/', $page, 'this screen is picked');
+
+		/* Adding one saves the words that were being written too. */
+		$sent = $this->post($at, array('name' => 'Harbor', 'text' => '<p>Fog.</p>', 'todo_body' => 'Name the <boat>', 'todo_screen' => $start, 'op' => 'todo-add'));
+		$this->assertStringEndsWith("screen=$start&todos=1#todos", $sent[2]);
+		$this->assertSame(array('Harbor', '<p>Fog.</p>'), array($this->screen($start)['name'], $this->screen($start)['text']));
+		$todo = (array) choosology_db_one($this->db, "SELECT id, screen_id, body FROM clipboard_todos WHERE uname = 'testuser' ORDER BY id DESC LIMIT 1");
+		$this->assertSame(array($start, 'Name the <boat>'), array((int) $todo['screen_id'], $todo['body']));
+		$page = $this->get($at);
+		$this->assertMatchesRegularExpression('/<details class="write-todos" id="todos" open>/', $page);
+		$this->assertStringContainsString('Name the &lt;boat&gt;', $page);
+
+		/* Save with a to-do still in the field keeps it; nothing typed says so and keeps the words. */
+		$this->post($at, array('name' => 'Harbor', 'todo_body' => 'And another', 'todo_screen' => 0, 'op' => 'save'));
+		$this->assertStringContainsString('And another', $this->get($at));
+		$page = $this->post($at, array('name' => 'Harbor', 'text' => '<p>Half a sentence</p>', 'todo_body' => '', 'todo_screen' => $start, 'op' => 'todo-add'))[1];
+		$this->assertStringContainsString('Type a to-do first.', $page);
+		$this->assertStringContainsString('Half a sentence', $page);
+
+		$this->post($at, array('name' => 'Harbor', 'op' => 'todo-done-' . $todo['id']));
+		$this->assertSame(1, (int) choosology_db_value($this->db, 'SELECT done FROM clipboard_todos WHERE id = ?', array($todo['id'])));
+		$this->post($at, array('name' => 'Harbor', 'op' => 'todo-remove-' . $todo['id']));
+		$this->assertNull(choosology_db_value($this->db, 'SELECT id FROM clipboard_todos WHERE id = ?', array($todo['id'])));
+	}
+
 	public function testAVisitorWritesADraftOfUpToEightScreens(): void
 	{
 		$n = (int) choosology_db_value($this->db, 'SELECT COUNT(*) FROM advscreens');

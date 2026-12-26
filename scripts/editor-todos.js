@@ -7,6 +7,9 @@
  * Mini or hidden is remembered in this browser (localStorage). A to-do can point at one
  * of the experiment's screens (picked before typing, or when editing): hovering it
  * glows that screen's card, and its screen tag slides the graph to the card.
+ * While a screen is open to write in, the same panel sits beside its choices instead
+ * (attach / detach, called by scripts/screen-editor.js), with that screen picked for new
+ * to-dos and its own to-dos first. It shows there even when it is hidden on the graph.
  * Loaded by vised.php;
  * vised/vised.js calls init(advid) once the graph loads. Try-it drafts have no panel.
  * Wording: lang/<locale>/editor.json (editor.todos.*).
@@ -16,7 +19,7 @@
 
 	var STORE_KEY = "choosology_vised_todos";
 	var MODES = ["mini", "hidden"];
-	var state = { adv: 0, mode: "mini", todos: [], loaded: false, editing: 0, pickerBefore: "0" };
+	var state = { adv: 0, mode: "mini", todos: [], loaded: false, editing: 0, pickerBefore: "0", screen: 0, graphPick: "0" };
 
 	function T(key, params) { return window.i18n.t(key, params); }
 	function TH(key, params, html) { return window.i18n.th(key, params, html); }
@@ -51,12 +54,16 @@
 		}
 	}
 
-	/** Pure: this experiment's to-dos, open ones first (the server's order otherwise). */
-	function listFor(todos, advId) {
-		var mine = (todos || []).filter(function (t) {
+	/** Pure: this experiment's to-dos, open ones first, and among those screenId's (the server's order otherwise). */
+	function listFor(todos, advId, screenId) {
+		function rank(t) {
+			return (t.done ? 2 : 0) + (screenId > 0 && parseInt(t.screen_id, 10) === screenId ? 0 : 1);
+		}
+		return (todos || []).filter(function (t) {
 			return (parseInt(t.adv_id, 10) || 0) === advId;
-		});
-		return mine.filter(function (t) { return !t.done; }).concat(mine.filter(function (t) { return !!t.done; }));
+		}).map(function (t, i) { return { t: t, i: i }; }).sort(function (a, b) {
+			return rank(a.t) - rank(b.t) || a.i - b.i;
+		}).map(function (x) { return x.t; });
 	}
 
 	/** Pure: how many of a list are still open. */
@@ -167,7 +174,10 @@
 				'<div class="vised-todo-main">' +
 				'<label class="vised-todo-label"><input type="checkbox" class="vised-todo-check"' + (t.done ? " checked" : "") + ">" +
 				"<span>" + esc(t.body) + "</span></label>" +
-				(sid > 0
+				/* While a screen is being written, the graph these slide is out of sight: names only. */
+				(sid > 0 && state.screen > 0
+					? '<span class="vised-todo-screen' + (sid === state.screen ? " is-here" : "") + '">' + esc(sname) + "</span>"
+					: sid > 0
 					? '<button type="button" class="vised-todo-screen" data-todo-screen="' + sid + '" title="' + esc(T("editor.todos.screen_jump")) + '">' + esc(sname) + "</button>"
 					: "") +
 				"</div>" +
@@ -180,7 +190,7 @@
 	}
 
 	function render() {
-		var list = listFor(state.todos, state.adv);
+		var list = listFor(state.todos, state.adv, state.screen);
 		var open = openCount(list);
 		var $btn = $("#vised_todos");
 		$btn.attr("aria-pressed", state.mode === "mini" ? "true" : "false")
@@ -193,7 +203,7 @@
 		$p.find(".vised-todos-count").text(open > 0 ? String(open) : "");
 		$p.find("#vised_todo_body").html(renderList(list));
 		fillScreens();
-		if (state.mode === "mini") {
+		if (state.mode === "mini" || state.screen > 0) {
 			$p.removeAttr("hidden");
 		} else {
 			$p.attr("hidden", "hidden");
@@ -361,6 +371,7 @@
 		$(document).on("keydown.visedTodos", "#vised_todo_input", function (e) {
 			if (e.key === "Escape" && state.editing) {
 				e.preventDefault();
+				e.stopImmediatePropagation(); /* not the screen editor around it too */
 				stopEditing();
 			}
 		});
@@ -401,12 +412,49 @@
 		});
 	}
 
+	/** A screen is open to write in: the panel moves into its #screened_todos, with that screen picked. */
+	function attach(screenId) {
+		var slot = document.getElementById("screened_todos");
+		if (state.adv < 1 || !slot) {
+			return;
+		}
+		var $p = ensurePanel();
+		if (!state.screen) {
+			stopEditing();
+			state.graphPick = String($("#vised_todo_screen").val() || "0");
+		}
+		state.screen = parseInt(screenId, 10) || 0;
+		$p.appendTo(slot);
+		render();
+		if (!state.editing) {
+			var $sel = $("#vised_todo_screen");
+			$sel.val($sel.find('option[value="' + state.screen + '"]').length ? String(state.screen) : "0");
+		}
+	}
+
+	/** Back to the graph's corner. keep: the screen editor is only being drawn again. */
+	function detach(keep) {
+		if (!state.screen) {
+			return;
+		}
+		$panel().appendTo("#editadvwindow");
+		if (keep) {
+			return;
+		}
+		stopEditing();
+		state.screen = 0;
+		render();
+		var $sel = $("#vised_todo_screen");
+		$sel.val($sel.find('option[value="' + state.graphPick + '"]').length ? state.graphPick : "0");
+	}
+
 	/** Called by vised.js for each experiment the editor opens; 0 (a Try-it draft) means no panel. */
 	function init(advId) {
 		state.adv = parseInt(advId, 10) || 0;
 		state.todos = [];
 		state.loaded = false;
 		state.editing = 0;
+		state.screen = 0;
 		if (state.adv < 1) {
 			$panel().remove();
 			$("#vised_todos").hide();
@@ -421,6 +469,8 @@
 
 	window.ChoosologyEditorTodos = {
 		init: init,
+		attach: attach,
+		detach: detach,
 		setMode: setMode,
 		normalizeMode: normalizeMode,
 		listFor: listFor,

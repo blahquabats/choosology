@@ -575,3 +575,55 @@ function choosology_write_check_html(array $story, array $findings): string
 	}
 	return $out;
 }
+
+/* ---- To-dos (lib/clipboard-helpers.php), on their own page and under the screen being written ---- */
+
+/**
+ * The story's to-dos as rows. $buttons gives a to-do's buttons; $sid is the screen being written
+ * (its own come first), 0 on the to-do page.
+ *
+ * @param list<array<string,mixed>> $todos
+ */
+function choosology_write_todos_html(array $story, array $todos, callable $buttons, int $sid = 0): string
+{
+	$h = static fn($text): string => htmlspecialchars((string) $text, ENT_QUOTES, 'UTF-8');
+	$html = '';
+	foreach (choosology_write_todos_order($todos, $sid) as $todo) {
+		$on = (int) $todo['screen_id'];
+		$where = '';
+		if ($on > 0) {
+			$name = $h($todo['screen_name'] !== '' ? $todo['screen_name'] : t('editor.todos.screen_unnamed', array('id' => $on)));
+			if ($on !== $sid && isset($story['screens'][$on])) {
+				/* From the writing form, going there saves the words first. */
+				$name = $sid > 0 ? '<button type="submit" class="write-link" name="op" value="open' . $on . '">' . $name . '</button>' : '<a href="' . choosology_write_url($story, $on) . '">' . $name . '</a>';
+			}
+			$where = '<span class="write-via">' . th('editor.lite_structure.todos_on_screen', array(), array('screen' => $name)) . '</span>';
+		}
+		$html .= '<li class="write-todo"><div>' . (!empty($todo['done']) ? '<del>' . $h($todo['body']) . '</del>' : $h($todo['body'])) . ' ' . $where . '</div>' . $buttons($todo) . '</li>';
+	}
+	return $html === '' ? '<p>' . th('editor.lite_structure.todos_empty') . '</p>' : '<ul class="write-list">' . $html . '</ul>';
+}
+
+/** Pure: open ones first, and among those the ones for $sid. @param list<array<string,mixed>> $todos @return list<array<string,mixed>> */
+function choosology_write_todos_order(array $todos, int $sid): array
+{
+	$rank = static fn(array $t): int => (!empty($t['done']) ? 2 : 0) + ($sid > 0 && (int) $t['screen_id'] === $sid ? 0 : 1);
+	usort($todos, static fn(array $a, array $b): int => $rank($a) <=> $rank($b)); /* keeps the order otherwise */
+	return $todos;
+}
+
+/** Which screen a new to-do is about, with $picked chosen. */
+function choosology_write_todo_picker_html(mysqli $db, array $story, int $picked, string $field): string
+{
+	$screens = choosology_clipboard_adv_screens($db, $story['user'], $story['id']);
+	if (!$screens) {
+		return '';
+	}
+	$html = '<label for="' . $field . '">' . th('editor.todos.screen_label') . '</label><select id="' . $field . '" name="' . $field . '"><option value="0">' . th('editor.todos.screen_whole') . '</option>';
+	foreach ($screens as $sc) {
+		$name = $sc['name'] !== '' ? $sc['name'] : t('editor.todos.screen_unnamed', array('id' => $sc['id']));
+		$html .= '<option value="' . (int) $sc['id'] . '"' . ($picked === (int) $sc['id'] ? ' selected' : '') . '>'
+			. htmlspecialchars($sc['start'] ? t('editor.todos.screen_start', array('name' => $name)) : $name, ENT_QUOTES, 'UTF-8') . '</option>';
+	}
+	return $html . '</select>';
+}

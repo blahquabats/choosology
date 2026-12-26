@@ -131,6 +131,7 @@ $config = array(
 		?></textarea>
 	</section>
 
+	<div class="screened-lower">
 	<section class="labpanel-section labpanel-section--blue screened-choices">
 		<h3 class="labpanel-section-title"><span class="labpanel-step">02</span> <?php echo th('editor.screen.choices'); ?></h3>
 		<?php if ($choices) { ?>
@@ -173,6 +174,8 @@ $config = array(
 			<?php } ?>
 		</div>
 	</section>
+	<?php if (!$tryEditor) { /* scripts/editor-todos.js puts the to-do panel here while this screen is open. */ ?><div class="screened-todos" id="screened_todos"></div><?php } ?>
+	</div>
 </div>
 
 <div class="labpanel-foot">

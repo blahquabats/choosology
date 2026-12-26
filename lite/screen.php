@@ -3,12 +3,14 @@
  * Writing one screen in Lite: ?id= (or ?try=1 for a visitor's draft) &screen=.
  *   &choice=new or 1-8   add or change what the reader can do there
  *   &saved=1             where next, after Save
+ *   &todos=1             with the story's to-dos open, after changing one
  * Every button on the writing form saves the words first, so nothing typed is lost on the way.
  */
 define('CHOOSOLOGY_RAW_REQUEST', true);
 require_once __DIR__ . '/_bootstrap.php';
 choosology_lite_bootstrap();
 require_once dirname(__DIR__) . '/lib/write-helpers.php';
+require_once dirname(__DIR__) . '/lib/clipboard-helpers.php';
 
 global $db;
 
@@ -157,6 +159,7 @@ if ($slotAsked !== '') {
 }
 
 /* ---- Saving the screen ---- */
+$todoText = '';
 $mine = null; /* what was typed, while the page is shown again */
 $clash = false;
 if ($posted) {
@@ -172,6 +175,26 @@ if ($posted) {
 	}
 	$mine = array('name' => $typedName !== '' ? $typedName : $name, 'text' => $text === null ? null : choosology_author_html($text, 'block'));
 	$keep = choosology_post('keep');
+
+	/* The to-dos first: nothing about the words' own saving can lose one. Enter there is Save, so any button adds what was typed. */
+	$todoOp = $id > 0 && preg_match('/^todo-(add|done|undone|remove)(?:-([0-9]+))?$/', $op, $m) ? $m[1] : '';
+	$todoText = $id > 0 ? choosology_post('todo_body') : '';
+	if ($error === '' && ($todoOp !== '' || choosology_clipboard_todo_body($todoText) !== '')) {
+		$todo = (int) ($m[2] ?? 0);
+		$done = true;
+		if (choosology_clipboard_todo_body($todoText) !== '') {
+			$done = choosology_clipboard_add_todo($db, $user, $todoText, $id, choosology_post_int('todo_screen')) > 0;
+			$todoText = $done ? '' : $todoText;
+		} elseif ($todoOp === 'add') {
+			$error = t('editor.lite_structure.todos_need_text');
+		}
+		if ($todoOp === 'done' || $todoOp === 'undone') {
+			$done = choosology_clipboard_set_todo_done($db, $user, $todo, $todoOp === 'done') && $done;
+		} elseif ($todoOp === 'remove') {
+			$done = choosology_clipboard_delete_todo($db, $user, $todo) && $done;
+		}
+		$error = $done ? $error : t('editor.lite_structure.todos_failed');
+	}
 
 	if ($error === '' && choosology_post('seen') !== choosology_write_version($screen)) {
 		$same = $mine['name'] === $name && ($mine['text'] === null || $mine['text'] === (string) $screen['text']);
@@ -197,6 +220,8 @@ if ($posted) {
 				$go(choosology_write_path($story, $sid, '&choice=new'));
 			} elseif (preg_match('/^change([1-8])$/', $op, $m)) {
 				$go(choosology_write_path($story, $sid, '&choice=' . $m[1]));
+			} elseif ($todoOp !== '') {
+				$go(choosology_write_path($story, $sid, '&todos=1') . '#todos');
 			} elseif (preg_match('/^open([0-9]+)$/', $op, $m)) {
 				$go(choosology_write_path($story, (int) $m[1]));
 			} else {
@@ -356,6 +381,26 @@ if ($sid === $story['begin']) {
 	</div>
 	<button type="submit" class="write-btn write-btn--main write-save" name="op" value="save"><?php echo th('write.screen.save'); ?></button>
 	<?php if ($sid !== $story['begin']) { ?><p class="write-remove"><button type="submit" class="write-link write-link--drop" name="op" value="remove"><?php echo th('write.screen.remove'); ?></button></p><?php } ?>
+	<?php if ($id > 0) {
+		$todos = choosology_clipboard_list_todos($db, $user, $id);
+		$open = array_filter($todos, static fn(array $t): bool => !$t['done']);
+		/* Shut unless something is left to do here. */
+		$show = isset($_GET['todos']) || $todoText !== '' || strncmp($op, 'todo-', 5) === 0 || in_array($sid, array_column($open, 'screen_id'), true); ?>
+	<details class="write-todos" id="todos"<?php echo $show ? ' open' : ''; ?>>
+		<summary><h2><?php echo th('write.menu.todos', array('n' => count($open))); ?></h2></summary>
+		<div class="write-panel">
+			<?php echo choosology_write_todos_html($story, $todos, static function (array $todo): string {
+				$n = (int) $todo['id'];
+				return '<div class="write-todo-buttons"><button type="submit" class="write-btn" name="op" value="todo-' . (!empty($todo['done']) ? 'undone' : 'done') . "-$n\">" . th(!empty($todo['done']) ? 'editor.lite_structure.todos_undone' : 'editor.lite_structure.todos_done') . '</button>'
+					. "<button type=\"submit\" class=\"write-btn\" name=\"op\" value=\"todo-remove-$n\" aria-label=\"" . ta('editor.lite_structure.todos_remove_label', array('task' => (string) $todo['body'])) . '">' . th('editor.lite_structure.todos_remove') . '</button></div>';
+			}, $sid); ?>
+			<label for="todo_body"><?php echo th('editor.lite_structure.todos_add_label'); ?></label>
+			<input type="text" id="todo_body" name="todo_body" maxlength="500" autocomplete="off" value="<?php echo $h($todoText); ?>">
+			<?php echo choosology_write_todo_picker_html($db, $story, $posted ? choosology_post_int('todo_screen') : $sid, 'todo_screen'); ?>
+			<button type="submit" class="write-btn write-save" id="todo_add" name="op" value="todo-add"><?php echo th('editor.lite_structure.todos_add'); ?></button>
+		</div>
+	</details>
+	<?php } ?>
 </form>
 </div>
 </div>
