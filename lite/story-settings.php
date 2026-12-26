@@ -38,6 +38,7 @@ $labels = choosology_labels_list($adv['content_labels']);
 $error = '';
 $check = null;
 $declined = false;
+$newLink = false;
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
 	foreach (array_keys($form) as $field) {
 		$form[$field] = choosology_post($field);
@@ -52,6 +53,9 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
 		if (choosology_rereview_request($db, $user, $id)) {
 			$adv = choosology_db_one($db, 'SELECT * FROM advs WHERE id = ?', array($id));
 		}
+	} elseif (choosology_post('op') === 'newlink') {
+		$newLink = choosology_private_link_reset($db, $user, $id);
+		$adv = choosology_db_one($db, 'SELECT * FROM advs WHERE id = ?', array($id));
 	} elseif (choosology_post('op') !== 'back') {
 		$data = $form + array('check_ack' => choosology_post('check_ack'), 'content_labels' => $labels);
 		$saved = choosology_experiment_settings_save($db, $user, $id, $data, true);
@@ -113,7 +117,7 @@ $options = array(
 			<?php foreach ($options as $value => [$label, $hint]) { ?>
 			<label class="write-radio"><input type="radio" name="avail" value="<?php echo $value; ?>"<?php echo $form['avail'] === $value ? ' checked' : ''; ?>> <span><?php echo $h($label); ?><small><?php echo $h($hint); ?></small></span></label>
 			<?php } ?>
-			<?php echo choosology_private_link_html($db, $adv, 'lite') . choosology_takedown_note_html($adv, 'lite') . choosology_restricted_note_html($adv, 'lite'); ?>
+			<?php echo ($newLink ? '<p class="write-note" role="status">' . th('editor.settings.new_link_done') . '</p>' : '') . choosology_private_link_html($db, $adv, 'lite', true) . choosology_takedown_note_html($adv, 'lite') . choosology_restricted_note_html($adv, 'lite'); ?>
 			<?php if (($listedNote = choosology_listed_note_key($adv)) !== '') { ?><p class="write-small write-listed"><?php echo th($listedNote); ?></p><?php } ?>
 		</div>
 	</fieldset>

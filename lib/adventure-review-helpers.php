@@ -172,6 +172,12 @@ function choosology_adventure_review_on_avail_change(
 		);
 	}
 
+	/* A private story is only looked at when a report or an administrator has closed it. */
+	if ($newAvail === 'private' && $suspect) {
+		choosology_db_must($db, "UPDATE advs SET review_status = 'pending', review_hold = 1, rereview_at = NULL, content_flags = ? WHERE id = ?", array($flagsCsv, $id));
+		return array('ok' => true, 'review_status' => 'pending', 'review_hold' => 1, 'content_flags' => $flagsCsv);
+	}
+
 	/* Leaving the public/restricted shelf clears queue membership. */
 	$ok = mysqli_query(
 		$db,
@@ -415,6 +421,21 @@ function choosology_adventure_review_moderate(
 	require_once __DIR__ . '/story-reports.php';
 	$reported = choosology_story_reports_holding($db, $advid);
 
+	/* A private one goes back to being private, whatever else was decided about it before. */
+	if ((string) $row['avail'] === 'private' && $action !== 'reject') {
+		if ($action !== 'accept') {
+			return array('ok' => false, 'error' => 'It is private: accept it, unpublish it or delete it.');
+		}
+		choosology_db_must($db, "UPDATE advs SET review_status = 'cleared', review_hold = 0, takedown_at = NULL, takedown_note = '' WHERE id = ?", array($advid));
+		if ($reported) {
+			choosology_story_reports_finish($db, $advid, 'closed', $admin);
+		}
+		if (choosology_takedown_holds($row)) {
+			choosology_takedown_tell_author('relinked', $row, $admin);
+		}
+		return array('ok' => true, 'action' => 'accept', 'id' => $advid);
+	}
+
 	if ($action === 'accept') {
 		$ok = mysqli_query(
 			$db,
@@ -474,13 +495,14 @@ function choosology_adventure_review_moderate(
 	$messageId = 0;
 	if ($owner !== '' && function_exists('choosology_send_message')) {
 		/* The note goes out as text: its line breaks become <br>, nothing in it is markup. */
-		$body = th('messages.system.rejected_body', array('title' => $title), array(
+		$private = (string) $row['avail'] === 'private';
+		$body = th($private ? 'messages.system.deleted_body' : 'messages.system.rejected_body', array('title' => $title), array(
 			'note' => nl2br(htmlspecialchars($note, ENT_QUOTES, 'UTF-8'), false),
 		));
 		$messageId = (int) choosology_send_message(
 			$owner,
 			$admin,
-			t('messages.system.rejected_subject'),
+			t($private ? 'messages.system.deleted_subject' : 'messages.system.rejected_subject'),
 			$body,
 			'system'
 		);

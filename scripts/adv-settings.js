@@ -80,7 +80,7 @@
         } else if (avail === "none" && savedAvail !== "none") {
             note = root.i18n.t("editor.settings.publish_note_none");
         }
-        $("#as_listed_note").prop("hidden", avail !== "public");
+        $("#as_listed_note").prop("hidden", avail !== (savedAvail === "private" ? "private" : "public"));
         $("#advsettings_panel [data-private-link]").prop("hidden", avail !== "private");
         $("#as_publish_note").text(note).prop("hidden", note === "");
         if (!$("#as_status").hasClass("is-error") && !$("#as_status").hasClass("is-saving")) {
@@ -318,7 +318,7 @@
                             });
                         }
                     };
-                    root.showAlert(root.i18n.t(res.review_hold ? "editor.settings.review_held" : "editor.settings.saved"), res.review_hold ? "info" : "success", copy ? { action: copy } : undefined);
+                    root.showAlert(root.i18n.t(!res.review_hold ? "editor.settings.saved" : data.avail === "private" ? "editor.settings.review_held_private" : "editor.settings.review_held"), res.review_hold ? "info" : "success", copy ? { action: copy } : undefined);
                 }
                 if (typeof root.loadAdv === "function" && typeof root.advid !== "undefined") {
                     root.loadAdv(String(root.advid));
@@ -376,6 +376,32 @@
                 return;
             }
             $button.prop("disabled", false);
+            setStatus("error", (res && res.error) || root.i18n.t("common.network_error"));
+        }).fail(function (xhr) {
+            $button.prop("disabled", false);
+            setStatus("error", root.requestErrorText(xhr));
+        });
+    }
+
+    /* The same for a new private link. */
+    function requestNewLink() {
+        var $button = $("#as_new_link").prop("disabled", true);
+        $.ajax({
+            type: "POST",
+            url: url("ajax/saveadvmeta.php"),
+            contentType: "application/json; charset=utf-8",
+            dataType: "json",
+            data: JSON.stringify({ advid: parseInt($("#as_advid").val(), 10) || 0, new_private_link: 1 })
+        }).done(function (res) {
+            $button.prop("disabled", false);
+            if (res && res.ok) {
+                var $box = $("#advsettings_panel [data-private-link]");
+                $box.find("details").prop("open", false).find("summary").trigger("focus");
+                $box.find("[data-share-url]").attr({ href: res.private_link, "data-share-url": res.private_link });
+                $box.find("#private_link, .share-link-box").val(res.private_link);
+                if (typeof root.showAlert === "function") root.showAlert(res.said, "success");
+                return;
+            }
             setStatus("error", (res && res.error) || root.i18n.t("common.network_error"));
         }).fail(function (xhr) {
             $button.prop("disabled", false);
@@ -452,6 +478,7 @@
         refreshFooter();
         $("#as_save").on("click", function () { save(); });
         $("#as_rereview").on("click", requestRereview);
+        $("#as_new_link").on("click", requestNewLink);
         $("#as_cancel, #as_close").on("click", requestClose);
         /* Enter never saves: this panel can publish, so saving is always a deliberate click. */
         $("#advsettingsform").on("keydown", "input[type=text]:not(#as_tags_input)", function (e) {

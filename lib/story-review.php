@@ -28,7 +28,7 @@ function choosology_story_review_queue(mysqli $db): array
 	$old = choosology_story_review_unlabelled_sql('a');
 	$reported = 'EXISTS (SELECT 1 FROM story_reports r WHERE r.adv = a.id AND r.' . CHOOSOLOGY_STORY_REPORT_WAITING . ')';
 	return array_map('intval', array_column(choosology_db_all($db, "SELECT a.id FROM advs a
-		WHERE a.review_status = 'pending' OR $old OR (a.avail IN ('public', 'restricted') AND $reported)
+		WHERE a.review_status = 'pending' OR $old OR (a.avail IN ('public', 'restricted', 'private') AND $reported)
 		ORDER BY $reported DESC, a.review_status <> 'pending', IF(a.review_status = 'pending', a.review_hold, 0) DESC,
 			IF(a.review_status = 'pending', COALESCE(a.published, a.edited), NULL), a.play_starts DESC, a.id"), 'id'));
 }
@@ -52,14 +52,14 @@ function choosology_story_review_after(array $queue, int $id): ?int
 }
 
 /**
- * A story to read, with everything the publish check hears in it now. Null unless it is listed or
- * waiting: nobody's private story or draft can be read here.
+ * A story to read, with everything the publish check hears in it now. Null unless it is listed, or
+ * private and reported or waiting: nobody else's private story, and no draft, can be read here.
  *
  * @return array{adv:array<string,mixed>,screens:list<array<string,mixed>>,findings:list<array<string,mixed>>}|null
  */
 function choosology_story_review_open(mysqli $db, int $id): ?array
 {
-	$adv = choosology_db_one($db, "SELECT * FROM advs WHERE id = ? AND avail IN ('public', 'restricted')", array($id));
+	$adv = choosology_db_one($db, 'SELECT * FROM advs a WHERE id = ? AND ' . choosology_story_report_readable_sql('a'), array($id));
 	if ($adv === null) {
 		return null;
 	}

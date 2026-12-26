@@ -711,7 +711,7 @@
 			$("<p>").addClass("restricted-comment-meta").text(
 				"#" + adv.id + " · " + (adv.user || "?") + " · " + (adv.avail || "") +
 				(adv.featured ? " · APPROVED FOR EXPERIMENT OF THE DAY" : "") +
-				(adv.takedown_at ? " · UNPUBLISHED " + adv.takedown_at.slice(0, 10) + ", PUBLISHED AGAIN" : "") +
+				(adv.takedown_at ? " · UNPUBLISHED " + adv.takedown_at.slice(0, 10) + (adv.avail === "private" ? ", NOW PRIVATE" : ", PUBLISHED AGAIN") : "") +
 				(adv.rereview_at ? " · RE-REVIEW REQUESTED " + adv.rereview_at.slice(0, 10) : "") +
 				(holdBits.length ? " · " + holdBits.join(", ") : "") +
 				(adv.published ? " · published " + adv.published : "")
@@ -759,9 +759,11 @@
 				"data-featured": adv.featured ? "1" : "0"
 			}).addClass("restricted-btn restricted-adventure-feature")
 				.text(adv.featured ? "Take off Experiment of the Day" : "Approve for Experiment of the Day")
-				.appendTo($actions);
+				.appendTo(adv.avail === "private" && !adv.featured ? $() : $actions);
 			/* One nobody has labelled is accepted where it is read. */
-			if (adv.labels_stated) {
+			if (adv.avail === "private") {
+				$("<button>").attr("type", "button").addClass("restricted-btn restricted-btn--primary restricted-adventure-accept").text("Accept (stays Private)").appendTo($actions);
+			} else if (adv.labels_stated) {
 				var marked = adv.avail === "restricted";
 				$("<button>").attr("type", "button").addClass("restricted-btn restricted-btn--primary restricted-adventure-accept").text(marked ? "Accept and make it Public" : "Accept").appendTo($actions);
 				$("<button>").attr("type", "button").addClass("restricted-btn restricted-adventure-restricted").text(marked ? "Keep it Restricted" : "Accept as Restricted").appendTo($actions);

@@ -434,6 +434,14 @@
     "message": "Your experiment “{title}” was not accepted for public listing and has been removed.<br><br>Administrator’s note:<br>{note}",
     "context": "Notice when a moderator rejects a listing"
   },
+  "messages.system.deleted_subject": {
+    "message": "Your experiment was deleted",
+    "context": "Subject of the CLIC notice when a site administrator deletes a Private experiment (cut at 55 characters)"
+  },
+  "messages.system.deleted_body": {
+    "message": "A site administrator deleted your experiment “{title}”.<br><br>Administrator’s note:<br>{note}",
+    "context": "CLIC notice body when a site administrator deletes a Private experiment"
+  },
   "messages.system.unpublished_subject": {
     "message": "Your experiment was unpublished",
     "context": "Subject of the CLIC notice to an author when a site administrator unpublishes an experiment (cut at 55 characters)"
@@ -456,6 +464,14 @@
   },
   "messages.system.republished_body": {
     "message": "A site administrator reviewed your experiment “{title}”, and it’s listed for public browsing again!",
+    "context": "CLIC notice body, before the Open experiment link"
+  },
+  "messages.system.relinked_subject": {
+    "message": "Your experiment’s link works again",
+    "context": "Subject of the CLIC notice when a Private experiment that was unpublished is accepted again (cut at 55 characters)"
+  },
+  "messages.system.relinked_body": {
+    "message": "A site administrator reviewed your experiment “{title}”, and anyone with the link can read it again.",
     "context": "CLIC notice body, before the Open experiment link"
   },
   "messages.digest.subject": {

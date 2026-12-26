@@ -991,6 +991,18 @@
     "message": "Private link",
     "context": "Over the link to a Private experiment, with a Share button beside it. Settings in both views, and Lite after saving"
   },
+  "editor.settings.new_link": {
+    "message": "Regenerate link",
+    "context": "Under the private link: opens the question, and the button that does it"
+  },
+  "editor.settings.new_link_sure": {
+    "message": "This resets the experiment’s code. If anyone has the old link, it will no longer work.",
+    "context": "Over the Regenerate link button"
+  },
+  "editor.settings.new_link_done": {
+    "message": "Link regenerated.",
+    "context": "Note once the private link has been replaced"
+  },
   "editor.settings.copy_link": {
     "message": "Copy link",
     "context": "Button on the “saved” note, right after an experiment is made Private"
@@ -1022,6 +1034,10 @@
   "editor.settings.review_held": {
     "message": "Awaiting review—it won’t show up in Browse yet.",
     "context": "Note while a flagged experiment waits for review"
+  },
+  "editor.settings.review_held_private": {
+    "message": "Awaiting review—the link won’t work yet.",
+    "context": "The same note for a Private experiment, in place of its link"
   },
   "editor.settings.listed": {
     "message": "Listed for public browsing!",

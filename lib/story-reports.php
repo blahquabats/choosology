@@ -6,6 +6,9 @@ declare(strict_types=1);
  * labels, lib/content-labels.php). A report goes to the admins and never to the author, who isn't
  * told there was one. It changes nothing by itself: one malicious report must not hide a story.
  *
+ * A private story can be reported by someone who was given its link. The report is what lets admins
+ * read it (choosology_story_report_readable_sql()); any other private story stays closed to review.
+ *
  * Admins see reports first in Adventure Review and in storyreview.php, with who sent them. They
  * close them, or hide the story while they decide, which puts it in the review queue: accepting it
  * there closes the reports, unpublishing it (lib/takedown.php) or rejecting it, which deletes it,
@@ -26,17 +29,24 @@ const CHOOSOLOGY_STORY_REPORT_DAILY = 10;
 /** SQL: a report somebody still has to deal with. */
 const CHOOSOLOGY_STORY_REPORT_WAITING = "status IN ('open', 'held')";
 
-/** Whether this member can report this story: a listed one they can read, not their own, once at a time. */
+/** SQL: stories a review can open: the listed ones, and a private one that was reported or is waiting. */
+function choosology_story_report_readable_sql(string $alias = 'a'): string
+{
+	return "($alias.avail IN ('public', 'restricted') OR ($alias.avail = 'private' AND ($alias.review_status = 'pending'
+		OR EXISTS (SELECT 1 FROM story_reports readable WHERE readable.adv = $alias.id AND readable." . CHOOSOLOGY_STORY_REPORT_WAITING . '))))';
+}
+
+/** Whether this member can report this story: one they can read, listed or by its private link, not their own, once at a time. */
 function choosology_story_report_allowed(mysqli $db, array $adv, string $viewer): bool
 {
-	return $viewer !== '' && $viewer !== (string) $adv['user'] && in_array((string) $adv['avail'], array('public', 'restricted'), true) && choosology_adventure_can_view($adv, $viewer)
+	return $viewer !== '' && $viewer !== (string) $adv['user'] && (in_array((string) $adv['avail'], array('public', 'restricted'), true) || choosology_private_link_given($adv)) && choosology_adventure_can_view($adv, $viewer)
 		&& choosology_db_value($db, 'SELECT id FROM story_reports WHERE adv = ? AND reader = ? AND ' . CHOOSOLOGY_STORY_REPORT_WAITING, array((int) $adv['id'], $viewer)) === null;
 }
 
 /** @return array{ok:int,error?:string,said?:string} */
 function choosology_story_report_send(mysqli $db, string $reader, int $advid, string $note, int $screen = 0): array
 {
-	$adv = choosology_db_one($db, 'SELECT id, user, title, avail, review_hold, content_labels FROM advs WHERE id = ?', array($advid));
+	$adv = choosology_db_one($db, 'SELECT * FROM advs WHERE id = ?', array($advid));
 	if ($adv === null || !choosology_story_report_allowed($db, $adv, $reader)) {
 		return array('ok' => 0, 'error' => t('common.invalid_request'));
 	}
@@ -105,7 +115,7 @@ function choosology_story_report_settle(mysqli $db, string $admin, int $advid, s
 	}
 	if ($answer === 'hold') {
 		choosology_db_must($db, "UPDATE story_reports SET status = 'held' WHERE adv = ? AND status = 'open'", array($advid));
-		choosology_db_must($db, "UPDATE advs SET review_status = 'pending', review_hold = 1 WHERE id = ? AND avail IN ('public', 'restricted')", array($advid));
+		choosology_db_must($db, "UPDATE advs SET review_status = 'pending', review_hold = 1 WHERE id = ? AND avail IN ('public', 'restricted', 'private')", array($advid));
 		return array('ok' => true);
 	}
 	if (in_array(true, array_column($waiting, 'held'), true)) {

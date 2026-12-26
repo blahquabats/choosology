@@ -28,7 +28,8 @@ function choosology_story_preview_state(array $adv, string $viewer): ?array
 		return array('state' => $state, 'note' => t($avail === 'public' ? 'reader.preview.note_listed_public' : 'reader.preview.note_listed_restricted'));
 	}
 	if ($avail === 'private') {
-		$linked = ($adv['takedown_at'] ?? null) === null;
+		require_once __DIR__ . '/private-link.php';
+		$linked = choosology_private_link_works($adv);
 		return array('state' => t('reader.preview.state_private'), 'note' => t($linked ? 'reader.preview.note_private' : 'reader.preview.note_unpublished'));
 	}
 	return array('state' => t('reader.preview.state_unpublished'), 'note' => t('reader.preview.note_unpublished'));

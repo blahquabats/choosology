@@ -2089,3 +2089,6 @@ p.write-note { margin-bottom: 0.75rem; }
 .private-link-row { display: flex; gap: 0.5rem; align-items: center; }
 .private-link-row input { flex: 1; min-width: 0; }
 .private-link-row .write-btn { flex: none; }
+.private-link-new { margin-top: 0.4rem; }
+.private-link-new summary { width: max-content; color: var(--lite-navy); text-decoration: underline; cursor: pointer; }
+.write-page .private-link-new p { margin: 0.4rem 0; }

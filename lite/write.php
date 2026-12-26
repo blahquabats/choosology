@@ -140,7 +140,7 @@ choosology_write_header($trying ? t('editor.try.title') : $story['title'], $tryi
 </form>
 <?php } ?>
 <?php if (isset($_GET['saved']) && !$trying) { ?>
-<p class="write-note" role="status"><b><?php echo th('write.settings.saved'); ?></b> <?php echo $reviewing ? th('editor.settings.review_held') : ''; ?></p>
+<p class="write-note" role="status"><b><?php echo th('write.settings.saved'); ?></b> <?php echo $reviewing ? th($story['avail'] === 'private' ? 'editor.settings.review_held_private' : 'editor.settings.review_held') : ''; ?></p>
 	<?php echo choosology_private_link_html($db, $story['adv'], 'lite'); ?>
 <?php } ?>
 <?php if ($trying) { ?>

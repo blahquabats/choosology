@@ -297,10 +297,11 @@ function choosology_label_reports_remove_account(mysqli $db, string $name): void
  */
 function choosology_label_suggest_html(mysqli $db, array $adv, string $viewer, string $surface, int $screen = 0): string
 {
-	if ($viewer === (string) $adv['user'] || !in_array((string) $adv['avail'], array('public', 'restricted'), true)) {
+	if ($viewer === (string) $adv['user'] || !in_array((string) $adv['avail'], array('public', 'restricted', 'private'), true)) {
 		return '';
 	}
-	$reports = choosology_label_reports($db, (int) $adv['id']);
+	/* A private story can only be reported: labels are for the lists it isn't in. */
+	$reports = (string) $adv['avail'] === 'private' ? array() : choosology_label_reports($db, (int) $adv['id']);
 	$out = '';
 	$mentioned = choosology_label_report_mentioned($adv, $reports, time());
 	if ($mentioned) {

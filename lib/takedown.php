@@ -5,7 +5,8 @@ declare(strict_types=1);
  * Unpublishing somebody's story instead of deleting it (Adventure Review, "Unpublish"). It goes back
  * to its author as an unpublished one, whole, with the administrator's note in a CLIC message and in
  * its settings. advs.takedown_at and takedown_note stay until an administrator accepts it again:
- * while they do, publishing it holds it in the review queue, where readers can't find it.
+ * while they do, publishing it, or making it Private with a link to share, holds it in the review
+ * queue, where nobody can read it.
  */
 
 require_once __DIR__ . '/db-helpers.php';
@@ -13,7 +14,7 @@ require_once __DIR__ . '/i18n.php';
 require_once __DIR__ . '/choosology-core.php';
 
 /**
- * Any listed story, waiting for review or not.
+ * Any listed story, waiting for review or not, and a private one that was reported.
  *
  * @return array{ok:bool,error?:string,action?:string,id?:int}
  */
@@ -23,7 +24,8 @@ function choosology_takedown(mysqli $db, string $admin, int $advid, string $note
 	if ($note === '') {
 		return array('ok' => false, 'error' => 'Unpublishing needs a note to the author.');
 	}
-	$adv = choosology_db_one($db, "SELECT id, user, title FROM advs WHERE id = ? AND avail IN ('public', 'restricted')", array($advid));
+	require_once __DIR__ . '/story-reports.php';
+	$adv = choosology_db_one($db, 'SELECT id, user, title FROM advs a WHERE id = ? AND ' . choosology_story_report_readable_sql('a'), array($advid));
 	if ($adv === null) {
 		return array('ok' => false, 'error' => 'That experiment isn’t published.');
 	}
@@ -33,7 +35,6 @@ function choosology_takedown(mysqli $db, string $admin, int $advid, string $note
 		array($note, $advid)
 	);
 	/* It answers whoever reported the story. */
-	require_once __DIR__ . '/story-reports.php';
 	choosology_story_reports_finish($db, $advid, 'unpublished', $admin);
 	choosology_takedown_tell_author('unpublished', $adv, $admin, $note);
 	return array('ok' => true, 'action' => 'unpublish', 'id' => $advid);
@@ -42,7 +43,7 @@ function choosology_takedown(mysqli $db, string $admin, int $advid, string $note
 /**
  * From the administrator who decided it, so that its author can answer.
  *
- * @param string $what 'unpublished' or 'republished'
+ * @param string $what 'unpublished', 'republished' or, for a Private one, 'relinked'
  * @param array<string,mixed> $adv id, user and title
  */
 function choosology_takedown_tell_author(string $what, array $adv, string $admin, string $note = ''): void
@@ -56,17 +57,17 @@ function choosology_takedown_tell_author(string $what, array $adv, string $admin
 		? '<p>' . th('messages.system.unpublished_body', $title) . '</p><p>'
 			. th('messages.system.unpublished_note', array(), array('note' => nl2br(htmlspecialchars($note, ENT_QUOTES, 'UTF-8'), false))) . '</p><p>'
 			. th('messages.system.unpublished_next') . '</p>'
-		: '<p>' . th('messages.system.republished_body', $title) . '</p>';
+		: '<p>' . th($what === 'relinked' ? 'messages.system.relinked_body' : 'messages.system.republished_body', $title) . '</p>';
 	choosology_send_message(
 		(string) $adv['user'],
 		$admin,
-		t($what === 'unpublished' ? 'messages.system.unpublished_subject' : 'messages.system.republished_subject'),
+		t(array('unpublished' => 'messages.system.unpublished_subject', 'republished' => 'messages.system.republished_subject', 'relinked' => 'messages.system.relinked_subject')[$what]),
 		$body . '<p><a href="#/edit/' . (int) $adv['id'] . '">' . th('messages.system.open_experiment') . '</a></p>',
 		'system'
 	);
 }
 
-/** Pure: whether publishing this story holds it for review. @param array<string,mixed> $adv an advs row */
+/** Pure: whether publishing this story, or sharing it by its link, holds it for review. @param array<string,mixed> $adv an advs row */
 function choosology_takedown_holds(array $adv): bool
 {
 	return $adv['takedown_at'] !== null;

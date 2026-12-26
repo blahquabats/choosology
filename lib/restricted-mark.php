@@ -69,6 +69,9 @@ function choosology_restricted_tell_author(string $what, array $adv, string $adm
  */
 function choosology_listed_note_key(array $adv): string
 {
+	if ((string) $adv['avail'] === 'private') {
+		return (int) $adv['review_hold'] === 1 ? 'editor.settings.review_held_private' : '';
+	}
 	if (!in_array((string) $adv['avail'], array('public', 'restricted'), true)) {
 		return '';
 	}

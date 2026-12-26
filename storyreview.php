@@ -71,14 +71,15 @@ $said = array('saved' => 'Saved.', 'removed' => 'Deleted, and its author has bee
 </header>
 <?php
 if ($story === null) { ?>
-<main class="empty"><p><?php echo $id > 0 ? 'That story isn’t listed, so it isn’t here to review.' : 'Nothing is waiting for review.'; ?></p></main>
+<main class="empty"><p><?php echo $id > 0 ? 'That story isn’t published, so it isn’t here to review.' : 'Nothing is waiting for review.'; ?></p></main>
 </body></html>
 	<?php
 	exit;
 }
 
 $adv = $story['adv'];
-$unasked = (string) $adv['labels_stated'] === '';
+$private = (string) $adv['avail'] === 'private';
+$unasked = !$private && (string) $adv['labels_stated'] === '';
 $marks = new ChoosologyStoryReviewMarks($story['findings']);
 $number = array_flip(array_map('intval', array_column($story['screens'], 'id')));
 $names = array();
@@ -158,8 +159,9 @@ $keep = (string) $adv['avail'] === 'restricted';
 		<?php } ?>
 	</form>
 	<?php } ?>
+	<?php if ($private) { ?><p class="warn">Private: only people with its link can read it. It’s here because it was reported, or unpublished before.</p><?php } ?>
 	<?php if ((int) $adv['review_hold'] === 1) { ?><p class="warn">Held: readers can’t find this until you decide.</p><?php } ?>
-	<?php if ($adv['takedown_at'] !== null) { ?><p class="warn">Unpublished on <?php echo $h(substr((string) $adv['takedown_at'], 0, 10)); ?>, and its author has published it again. The note was: “<?php echo nl2br($h($adv['takedown_note'])); ?>”</p><?php } ?>
+	<?php if ($adv['takedown_at'] !== null) { ?><p class="warn">Unpublished on <?php echo $h(substr((string) $adv['takedown_at'], 0, 10)); ?><?php echo $private ? ', and its author has made it Private' : ', and its author has published it again'; ?>. The note was: “<?php echo nl2br($h($adv['takedown_note'])); ?>”</p><?php } ?>
 	<?php if ($adv['rereview_at'] !== null) { ?><p class="warn">Restricted. Its author asked for another look on <?php echo $h(substr((string) $adv['rereview_at'], 0, 10)); ?>.</p><?php } ?>
 	<?php if (in_array('minor', $categories, true)) { ?><p class="warn">Explicit words, and someone who may be under 18.<?php echo $places('minor'); ?></p><?php } ?>
 	<form method="post" action="<?php echo $h($self . '?id=' . $id); ?>">
@@ -181,10 +183,10 @@ $keep = (string) $adv['avail'] === 'restricted';
 	<?php } ?>
 	<?php $waiting = $unasked || (string) $adv['review_status'] === 'pending';
 	if ($waiting) {
-		$save = $unasked ? 'Save labels' : 'Accept'; ?>
+		$save = $unasked ? 'Save labels' : ($private ? 'Accept (stays Private)' : 'Accept'); ?>
 		<div class="decide">
 			<button type="submit" class="main" name="mode" value="<?php echo $keep ? 'accept_restricted' : 'accept'; ?>"><?php echo $save . ($keep ? ' (stays Restricted)' : ''); ?></button>
-			<button type="submit" name="mode" value="<?php echo $keep ? 'accept' : 'accept_restricted'; ?>"><?php echo $save . ($keep ? ' and make it Public' : ', but make it Restricted'); ?></button>
+			<?php if (!$private) { ?><button type="submit" name="mode" value="<?php echo $keep ? 'accept' : 'accept_restricted'; ?>"><?php echo $save . ($keep ? ' and make it Public' : ', but make it Restricted'); ?></button><?php } ?>
 		</div>
 	<?php } elseif (!$reports && !$told) { ?><p class="hint">This one isn’t waiting for anything.</p><?php } ?>
 		<details<?php echo $error !== '' && choosology_post('note') === '' ? ' open' : ''; ?>>
