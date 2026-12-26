@@ -8,15 +8,16 @@ require_once __DIR__ . '/i18n.php';
 require_once __DIR__ . '/comment-helpers.php';
 
 /**
- * Pure: the screens a reader can get to from the first one, the first included.
+ * Pure: the screens a reader can get to from $from, itself included. $hidden: the first screen, when
+ * $from is another one: readers aren't shown a choice that leads back to it.
  *
  * @param array<int,array<string,mixed>> $screens live screens by id
  * @return array<int,true>
  */
-function choosology_screens_within_reach(array $screens, int $begin): array
+function choosology_screens_within_reach(array $screens, int $from, int $hidden = 0): array
 {
 	$seen = array();
-	$next = isset($screens[$begin]) ? array($begin) : array();
+	$next = isset($screens[$from]) ? array($from) : array();
 	$delim = choosology_choice_delimiter();
 	while ($next) {
 		$id = array_pop($next);
@@ -27,7 +28,7 @@ function choosology_screens_within_reach(array $screens, int $begin): array
 		for ($i = 1; $i <= 8; $i++) {
 			$parts = explode($delim, (string) ($screens[$id]['choice' . $i] ?? ''));
 			$target = (int) ($parts[1] ?? 0);
-			if (!empty($parts[0]) && isset($screens[$target])) {
+			if (!empty($parts[0]) && isset($screens[$target]) && $target !== $hidden) {
 				$next[] = $target;
 			}
 		}
@@ -36,7 +37,7 @@ function choosology_screens_within_reach(array $screens, int $begin): array
 }
 
 /**
- * A story's live screens, its first one, and which of them a reader can get to.
+ * A story's live screens (ids and choices only), its first one, and which of them a reader can get to.
  *
  * @return array{begin:string,screens:array<int,array<string,mixed>>,reach:array<int,true>}
  */
@@ -44,7 +45,7 @@ function choosology_adventure_map(mysqli $db, int $advid): array
 {
 	$begin = $advid > 0 ? (string) choosology_db_value($db, 'SELECT `begin` FROM advs WHERE id = ?', array($advid)) : '';
 	$screens = $advid > 0
-		? array_column(choosology_db_all($db, "SELECT * FROM advscreens WHERE advused = ? AND IFNULL(deleted, 0) NOT IN (1, '1')", array((string) $advid)), null, 'id')
+		? array_column(choosology_db_all($db, "SELECT id, choice1, choice2, choice3, choice4, choice5, choice6, choice7, choice8 FROM advscreens WHERE advused = ? AND IFNULL(deleted, 0) NOT IN (1, '1')", array((string) $advid)), null, 'id')
 		: array();
 	return array('begin' => $begin, 'screens' => $screens, 'reach' => choosology_screens_within_reach($screens, (int) $begin));
 }

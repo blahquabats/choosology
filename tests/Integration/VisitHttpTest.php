@@ -186,6 +186,10 @@ final class VisitHttpTest extends TestCase
 			choosology_db_must($this->db, 'UPDATE advscreens SET choice2 = ? WHERE id = ?', array("More$d$more[$i]", $last));
 			$last = $more[$i];
 		}
+		$small = array(array($lobby, 0), array($stairs, $lobby), array($roof, $stairs));
+		array_map(static fn(array $step): string => $classic(...$step), $small);
+		$this->assertStringContainsString($note, $classic($stairs, $roof), 'a small loop with no way out has nothing left to see');
+		choosology_db_must($this->db, 'UPDATE advscreens SET choice3 = ? WHERE id = ?', array("Out$d$more[0]", $roof));
 		foreach (array($classic, $lite) as $go) {
 			$this->client->clearCookies();
 			foreach (array(array($lobby, 0), array($stairs, $lobby), array($roof, $stairs), array($stairs, $roof), array($lobby, 0), array($more[0], $lobby), array($stairs, $more[0]), array($roof, $stairs)) as [$screen, $from]) {

@@ -3,7 +3,7 @@
  * Stories with no ending: every path circles back ("Looping", lib/story-metrics.php). Ratings and
  * comments live at the endings, so these offer them once the reader has come full circle: a choice
  * brought them to a screen they had already been through, and they have seen at least half of the
- * screens a reader can get to. Kept for the visit, in the session. Going back and starting over are
+ * screens a reader can get to, or everything there is to reach from where they are. Kept for the visit, in the session. Going back and starting over are
  * not coming full circle, but what was seen before still counts.
  */
 
@@ -41,14 +41,16 @@ function choosology_story_is_looping(mysqli $db, int $advid, ?array $map = null)
 }
 
 /**
- * Pure: whether at least half of the screens in reach have been seen.
+ * Pure: whether at least half of the screens in reach have been seen, or nothing new is left to
+ * reach from $here (a small loop with no way out).
  *
  * @param array<int,mixed> $seen by screen id
- * @param array<int,mixed> $reach by screen id
+ * @param array{begin:string,screens:array<int,array<string,mixed>>,reach:array<int,true>} $map choosology_adventure_map()
  */
-function choosology_loop_seen_enough(array $seen, array $reach): bool
+function choosology_loop_seen_enough(array $seen, array $map, int $here): bool
 {
-	return 2 * count(array_intersect_key($reach, $seen)) >= count($reach);
+	return 2 * count(array_intersect_key($map['reach'], $seen)) >= count($map['reach'])
+		|| !array_diff_key(choosology_screens_within_reach($map['screens'], $here, (int) $map['begin']), $seen);
 }
 
 /** A reader arrives at a screen that has choices. True when this is where to offer rating and comments. */
@@ -63,7 +65,7 @@ function choosology_loop_arrive(mysqli $db, int $advid, int $from, int $to): boo
 		return false;
 	}
 	$map = choosology_adventure_map($db, $advid);
-	if (!choosology_story_is_looping($db, $advid, $map) || (!choosology_loop_closed($advid) && !choosology_loop_seen_enough($seen, $map['reach']))) {
+	if (!choosology_story_is_looping($db, $advid, $map) || (!choosology_loop_closed($advid) && !choosology_loop_seen_enough($seen, $map, $to))) {
 		return false;
 	}
 	$_SESSION['looped'][$advid] = 1;
