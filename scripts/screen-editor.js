@@ -14,6 +14,8 @@
     var P = root.ChoosologyPanels;
     /* Set before the editor reloads itself (after adding a choice); read by the next init(). */
     var pending = null;
+    /* A picture in the text that isn't uploaded yet. */
+    var UNSENT = /<img\b[^>]*\ssrc="(?:data|blob):[^>]*>/i;
 
     function url(path) {
         return typeof root.choosologyUrl === "function" ? root.choosologyUrl(path) : "/" + String(path).replace(/^\//, "");
@@ -60,6 +62,37 @@
             suffix: ".min"
         };
 
+        /* A picture pasted or dropped into the text joins the author's Resources (a visitor's is held
+           for the visit), and the text gets its address. Saving waits for it: see hold below. */
+        var uploads = 0;
+        function uploadPicture(blobInfo) {
+            var form = new root.FormData();
+            form.append("use", "screen");
+            form.append("image", blobInfo.blob(), blobInfo.blob().name || blobInfo.filename());
+            uploads++;
+            setStatus("saving", root.i18n.t("editor.screen.uploading"));
+            return new Promise(function (resolve, reject) {
+                function failed(why) {
+                    uploads--;
+                    setStatus("", "");
+                    reject({ message: why, remove: true });
+                }
+                $.ajax({ type: "POST", url: url("ajax/uploadresource.php"), data: form, processData: false, contentType: false, dataType: "json", timeout: 120000 })
+                    .done(function (res) {
+                        if (!res || !res.ok) {
+                            failed((res && res.error) || root.i18n.t("editor.screen.upload_failed"));
+                            return;
+                        }
+                        uploads--;
+                        setStatus("", "");
+                        resolve(res.imageUrl);
+                    })
+                    .fail(function () { failed(root.i18n.t("editor.screen.upload_failed")); });
+            });
+        }
+        /* Our messages are whole sentences; TinyMCE would put its own words in front of them. */
+        root.tinymce.addI18n("en", { "Failed to upload image: {0}": "{0}" });
+
         var bodyPromise = root.tinymce.init(Object.assign({}, base, cfg.bodyRules, {
             selector: "#bodytext",
             height: 320,
@@ -68,8 +101,13 @@
             toolbar: "undo redo | blocks fontfamily fontsize | bold italic underline forecolor backcolor | alignleft aligncenter alignright | bullist numlist | outdent indent | link image table | removeformat code",
             /* Everything the menu bar offered is on the toolbar; its row is better spent on text. */
             menubar: false,
+            content_style: cfg.contentStyle + " img { max-width: 100% !important; height: auto !important; }", /* as readers see it */
+            paste_data_images: true,
+            images_file_types: "jpeg,jpg,jfif,png,gif,webp",
+            images_upload_handler: uploadPicture,
             file_picker_types: "image",
-            file_picker_callback: function (cb) {
+            /* A visitor has no Resources to choose from. */
+            file_picker_callback: tryEditor ? undefined : function (cb) {
                 P.openImagePicker({
                     advid: cfg.advid,
                     title: root.i18n.t("editor.screen.insert_image"),
@@ -298,6 +336,10 @@
                     return JSON.stringify(latest);
                 },
                 save: saveState,
+                hold: function () {
+                    var ed = root.tinymce.get("bodytext");
+                    return ed && (uploads > 0 || UNSENT.test(ed.getContent())) ? ed.uploadImages() : null;
+                },
                 idleMs: 3000,
                 maxWaitMs: 30000,
                 onState: function (s) {
@@ -357,6 +399,8 @@
         /* Leaving the page with unsaved text: send it without waiting. */
         $(root).off("beforeunload.screeneditor").on("beforeunload.screeneditor", function () {
             if (!autosave || !autosave.isDirty() || !navigator.sendBeacon || !latest || P.screenProblems(latest).count) return;
+            /* A picture still on its way is too big to send like this, and would take the words with it. */
+            latest.content = latest.content.replace(new RegExp(UNSENT.source, "gi"), "");
             if (tryEditor) {
                 navigator.sendBeacon(url("ajax/trydraft.php"), new Blob([tryPayload(latest)], { type: "application/json" }));
             } else {

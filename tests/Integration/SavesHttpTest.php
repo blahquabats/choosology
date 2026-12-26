@@ -418,7 +418,7 @@ final class SavesHttpTest extends TestCase
 	}
 
 	/** @param array<string,string> $fields */
-	private function upload(string $path, array $fields, string $field, string $file, string $name = 'IMG_1.jpg'): string
+	private function upload(string $path, array $fields, string $field, string $file, string $name = 'IMG_1.jpg', string $who = 'testuser'): string
 	{
 		$b = 'b' . bin2hex(random_bytes(8));
 		$body = '';
@@ -426,7 +426,7 @@ final class SavesHttpTest extends TestCase
 			$body .= "--$b\r\nContent-Disposition: form-data; name=\"$k\"\r\n\r\n$v\r\n";
 		}
 		$body .= "--$b\r\nContent-Disposition: form-data; name=\"$field\"; filename=\"$name\"\r\nContent-Type: image/jpeg\r\n\r\n$file\r\n--$b--\r\n";
-		return $this->send($path, $body, "multipart/form-data; boundary=$b")[1];
+		return $this->send($path, $body, "multipart/form-data; boundary=$b", $who)[1];
 	}
 
 	public function testAProfileImageIsUploadedOnTheProfilePage(): void
@@ -483,5 +483,103 @@ final class SavesHttpTest extends TestCase
 		foreach (choosology_db_all($this->db, "SELECT id FROM pics WHERE user = 'testuser'") as $r) {
 			$this->assertSame(1, $this->json('/ajax/deleteresource.php', array('id' => (int) $r['id']))['ok']);
 		}
+	}
+
+	/** A PNG $w wide, one plain color, or see-through on the left. */
+	private static function png(int $w, int $h, bool $clear = false, bool $busy = false): string
+	{
+		$im = imagecreatetruecolor($w, $h);
+		imagealphablending($im, false);
+		imagesavealpha($im, true);
+		imagefilledrectangle($im, 0, 0, $w, $h, 0x336699);
+		for ($i = 0; $busy && $i < 40000; $i++) {
+			imagefilledellipse($im, random_int(0, $w), random_int(0, $h), 9, 9, random_int(0, 0xFFFFFF));
+		}
+		if ($clear) {
+			imagefilledrectangle($im, 0, 0, 40, $h, 0x7F000000);
+		}
+		ob_start();
+		imagepng($im);
+		return (string) ob_get_clean();
+	}
+
+	public function testAPicturePastedIntoAScreen(): void
+	{
+		$paste = fn(string $file, string $name = 'image.png', string $who = 'testuser'): array =>
+			(array) json_decode($this->upload('/ajax/uploadresource.php', array('use' => 'screen'), 'image', $file, $name, $who), true);
+		$bytes = fn(int $id): string => $this->send("/ajax/pic.php?id=$id", null, 'text/html')[1];
+
+		$photo = $paste(self::png(2000, 1200, false, true));
+		$this->assertSame(1, $photo['ok'], (string) json_encode($photo));
+		$row = $this->row('SELECT user, imagename, cat, type FROM pics WHERE id = ?', array($photo['id']));
+		$this->assertSame(array('user' => 'testuser', 'imagename' => t('resources.pasted_name'), 'cat' => t('resources.pasted_category'), 'type' => 'image/jpeg'), $row);
+		$this->assertSame(array(1000, 600, IMAGETYPE_JPEG), array_slice(getimagesizefromstring($bytes($photo['id'])), 0, 3), 'a photo sent as a PNG');
+
+		$cutout = $paste(self::png(1600, 900, true, true), 'Old map.png');
+		$this->assertSame('Old map', $this->row('SELECT imagename FROM pics WHERE id = ?', array($cutout['id']))['imagename']);
+		$this->assertSame(IMAGETYPE_PNG, getimagesizefromstring($bytes($cutout['id']))[2], 'something see-through stays a PNG');
+		$this->assertSame(t('resources.error.type'), $paste('words')['error']);
+
+		/* It shows in Classic and in 3.1, whose pages are one folder down. */
+		[$adv, $screen] = $this->experiment();
+		$this->form('/vised/saveadvscreen.php', array('sid' => $screen, 'screenlabel' => 'One', 'content' => '<p>Look<img src="ajax/pic.php?id=' . $photo['id'] . '" alt=""></p>'));
+		$this->assertStringContainsString('src="/ajax/pic.php?id=' . $photo['id'] . '"', $this->send("/lite/view.php?id=$adv", null, 'text/html')[1]);
+
+		/* Nobody else is offered a member's pictures. */
+		$this->signIn('adminuser');
+		[$theirs] = $this->experiment('Theirs', 'adminuser');
+		$offered = $this->json("/ajax/listuserpics.php?advid=$theirs", array(), 'adminuser')['items'];
+		$this->assertSame(array(), array_filter($offered, static fn(array $i): bool => strpos($i['filename'], 'pic_') !== false));
+		foreach (array($photo, $cutout) as $p) {
+			$this->assertSame(1, $this->json('/ajax/deleteresource.php', array('id' => $p['id']))['ok']);
+		}
+	}
+
+	public function testAVisitorsPicturesAreHeldAndMoveInWithThem(): void
+	{
+		require_once CHOOSOLOGY_ROOT . '/lib/try-draft-save.php';
+		$paste = fn(string $who): array => (array) json_decode($this->upload('/ajax/uploadresource.php', array('use' => 'screen'), 'image', self::png(60, 40), 'image.png', $who), true);
+		$sees = fn(int $id, string $who): int => $this->send("/ajax/pic.php?id=$id", null, 'text/html', $who)[0];
+		$this->assertSame(0, $paste('passerby')['ok'], 'only while trying the editor');
+
+		$this->json('/ajax/trydraft.php', array('op' => 'load'), 'visitor');
+		$used = $paste('visitor');
+		$unused = $paste('visitor');
+		$gone = $paste('visitor');
+		$this->assertSame(array(1, 1, 1), array($used['ok'], $unused['ok'], $gone['ok']));
+		$this->assertSame(array(200, 404, 404), array($sees($used['id'], 'visitor'), $sees($used['id'], 'passerby'), $sees($used['id'], 'testuser')));
+		$this->assertSame(0, (int) choosology_db_value($this->db, "SELECT COUNT(*) FROM pics WHERE id = ? AND user = '&everyone'", array($used['id'])));
+
+		/* A visit still going keeps them; one that is over doesn't. */
+		choosology_db_exec($this->db, "UPDATE pics SET uploaded = NOW() - INTERVAL 5 DAY");
+		$this->json('/ajax/trydraft.php', array('op' => 'load'), 'visitor');
+		$this->assertSame(200, $sees($used['id'], 'visitor'));
+		choosology_db_exec($this->db, 'UPDATE pics SET uploaded = NOW() - INTERVAL 5 DAY WHERE id = ?', array($gone['id']));
+		$held = choosology_pic_filesystem_path((array) $this->row('SELECT * FROM pics WHERE id = ?', array($gone['id'])), false);
+		$this->assertFileExists((string) $held);
+		$this->json('/ajax/trydraft.php', array('op' => 'load'), 'passerby');
+		$this->assertNull($this->row('SELECT id FROM pics WHERE id = ?', array($gone['id'])));
+		$this->assertFileDoesNotExist((string) $held);
+
+		/* Signing up: the same id, so the text still points at it. */
+		$draft = choosology_try_draft_blank();
+		$draft['pics'] = array($used['id'], $unused['id']);
+		$draft = choosology_try_save_screen($draft, '1', 'Start', '<p>Look <img src="ajax/pic.php?id=' . $used['id'] . '" alt=""></p>')['draft'];
+		$_SESSION['choosology_try_draft'] = $draft;
+		$adv = choosology_try_draft_keep_after_signup($this->db, 'testuser', true);
+		$this->assertGreaterThan(0, $adv);
+		$this->assertSame('testuser', $this->row('SELECT user FROM pics WHERE id = ?', array($used['id']))['user']);
+		$this->assertNull($this->row('SELECT id FROM pics WHERE id = ?', array($unused['id'])));
+		$this->assertStringContainsString('id=' . $used['id'], (string) choosology_db_value($this->db, 'SELECT text FROM advscreens WHERE advused = ?', array((string) $adv)));
+		$this->assertSame(200, $sees($used['id'], 'passerby'));
+		$this->assertSame(1, $this->json('/ajax/deleteresource.php', array('id' => $used['id']))['ok']);
+	}
+
+	public function testVisitorsPicturesHaveALimit(): void
+	{
+		require_once CHOOSOLOGY_ROOT . '/lib/visitor-pictures.php';
+		$_SESSION['choosology_try_draft'] = array('screens' => array(), 'pics' => range(900001, 900000 + CHOOSOLOGY_VISITOR_PICTURES_PER_DRAFT));
+		$this->assertSame(t('editor.try.picture_cap'), choosology_visitor_picture_store($this->db, array(), '', '')['error']);
+		unset($_SESSION['choosology_try_draft']);
 	}
 }

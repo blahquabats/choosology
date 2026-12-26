@@ -162,6 +162,14 @@
     "message": "Delete failed.",
     "context": "Status"
   },
+  "resources.pasted_name": {
+    "message": "Pasted image",
+    "context": "Name given in Resources to an image pasted into a screen; the author can rename it"
+  },
+  "resources.pasted_category": {
+    "message": "Pasted",
+    "context": "Category given in Resources to images pasted or dropped into a screen"
+  },
   "resources.error.no_thumb_dir": {
     "message": "Could not create thumbnail directory.",
     "context": "Server error"

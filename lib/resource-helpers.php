@@ -7,9 +7,12 @@
 require_once __DIR__ . '/i18n.php';
 require_once __DIR__ . '/db-helpers.php';
 
+/** Who holds the pictures of visitors trying the editor (lib/visitor-pictures.php). No account can have this name. */
+const CHOOSOLOGY_VISITOR_PICTURE_OWNER = '&visitor';
+
 /** Resources keeps a picture as it was sent, so it has to be small already. */
 const CHOOSOLOGY_PICTURE_MAX_BYTES = 1024 * 1024;
-/** A profile image is redrawn at this size (longest side), so it may start out as a photo off a phone. */
+/** A profile image or a pasted one is redrawn at this size (longest side), so it may start out as a photo off a phone. */
 const CHOOSOLOGY_PROFILE_PICTURE_SIZE = 1000;
 const CHOOSOLOGY_PROFILE_PICTURE_MAX_BYTES = 12 * 1024 * 1024;
 
@@ -96,26 +99,48 @@ function choosology_picture_upright(GdImage $im, int $orientation): GdImage
 	return $im;
 }
 
+/** Writes a large PNG with nothing see-through as a JPEG, in place, when that at least halves it. */
+function choosology_picture_png_to_jpeg(string $path): bool
+{
+	$size = (int) filesize($path);
+	$im = $size > 200 * 1024 ? @imagecreatefrompng($path) : false;
+	if (!$im) {
+		return false;
+	}
+	for ($y = imagesy($im) - 1; $y >= 0; $y--) {
+		for ($x = imagesx($im) - 1; $x >= 0; $x--) {
+			if ((imagecolorat($im, $x, $y) >> 24) & 0x7F) {
+				return false;
+			}
+		}
+	}
+	ob_start();
+	imagejpeg($im, null, 86);
+	$jpeg = (string) ob_get_clean();
+	return $jpeg !== '' && strlen($jpeg) * 2 <= $size && file_put_contents($path, $jpeg) !== false;
+}
+
 /**
  * Saves one uploaded picture among a member's pictures (table pics), with its thumbnail.
  *
- * As a profile image it is redrawn: upright, at most CHOOSOLOGY_PROFILE_PICTURE_SIZE, and without what
- * a phone writes into the file, such as where it was taken. A GIF within the usual limit stays as it
- * is, so that it can move.
+ * $redraw (a profile image, or one pasted into a screen): upright, at most CHOOSOLOGY_PROFILE_PICTURE_SIZE,
+ * and without what a phone writes into the file, such as where it was taken. A GIF within the usual
+ * limit stays as it is, so that it can move. A photo that arrives as a PNG, as a browser's "Copy image"
+ * makes it, becomes a JPEG.
  *
  * @param array<string,mixed> $file one entry of $_FILES
  * @return array{ok:bool,error?:string,id?:int}
  */
-function choosology_picture_store(mysqli $db, string $user, array $file, bool $profile, string $name = '', string $cat = ''): array
+function choosology_picture_store(mysqli $db, string $user, array $file, bool $redraw, string $name = '', string $cat = ''): array
 {
 	$fail = static fn(string $error): array => array('ok' => false, 'error' => $error);
-	$tooLarge = $profile ? t('account.picture.too_large', array('mb' => choosology_profile_picture_max_mb())) : t('resources.error.too_large');
+	$tooLarge = $redraw ? t('account.picture.too_large', array('mb' => choosology_profile_picture_max_mb())) : t('resources.error.too_large');
 	if (!choosology_gd_available()) {
 		return $fail('Image uploads require the PHP GD extension (install php-gd / php8.3-gd). Without it, thumbnails become full-size and break the UI.');
 	}
 	$code = (int) ($file['error'] ?? UPLOAD_ERR_NO_FILE);
 	if ($code === UPLOAD_ERR_NO_FILE) {
-		return $fail(t($profile ? 'account.picture.none' : 'resources.error.no_image'));
+		return $fail(t($redraw ? 'account.picture.none' : 'resources.error.no_image'));
 	}
 	if ($code === UPLOAD_ERR_INI_SIZE || $code === UPLOAD_ERR_FORM_SIZE) {
 		return $fail($tooLarge);
@@ -127,7 +152,7 @@ function choosology_picture_store(mysqli $db, string $user, array $file, bool $p
 	if ($size < 1) {
 		return $fail(t('resources.error.empty_file'));
 	}
-	if ($size > ($profile ? choosology_profile_picture_max_bytes() : CHOOSOLOGY_PICTURE_MAX_BYTES)) {
+	if ($size > ($redraw ? choosology_profile_picture_max_bytes() : CHOOSOLOGY_PICTURE_MAX_BYTES)) {
 		return $fail($tooLarge);
 	}
 	$tmp = (string) ($file['tmp_name'] ?? '');
@@ -160,14 +185,21 @@ function choosology_picture_store(mysqli $db, string $user, array $file, bool $p
 	$filename = substr('pic_' . date('YmdHis') . '_' . bin2hex(random_bytes(5)) . '.' . $ext, 0, 75);
 	$dest = $dir . DIRECTORY_SEPARATOR . $filename;
 	$thumbDest = $thumbDir . DIRECTORY_SEPARATOR . $filename;
-	$undo = static function (string $error) use ($dest, $thumbDest, $fail): array {
+	$undo = static function (string $error) use (&$dest, &$thumbDest, $fail): array {
 		@unlink($dest);
 		@unlink($thumbDest);
 		return $fail($error);
 	};
-	$redraw = $profile && !($mime === 'image/gif' && $size <= CHOOSOLOGY_PICTURE_MAX_BYTES);
+	$redraw = $redraw && !($mime === 'image/gif' && $size <= CHOOSOLOGY_PICTURE_MAX_BYTES);
 	if ($redraw ? !choosology_make_image_thumb($tmp, $dest, $mime, CHOOSOLOGY_PROFILE_PICTURE_SIZE) : !move_uploaded_file($tmp, $dest)) {
 		return $undo(t($redraw ? 'resources.error.not_image' : 'resources.error.save_file'));
+	}
+	if ($redraw && $mime === 'image/png' && choosology_picture_png_to_jpeg($dest)) {
+		$mime = 'image/jpeg';
+		$filename = substr($filename, 0, -3) . 'jpg';
+		rename($dest, $dir . DIRECTORY_SEPARATOR . $filename);
+		$dest = $dir . DIRECTORY_SEPARATOR . $filename;
+		$thumbDest = $thumbDir . DIRECTORY_SEPARATOR . $filename;
 	}
 	if (!choosology_make_image_thumb($dest, $thumbDest, $mime)) {
 		return $undo('Could not create image thumbnail. Ensure PHP GD supports this image type.');

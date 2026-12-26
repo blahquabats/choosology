@@ -822,7 +822,7 @@ body[data-logged-in="1"] #logoutsubmit a
     line-height: 1.5;
     overflow-wrap: break-word;
 }
-.home-page-text img, .home-page-text video, .home-page-text iframe { max-width: 100%; height: auto; }
+.home-page-text img, .home-page-text video, .home-page-text iframe { max-width: 100% !important; height: auto !important; }
 .home .home-page-text p + p { margin-top: 0.8em; }
 .home-page-text.is-long { -webkit-mask-image: linear-gradient(#000 78%, transparent); mask-image: linear-gradient(#000 78%, transparent); }
 .home-page-more

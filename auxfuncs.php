@@ -111,6 +111,10 @@ function playerDir($who = "")
     if ($who == "&everyone") {
         return choosology_pics_universal_dir();
     }
+    if ($who === "&visitor") {
+        /* Held for a visitor trying the editor: lib/visitor-pictures.php */
+        return choosology_pics_universal_dir() . DIRECTORY_SEPARATOR . "visitors";
+    }
     $who = ($who != "") ? $who : $name;
 
     $number = ord(strtolower(substr($who, 0, 1)));
@@ -183,13 +187,8 @@ function getPicUrl($id, bool $useThumb = true): string
 }
 
 /**
- * Pictures available to a user: their uploads plus universal (&everyone) assets.
- *
- * @return list<array<string, mixed>>
- */
-/**
- * Register image files that are actually on this machine so the picker can show them.
- * Library rows whose files were never copied stay out of the list.
+ * Register the image files in the shared (universal) folder so that every picker can offer them.
+ * Only that folder: the others hold members' own pictures, and visitors' (universal/visitors).
  *
  * @return int number of catalog rows inserted
  */
@@ -214,7 +213,7 @@ function choosology_sync_on_disk_picture_catalog($db): int
 			}
 			$real = $file->getPathname();
 			$rel = substr(str_replace('\\', '/', $real), strlen(str_replace('\\', '/', $rootReal)) + 1);
-			if (preg_match('#(^|/)thumbs(/|$)#i', $rel)) {
+			if (!choosology_pic_path_is_shared($rel)) {
 				continue;
 			}
 			$key = 'pics/' . $rel;
@@ -258,6 +257,11 @@ function choosology_sync_on_disk_picture_catalog($db): int
 	return $added;
 }
 
+/**
+ * Pictures available to a user: their uploads plus universal (&everyone) assets.
+ *
+ * @return list<array<string, mixed>>
+ */
 function getUserPics(string $username): array
 {
 	global $db;
@@ -267,7 +271,10 @@ function getUserPics(string $username): array
 	if (!is_array($res)) {
 		return [];
 	}
-	return $res;
+	/* The list once took in every member's folder; those rows still show where a story uses them. */
+	require_once __DIR__ . '/lib/pic-list-helpers.php';
+	return array_values(array_filter($res, static fn(array $pic): bool =>
+		strncmp((string) $pic['filename'], 'catalog:pics/', 13) !== 0 || choosology_pic_path_is_shared(substr((string) $pic['filename'], 13))));
 }
 
 /**
@@ -427,7 +434,8 @@ function choosology_pics_usable(array $picIds): array
 
 
 /**
- * Remove &lt;img&gt; tags that point at ajax/pic.php ids whose files are missing on disk.
+ * Remove &lt;img&gt; tags that point at ajax/pic.php ids whose files are missing on disk,
+ * and give the others their full address.
  * Used when rendering play/view HTML so missing library files leave no broken-image chrome or alt text.
  * Non-library images are left alone (the play UI hides those on load error).
  */
@@ -454,6 +462,10 @@ function choosology_omit_unreachable_pic_images(string $html): string
 			$id = isset($qp['id']) ? (int) $qp['id'] : 0;
 			if ($id < 1 || !choosology_adv_pic_usable_for_display($id)) {
 				return '';
+			}
+			/* Saved as "ajax/pic.php?id=5", which from a page in lite/ would be another address. */
+			if (!isset($parts['host'])) {
+				$tag = str_replace($sm[0], 'src="' . choosology_site_url('ajax/pic.php?id=' . $id . (empty($qp['thumb']) ? '' : '&amp;thumb=1')) . '"', $tag);
 			}
 		}
 		return $tag;

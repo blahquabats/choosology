@@ -116,4 +116,22 @@ describe('screen autosave', () => {
     h.advance(60000);
     expect(h.saves).toHaveLength(0);
   });
+
+  test('waits for a picture still uploading, then saves what is there by then', async () => {
+    let arrived;
+    let waiting = new Promise((resolve) => { arrived = resolve; });
+    const h = harness({ hold: () => waiting });
+    const closed = jest.fn();
+    h.set('words + blob');
+    h.api.flushIfDirty(closed);
+    expect(h.saves).toHaveLength(0);
+    h.set('words + address');
+    waiting = null;
+    arrived();
+    await Promise.resolve();
+    expect(h.saves.map((s) => s.state)).toEqual(['words + address']);
+    expect(closed).not.toHaveBeenCalled();
+    h.saves[0].done(true);
+    expect(closed).toHaveBeenCalledWith(true);
+  });
 });

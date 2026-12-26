@@ -32,6 +32,17 @@ if (!$row) {
 	exit;
 }
 
+/* A visitor's picture shows only in the visit it came from. */
+$held = (string) $row['user'] === '&visitor';
+if ($held) {
+	require_once __DIR__ . '/../lib/visitor-pictures.php';
+	if (!in_array($id, choosology_visitor_pictures(), true)) {
+		http_response_code(404);
+		header('X-Content-Type-Options: nosniff');
+		exit;
+	}
+}
+
 $path = choosology_pic_filesystem_path($row, $thumb);
 if ($path === null || !is_readable($path)) {
 	http_response_code(404);
@@ -74,7 +85,7 @@ if (!preg_match('#^image/#i', $mime)) {
 
 header('Content-Type: ' . $mime);
 header('X-Content-Type-Options: nosniff');
-header('Cache-Control: public, max-age=86400');
+header('Cache-Control: ' . ($held ? 'private, max-age=3600' : 'public, max-age=86400'));
 header('Content-Length: ' . (string) filesize($path));
 readfile($path);
 exit;

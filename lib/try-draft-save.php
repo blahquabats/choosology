@@ -8,6 +8,7 @@
 require_once __DIR__ . '/i18n.php';
 
 require_once __DIR__ . '/try-draft.php';
+require_once __DIR__ . '/visitor-pictures.php';
 
 /**
  * True when the visitor changed the draft: more than the starting screen, or
@@ -169,6 +170,8 @@ function choosology_try_draft_save_as_experiment(mysqli $db, string $user, array
 		return 0;
 	}
 
+	choosology_visitor_pictures_claim($db, $user, $draft, array_column($screens, 'text'));
+
 	require_once __DIR__ . '/story-metrics.php';
 	choosology_story_words_update($db, $advId);
 
@@ -194,6 +197,9 @@ function choosology_try_draft_keep_after_signup(mysqli $db, string $user, bool $
 	$advId = 0;
 	if ($keep && $draft !== null) {
 		$advId = choosology_try_draft_save_as_experiment($db, $user, $draft);
+	}
+	if (!$keep) {
+		choosology_visitor_pictures_claim($db, $user, (array) ($_SESSION['choosology_try_draft'] ?? array()), array());
 	}
 	if (!$keep || $advId > 0) {
 		unset($_SESSION['choosology_try_draft']);

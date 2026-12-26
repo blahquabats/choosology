@@ -263,8 +263,9 @@ a.view-sidebar-author
 
 .text #innards img
 {
-    max-width: 100%;
-    height: auto;
+    /* Whatever size the author gave it: a narrow screen shrinks it, in proportion. */
+    max-width: 100% !important;
+    height: auto !important;
 }
 
 .text .choicecontainer {

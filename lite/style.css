@@ -516,8 +516,8 @@ button.lite-btn:active {
 }
 
 .lite-screen img {
-	max-width: 100%;
-	height: auto;
+	max-width: 100% !important;
+	height: auto !important;
 }
 
 .lite-read {
@@ -565,8 +565,8 @@ button.lite-btn:active {
 }
 
 .lite-read-text img {
-	max-width: 100%;
-	height: auto;
+	max-width: 100% !important;
+	height: auto !important;
 }
 
 .lite-read-choice-list {
@@ -1958,7 +1958,7 @@ p.write-note { margin-bottom: 0.75rem; }
 .write-page .write-box p,
 .write-copy p { margin: 0 0 0.8em; }
 .write-box img,
-.write-copy img { max-width: 100%; height: auto; }
+.write-copy img { max-width: 100% !important; height: auto !important; }
 
 .write-box.is-empty::before {
 	content: attr(data-empty);

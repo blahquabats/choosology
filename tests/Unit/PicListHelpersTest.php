@@ -48,4 +48,20 @@ final class PicListHelpersTest extends TestCase
 	{
 		$this->assertSame(array('a', 'b'), choosology_account_pic_tags('a, b'));
 	}
+
+	/** The shared list once offered every member's own pictures to everyone. */
+	public function testOnlyTheUniversalFolderIsShared(): void
+	{
+		foreach (array('universal/moon.jpg' => true, 'universal/old/moon.jpg' => true, 'jn/mara/moon.jpg' => false,
+			'universal/thumbs/moon.jpg' => false, 'universal/visitors/moon.jpg' => false, 'office/moon.png' => false) as $file => $shared) {
+			$this->assertSame($shared, choosology_pic_path_is_shared($file), $file);
+		}
+	}
+
+	public function testFindsOurPicturesInAuthorText(): void
+	{
+		require_once CHOOSOLOGY_ROOT . '/lib/visitor-pictures.php';
+		$html = '<img src="ajax/pic.php?id=5" alt=""><img src="/ajax/pic.php?thumb=1&amp;id=7"><img src="ajax/pic.php?id=5"><img src="https://example.com/a.png?id=9">';
+		$this->assertSame(array(5, 7), choosology_picture_ids_in($html));
+	}
 }

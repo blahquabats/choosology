@@ -7,6 +7,7 @@
  * as a string) and save(state, reason, done), where done(ok, retry) reports
  * the result: retry=true schedules another try (a network error), false waits
  * for the next change (a check the author has to fix, like an empty label).
+ * hold() may answer with a promise (a picture still uploading): the save waits for it.
  */
 (function (root, factory) {
     var api = factory();
@@ -78,6 +79,18 @@
             if (stopped) return;
             if (inFlight) {
                 again = true;
+                return;
+            }
+            var wait = opts.hold ? opts.hold() : null;
+            if (wait) {
+                inFlight = true;
+                var go = function () {
+                    inFlight = false;
+                    again = false;
+                    if (stopped) finish(false);
+                    else run(reason);
+                };
+                wait.then(go, go);
                 return;
             }
             var state = snapshot();

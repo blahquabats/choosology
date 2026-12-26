@@ -715,6 +715,14 @@
     "message": "Saving…",
     "context": "Save status"
   },
+  "editor.screen.uploading": {
+    "message": "Uploading image…",
+    "context": "Status at the foot of the screen editor while a pasted or dropped image is sent"
+  },
+  "editor.screen.upload_failed": {
+    "message": "That image didn’t upload. Please try pasting it again.",
+    "context": "Message over the text when a pasted image could not be sent (no answer, or none that makes sense)"
+  },
   "editor.screen.saved": {
     "message": "Saved",
     "context": "Save status"
@@ -1454,6 +1462,10 @@
   "editor.try.cap_message": {
     "message": "This draft holds eight screens, the same ceiling as one screen’s outgoing choices. {account}",
     "context": "Try it yourself: the eight-screen limit was reached. account = the message above"
+  },
+  "editor.try.picture_cap": {
+    "message": "Trial drafts can’t hold any more images. Sign up to keep adding them.",
+    "context": "A visitor trying the editor pasted more images than are held without an account"
   },
   "editor.try.default_title": {
     "message": "Untitled draft",

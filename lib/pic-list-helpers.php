@@ -57,9 +57,12 @@ function choosology_listuserpics_row_matches_tag(array $pic, string $tagPick): b
 	return false;
 }
 
-/**
- * @return list<string>
- */
+/** Pure: whether a file under the pictures folder is one everybody may use: in universal/, and not a visitor's. */
+function choosology_pic_path_is_shared(string $rel): bool
+{
+	return preg_match('#^universal/(?!visitors/)#i', $rel) === 1 && preg_match('#/thumbs/#i', $rel) === 0;
+}
+
 /**
  * Resolve a catalog: filename to a file under the pics root or images/about.
  * Returns null for anything that would leave those directories.
@@ -98,6 +101,9 @@ function choosology_catalog_resolve_file(string $filename, string $picsRoot, str
 	return $real;
 }
 
+/**
+ * @return list<string>
+ */
 function choosology_account_pic_tags(string $cat): array
 {
 	$cat = trim($cat);

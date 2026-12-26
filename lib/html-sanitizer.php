@@ -488,6 +488,8 @@ function choosology_html_editor_config(string $profile = 'block'): array
 	$shared = array('style', 'title', 'dir', 'lang');
 	$elements = array();
 	foreach (choosology_html_profile($profile) as $tag => $attrs) {
+		/* "alt=": a picture nobody described says so, or a screen reader would read out its address. */
+		$attrs = $tag === 'img' ? str_replace('alt', 'alt=', $attrs) : $attrs;
 		$elements[] = $tag . '[' . implode('|', array_merge($shared, $attrs)) . ']';
 	}
 	return array(
@@ -499,6 +501,5 @@ function choosology_html_editor_config(string $profile = 'block'): array
 		'allow_html_data_urls' => false,
 		'convert_unsafe_embeds' => true,
 		'xss_sanitization' => true,
-		'paste_data_images' => false,
 	);
 }
