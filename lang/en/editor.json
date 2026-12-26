@@ -1464,7 +1464,7 @@
     "context": "Try it yourself: the eight-screen limit was reached. account = the message above"
   },
   "editor.try.picture_cap": {
-    "message": "Trial drafts can’t hold any more images. Sign up to keep adding them.",
+    "message": "Sign up to add more images.",
     "context": "A visitor trying the editor pasted more images than are held without an account"
   },
   "editor.try.default_title": {
