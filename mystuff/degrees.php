@@ -20,7 +20,11 @@ choosology_clipboard_sync_checklist($db, $user, $sessionFlags);
 choosology_degree_sync($db, $user);
 $achievements = choosology_user_achievements($db, $user, true);
 $earnedCount = 0;
+$showTip = false; /* where the new researcher checklist is, until its Degree is earned */
 foreach ($achievements as $a) {
+	if ($a['key'] === 'orientation_complete' && empty($a['earned_at'])) {
+		$showTip = true;
+	}
 	if (!empty($a['earned_at'])) {
 		$earnedCount++;
 	}
@@ -92,6 +96,8 @@ $total = count($achievements);
 			<?php } ?>
 		</ul>
 
+		<?php if ($showTip) { ?>
 		<p class="ms-degrees-foot"><?php echo th('office.degrees.tip'); ?></p>
+		<?php } ?>
 	</div>
 </div>

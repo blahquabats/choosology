@@ -45,6 +45,31 @@ final class DegreeLevelsIntegrationTest extends TestCase
 		}
 	}
 
+	public function testTheChecklistTipGoesOnceOrientationIsComplete(): void
+	{
+		choosology_db_exec($this->db, "DELETE FROM user_achievements WHERE uname = 'testuser'");
+		$cookie = '';
+		$get = static function (string $path, ?array $form = null) use (&$cookie): string {
+			$body = (string) file_get_contents(ChoosologyTestServer::base() . $path, false, stream_context_create(array('http' => array(
+				'method' => $form === null ? 'GET' : 'POST', 'content' => http_build_query($form ?? array()), 'ignore_errors' => true, 'follow_location' => 0, 'timeout' => 20,
+				'header' => array('Content-Type: application/x-www-form-urlencoded', 'Cookie: ' . $cookie),
+			))));
+			foreach ($http_response_header as $h) {
+				if (preg_match('/^Set-Cookie: (PHPSESSID=[^;]+)/i', $h, $m)) {
+					$cookie = $m[1];
+				}
+			}
+			return $body;
+		};
+		$get('/lite/login.php', array('logname' => 'testuser', 'logpass' => 'testpass'));
+		$this->assertStringContainsString(th('office.degrees.tip'), $get('/mystuff/degrees.php'));
+		choosology_award_achievement($this->db, 'testuser', 'orientation_complete');
+		$page = $get('/mystuff/degrees.php');
+		$this->assertStringContainsString(th('office.degree.orientation_complete'), $page);
+		$this->assertStringNotContainsString(th('office.degrees.tip'), $page);
+		choosology_db_exec($this->db, "DELETE FROM user_achievements WHERE uname = 'testuser'");
+	}
+
 	private function item(array $state, string $key): array
 	{
 		return array_column($state['catalog'], null, 'item_key')[$key];

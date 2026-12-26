@@ -409,7 +409,7 @@
 	},
 	"office.degrees.tip": {
 		"message": "Tip: open the <strong>Clip</strong> button beside your login name for the new researcher checklist.",
-		"context": "Degrees page footer. Clip = the clipboard button"
+		"context": "Degrees page footer, until the Orientation Complete Degree is earned. Clip = the clipboard button"
 	},
 	"office.degrees.group_authoring": {
 		"message": "authoring",
