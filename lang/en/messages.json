@@ -282,13 +282,21 @@
     "message": "<strong>{name}</strong> left a comment on <em>{title}</em>.",
     "context": "CLIC notice body; the comment itself and links follow"
   },
+  "messages.system.reply_subject": {
+    "message": "{name} replied to your comment",
+    "context": "Subject of a CLIC notice (cut at 55 characters)"
+  },
+  "messages.system.reply_body": {
+    "message": "<strong>{name}</strong> replied to your comment on <em>{title}</em>.",
+    "context": "CLIC notice body; the title is a story or a news post. The reply itself and links follow"
+  },
   "messages.system.open_experiment": {
     "message": "Open experiment",
     "context": "Link in a CLIC notice"
   },
   "messages.system.read_comments": {
     "message": "Read the comments",
-    "context": "Link in a CLIC notice about a new comment"
+    "context": "Link in a CLIC notice about a new comment or reply"
   },
   "messages.system.open_screen": {
     "message": "Open screen",
@@ -504,11 +512,23 @@
   },
   "messages.comments.submit": {
     "message": "Submit",
-    "context": "Comment button"
+    "context": "Button of the comment box, and of a reply"
   },
   "messages.comments.none": {
     "message": "No comments yet",
     "context": "No comments"
+  },
+  "messages.comments.reply": {
+    "message": "reply",
+    "context": "Link on a comment, for members (lower case is the look)"
+  },
+  "messages.comments.reply_label": {
+    "message": "Your reply",
+    "context": "Over the box that opens under \"reply\""
+  },
+  "messages.comments.gone": {
+    "message": "This comment was deleted",
+    "context": "In place of a deleted comment that has replies"
   },
   "messages.comments.delete": {
     "message": "delete",
@@ -564,6 +584,10 @@
   },
   "messages.comments.posted": {
     "message": "Comment posted!",
+    "context": "Pop-up"
+  },
+  "messages.comments.reply_posted": {
+    "message": "Reply posted!",
     "context": "Pop-up"
   },
   "messages.comments.newer": {

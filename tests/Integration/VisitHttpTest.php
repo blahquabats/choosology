@@ -126,6 +126,13 @@ final class VisitHttpTest extends TestCase
 		$again = $post(array('action' => 'add', 'text' => 'Was it a real fire?'));
 		$this->assertStringContainsString(th('messages.comments.too_quick'), $again['body']);
 		$id = (int) choosology_db_value($this->db, 'SELECT id FROM comments WHERE whichboard = ?', array('news' . $news));
+		$kept = $post(array('action' => 'reply', 'cid' => $id, 'text' => str_repeat(' ', 3)))['body'];
+		$this->assertStringContainsString(th('messages.comments.nothing'), $kept);
+		$this->assertMatchesRegularExpression('/<details class="comment-undo" open><summary>' . th('messages.comments.reply') . '/', $kept, 'the reply box is still open');
+		choosology_db_must($this->db, "UPDATE comments SET date = '2026-01-01' WHERE id = ?", array($id));
+		$post(array('action' => 'reply', 'cid' => $id, 'text' => 'It was toast.'));
+		$this->assertMatchesRegularExpression('/comment-replies.*It was toast\./s', $this->client->request('GET', $page)['body']);
+		choosology_db_must($this->db, "DELETE FROM comments WHERE text = 'It was toast.'");
 		$post(array('action' => 'delete', 'cid' => $id, 'token' => 'wrong'));
 		$this->assertStringContainsString('Was it a real fire?', $this->client->request('GET', $page)['body'], 'not without the token');
 		$post(array('action' => 'delete', 'cid' => $id));

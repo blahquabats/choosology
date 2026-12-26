@@ -52,6 +52,7 @@ $allowed = choosology_comment_can_read($db, $board, $user, $isAdmin);
 
 $error = '';
 $typed = '';
+$adding = choosology_post('action') === 'add';
 if ($posting) {
 	$typed = choosology_post('text');
 	if (!hash_equals(choosology_follow_token(), choosology_post('token'))) {
@@ -73,8 +74,11 @@ choosology_lite_header(array('title' => $heading, 'active' => $news > 0 ? 'news'
 <fieldset class="lite-panel comments">
 	<legend><?php echo htmlspecialchars($heading, ENT_QUOTES, 'UTF-8'); ?></legend>
 	<?php if ($allowed) {
-		echo choosology_comments_page_html($db, $board, $screen, $page, $user, $isAdmin, 'lite');
-		echo choosology_comments_form_html($board, $screen, $user, 'lite', $typed, $error);
+		if ($error !== '' && !$adding) {
+			echo '<p class="lite-error" role="alert">' . htmlspecialchars($error, ENT_QUOTES, 'UTF-8') . '</p>';
+		}
+		echo choosology_comments_page_html($db, $board, $screen, $page, $user, $isAdmin, 'lite', $error !== '' && choosology_post('action') === 'reply' ? array(choosology_post_int('cid'), $typed) : array());
+		echo choosology_comments_form_html($board, $screen, $user, 'lite', $adding ? $typed : '', $adding ? $error : '');
 	} else { ?>
 	<p><?php echo th('messages.comments.finish_first'); ?></p>
 	<?php } ?>

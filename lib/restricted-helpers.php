@@ -173,12 +173,13 @@ function choosology_restricted_pending_comment_count(mysqli $db): int
  * Comment Review: reported comments first, then the oldest. `on` is the story or news post, and
  * `link` where its comments are.
  *
- * @return list<array{id:int,author:string,member:bool,date:string,text:string,on:string,link:string,ending:string,removed:bool,reports:list<array{reader:string,note:string,at:string}>}>
+ * @return list<array{id:int,author:string,member:bool,date:string,text:string,on:string,link:string,ending:string,answers:string,removed:bool,reports:list<array{reader:string,note:string,at:string}>}>
  */
 function choosology_restricted_pending_comments(mysqli $db, int $limit = 100): array
 {
-	$rows = choosology_db_all($db, "SELECT c.id, c.author, c.date, c.text, c.whichboard, c.removed, u.name AS member, s.name AS ending, a.title, n.headline
+	$rows = choosology_db_all($db, "SELECT c.id, c.author, c.date, c.text, c.whichboard, c.removed, p.author AS answers, u.name AS member, s.name AS ending, a.title, n.headline
 		FROM comments c
+		LEFT JOIN comments p ON c.parent > 0 AND p.id = c.parent
 		LEFT JOIN users u ON u.name = c.author
 		LEFT JOIN advscreens s ON c.whichscreen > 0 AND s.id = c.whichscreen
 		LEFT JOIN advs a ON c.whichboard LIKE 'adv%' AND a.id = CAST(SUBSTRING(c.whichboard, 4) AS UNSIGNED)
@@ -200,6 +201,7 @@ function choosology_restricted_pending_comments(mysqli $db, int $limit = 100): a
 			'on' => $on !== '' ? $on : ($there ? 'Untitled' : (string) $row['whichboard']),
 			'link' => $board === null || !$there ? '' : ($board[0] === 'adv' ? '#/view/' . $board[1] . '/comments' : '#/news/' . $board[1]),
 			'ending' => choosology_comment_ending($row),
+			'answers' => (string) ($row['answers'] ?? ''),
 			'removed' => (int) $row['removed'] === 1,
 			'reports' => $reports[(int) $row['id']] ?? array(),
 		);

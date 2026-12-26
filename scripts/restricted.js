@@ -590,7 +590,7 @@
 			$("<p>").addClass("restricted-comment-meta").append(
 				$("<b>").append(out(c.member ? "#/author/" + encodeURIComponent(c.author) : "", c.author)),
 				document.createTextNode(" on "), out(c.link, c.on),
-				document.createTextNode((c.ending ? " · at “" + c.ending + "”" : "") + " · " + c.date + (c.removed ? " · REMOVED BY THE STORY’S AUTHOR" : ""))
+				document.createTextNode((c.answers ? " · replying to " + c.answers : "") + (c.ending ? " · at “" + c.ending + "”" : "") + " · " + c.date + (c.removed ? " · REMOVED BY THE STORY’S AUTHOR" : ""))
 			).appendTo($item);
 			$("<p>").addClass("restricted-comment-text").text(c.text).appendTo($item);
 			c.reports.forEach(function (r) {

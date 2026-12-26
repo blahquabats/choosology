@@ -5899,21 +5899,15 @@ body.signup-modal-open
 .comment-options {
   display: flex;
   flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 0 9px;
-  margin-left: auto;
+  gap: 0 11px;
+  margin-top: 5px;
   font-size: 0.78rem;
-  text-align: right;
 }
-.comment-options:has([open]) {
-  flex: 1 1 100%;
-}
-.comment-report-note {
+.comment-box {
   display: block;
   margin: 6px 0;
-  text-align: left;
 }
-.comment-report-note textarea {
+.comment-box textarea {
   display: block;
   box-sizing: border-box;
   width: 100%;
@@ -5932,14 +5926,13 @@ body.signup-modal-open
 .comment-undo summary::-webkit-details-marker {
   display: none;
 }
+/* What is open goes under the other links. */
 .comment-undo[open] {
   flex: 1 1 100%;
+  order: 1;
 }
 .comment-undo form {
-  margin: 4px 0 0;
-}
-.comment-undo .choosology-btn {
-  margin-left: 6px;
+  margin: 4px 0 6px;
 }
 .comment-text {
   margin-top: 6px;
@@ -5948,6 +5941,23 @@ body.signup-modal-open
 }
 .comment-text--gone {
   font-style: italic;
+}
+.comment-replies {
+  margin: 10px 0 0 12px;
+  padding-left: 14px;
+  border-left: 2px solid #8596a6;
+}
+.comment-replies .comment {
+  padding: 8px 0;
+}
+.comment-replies .comment:first-child::before {
+  display: none;
+}
+.comment-replies .comment:first-child {
+  padding-top: 0;
+}
+.comment-replies .comment:last-child {
+  padding-bottom: 0;
 }
 .comments-pager {
   display: flex;

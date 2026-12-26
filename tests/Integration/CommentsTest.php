@@ -194,6 +194,72 @@ final class CommentsTest extends TestCase
 		$this->assertStringContainsString(th('messages.system.read_comments'), $body(), 'the notice itself stays');
 	}
 
+	public function testAReplySitsUnderItsCommentAndTellsWhoWroteIt(): void
+	{
+		choosology_db_must($this->db, 'DELETE FROM messages');
+		$board = array('adv', $this->adv('public'));
+		$inbox = fn(string $who): array => array_column(choosology_db_all($this->db, "SELECT title FROM messages WHERE to_user = ? AND message_type = 'system' ORDER BY id", array($who)), 'title');
+		choosology_db_must($this->db, "INSERT INTO comments (author, text, date, whichboard, whichscreen) VALUES ('testuser', 'Is it haunted?', '2026-01-01 10:00:00', ?, 7), ('cy', 'Later', '2026-01-02 10:00:00', ?, 7)", array('adv' . $board[1], 'adv' . $board[1]));
+		list($asked, $later) = array_map('intval', array_column(choosology_db_all($this->db, 'SELECT id FROM comments ORDER BY id'), 'id'));
+
+		$this->assertSame(array('', t('messages.comments.reply_posted')), choosology_comment_act($this->db, $board, 0, 'adminuser', false, 'reply', 'Only a little', $asked));
+		$reply = choosology_db_one($this->db, 'SELECT id, parent, whichscreen FROM comments ORDER BY id DESC LIMIT 1');
+		$this->assertSame(array($asked, 7), array((int) $reply['parent'], (int) $reply['whichscreen']));
+		$this->assertSame(array(t('messages.system.reply_subject', array('name' => 'adminuser'))), $inbox('testuser'));
+		$this->assertStringContainsString('Only a little</blockquote>', (string) choosology_db_value($this->db, "SELECT body FROM messages WHERE to_user = 'testuser'"));
+		$this->assertSame(array(), $inbox('adminuser'), 'nothing about their own');
+
+		$found = choosology_comment_page($this->db, $board, 7, 1);
+		$this->assertSame(array(2, array($later, $asked)), array($found['total'], array_map('intval', array_column($found['rows'], 'id'))));
+		$this->assertSame(array((int) $reply['id']), array_map('intval', array_column($found['rows'][1]['replies'], 'id')));
+		$html = choosology_comments_page_html($this->db, $board, 0, 1, 'testuser', false, 'lite');
+		$this->assertGreaterThan(strpos($html, 'haunted?'), strpos($html, 'comment-replies'));
+		$this->assertSame(2, substr_count($html, 'value="reply"'), 'comments have the link and replies do not');
+		$this->assertStringNotContainsString('value="reply"', choosology_comments_page_html($this->db, $board, 0, 1, '', false, 'classic'));
+
+		$this->assertSame(t('messages.comments.not_found'), choosology_comment_add($this->db, $board, 0, 'testuser', 'deeper', (int) $reply['id']), 'one level');
+		$this->assertSame(t('messages.comments.not_found'), choosology_comment_add($this->db, array('adv', $this->adv('public')), 0, 'testuser', 'elsewhere', $asked), 'on its own board');
+		$this->assertSame(t('messages.comments.not_found'), choosology_comment_act($this->db, $board, 0, 'testuser', false, 'reply', 'to nothing', 0)[0]);
+	}
+
+	public function testTheStorysAuthorHearsOfAReplyOnce(): void
+	{
+		choosology_db_must($this->db, 'DELETE FROM messages');
+		$board = array('adv', $this->adv('public'));
+		choosology_db_must($this->db, "INSERT INTO comments (author, text, date, whichboard) VALUES ('adminuser', 'Ask me anything', '2026-01-01', ?), ('cy', 'Same', '2026-01-01', ?)", array('adv' . $board[1], 'adv' . $board[1]));
+		list($theirs, $other) = array_map('intval', array_column(choosology_db_all($this->db, 'SELECT id FROM comments ORDER BY id'), 'id'));
+		$titles = fn(): array => array_column(choosology_db_all($this->db, "SELECT title FROM messages WHERE to_user = 'adminuser' ORDER BY id"), 'title');
+		$this->assertSame('', choosology_comment_add($this->db, $board, 0, 'testuser', 'Thanks!', $theirs));
+		$this->assertSame(array(t('messages.system.reply_subject', array('name' => 'testuser'))), $titles());
+		choosology_db_must($this->db, "UPDATE comments SET date = '2026-01-03' WHERE author = 'testuser'");
+		$this->assertSame('', choosology_comment_add($this->db, $board, 0, 'testuser', 'Thanks!', $other), 'the same words may answer two people');
+		$this->assertSame(t('messages.system.adv_comment_subject', array('name' => 'testuser')), $titles()[1]);
+		$this->assertStringContainsString('cy', implode(' ', array_column(choosology_restricted_pending_comments($this->db), 'answers')));
+	}
+
+	public function testADeletedCommentKeepsItsPlaceWhileItHasReplies(): void
+	{
+		$board = array('adv', $this->adv('public'));
+		choosology_db_must($this->db, "INSERT INTO comments (author, text, date, whichboard) VALUES ('testuser', 'regrets', '2026-01-01', ?)", array('adv' . $board[1]));
+		$first = choosology_db_insert_id();
+		$this->assertSame('', choosology_comment_add($this->db, $board, 0, 'adminuser', 'an answer', $first));
+		$reply = (int) choosology_db_value($this->db, 'SELECT MAX(id) FROM comments');
+		$this->assertSame('', choosology_comment_delete($this->db, $first, 'testuser', false));
+		$html = choosology_comments_page_html($this->db, $board, 0, 1, 'testuser', false, 'classic');
+		$this->assertStringContainsString(th('messages.comments.gone'), $html);
+		$this->assertStringContainsString('an answer', $html);
+		$this->assertStringNotContainsString('testuser', $html);
+		$this->assertStringNotContainsString('regrets', $html . choosology_db_value($this->db, 'SELECT text FROM comments WHERE id = ?', array($first)));
+		$this->assertSame(t('messages.comments.not_found'), choosology_comment_delete($this->db, $first, 'testuser', false));
+		$this->assertSame(t('messages.comments.not_found'), choosology_comment_add($this->db, $board, 0, 'cy', 'hello?', $first));
+		$this->assertNotContains($first, array_column(choosology_restricted_pending_comments($this->db), 'id'));
+		choosology_db_must($this->db, "INSERT INTO messages (to_user, from_user, sent_date, body, seen, message_type, title, to_deleted, from_deleted) VALUES ('testuser', 'Choosology', NOW(), ?, 0, 'system', 'x', 0, 0)", array('<strong>adminuser</strong>' . choosology_comment_quote_html('an answer')));
+		$note = choosology_db_insert_id();
+		$this->assertSame('', choosology_comment_delete($this->db, $reply, 'adminuser', false));
+		$this->assertSame(0, $this->stored(), 'both go with the last reply');
+		$this->assertStringNotContainsString('an answer', (string) choosology_db_value($this->db, 'SELECT body FROM messages WHERE id = ?', array($note)));
+	}
+
 	public function testWhatEachReaderCanDoToAComment(): void
 	{
 		$row = array('author' => 'Ann', 'removed' => 0);

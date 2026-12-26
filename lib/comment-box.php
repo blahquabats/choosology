@@ -35,55 +35,69 @@ function choosology_comment_badge_html(array $row): string
 	return '<span class="comment-badge" aria-hidden="true">' . choosology_comment_esc($first) . '</span>';
 }
 
-/**
- * One comment. $can lists what the reader may do to it: 'delete' or 'remove'
- * (choosology_comment_power()), 'report', or 'reported' when they have; $post holds the hidden
- * fields each button sends.
- *
- * @param list<string> $can
- */
-function choosology_comment_html(array $row, string $surface, string $storyAuthor = '', int $number = 0, array $can = array(), array $post = array(), bool $where = false): string
+/** One comment. $options and $replies are HTML: choosology_comment_options_html(), and more of these. */
+function choosology_comment_html(array $row, string $surface, string $storyAuthor = '', int $number = 0, string $options = '', bool $where = false, string $replies = ''): string
 {
-	$name = (string) $row['author'];
-	/* A removed account keeps its comments, without a profile to link to. */
-	$who = ($row['member'] ?? null) === null ? choosology_comment_esc($name)
-		: '<a href="' . choosology_comment_esc(choosology_author_profile_href($name, $surface)) . '">' . choosology_comment_esc($name) . '</a>';
-	$when = choosology_comment_esc(choosology_format_user_date((string) $row['date'], 'date'));
-	if ($where && choosology_comment_ending($row) !== '') {
-		$when .= ' · ' . th('messages.comments.at_ending', array('ending' => choosology_comment_ending($row)));
+	$removed = (int) ($row['removed'] ?? 0);
+	$html = '<li class="comment"><div class="comment-by">' . ($number > 0 ? '<span class="comment-number">' . $number . '.</span> ' : '');
+	if ($removed === 2) {
+		$html .= '<span class="comment-text--gone">' . th('messages.comments.gone') . '</span></div>';
+	} else {
+		$name = (string) $row['author'];
+		/* A removed account keeps its comments, without a profile to link to. */
+		$who = ($row['member'] ?? null) === null ? choosology_comment_esc($name)
+			: '<a href="' . choosology_comment_esc(choosology_author_profile_href($name, $surface)) . '">' . choosology_comment_esc($name) . '</a>';
+		$when = choosology_comment_esc(choosology_format_user_date((string) $row['date'], 'date'));
+		if ($where && choosology_comment_ending($row) !== '') {
+			$when .= ' · ' . th('messages.comments.at_ending', array('ending' => choosology_comment_ending($row)));
+		}
+		$html .= choosology_comment_badge_html($row) . ' <strong class="comment-name">' . $who . '</strong> '
+			. ($storyAuthor !== '' && strcasecmp($name, $storyAuthor) === 0 ? '<span class="comment-tag">' . th('messages.comments.author_tag') . '</span> ' : '')
+			. '<span class="comment-when">' . $when . '</span></div>'
+			. ($removed === 1
+				? '<div class="comment-text comment-text--gone">' . th('messages.comments.removed_by_author') . '</div>'
+				: '<div class="comment-text">' . nl2br(choosology_comment_esc(choosology_comment_plain((string) $row['text'])), false) . '</div>')
+			. ($options !== '' ? '<div class="comment-options">' . $options . '</div>' : '');
 	}
-	$html = '<li class="comment"><div class="comment-by">'
-		. ($number > 0 ? '<span class="comment-number">' . $number . '.</span> ' : '')
-		. choosology_comment_badge_html($row) . ' <strong class="comment-name">' . $who . '</strong> '
-		. ($storyAuthor !== '' && strcasecmp($name, $storyAuthor) === 0 ? '<span class="comment-tag">' . th('messages.comments.author_tag') . '</span> ' : '')
-		. '<span class="comment-when">' . $when . '</span>';
-	$options = '';
-	foreach ($can as $action) {
-		$options .= $action === 'reported'
-			? ' <span class="comment-reported">' . th('messages.comments.reported') . '</span>'
-			: choosology_comment_option_html($action, $surface, array('action' => $action, 'cid' => (int) $row['id']) + $post);
-	}
-	$html .= $options !== '' ? '<div class="comment-options">' . $options . '</div>' : '';
-	$text = (int) ($row['removed'] ?? 0) === 1
-		? '<div class="comment-text comment-text--gone">' . th('messages.comments.removed_by_author') . '</div>'
-		: '<div class="comment-text">' . nl2br(choosology_comment_esc(choosology_comment_plain((string) $row['text'])), false) . '</div>';
-	return $html . '</div>' . $text . '</li>';
+	return $html . ($replies !== '' ? '<ul class="comment-list comment-replies">' . $replies . '</ul>' : '') . '</li>';
 }
 
-/** A small link that opens to its question and button. No script needed. */
-function choosology_comment_option_html(string $action, string $surface, array $post): string
+/**
+ * What the reader may do to a comment, as small links. $post holds the hidden fields each sends;
+ * $draft is a reply to this comment that wasn't saved (Lite).
+ */
+function choosology_comment_options_html(array $row, string $surface, string $storyAuthor, string $user, bool $isAdmin, bool $reported, array $post, ?string $draft = null): string
+{
+	$can = array(choosology_comment_can_reply($row, $user) ? 'reply' : '', choosology_comment_power($row, $storyAuthor, $user, $isAdmin));
+	if (choosology_comment_can_report($row, $user, $isAdmin) && !$reported) {
+		$can[] = 'report';
+	}
+	$html = '';
+	foreach (array_filter($can) as $action) {
+		$html .= choosology_comment_option_html($action, $surface, array('action' => $action, 'cid' => (int) $row['id']) + $post, $action === 'reply' ? $draft : null);
+	}
+	return $html . ($reported ? ' <span class="comment-reported">' . th('messages.comments.reported') . '</span>' : '');
+}
+
+/** A small link that opens to its question, or its box, and a button. No script needed. */
+function choosology_comment_option_html(string $action, string $surface, array $post, ?string $draft = null): string
 {
 	list($open, $sure, $go) = array(
+		'reply' => array('messages.comments.reply', '', 'messages.comments.submit'),
 		'delete' => array('messages.comments.delete', 'messages.comments.delete_confirm', 'messages.comments.delete_yes'),
 		'remove' => array('messages.comments.remove', 'messages.comments.remove_confirm', 'messages.comments.remove_yes'),
 		'report' => array('messages.comments.report', 'messages.comments.report_confirm', 'messages.report.send'),
 	)[$action];
+	$box = array(
+		'reply' => array('messages.comments.reply_label', 'text', 3, CHOOSOLOGY_COMMENT_MAX),
+		'report' => array('labels.report.note', 'note', 2, 500),
+	)[$action] ?? null;
 	$lite = $surface === 'lite';
-	return ' <details class="comment-undo"><summary>' . th($open) . '</summary>'
+	return ' <details class="comment-undo"' . ($draft !== null ? ' open' : '') . '><summary>' . th($open) . '</summary>'
 		. '<form method="post" action="' . ($lite ? choosology_comment_esc(choosology_lite_url('comments.php')) : '') . '" data-comment-undo>'
 		. choosology_comment_hidden_html($post)
-		. '<span>' . th($sure) . '</span> '
-		. ($action === 'report' ? '<label class="comment-report-note">' . th('labels.report.note') . ' <textarea name="note" rows="2" maxlength="500"></textarea></label>' : '')
+		. ($sure !== '' ? '<span>' . th($sure) . '</span> ' : '')
+		. ($box !== null ? '<label class="comment-box">' . th($box[0]) . ' <textarea name="' . $box[1] . '" rows="' . $box[2] . '" maxlength="' . $box[3] . '">' . choosology_comment_esc((string) $draft) . '</textarea></label>' : '')
 		. '<button type="submit" class="' . ($lite ? 'lite-btn' : 'choosology-btn') . '">' . th($go) . '</button></form></details>';
 }
 
@@ -97,8 +111,12 @@ function choosology_comment_hidden_html(array $fields): string
 	return $html;
 }
 
-/** One page of a board with its count and pager: what Classic swaps in after every change. */
-function choosology_comments_page_html(mysqli $db, array $board, int $screen, int $page, string $user, bool $isAdmin, string $surface): string
+/**
+ * One page of a board with its count and pager: what Classic swaps in after every change.
+ *
+ * @param array{0?:int,1?:string} $draft Lite: a reply that wasn't saved, as the comment and the words
+ */
+function choosology_comments_page_html(mysqli $db, array $board, int $screen, int $page, string $user, bool $isAdmin, string $surface, array $draft = array()): string
 {
 	$found = choosology_comment_page($db, $board, $screen, $page);
 	$page = $found['page'];
@@ -119,13 +137,19 @@ function choosology_comments_page_html(mysqli $db, array $board, int $screen, in
 	}
 	$html .= '<ul class="comment-list">';
 	$number = $start;
-	$mine = choosology_comment_reports_mine($db, array_map('intval', array_column($found['rows'], 'id')), $user);
+	$ids = array();
 	foreach ($found['rows'] as $row) {
-		$can = array(choosology_comment_power($row, $storyAuthor, $user, $isAdmin));
-		if (choosology_comment_can_report($row, $user, $isAdmin)) {
-			$can[] = isset($mine[(int) $row['id']]) ? 'reported' : 'report';
+		array_push($ids, (int) $row['id'], ...array_map('intval', array_column($row['replies'], 'id')));
+	}
+	$mine = choosology_comment_reports_mine($db, $ids, $user);
+	$options = static fn(array $row): string => choosology_comment_options_html($row, $surface, $storyAuthor, $user, $isAdmin, isset($mine[(int) $row['id']]), $post,
+		($draft[0] ?? 0) === (int) $row['id'] ? (string) $draft[1] : null);
+	foreach ($found['rows'] as $row) {
+		$replies = '';
+		foreach ($row['replies'] as $reply) {
+			$replies .= choosology_comment_html($reply, $surface, $storyAuthor, 0, $options($reply));
 		}
-		$html .= choosology_comment_html($row, $surface, $storyAuthor, ++$number, array_filter($can), $post, $board[0] === 'adv' && $screen === 0);
+		$html .= choosology_comment_html($row, $surface, $storyAuthor, ++$number, $options($row), $board[0] === 'adv' && $screen === 0, $replies);
 	}
 	$html .= '</ul>';
 

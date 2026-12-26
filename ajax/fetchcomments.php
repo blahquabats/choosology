@@ -5,6 +5,7 @@
  *
  * GET  name=adv12|news3 [&screen=&page=]        one page of comments; never changes anything
  * POST action=add    name, screen, text         add one, then page 1
+ * POST action=reply  name, screen, page, cid, text   answer that comment
  * POST action=delete name, screen, page, cid    delete one's own (any, for an admin)
  * POST action=remove name, screen, page, cid    a story's author takes someone's comment off it
  * POST action=report name, screen, page, cid, note   tell the admins about it (lib/comment-reports.php)

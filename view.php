@@ -98,7 +98,7 @@ if ((int) ($_SESSION['usertype'] ?? 0) >= 1 && (string) $adv['avail'] === 'publi
 $isAuthorPreview = empty($tryMode) && choosology_story_is_author_preview($adv, (string) ($_SESSION['user'] ?? ''));
 /* Readers meet comments at the endings; the author reads them all in one place. */
 if ($isAuthorPreview) {
-	$commentCount = (int) choosology_db_value($db, 'SELECT COUNT(*) FROM comments WHERE whichboard = ?', array('adv' . (int) $id));
+	$commentCount = (int) choosology_db_value($db, 'SELECT COUNT(*) FROM comments WHERE whichboard = ? AND removed < 2', array('adv' . (int) $id));
 	$choosologyCommentsHtml = "<button type='button' class='choice view-sidebar-action' onclick=\"location.hash='#/view/" . (int) $id . "/comments'\">"
 		. th('reader.view.comments_link', array('n' => $commentCount)) . '</button>';
 }

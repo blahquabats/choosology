@@ -716,8 +716,6 @@ button.lite-btn:active {
 .comment { padding: 0.6rem 0; border-top: 1px solid #ccc; }
 .comment-list .comment:first-child { border-top: 0; }
 .comment-by { display: flex; flex-wrap: wrap; align-items: center; gap: 0.15rem 0.45rem; }
-/* The date wraps in its own space, so "delete" keeps its place at the right on a phone. */
-.comment-when { flex: 1 1 6.5rem; }
 .comment-number, .comment-when { color: var(--lite-muted); font-size: 0.88rem; }
 .comment-badge {
 	flex: 0 0 auto;
@@ -736,15 +734,16 @@ button.lite-btn:active {
 .comment-tag { padding: 0 0.35rem; border: 1px solid var(--lite-shadow); background: var(--lite-face); color: var(--lite-ink); font-size: 0.78rem; }
 .comment-text { margin-top: 0.3rem; }
 .comment-text--gone { color: var(--lite-muted); font-style: italic; }
-.comment-options { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0 0.7rem; margin-left: auto; text-align: right; }
-.comment-options:has([open]) { flex: 1 1 100%; }
+.comment-options { display: flex; flex-wrap: wrap; gap: 0 0.9rem; margin-top: 0.2rem; }
 .comment-reported { padding: 0.2rem 0; color: var(--lite-muted); }
 .comment-undo summary { display: inline-block; padding: 0.2rem 0; list-style: none; color: var(--lite-navy); text-decoration: underline; cursor: pointer; }
 .comment-undo summary::-webkit-details-marker { display: none; }
-.comment-report-note { display: block; margin: 0.4rem 0; text-align: left; }
-.comment-report-note textarea { display: block; box-sizing: border-box; width: 100%; }
-.comment-undo[open] { flex: 1 1 100%; }
-.comment-undo .lite-btn { margin: 0.3rem 0 0 0.4rem; }
+.comment-box { display: block; margin: 0.4rem 0; }
+.comment-box textarea { display: block; box-sizing: border-box; width: 100%; }
+/* What is open goes under the other links. */
+.comment-undo[open] { flex: 1 1 100%; order: 1; }
+.comment-undo .lite-btn { margin: 0.2rem 0 0.4rem; }
+.comment-replies { margin: 0.5rem 0 0 0.3rem; padding-left: 0.7rem; border-left: 2px solid var(--lite-shadow); }
 
 .ending-tabs {
 	display: flex;

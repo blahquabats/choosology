@@ -158,7 +158,7 @@ function choosology_bulletin_section_lines(mysqli $db, array $row, int $since, ?
 			$res = mysqli_query(
 				$db,
 				"SELECT a.id, a.title,
-				  (SELECT COUNT(*) FROM comments c WHERE c.whichboard = CONCAT('adv', a.id) AND c.author <> a.user AND c.`date` > '$escS') AS comments,
+				  (SELECT COUNT(*) FROM comments c WHERE c.whichboard = CONCAT('adv', a.id) AND c.author <> a.user AND c.removed < 2 AND c.`date` > '$escS') AS comments,
 				  (SELECT COUNT(*) FROM ratings r WHERE r.adv = a.id AND r.who <> a.user AND r.rated_at > '$escS') AS ratings,
 				  (SELECT COUNT(*) FROM ending_finds e WHERE e.adv = a.id AND e.uname <> a.user AND e.found_at > '$escS') AS endings
 				 FROM advs a WHERE a.user = '$escU' AND a.avail IN ('public', 'restricted')

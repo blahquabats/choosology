@@ -219,7 +219,7 @@ choosology_lite_guide_panel('view', $guideNext);
 					}
 					$liteTodoOpen = choosology_clipboard_open_todo_counts($db, $sessionUser)[(int) $id] ?? 0;
 					?>· <a href="<?php echo htmlspecialchars(choosology_lite_url('write.php?id=' . $id), ENT_QUOTES, 'UTF-8'); ?>"><?php echo th('write.screen.side'); ?></a>
-				· <a href="<?php echo htmlspecialchars(choosology_lite_url('comments.php?id=' . (int) $id), ENT_QUOTES, 'UTF-8'); ?>"><?php echo th('reader.view.comments_link', array('n' => (int) choosology_db_value($db, 'SELECT COUNT(*) FROM comments WHERE whichboard = ?', array('adv' . (int) $id)))); ?></a>
+				· <a href="<?php echo htmlspecialchars(choosology_lite_url('comments.php?id=' . (int) $id), ENT_QUOTES, 'UTF-8'); ?>"><?php echo th('reader.view.comments_link', array('n' => (int) choosology_db_value($db, 'SELECT COUNT(*) FROM comments WHERE whichboard = ? AND removed < 2', array('adv' . (int) $id)))); ?></a>
 				· <a href="<?php echo htmlspecialchars(choosology_lite_url('story-todos.php?id=' . $id), ENT_QUOTES, 'UTF-8'); ?>"><?php echo th('reader.view.todos_link', array('count' => $liteTodoOpen)); ?></a>
 				<?php } ?>
 				<?php } ?>

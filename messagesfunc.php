@@ -215,7 +215,7 @@ function choosology_report_message(int $messageId, string $reporter, string $not
  * Notify adventure/profile owner of a new comment (immediate system message).
  * Adventure comments only fire for published (public) experiments.
  */
-function checkSendMessage($user, $board, $screen = 0, string $stored = '')
+function checkSendMessage($user, $board, $screen = 0, string $stored = '', string $told = '')
 {
 	global $db;
 	$user = (string) $user;
@@ -230,7 +230,8 @@ function checkSendMessage($user, $board, $screen = 0, string $stored = '')
 			return false;
 		}
 		$owner = (string) ($adv['user'] ?? '');
-		if ($owner === '' || $owner === $user) {
+		/* $told: already has the notice of a reply to them. */
+		if ($owner === '' || $owner === $user || strcasecmp($owner, $told) === 0) {
 			return false;
 		}
 		if (!in_array((string) ($adv['avail'] ?? ''), array('public', 'restricted'), true)) {
@@ -279,7 +280,7 @@ function choosology_run_adventure_digests(?string $onlyOwner = null): int
 		$since = date('Y-m-d H:i:s', $lastTs ?: $now - $hours * 3600);
 		$advid = (int) $adv['id'];
 
-		$commentCount = (int) choosology_db_value($db, 'SELECT COUNT(*) FROM comments WHERE whichboard = ? AND `date` > ? AND author <> ?', array('adv' . $advid, $since, (string) $adv['user']));
+		$commentCount = (int) choosology_db_value($db, 'SELECT COUNT(*) FROM comments WHERE whichboard = ? AND `date` > ? AND author <> ? AND removed < 2', array('adv' . $advid, $since, (string) $adv['user']));
 
 		/* Every rating so far, not only new ones: older ratings carry no date. */
 		$rRow = choosology_db_one(

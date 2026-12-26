@@ -38,7 +38,7 @@ function choosology_account_remove(mysqli $db, string $username, string $passwor
 	try {
 		$files = choosology_db_transaction($db, static function () use ($db, $username): array {
 			$files = choosology_account_remove_pics($db, $username);
-			foreach (choosology_db_all($db, 'SELECT author, text, whichboard FROM comments WHERE author = ?', array($username)) as $comment) {
+			foreach (choosology_db_all($db, 'SELECT author, text, whichboard, parent FROM comments WHERE author = ?', array($username)) as $comment) {
 				choosology_comment_unquote($db, $comment);
 			}
 			choosology_comment_reports_remove_account($db, $username);

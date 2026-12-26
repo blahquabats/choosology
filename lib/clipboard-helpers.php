@@ -758,7 +758,7 @@ function choosology_clipboard_experiment_metrics(mysqli $db, string $uname): arr
 		$comments = 0;
 		$cr = mysqli_query(
 			$db,
-			"SELECT COUNT(*) AS c FROM comments WHERE whichboard = 'adv$advid'"
+			"SELECT COUNT(*) AS c FROM comments WHERE whichboard = 'adv$advid' AND removed < 2"
 		);
 		if ($cr && ($crow = mysqli_fetch_assoc($cr))) {
 			$comments = (int) ($crow['c'] ?? 0);
@@ -938,7 +938,7 @@ function choosology_clipboard_since_visit(mysqli $db, string $uname, string $sin
 		$db,
 		"SELECT a.id, a.title, COUNT(*) AS c FROM comments c
 		 INNER JOIN advs a ON c.whichboard = CONCAT('adv', a.id)
-		 WHERE a.user = '$escU' AND c.author <> a.user AND c.`date` > '$escS'
+		 WHERE a.user = '$escU' AND c.author <> a.user AND c.removed < 2 AND c.`date` > '$escS'
 		 GROUP BY a.id, a.title ORDER BY c DESC, a.id DESC LIMIT 5"
 	);
 	while ($r && ($row = mysqli_fetch_assoc($r))) {
