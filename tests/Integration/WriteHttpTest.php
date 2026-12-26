@@ -220,6 +220,36 @@ final class WriteHttpTest extends TestCase
 		$this->assertStringContainsString('login.php?next=story-todos.php', $this->send($at, null, 'nobody')[2]);
 	}
 
+	public function testHowReadersGetToAScreenInBothEditors(): void
+	{
+		[$adv, $start] = $this->story('Tide', 'quick');
+		$delimiter = choosology_choice_delimiter();
+		$to = 0;
+		foreach (range(1, 8) as $n) {
+			$parts = explode($delimiter, (string) ($this->screen($start)["choice$n"] ?? ''));
+			$to = $to ?: (int) ($parts[1] ?? 0);
+		}
+		$this->assertGreaterThan(0, $to);
+		choosology_db_must($this->db, 'UPDATE advscreens SET name = ?, text = ? WHERE id = ?', array('Harbor', '<p>The fog is coming in.</p>', $start));
+		/* A number that only begins with this one's leads somewhere else. */
+		choosology_db_must($this->db, "INSERT INTO advscreens (user, name, text, advused, choice1, created) VALUES ('testuser', 'Decoy', '<p>x</p>', ?, ?, NOW())", array((string) $adv, 'No' . $delimiter . $to . '9'));
+		foreach (array("/vised/screeneditor.php?screenid=$to" => 'data-open-screen="' . $start . '"', "/lite/screen.php?id=$adv&screen=$to" => 'form="write_form" name="op" value="open' . $start . '"') as $path => $button) {
+			$page = $this->get($path);
+			$this->assertStringContainsString('<summary>Readers get here from <b>Harbor</b>', $page, $path);
+			$this->assertStringContainsString('The fog is coming in.', $page, $path);
+			$this->assertStringContainsString($button, $page, $path);
+			preg_match('~<details class="ways-in".*?</details>~s', $page, $m);
+			$this->assertStringNotContainsString('Decoy', $m[0] ?? 'Decoy', $path);
+		}
+		$this->assertStringContainsString('Readers start here.', $this->get("/vised/screeneditor.php?screenid=$start"));
+		$this->assertStringContainsString('data-open-screen="' . $to . '"', $this->get("/vised/screeneditor.php?screenid=$start"), 'and on to where a choice leads');
+
+		/* Going back there saves what was being written first. */
+		$sent = $this->post("/lite/screen.php?id=$adv&screen=$to", array('name' => 'Pier', 'text' => '<p>Boards creak.</p>', 'op' => "open$start"));
+		$this->assertStringContainsString("screen=$start", $sent[2]);
+		$this->assertSame('<p>Boards creak.</p>', $this->screen($to)['text']);
+	}
+
 	public function testToDosWhileWritingAScreen(): void
 	{
 		[$adv, $start] = $this->story('Tide', 'quick');

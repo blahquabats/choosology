@@ -11,6 +11,7 @@ require_once __DIR__ . '/_bootstrap.php';
 choosology_lite_bootstrap();
 require_once dirname(__DIR__) . '/lib/write-helpers.php';
 require_once dirname(__DIR__) . '/lib/clipboard-helpers.php';
+require_once dirname(__DIR__) . '/lib/ways-in.php';
 
 global $db;
 
@@ -308,7 +309,6 @@ if (!$posted && isset($_GET['saved'])) {
 
 /* ---- Writing it ---- */
 $outline = choosology_write_outline($story);
-$ways = choosology_write_ways_in($story, $sid);
 $look = choosology_adv_reading_presentation($story['adv'], $screen);
 $text = $mine !== null && $mine['text'] !== null ? $mine['text'] : (string) $screen['text'];
 $plain = choosology_write_as_plain($text);
@@ -324,17 +324,8 @@ choosology_write_header($name, $bar, $menu, true);
 <div class="write-main">
 <h1 class="lite-sr"><?php echo $h($name); ?></h1>
 <?php if ($error !== '') { ?><p class="write-note write-note--error" role="alert"><?php echo $h($error); ?></p><?php } ?>
-<p class="write-small write-status"><?php
-if ($sid === $story['begin']) {
-	echo th('write.screen.starts');
-} elseif (!$ways) {
-	echo th('write.screen.no_way_in');
-} else {
-	$from = $ways[0];
-	echo th('write.screen.way_in', array('choice' => $from['text'], 'more' => count($ways) - 1), array(
-		'screen' => '<a href="' . choosology_write_url($story, $from['from']) . '">' . $h(choosology_write_name($story['screens'][$from['from']])) . '</a>',
-	));
-} ?></p>
+<div class="write-small write-status"><?php echo choosology_ways_in_html($story, $sid, static fn(int $from, string $of): string =>
+	'<button type="submit" class="write-link ways-open" form="write_form" name="op" value="open' . $from . '">' . th('write.saved.open', array('screen' => $of)) . '</button>'); ?></div>
 <form method="post" class="write-form" id="write_form" action="<?php echo choosology_write_url($story, $sid); ?>" data-copy="<?php echo $story['id'] . '-' . $sid; ?>" data-saved="<?php echo $h($justSaved); ?>">
 	<?php echo choosology_write_token_field(); ?>
 	<input type="hidden" name="seen" value="<?php echo $posted ? $h(choosology_post('seen')) : choosology_write_version($screen); ?>">

@@ -201,6 +201,15 @@
         });
         doc.addEventListener("selectionchange", showTools);
 
+        /* The ways in: shut, unless this browser left them open (Classic's screen editor remembers it too). */
+        var ways = doc.querySelector("[data-ways-in]");
+        if (ways) {
+            try { ways.open = root.localStorage.getItem("choosology_ways_open") === "1"; } catch (e) { /* storage off: shut */ }
+            ways.addEventListener("toggle", function () {
+                try { root.localStorage.setItem("choosology_ways_open", ways.open ? "1" : "0"); } catch (e) { /* not remembered */ }
+            });
+        }
+
         /* Enter in the to-do field adds the to-do; without scripts it saves the screen as well. */
         var todo = doc.getElementById("todo_body");
         if (todo) todo.addEventListener("keydown", function (e) {

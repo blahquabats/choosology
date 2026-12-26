@@ -137,7 +137,11 @@
   },
   "write.screen.way_in": {
     "message": "Readers get here from {screen}, by choosing “{choice}”{more, plural, =0 {} one {, and one other way} other {, and # other ways}}.",
-    "context": "Writing a screen: how readers get to it. screen = a link to that screen"
+    "context": "Writing a screen, in both editors: how readers get to it. Opens to all the ways. screen = that screen’s name"
+  },
+  "write.screen.ways_more": {
+    "message": "Show {n} more",
+    "context": "Under the first six ways to a screen: opens the rest"
   },
   "write.screen.side": {
     "message": "All screens",

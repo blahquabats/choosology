@@ -117,7 +117,9 @@
         Promise.all([bodyPromise, choicePromise]).then(function () {
             ready();
             fitText();
-            if (pending && pending.screenId === screenId) {
+            if (pending && pending.screenId === screenId && pending.opened) {
+                $("#screenlabel").trigger("focus"); /* the button that was pressed went with the last screen */
+            } else if (pending && pending.screenId === screenId) {
                 var $new = $(".screened-choice[data-choice='choice" + pending.slot + "']").addClass("is-new");
                 if ($new.length) $new[0].scrollIntoView({ block: "nearest" });
                 setStatus("saved", pending.message, true);
@@ -431,14 +433,27 @@
             }
         }
 
-        function reloadEditor() {
+        /* This screen again, or another one of the experiment in its place. */
+        function reloadEditor(id) {
+            id = id || screenId;
             teardown();
             if (root.ChoosologyEditorTodos) root.ChoosologyEditorTodos.detach(true);
             if (root.tinymce && typeof root.tinymce.remove === "function") {
                 try { root.tinymce.remove(); } catch (e) { /* ignore */ }
             }
-            $("#editscreenwindow").load(url("vised/screeneditor.php?screenid=" + encodeURIComponent(screenId) + (tryEditor ? "&try=1" : "")), function (response, status) {
+            $("#editscreenwindow").load(url("vised/screeneditor.php?screenid=" + encodeURIComponent(id) + (tryEditor ? "&try=1" : "")), function (response, status) {
                 if (status !== "error") init();
+            });
+        }
+
+        /* A screen that leads here, or that a choice leads to. What was typed is saved first; if it
+           can't be, the status line says why and this screen stays. */
+        function openScreen(id) {
+            if (autosave && autosave.isDirty()) setStatus("saving", root.i18n.t("editor.screen.saving"));
+            (autosave ? autosave.flushIfDirty.bind(autosave) : function (cb) { cb(true); })(function (ok) {
+                if (!ok || !alive()) return;
+                pending = { screenId: String(id), opened: true };
+                reloadEditor(String(id));
             });
         }
 
@@ -500,6 +515,17 @@
             }
         }).on("input", function () {
             if (this.id === "addchoice_label" && $(this).hasClass("is-invalid")) addChoiceError("");
+        });
+
+        $panel.on("click", "[data-open-screen]", function () { openScreen($(this).attr("data-open-screen")); });
+
+        /* The ways in: shut, unless this browser left them open. */
+        $panel.find("[data-ways-in]").each(function () {
+            try { this.open = root.localStorage.getItem("choosology_ways_open") === "1"; } catch (e) { /* storage off: shut */ }
+            $(this).on("toggle", function () {
+                try { root.localStorage.setItem("choosology_ways_open", this.open ? "1" : "0"); } catch (e) { /* not remembered */ }
+                fitText();
+            });
         });
 
         $("#screened_close, #screened_done").on("click", requestClose);

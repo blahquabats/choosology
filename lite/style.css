@@ -2087,3 +2087,13 @@ p.write-note { margin-bottom: 0.75rem; }
 .write-todos > .write-panel { margin-top: 0.5rem; }
 .write-todo > .write-todo-buttons { display: flex; flex: 0 0 auto; gap: 0.4rem; }
 #todo_add { margin-top: 0.75rem; }
+
+/* How readers get to the screen being written */
+.write-page .ways-in p, .write-page .ways-line { margin: 0; }
+.ways-in summary { cursor: pointer; }
+.ways-in ul { margin: 0.5rem 0 0; padding: 0; list-style: none; }
+.ways-in li { margin-top: 0.5rem; padding: 0.5rem 0.7rem; border: 2px solid; border-color: var(--lite-shadow) var(--lite-hilite) var(--lite-hilite) var(--lite-shadow); background: #fff; overflow-wrap: anywhere; }
+.ways-from, .ways-choice { color: #000; }
+.write-page .ways-in .ways-ending { margin: 0.2rem 0; font-style: italic; }
+.ways-empty { padding: 0 0.3rem; border: 1px solid #a0a000; background: #ffffc8; color: #000; font-size: 0.8em; }
+.ways-more { margin-top: 0.5rem; }

@@ -9,6 +9,7 @@ define('CHOOSOLOGY_RAW_REQUEST', true);
 require_once __DIR__ . '/../connect.php';
 require_once __DIR__ . '/../auxfuncs.php';
 require_once dirname(__DIR__) . '/lib/try-draft.php';
+require_once dirname(__DIR__) . '/lib/ways-in.php';
 
 $h = static function ($s): string {
 	return htmlspecialchars((string) $s, ENT_QUOTES, 'UTF-8');
@@ -89,6 +90,12 @@ for ($c = 1; $c <= 8; $c++) {
 	);
 }
 
+$waysStory = $tryEditor
+	? array('begin' => (int) ($adv['begin'] ?? 0), 'screens' => array_filter($draft['screens'], static fn($s): bool => is_array($s) && choosology_try_screen_is_active($s)))
+	: choosology_ways_in_story($db, $adv, $screen);
+$waysIn = choosology_ways_in_html($waysStory, (int) $sid, static fn(int $id, string $name): string =>
+	'<button type="button" class="ways-open" data-open-screen="' . $id . '">' . th('write.saved.open', array('screen' => $name)) . '</button>');
+
 $config = array(
 	'screenId' => (string) $sid,
 	'advid' => (string) $advid,
@@ -123,6 +130,7 @@ $config = array(
 </div>
 
 <div class="labpanel-body">
+	<div class="screened-ways"><?php echo $waysIn; ?></div>
 	<section class="labpanel-section labpanel-section--teal screened-text">
 		<h3 class="labpanel-section-title"><span class="labpanel-step">01</span> <?php echo th('editor.screen.text'); ?></h3>
 		<textarea id="bodytext" aria-label="<?php echo ta('editor.screen.text'); ?>"><?php
@@ -140,7 +148,11 @@ $config = array(
 			<div class="screened-choice<?php echo $ch['destState'] === 'missing' ? ' is-orphan' : ''; ?>" data-choice="choice<?php echo $ch['n']; ?>">
 				<div class="screened-choice-head">
 					<span class="labpanel-step"><?php echo $ch['n']; ?></span>
+					<?php if ($ch['destState'] === 'ok' && $ch['target'] !== $sid) { $go = ta('write.saved.open', array('screen' => $ch['dest'])); ?>
+					<button type="button" class="screened-choice-dest" data-open-screen="<?php echo $h($ch['target']); ?>" title="<?php echo $go; ?>" aria-label="<?php echo $go; ?>">&rarr; <?php echo $h($ch['dest']); ?></button>
+					<?php } else { ?>
 					<span class="screened-choice-dest">&rarr; <?php echo $h($ch['dest']); ?></span>
+					<?php } ?>
 				</div>
 				<div class="choicetext screened-choice-label" id="choice<?php echo $ch['n']; ?>" role="textbox" aria-label="<?php echo ta('editor.screen.choice_label', array('n' => $ch['n'], 'dest' => $ch['dest'])); ?>"><?php echo $ch['label']; ?></div>
 				<p class="labpanel-error" id="choice<?php echo $ch['n']; ?>_error" hidden></p>
