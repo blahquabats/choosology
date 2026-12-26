@@ -181,7 +181,7 @@ if (empty($tryMode)) {
 	}
 }
 /* Reading your own story isn't browsing. */
-choosology_lite_header(array('title' => $title, 'active' => $isAuthorPreview || !empty($tryMode) ? '' : 'browse', 'head_html' => $headHtml));
+choosology_lite_header(array('title' => $title, 'active' => $isAuthorPreview || !empty($tryMode) ? '' : 'browse', 'head_html' => $headHtml, 'own_h1' => true));
 choosology_lite_guide_panel('view', $guideNext);
 ?>
 <div class="lite-read" style="<?php echo htmlspecialchars($read['background'], ENT_QUOTES, 'UTF-8'); ?>">

@@ -156,7 +156,7 @@
     "context": "Classic header messages button tooltip"
   },
   "common.header.clic_label": {
-    "message": "CLIC messages",
+    "message": "{n, plural, =0 {CLIC messages} other {CLIC messages, # unread}}",
     "context": "Classic header messages button (screen readers only)"
   },
   "common.lite_btn.title": {
@@ -246,6 +246,10 @@
   "common.lite.menu_label": {
     "message": "Choosology 3.1",
     "context": "Accessible name of the Lite menu (screen readers only)"
+  },
+  "common.lite.skip": {
+    "message": "Skip the menu",
+    "context": "First link on every Choosology 3.1 page. Shows only when reached with the Tab key"
   },
   "common.lite.db_unavailable": {
     "message": "Database unavailable.",

@@ -10,6 +10,7 @@ This file holds what every change needs. Notes about one area are in `.claude/ru
 
 | Note | Covers |
 | --- | --- |
+| `accessibility.md` | keyboards and screen readers: buttons and links, the outline, windows over the page, page names, Lite's skip link and headings |
 | `accounts.md` | sign-up, signing in, passwords, Remember me, My Information, public profiles, the visitor strip |
 | `admin.md` | the Admin page, Adventure Review, the check before publishing |
 | `browse.md` | Browse, experiment cards, From the Archives, length and shape labels |
@@ -72,6 +73,7 @@ No credentials live in the repository. `lib/site-config.php` merges a per-site c
 - **Author text** (titles, notes, screens, choices, bios) is cleaned on save and again on display, through the helpers in `lib/html-sanitizer.php`. Never print it raw.
 - **Changes are POSTs, never links.** Redirects to a `next` value go through `choosology_safe_redirect_path()`. Admin-only means `choosology_restricted_is_admin()`, never a username.
 - **Scripts and stylesheets** are named with `choosology_asset('scripts/x.js')`, never a hand-typed `?v=`. Nothing loads from a CDN, and there is no jQuery UI.
+- **Everything works with a keyboard:** what you press is a `<button>`, what takes you somewhere is an `<a href>`, and a window over the page uses `dialogOpened()` / `dialogClosed()`. See `accessibility.md`.
 - **In Classic**, no `href="#"` (the router treats it as Home) and no browser `alert`: short messages are `showAlert()`.
 - **A route that…** changes screens calls `choosology_adv_touch_edited()` (word count, last edited); lists an experiment calls `choosology_follow_notify_published()`; signs someone in uses `choosology_signin_start_session()`; sends email uses `choosology_send_mail()`. Lists of stories for readers use `choosology_adventure_discovery_sql()` with `choosology_label_reader_sql()`, and counts leave out the author's own plays and ratings.
 

@@ -61,5 +61,9 @@ describe("CLIC wording", () => {
     expect(document.getElementById("msg_list_status").textContent).toBe("30 messages · 3 unread");
     expect(document.getElementById("msg_page_label").textContent).toBe("Page 1 / 2");
     expect(document.getElementById("msg_unread_badge").textContent).toBe("3");
+    expect(document.querySelector(".msg-login-notify").getAttribute("aria-label")).toBe("CLIC messages, 3 unread");
+    const row = document.querySelector("#msg_list button.msg-list-title");
+    expect(row.textContent).toBe("Hi");
+    expect(row.getAttribute("aria-label")).toBe("Hi, unread");
   });
 });

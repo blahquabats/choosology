@@ -58,7 +58,7 @@ choosology_lite_header(array(
 			<button type="submit" class="lite-btn"><?php echo th('auth.signout.submit'); ?></button>
 		</form>
 	<?php } else { ?>
-		<?php if ($error !== '') { ?><p class="lite-error"><?php echo htmlspecialchars($error, ENT_QUOTES, 'UTF-8'); ?></p><?php } ?>
+		<?php if ($error !== '') { ?><p class="lite-error" role="alert"><?php echo htmlspecialchars($error, ENT_QUOTES, 'UTF-8'); ?></p><?php } ?>
 		<form class="lite-form" method="post" action="<?php echo htmlspecialchars(choosology_lite_url('login.php'), ENT_QUOTES, 'UTF-8'); ?>">
 			<input type="hidden" name="action" value="login">
 			<input type="hidden" name="next" value="<?php echo htmlspecialchars(choosology_lite_url(choosology_safe_lite_page(choosology_post('next') !== '' ? choosology_post('next') : choosology_get('next'))), ENT_QUOTES, 'UTF-8'); ?>">

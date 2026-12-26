@@ -95,6 +95,7 @@ function choosology_lite_header(array $opts = array()): void
 	echo '<link rel="stylesheet" href="' . $css . '">' . "\n";
 	echo '</head>' . "\n";
 	echo '<body>' . "\n";
+	echo '<a class="lite-skip" href="#main">' . th('common.lite.skip') . '</a>' . "\n";
 	echo '<div class="lite-wrap' . (!empty($compact['wide']) ? ' lite-wrap--wide' : '') . '">' . "\n";
 	echo '<div class="lite-win">' . "\n";
 	if ($compact) {
@@ -104,7 +105,7 @@ function choosology_lite_header(array $opts = array()): void
 			[$label, $href] = $item;
 			echo '<a href="' . $href . '"' . (!empty($item[2]) ? ' aria-current="page"' : '') . '>' . htmlspecialchars($label, ENT_QUOTES, 'UTF-8') . '</a>' . "\n";
 		}
-		echo '</nav>' . "\n" . '<div class="lite-inner write-page">' . "\n";
+		echo '</nav>' . "\n" . '<div class="lite-inner write-page"><main id="main" tabindex="-1">' . "\n";
 		return;
 	}
 	echo '<div class="lite-titlebar"><span>' . th('common.lite.titlebar') . '</span><span class="lite-titlebar-sys" aria-hidden="true">_ □ ×</span></div>' . "\n";
@@ -140,7 +141,11 @@ function choosology_lite_header(array $opts = array()): void
 			echo $nav('admin', $admin, t('common.nav.admin')) . "\n";
 		}
 	}
-	echo '</nav>' . "\n";
+	echo '</nav>' . "\n" . '<main id="main" tabindex="-1">' . "\n";
+	/* Every page has one h1. Most show their name as a frame's label instead, so this one is only heard. */
+	if (empty($opts['own_h1'])) {
+		echo '<h1 class="lite-sr">' . htmlspecialchars($title, ENT_QUOTES, 'UTF-8') . '</h1>' . "\n";
+	}
 	if (is_array($guideOffer)) {
 		echo choosology_guide_render_panel($guideOffer, 'lite', array(
 			'action' => choosology_lite_url('guide.php'),
@@ -216,7 +221,7 @@ function choosology_lite_classic_equivalent(): string
 
 function choosology_lite_footer(): void
 {
-	echo '</div></div></div>' . "\n";
+	echo '</main></div></div></div>' . "\n";
 	echo '</body></html>' . "\n";
 }
 

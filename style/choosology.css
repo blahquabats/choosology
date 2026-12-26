@@ -6464,6 +6464,15 @@ h3.msg-read-title,
     color: #5f6f80;
     white-space: nowrap;
 }
+/* The keyboard is on the title; the outline goes round the whole message. */
+html.by-keyboard .msg-list-item .msg-list-title:focus {
+    outline: 0 !important;
+    box-shadow: none !important;
+}
+html.by-keyboard .msg-list-item:has(.msg-list-title:focus) {
+    outline: 2px solid #000;
+    outline-offset: -3px;
+}
 .msg-list-item .msg-list-title {
     appearance: none;
     margin: 0;
@@ -6508,6 +6517,7 @@ h3.msg-read-title,
     text-transform: uppercase;
     color: #5f6f80;
 }
+.msg-read[hidden] { display: none; }
 .msg-read {
     display: flex;
     flex-direction: column;
@@ -6896,7 +6906,7 @@ body.msg-quick-open {
 .ms-office-muted,
 .ms-office-empty
 {
-    color: #667788;
+    color: #5f6f80;
     font-size: 0.88rem;
 }
 .ms-office-link,

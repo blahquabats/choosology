@@ -170,7 +170,7 @@ function choosology_echo_updates_feed(mysqli $db, int $page = 1): void
 	if ($total === 0) {
 		echo '<p class="news-empty">' . th('browse.news.updates_none', array(), array('table' => '<code>updates</code>', 'file' => '<code>sql/updates_setup.sql</code>')) . '</p>';
 	} else {
-		echo '<div class="lab-feed-list lab-feed-list--updates">';
+		echo '<div class="lab-feed-list lab-feed-list--updates" tabindex="0">';
 		foreach ($rows as $row) {
 			choosology_echo_feed_item(array(
 				'type' => 'update',

@@ -172,7 +172,7 @@ if (!empty($_GET['fragment']) && $_GET['fragment'] === 'article') {
 			</section>
 		<?php } else { ?>
 		<div class="browse-program-layout news-archive-layout">
-			<main class="browse-program-main">
+			<div class="browse-program-main">
 				<div id="news-article-mount" class="news-article-mount">
 					<?php
 					choosology_news_echo_main_article_html(
@@ -185,7 +185,7 @@ if (!empty($_GET['fragment']) && $_GET['fragment'] === 'article') {
 					);
 					?>
 				</div>
-			</main>
+			</div>
 
 			<aside class="browse-program-aside news-archive-aside" aria-labelledby="news-list-heading">
 				<section class="browse-section browse-section--intro" aria-labelledby="news-list-heading">

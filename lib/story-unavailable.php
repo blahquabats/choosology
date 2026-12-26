@@ -35,7 +35,7 @@ function choosology_story_unavailable_html(string $surface, array $suggestions, 
 	$browseUrl = $lite && function_exists('choosology_lite_url') ? choosology_lite_url('browse.php') : '#/browse';
 
 	$html = $lite
-		? '<fieldset class="lite-panel story-unavailable" role="status"><legend>' . th('reader.unavailable.title') . '</legend>'
+		? '<fieldset class="lite-panel story-unavailable"><legend>' . th('reader.unavailable.title') . '</legend>'
 		: '<div class="story-unavailable" role="status"><p class="story-unavailable-pill">' . th('reader.unavailable.pill') . '</p>';
 	$html .= $lite
 		? '<p><strong>' . th('reader.unavailable.heading') . '</strong></p>'

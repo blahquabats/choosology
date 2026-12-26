@@ -113,12 +113,13 @@
 		}
 		if (n > 0) {
 			var badgeText = info ? info.badgeText : (n > 99 ? "99+" : String(n));
-			$badge.text(badgeText).removeAttr("hidden").attr("aria-hidden", "false");
+			$badge.text(badgeText).removeAttr("hidden");
 			$badge.closest(".msg-login-notify").attr("data-unread", String(n));
 		} else {
-			$badge.attr("hidden", "hidden").attr("aria-hidden", "true").text("");
+			$badge.attr("hidden", "hidden").text("");
 			$badge.closest(".msg-login-notify").attr("data-unread", "0");
 		}
+		$badge.closest(".msg-login-notify").attr("aria-label", T("common.header.clic_label", { n: n }));
 	}
 
 	function refreshUnread() {

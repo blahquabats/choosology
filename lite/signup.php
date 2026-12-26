@@ -80,7 +80,7 @@ choosology_lite_header(array('title' => t('auth.signup.title'), 'active' => 'log
 <fieldset class="lite-panel">
 	<legend><?php echo th('auth.signup.title'); ?></legend>
 	<p><?php echo th('auth.signup.lede_lite'); ?></p>
-	<?php if ($error !== '') { ?><p class="lite-error" id="signup-error"><?php echo htmlspecialchars($error, ENT_QUOTES, 'UTF-8'); ?></p><?php } ?>
+	<?php if ($error !== '') { ?><p class="lite-error" id="signup-error" role="alert"><?php echo htmlspecialchars($error, ENT_QUOTES, 'UTF-8'); ?></p><?php } ?>
 	<form class="lite-form" method="post" action="<?php echo htmlspecialchars(choosology_lite_url('signup.php'), ENT_QUOTES, 'UTF-8'); ?>" autocomplete="off">
 		<label for="age"><?php echo th('auth.signup.age'); ?></label>
 		<input type="number" id="age" name="age" min="0" max="100" inputmode="numeric" required autocomplete="off" aria-describedby="age-note">

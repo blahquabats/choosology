@@ -43,7 +43,7 @@ choosology_lite_header(array(
 <fieldset class="lite-panel">
 	<legend><?php echo th('auth.reset.title'); ?></legend>
 	<p class="lite-muted"><?php echo th('auth.reset.lede'); ?></p>
-	<?php if ($error !== '') { ?><p class="lite-error"><?php echo htmlspecialchars($error, ENT_QUOTES, 'UTF-8'); ?></p><?php } ?>
+	<?php if ($error !== '') { ?><p class="lite-error" role="alert"><?php echo htmlspecialchars($error, ENT_QUOTES, 'UTF-8'); ?></p><?php } ?>
 	<?php if ($info !== '') { ?>
 		<p class="lite-ok"><?php echo htmlspecialchars($info, ENT_QUOTES, 'UTF-8'); ?></p>
 		<?php if ($debugUrl !== '') { ?>

@@ -51,6 +51,39 @@ final class LiteHeaderHttpTest extends TestCase
 		$this->assertSame(1, substr_count($home, 'login.php'));
 	}
 
+	/* One main part, one h1 and a way past the menu on every page: what a screen reader finds its way by. */
+	public function testEveryPageHasOneMainPartOneHeadingAndAWayPastTheMenu(): void
+	{
+		$check = function (string $path): void {
+			$html = $this->page('/lite/' . $path);
+			$this->assertSame(1, preg_match_all('/<main\b/', $html), $path);
+			$this->assertSame(1, substr_count($html, '</main>'), $path);
+			$this->assertSame(1, preg_match_all('/<h1\b/', $html), $path);
+			$this->assertStringContainsString('<a class="lite-skip" href="#main">' . th('common.lite.skip') . '</a>', $html, $path);
+			$this->assertStringContainsString('id="main"', $html, $path);
+		};
+		foreach (array('index.php', 'browse.php', 'news.php', 'about.php', 'terms.php', 'login.php', 'signup.php', 'forgot.php', 'labels.php', 'view.php?id=999999') as $path) {
+			$check($path);
+		}
+		$this->page('/lite/login.php', array('logname' => 'testuser', 'logpass' => 'testpass'));
+		foreach (array('account.php', 'ledger.php', 'write.php') as $path) {
+			$check($path);
+		}
+		preg_match('/name="token" value="([^"]+)"/', $this->page('/lite/write.php'), $m);
+		$this->page('/lite/write.php', array('title' => 'Tide', 'structure' => '', 'token' => $m[1]));
+		$story = (array) choosology_db_one(ChoosologyTestDb::mysqli(), 'SELECT id, begin FROM advs ORDER BY id DESC LIMIT 1');
+		[$id, $begin] = array((int) $story['id'], (int) $story['begin']);
+		foreach (array("view.php?id=$id", "write.php?id=$id", "screen.php?id=$id&screen=$begin", "story-settings.php?id=$id", "story-todos.php?id=$id") as $path) {
+			$check($path);
+		}
+	}
+
+	public function testAWrongPasswordIsAnnounced(): void
+	{
+		$html = $this->page('/lite/login.php', array('logname' => 'testuser', 'logpass' => 'wrong'));
+		$this->assertStringContainsString('<p class="lite-error" role="alert">', $html);
+	}
+
 	public function testMembersSeeTheirAccountAndTheWayOutThere(): void
 	{
 		$this->page('/lite/login.php', array('logname' => 'testuser', 'logpass' => 'testpass'));

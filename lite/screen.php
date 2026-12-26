@@ -296,7 +296,7 @@ choosology_write_header($name, $bar, $menu, true);
 	<h2><a href="<?php echo choosology_write_url($story); ?>"><?php echo th('write.screen.side'); ?></a></h2>
 	<div class="write-panel"><?php echo choosology_write_tree_html($story, $outline, $sid) . choosology_write_loose_html($story, $outline, $sid); ?></div>
 </aside>
-<main class="write-main">
+<div class="write-main">
 <h1 class="lite-sr"><?php echo $h($name); ?></h1>
 <?php if ($error !== '') { ?><p class="write-note write-note--error" role="alert"><?php echo $h($error); ?></p><?php } ?>
 <p class="write-small write-status"><?php
@@ -357,7 +357,7 @@ if ($sid === $story['begin']) {
 	<button type="submit" class="write-btn write-btn--main write-save" name="op" value="save"><?php echo th('write.screen.save'); ?></button>
 	<?php if ($sid !== $story['begin']) { ?><p class="write-remove"><button type="submit" class="write-link write-link--drop" name="op" value="remove"><?php echo th('write.screen.remove'); ?></button></p><?php } ?>
 </form>
-</main>
+</div>
 </div>
 <?php
 echo choosology_write_scripts_html();

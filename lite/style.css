@@ -103,10 +103,24 @@ a:visited { color: #000060; }
 	max-width: 28rem;
 }
 
+.lite-skip {
+	position: absolute;
+	left: -999rem;
+	top: 0.3rem;
+	z-index: 10;
+	padding: 0.4rem 0.8rem;
+	border: 2px solid #000;
+	background: #fff;
+	color: var(--lite-navy);
+}
+
+.lite-skip:focus { left: 0.3rem; }
+
+main:focus { outline: 0; }
+
 .lite-legal {
 	margin-left: 0.45rem;
 	font-size: 0.92em;
-	opacity: 0.8;
 }
 
 .lite-legal a {
@@ -1707,7 +1721,7 @@ button.lite-btn--small {
 	color: var(--lite-ink);
 }
 
-.write-page > h1:first-child { margin-top: 0; }
+.write-page main > h1:first-child { margin-top: 0; }
 .write-page p { margin: 0 0 0.6rem; }
 .write-page .write-small { margin: 0.4rem 0 0; font-size: 0.875rem; color: var(--lite-muted); }
 .write-page .write-status { margin: 0 0 0.6rem; }
