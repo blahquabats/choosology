@@ -379,7 +379,7 @@ if (!choosology_restricted_is_admin()) {
 		</div>
 		<div id="restricted_story_reports" hidden>
 			<h4>Reported for breaking the Terms</h4>
-			<p class="restricted-note">Only admins see these; the author isn’t told. Hiding a story puts it in the queue below, where accepting it brings it back and rejecting it removes it.</p>
+			<p class="restricted-note">Only admins see these; the author isn’t told. Hiding a story puts it in the queue below, where you accept it, unpublish it or delete it.</p>
 			<div class="restricted-story-reports"></div>
 		</div>
 		<div id="restricted_adventures" class="restricted-comments"></div>

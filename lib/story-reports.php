@@ -8,10 +8,11 @@ declare(strict_types=1);
  *
  * Admins see reports first in Adventure Review and in storyreview.php, with who sent them. They
  * close them, or hide the story while they decide, which puts it in the review queue: accepting it
- * there closes the reports, rejecting it deletes the story.
+ * there closes the reports, unpublishing it (lib/takedown.php) or rejecting it, which deletes it,
+ * ends them too.
  *
  * story_reports.status: open; held (the story is hidden for now); closed (nothing wrong);
- * removed (deleted for it); gone (its author deleted it first). The rows outlive the story, with
+ * unpublished (taken down for it); removed (deleted for it); gone (its author deleted it first). The rows outlive the story, with
  * its title and author, so there is a record of what was reported.
  */
 
@@ -108,13 +109,13 @@ function choosology_story_report_settle(mysqli $db, string $admin, int $advid, s
 		return array('ok' => true);
 	}
 	if (in_array(true, array_column($waiting, 'held'), true)) {
-		return array('ok' => false, 'error' => 'It is hidden: accept or reject the story to finish.');
+		return array('ok' => false, 'error' => 'It is hidden: accept, unpublish or delete the story to finish.');
 	}
 	choosology_story_reports_finish($db, $advid, 'closed', $admin);
 	return array('ok' => true);
 }
 
-/** Every waiting report on a story gets the same ending: 'closed', 'removed' or 'gone'. */
+/** Every waiting report on a story gets the same ending: 'closed', 'unpublished', 'removed' or 'gone'. */
 function choosology_story_reports_finish(mysqli $db, int $advid, string $status, string $by): void
 {
 	choosology_db_must($db, 'UPDATE story_reports SET status = ?, decided_at = NOW(), decided_by = ? WHERE adv = ? AND ' . CHOOSOLOGY_STORY_REPORT_WAITING, array($status, $by, $advid));

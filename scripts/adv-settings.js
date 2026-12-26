@@ -73,8 +73,8 @@
         var note = "";
         var listed = savedAvail === "public" || savedAvail === "restricted";
         if (avail === "public" && !listed) {
-            /* A Restricted one says what happens in its own note. */
-            note = $("#as_was_restricted").val() === "1" ? "" : root.i18n.t("editor.settings.publish_note_public");
+            /* A Restricted one, or one an administrator unpublished, says what happens in its own note. */
+            note = $("#as_was_restricted").val() === "1" || $("#advsettings_panel [data-takedown]").length ? "" : root.i18n.t("editor.settings.publish_note_public");
         } else if (avail === "private" && listed) {
             note = root.i18n.t("editor.settings.publish_note_private");
         } else if (avail === "none" && savedAvail !== "none") {

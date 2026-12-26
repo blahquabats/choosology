@@ -41,7 +41,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
 	$chosen = choosology_labels_list($_POST['content_labels'] ?? array());
 	$done = choosology_adventure_review_moderate($db, (string) $_SESSION['user'], choosology_post('mode'), $id, choosology_post('note'), $chosen);
 	if ($done['ok']) {
-		header('Location: ' . $self . '?done=' . ($done['action'] === 'reject' ? 'removed' : 'saved') . ($next !== null ? '&id=' . $next : ''), true, 303);
+		header('Location: ' . $self . '?done=' . (array('reject' => 'removed', 'unpublish' => 'unpublished')[$done['action']] ?? 'saved') . ($next !== null ? '&id=' . $next : ''), true, 303);
 		exit;
 	}
 	$error = (string) $done['error'];
@@ -51,7 +51,7 @@ $story = $id > 0 ? choosology_story_review_open($db, $id) : null;
 $at = array_search($id, $queue, true);
 $admin = choosology_site_url('index.php') . '#/admin/review';
 $title = $story !== null ? choosology_title_text($story['adv']['title']) : 'Adventure Review';
-$said = array('saved' => 'Saved.', 'removed' => 'Removed, and its author has been sent your note.')[choosology_get('done')] ?? '';
+$said = array('saved' => 'Saved.', 'removed' => 'Deleted, and its author has been sent your note.', 'unpublished' => 'Unpublished, and its author has been sent your note.')[choosology_get('done')] ?? '';
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -151,7 +151,7 @@ $keep = (string) $adv['avail'] === 'restricted';
 		<?php } ?>
 		<input type="hidden" name="op" value="report">
 		<?php if ($hidden) { ?>
-		<p class="hint">Hidden from readers. Accept the story to bring it back and close this, or reject it to remove it.</p>
+		<p class="hint">Hidden from readers. Accept the story to bring it back and close this, or unpublish or delete it.</p>
 		<?php } else { ?>
 		<button type="submit" name="answer" value="hold">Hide it while I decide</button>
 		<button type="submit" name="answer" value="close">Nothing wrong: close this</button>
@@ -159,6 +159,7 @@ $keep = (string) $adv['avail'] === 'restricted';
 	</form>
 	<?php } ?>
 	<?php if ((int) $adv['review_hold'] === 1) { ?><p class="warn">Held: readers can’t find this until you decide.</p><?php } ?>
+	<?php if ($adv['takedown_at'] !== null) { ?><p class="warn">Unpublished on <?php echo $h(substr((string) $adv['takedown_at'], 0, 10)); ?>, and its author has published it again. The note was: “<?php echo nl2br($h($adv['takedown_note'])); ?>”</p><?php } ?>
 	<?php if ($adv['rereview_at'] !== null) { ?><p class="warn">Restricted. Its author asked for another look on <?php echo $h(substr((string) $adv['rereview_at'], 0, 10)); ?>.</p><?php } ?>
 	<?php if (in_array('minor', $categories, true)) { ?><p class="warn">Explicit words, and someone who may be under 18.<?php echo $places('minor'); ?></p><?php } ?>
 	<form method="post" action="<?php echo $h($self . '?id=' . $id); ?>">
@@ -178,19 +179,23 @@ $keep = (string) $adv['avail'] === 'restricted';
 			if (isset($f['label'])) { ?><p class="label">Not labeled: <?php echo $h(choosology_label_text($f['label'])[0]) . $places($f['label']); ?></p><?php }
 		} ?>
 	<?php } ?>
-	<?php if ($unasked || (string) $adv['review_status'] === 'pending') {
+	<?php $waiting = $unasked || (string) $adv['review_status'] === 'pending';
+	if ($waiting) {
 		$save = $unasked ? 'Save labels' : 'Accept'; ?>
 		<div class="decide">
 			<button type="submit" class="main" name="mode" value="<?php echo $keep ? 'accept_restricted' : 'accept'; ?>"><?php echo $save . ($keep ? ' (stays Restricted)' : ''); ?></button>
 			<button type="submit" name="mode" value="<?php echo $keep ? 'accept' : 'accept_restricted'; ?>"><?php echo $save . ($keep ? ' and make it Public' : ', but make it Restricted'); ?></button>
 		</div>
-		<details>
-			<summary>Reject and remove…</summary>
-			<p class="hint">Deletes the story for good and sends its author this note.</p>
-			<label>Note <textarea name="note" rows="3" maxlength="500"></textarea></label>
-			<button type="submit" class="danger" name="mode" value="reject">Delete the story and send the note</button>
-		</details>
 	<?php } elseif (!$reports && !$told) { ?><p class="hint">This one isn’t waiting for anything.</p><?php } ?>
+		<details<?php echo $error !== '' && choosology_post('note') === '' ? ' open' : ''; ?>>
+			<summary><?php echo $waiting ? 'Unpublish or delete…' : 'Unpublish…'; ?></summary>
+			<label>Note to the author <textarea name="note" rows="3" maxlength="500"></textarea></label>
+			<p class="hint"><b>Unpublish</b> gives it back to its author with nothing lost. If they publish it again, it waits here, out of sight, until you accept it.<?php echo $waiting ? ' <b>Delete</b> is for good.' : ''; ?></p>
+			<div class="decide">
+				<button type="submit" name="mode" value="unpublish">Unpublish and send the note</button>
+				<?php if ($waiting) { ?><button type="submit" class="danger" name="mode" value="reject" onclick="return confirm('Delete this story for good and send its author your note?')">Delete and send the note</button><?php } ?>
+			</div>
+		</details>
 	</form>
 	<?php if (!$unasked) {
 		foreach ($reports as $label => $r) { ?>

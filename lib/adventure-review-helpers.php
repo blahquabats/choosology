@@ -1,7 +1,7 @@
 <?php
 /**
  * Adventure review queue: enqueue on publish, hold under probation/flags,
- * and graduate / restrict / reject from the Classic Admin hub.
+ * and graduate / restrict / unpublish / reject from the Classic Admin hub.
  */
 
 require_once __DIR__ . '/db-helpers.php';
@@ -259,7 +259,7 @@ function choosology_adventure_review_pending(mysqli $db, int $limit = 100): arra
 	$r = mysqli_query(
 		$db,
 		"SELECT a.id, a.title, a.user, a.avail, a.description, a.tags, a.content_flags, a.content_labels, a.labels_stated, a.labels_by, a.publish_check,
-		        a.review_status, a.review_hold, a.rereview_at, a.featured, a.featured_at, a.published, a.edited, a.pic,
+		        a.review_status, a.review_hold, a.rereview_at, a.takedown_at, a.takedown_note, a.featured, a.featured_at, a.published, a.edited, a.pic,
 		        IFNULL(u.probation,0) AS author_probation
 		 FROM advs a
 		 LEFT JOIN users u ON u.name = a.user
@@ -308,6 +308,8 @@ function choosology_adventure_review_pending(mysqli $db, int $limit = 100): arra
 			'review_status' => (string) ($row['review_status'] ?? ''),
 			'review_hold' => $held,
 			'rereview_at' => (string) $row['rereview_at'],
+			'takedown_at' => (string) $row['takedown_at'],
+			'takedown_note' => (string) $row['takedown_note'],
 			'featured' => (int) ($row['featured'] ?? 0) === 1,
 			'featured_at' => (string) ($row['featured_at'] ?? ''),
 			'author_probation' => (int) ($row['author_probation'] ?? 0) === 1,
@@ -360,11 +362,15 @@ function choosology_adventure_review_moderate(
 ): array {
 	require_once __DIR__ . '/follow-helpers.php';
 	require_once __DIR__ . '/restricted-mark.php';
+	require_once __DIR__ . '/takedown.php';
 	$admin = trim($admin);
 	$action = trim($action);
 	$note = trim($note);
 	if ($admin === '' || $advid < 1) {
 		return array('ok' => false, 'error' => 'Admin and experiment id are required.');
+	}
+	if ($action === 'unpublish') {
+		return choosology_takedown($db, $admin, $advid, $note);
 	}
 	if (!in_array($action, array('accept', 'accept_restricted', 'reject'), true)) {
 		return array('ok' => false, 'error' => 'Invalid adventure review action.');
@@ -373,7 +379,7 @@ function choosology_adventure_review_moderate(
 	$idEsc = mysqli_real_escape_string($db, (string) $advid);
 	$r = mysqli_query(
 		$db,
-		"SELECT id, title, user, avail, review_status, labels_stated, restricted_mark, rereview_at
+		"SELECT id, title, user, avail, review_status, labels_stated, restricted_mark, rereview_at, takedown_at
 		 FROM advs WHERE id='$idEsc' LIMIT 1"
 	);
 	$row = $r ? mysqli_fetch_assoc($r) : null;
@@ -407,7 +413,7 @@ function choosology_adventure_review_moderate(
 		$ok = mysqli_query(
 			$db,
 			"UPDATE advs
-			 SET review_status='cleared', review_hold=0, avail='public', restricted_mark=0, rereview_at=NULL
+			 SET review_status='cleared', review_hold=0, avail='public', restricted_mark=0, rereview_at=NULL, takedown_at=NULL, takedown_note=''
 			 WHERE id='$idEsc' LIMIT 1"
 		);
 		if (!$ok) {
@@ -420,6 +426,8 @@ function choosology_adventure_review_moderate(
 		choosology_follow_notify_published($db, $advid);
 		if ((int) $row['restricted_mark'] === 1) {
 			choosology_restricted_tell_author('rereview_lifted', $row, $admin);
+		} elseif (choosology_takedown_holds($row)) {
+			choosology_takedown_tell_author('republished', $row, $admin);
 		}
 		return array('ok' => true, 'action' => 'accept', 'id' => $advid);
 	}
@@ -428,7 +436,7 @@ function choosology_adventure_review_moderate(
 		$ok = mysqli_query(
 			$db,
 			"UPDATE advs
-			 SET review_status='restricted', review_hold=0, avail='restricted', restricted_mark=1, rereview_at=NULL
+			 SET review_status='restricted', review_hold=0, avail='restricted', restricted_mark=1, rereview_at=NULL, takedown_at=NULL, takedown_note=''
 			 WHERE id='$idEsc' LIMIT 1"
 		);
 		if (!$ok) {

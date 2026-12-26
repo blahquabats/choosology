@@ -101,6 +101,7 @@ function choosology_experiment_settings_save(mysqli $db, string $user, int $advi
 		$avail = 'none';
 	}
 	require_once __DIR__ . '/restricted-mark.php';
+	require_once __DIR__ . '/takedown.php';
 	$avail = choosology_restricted_mark_avail($avail, (int) $own['restricted_mark'] === 1);
 
 	require_once __DIR__ . '/adventure-review-helpers.php';
@@ -298,7 +299,7 @@ function choosology_experiment_settings_save(mysqli $db, string $user, int $advi
 		$avail,
 		$oldAvail,
 		$contentFlagsCsv,
-		$holdWhy || choosology_story_reports_holding($db, $advid),
+		$holdWhy || choosology_story_reports_holding($db, $advid) || choosology_takedown_holds($own),
 		$lookAgain
 	);
 	if (empty($review['ok'])) {

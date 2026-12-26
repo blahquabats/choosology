@@ -46,6 +46,7 @@ if (!in_array($avail, array('none', 'private', 'public', 'restricted'), true)) {
 require_once __DIR__ . '/../lib/content-labels.php';
 require_once __DIR__ . '/../lib/label-reports.php';
 require_once __DIR__ . '/../lib/restricted-mark.php';
+require_once __DIR__ . '/../lib/takedown.php';
 $beginVal = trim((string) ($adv['begin'] ?? ''));
 $picVal = trim((string) ($adv['pic'] ?? ''));
 $bgpicVal = (int) ($adv['bgpic'] ?? 0);
@@ -154,7 +155,7 @@ $descMax = 275;
 		</fieldset>
 		<input type="hidden" id="as_was_restricted" value="<?php echo (int) $adv['restricted_mark']; ?>">
 		<p class="labpanel-note" id="as_publish_note" hidden></p>
-		<?php echo choosology_restricted_note_html($adv, 'classic'); ?>
+		<?php echo choosology_takedown_note_html($adv, 'classic') . choosology_restricted_note_html($adv, 'classic'); ?>
 		<?php if (($listedNote = choosology_listed_note_key($adv)) !== '') { ?>
 		<p class="labpanel-note" id="as_listed_note"><?php echo th($listedNote); ?></p>
 		<?php } ?>

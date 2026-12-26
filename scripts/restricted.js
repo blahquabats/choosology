@@ -711,6 +711,7 @@
 			$("<p>").addClass("restricted-comment-meta").text(
 				"#" + adv.id + " · " + (adv.user || "?") + " · " + (adv.avail || "") +
 				(adv.featured ? " · APPROVED FOR EXPERIMENT OF THE DAY" : "") +
+				(adv.takedown_at ? " · UNPUBLISHED " + adv.takedown_at.slice(0, 10) + ", PUBLISHED AGAIN" : "") +
 				(adv.rereview_at ? " · RE-REVIEW REQUESTED " + adv.rereview_at.slice(0, 10) : "") +
 				(holdBits.length ? " · " + holdBits.join(", ") : "") +
 				(adv.published ? " · published " + adv.published : "")
@@ -718,6 +719,9 @@
 			$("<p>").addClass("restricted-comment-text").css("font-weight", "bold").text(adv.title || "Untitled").appendTo($body);
 			if (adv.description) {
 				$("<p>").addClass("restricted-comment-text").text(adv.description).appendTo($body);
+			}
+			if (adv.takedown_note) {
+				$("<p>").addClass("restricted-comment-meta").text("Note when it was unpublished: " + adv.takedown_note).appendTo($body);
 			}
 			/* What the publish check found (the author saw it, unless their labels say it). */
 			(adv.publish_check || []).forEach(function (finding) {
@@ -740,15 +744,15 @@
 				$("<p>").addClass("restricted-comment-meta").text("Flags: " + adv.content_flags.join(", ")).appendTo($body);
 			}
 			$("<p>").addClass("restricted-adventure-read").append(readLink(adv.id, adv.labels_stated ? "Read the whole story" : "Read the whole story and label it")).appendTo($body);
-			var $note = $("<label>").text("Reject note ").append(
+			var $note = $("<label>").text("Note to the author ").append(
 				$("<input>").attr({
 					type: "text",
 					class: "restricted-adventure-note",
 					maxlength: 500,
-					placeholder: "Required only when rejecting"
+					placeholder: "Needed to unpublish or delete"
 				})
 			).appendTo($body);
-			$note.css({ display: "block", margin: "8px 0" });
+			$note.css({ display: "block", margin: "8px 0" }).find("input").css({ display: "block", boxSizing: "border-box", width: "100%", marginTop: "4px" });
 			var $actions = $("<div>").addClass("restricted-actions").appendTo($body);
 			$("<button>").attr({
 				type: "button",
@@ -762,7 +766,8 @@
 				$("<button>").attr("type", "button").addClass("restricted-btn restricted-btn--primary restricted-adventure-accept").text(marked ? "Accept and make it Public" : "Accept").appendTo($actions);
 				$("<button>").attr("type", "button").addClass("restricted-btn restricted-adventure-restricted").text(marked ? "Keep it Restricted" : "Accept as Restricted").appendTo($actions);
 			}
-			$("<button>").attr("type", "button").addClass("restricted-btn restricted-btn--danger restricted-adventure-reject").text("Reject & remove").appendTo($actions);
+			$("<button>").attr("type", "button").addClass("restricted-btn restricted-adventure-unpublish").text("Unpublish").appendTo($actions);
+			$("<button>").attr("type", "button").addClass("restricted-btn restricted-btn--danger restricted-adventure-reject").text("Delete").appendTo($actions);
 			if (adv.user) {
 				$("<button>").attr({
 					type: "button",
@@ -1124,7 +1129,7 @@
 			mutate("settle_report", {
 				adventure_id: parseInt($(this).closest("[data-adventure-id]").attr("data-adventure-id"), 10) || 0,
 				answer: answer
-			}, answer === "hold" ? "Hidden. Accept or reject it when you’ve decided." : "Closed.");
+			}, answer === "hold" ? "Hidden. Accept, unpublish or delete it when you’ve decided." : "Closed.");
 		});
 
 		root.on("click.restricted", ".restricted-label-settle", function () {
@@ -1146,29 +1151,30 @@
 			}, turnOn ? "Approved for Experiment of the Day." : "Taken off Experiment of the Day.");
 		});
 
-		root.on("click.restricted", ".restricted-adventure-accept, .restricted-adventure-restricted, .restricted-adventure-reject", function () {
+		root.on("click.restricted", ".restricted-adventure-accept, .restricted-adventure-restricted, .restricted-adventure-unpublish, .restricted-adventure-reject", function () {
 			var $item = $(this).closest("[data-adventure-id]");
 			var mode = "accept";
 			if ($(this).hasClass("restricted-adventure-restricted")) {
 				mode = "accept_restricted";
+			} else if ($(this).hasClass("restricted-adventure-unpublish")) {
+				mode = "unpublish";
 			} else if ($(this).hasClass("restricted-adventure-reject")) {
 				mode = "reject";
 			}
 			var note = String($item.find(".restricted-adventure-note").val() || "").trim();
-			if (mode === "reject") {
-				if (!note) {
-					status("A reject note for the creator is required.", true);
-					return;
-				}
-				if (!window.confirm("Remove this experiment permanently and message the creator?")) {
-					return;
-				}
+			if (!note && (mode === "reject" || mode === "unpublish")) {
+				status("Write a note to the author first.", true);
+				$item.find(".restricted-adventure-note").trigger("focus");
+				return;
+			}
+			if (mode === "reject" && !window.confirm("Delete this experiment for good and send its author your note?")) {
+				return;
 			}
 			mutate("moderate_adventure", {
 				mode: mode,
 				adventure_id: parseInt($item.attr("data-adventure-id"), 10) || 0,
 				note: note
-			}, mode === "reject" ? "Experiment removed and creator notified." : "Adventure review saved.");
+			}, { reject: "Deleted, and its author told.", unpublish: "Unpublished, and its author told." }[mode] || "Adventure review saved.");
 		});
 
 		root.on("click.restricted", ".restricted-adventure-probation", function () {

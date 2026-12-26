@@ -434,6 +434,30 @@
     "message": "Your experiment “{title}” was not accepted for public listing and has been removed.<br><br>Administrator’s note:<br>{note}",
     "context": "Notice when a moderator rejects a listing"
   },
+  "messages.system.unpublished_subject": {
+    "message": "Your experiment was unpublished",
+    "context": "Subject of the CLIC notice to an author when a site administrator unpublishes an experiment (cut at 55 characters)"
+  },
+  "messages.system.unpublished_body": {
+    "message": "A site administrator unpublished your experiment “{title}”. Nothing was deleted, and you can still edit it.",
+    "context": "CLIC notice body, from the site administrator"
+  },
+  "messages.system.unpublished_note": {
+    "message": "Administrator’s note:<br>{note}",
+    "context": "CLIC notice, after the body. note = what the administrator wrote"
+  },
+  "messages.system.unpublished_next": {
+    "message": "If you publish it again, it will be reviewed prior to appearing in Browse. If you have a question about it, just reply.",
+    "context": "CLIC notice, after the note, before the Open experiment link"
+  },
+  "messages.system.republished_subject": {
+    "message": "Your experiment is published again",
+    "context": "Subject of the CLIC notice when an experiment that was unpublished is accepted again (cut at 55 characters)"
+  },
+  "messages.system.republished_body": {
+    "message": "A site administrator reviewed your experiment “{title}”, and it’s listed for public browsing again!",
+    "context": "CLIC notice body, before the Open experiment link"
+  },
   "messages.digest.subject": {
     "message": "{period, select, weekly {Weekly digest: {title}} other {Daily digest: {title}}}",
     "context": "Subject of an experiment's activity digest (cut at 55 characters)"

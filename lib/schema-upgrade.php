@@ -37,6 +37,8 @@ function choosology_schema_tables(): array
 			review_hold tinyint(1) NOT NULL DEFAULT 0
 			restricted_mark tinyint(1) NOT NULL DEFAULT 0
 			rereview_at datetime NULL DEFAULT NULL
+			takedown_at datetime NULL DEFAULT NULL
+			takedown_note varchar(500) NOT NULL DEFAULT ''
 			content_flags varchar(255) NOT NULL DEFAULT ''
 			content_labels varchar(255) NOT NULL DEFAULT ''
 			labels_stated varchar(8) NOT NULL DEFAULT ''

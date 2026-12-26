@@ -10,6 +10,7 @@ require_once dirname(__DIR__) . '/lib/write-helpers.php';
 require_once dirname(__DIR__) . '/lib/experiment-save.php';
 require_once dirname(__DIR__) . '/lib/label-reports.php';
 require_once dirname(__DIR__) . '/lib/restricted-mark.php';
+require_once dirname(__DIR__) . '/lib/takedown.php';
 
 global $db;
 
@@ -112,7 +113,7 @@ $options = array(
 			<?php foreach ($options as $value => [$label, $hint]) { ?>
 			<label class="write-radio"><input type="radio" name="avail" value="<?php echo $value; ?>"<?php echo $form['avail'] === $value ? ' checked' : ''; ?>> <span><?php echo $h($label); ?><small><?php echo $h($hint); ?></small></span></label>
 			<?php } ?>
-			<?php echo choosology_restricted_note_html($adv, 'lite'); ?>
+			<?php echo choosology_takedown_note_html($adv, 'lite') . choosology_restricted_note_html($adv, 'lite'); ?>
 			<?php if (($listedNote = choosology_listed_note_key($adv)) !== '') { ?><p class="write-small write-listed"><?php echo th($listedNote); ?></p><?php } ?>
 		</div>
 	</fieldset>

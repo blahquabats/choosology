@@ -1003,6 +1003,14 @@
     "message": "Re-review requested. The experiment stays Restricted until a site administrator decides.",
     "context": "Takes the place of the Request Re-review button once it is used"
   },
+  "editor.settings.takedown_note": {
+    "message": "A site administrator unpublished this experiment: “{note}”",
+    "context": "Note in the settings of an experiment a site administrator unpublished. note = what they wrote"
+  },
+  "editor.settings.takedown_again": {
+    "message": "If you publish it again, it will be reviewed prior to appearing in Browse.",
+    "context": "Under that note, while the experiment is Private or Unpublished"
+  },
   "editor.settings.review_held": {
     "message": "Awaiting review—it won’t show up in Browse yet.",
     "context": "Note while a flagged experiment waits for review"

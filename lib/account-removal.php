@@ -109,7 +109,7 @@ function choosology_account_erase_experiment(mysqli $db, int $advid, string $use
 {
 	$changed = choosology_db_must(
 		$db,
-		"UPDATE advs SET title = '[deleted]', description = '', tags = '', publish_check = NULL, avail = 'removed', pic = '', bgpic = 0, review_hold = 1
+		"UPDATE advs SET title = '[deleted]', description = '', tags = '', publish_check = NULL, takedown_note = '', avail = 'removed', pic = '', bgpic = 0, review_hold = 1
 		 WHERE id = ? AND user = ?",
 		array($advid, $username)
 	);
