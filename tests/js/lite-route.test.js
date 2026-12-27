@@ -21,6 +21,7 @@ describe("liteTarget", () => {
     ["#/news/7", "lite/news.php?id=7"],
     ["#/news", "lite/news.php"],
     ["#/author/Navy%20Alpha", "lite/author.php?user=Navy%20Alpha"],
+    ["#/office/Navy%20Alpha", "lite/visit.php?user=Navy%20Alpha"],
     ["#/try/play", "lite/try.php"],
     ["#/mystuff/ledger", "lite/ledger.php"],
     ["#/signin", "lite/login.php"],

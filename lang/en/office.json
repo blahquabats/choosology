@@ -35,6 +35,46 @@
 		"message": "Furnishings",
 		"context": "My Office toolbar button and panel title: the member's décor and trinkets, then those still to buy or earn"
 	},
+	"office.visit.toggle": {
+		"message": "Let others visit",
+		"context": "My Office: checkbox, off until the member turns it on"
+	},
+	"office.visit.toggle_title": {
+		"message": "Adds a link to your office on your profile, for signed-in members.",
+		"context": "Hover text on that checkbox"
+	},
+	"office.visit.opened": {
+		"message": "Your office is open to other members.",
+		"context": "Short message after checking it (Classic)"
+	},
+	"office.visit.closed": {
+		"message": "Your office is closed to other members.",
+		"context": "Short message after unchecking it (Classic)"
+	},
+	"office.visit.link": {
+		"message": "Visit office",
+		"context": "Button on the profile of a member who lets others visit"
+	},
+	"office.visit.title": {
+		"message": "{name}'s office",
+		"context": "Heading above another member's room"
+	},
+	"office.visit.profile": {
+		"message": "See profile",
+		"context": "Button beside another member's room"
+	},
+	"office.visit.shelf": {
+		"message": "On display",
+		"context": "3.1, under another member's room: heading of the list of trinkets"
+	},
+	"office.visit.name": {
+		"message": "Office",
+		"context": "Heading when an office is closed or there is no such member"
+	},
+	"office.visit.shut": {
+		"message": "This office is closed.",
+		"context": "An office that is closed, or no such member"
+	},
 	"office.room.scene_label": {
 		"message": "My Office scene",
 		"context": "Accessible name of the room picture (screen readers only)"

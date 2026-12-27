@@ -64,7 +64,7 @@
 		"context": "Empty profile photo frame; also the 'none' choice in Lite's image list"
 	},
 	"account.id.public_profile": {
-		"message": "See my public profile",
+		"message": "See my profile",
 		"context": "Classic: link to the member's public author page"
 	},
 	"account.id.clear_image": {
@@ -145,7 +145,7 @@
 	},
 	"account.bio.heading": {
 		"message": "Tell people about yourself if you wish",
-		"context": "Field for the short biography on the public profile"
+		"context": "Field for the short biography on the member's profile"
 	},
 	"account.bio.count": {
 		"message": "{count}/400 characters. Make it appropriate for public consumption!",

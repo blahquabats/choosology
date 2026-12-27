@@ -186,6 +186,10 @@
     "message": "Message sent.",
     "context": "Pop-up after sending"
   },
+  "messages.compose.to_member": {
+    "message": "Message",
+    "context": "Button on another member's card and profile: opens a new CLIC message to them"
+  },
   "messages.compose.reply_subject": {
     "message": "Re: {subject}",
     "context": "Subject of a reply"

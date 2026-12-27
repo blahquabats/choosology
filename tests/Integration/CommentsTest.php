@@ -276,7 +276,10 @@ final class CommentsTest extends TestCase
 		$board = array('adv', $this->adv('public'));
 		choosology_db_exec($this->db, "INSERT INTO comments (author, text, date, whichboard) VALUES ('testuser', 'a', '2026-03-09 10:00:00', ?), ('adminuser', 'b', '2026-03-10 10:00:00', ?)", array('adv' . $board[1], 'adv' . $board[1]));
 		foreach (array('classic' => '#/author/testuser', 'lite' => 'author.php?user=testuser') as $surface => $link) {
+			$this->assertStringNotContainsString($link, choosology_comments_page_html($this->db, $board, 0, 1, '', false, $surface), 'signed out');
+			$_SESSION['user'] = 'adminuser';
 			$html = choosology_comments_page_html($this->db, $board, 0, 1, '', false, $surface);
+			unset($_SESSION['user']);
 			$this->assertSame(1, substr_count($html, '<span class="comment-tag">' . th('messages.comments.author_tag')), $surface);
 			$this->assertStringContainsString($link, $html);
 			$this->assertStringContainsString(choosology_format_user_date('2026-03-09 10:00:00', 'date'), $html);

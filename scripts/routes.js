@@ -44,12 +44,21 @@
         this.get('#/labels', function(context) {
                 showMenuOption("labels");
         });
-        this.get(/#\/author\/(.*)/, function() {
-                var raw = this.params['splat'];
-                raw = Array.isArray(raw) ? raw[0] : raw;
-                raw = String(raw || '');
+        /* Another member's profile, and their office if they let others in. Not for signed-out visitors. */
+        function openMember(which, raw) {
+                if ($("body").attr("data-logged-in") !== "1") {
+                    window.location.hash = "#/home";
+                    return;
+                }
+                raw = String((Array.isArray(raw) ? raw[0] : raw) || '');
                 try { raw = decodeURIComponent(raw); } catch (e) { /* keep the raw segment */ }
-                showMenuOption("author", "user=" + encodeURIComponent(raw));
+                showMenuOption(which, "user=" + encodeURIComponent(raw));
+        }
+        this.get(/#\/author\/(.*)/, function() {
+                openMember("author", this.params['splat']);
+        });
+        this.get(/#\/office\/(.*)/, function() {
+                openMember("visit", this.params['splat']);
         });
         this.get('#/try/play', function(context) {
                 if ($("body").attr("data-logged-in") === "1") {

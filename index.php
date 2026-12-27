@@ -122,6 +122,7 @@
     <script src='<?php echo choosology_asset('scripts/labels.js'); ?>'></script>
 <?php if ($choosology_member) { /* Signing in reloads the page, so visitors never need these. */ ?>
     <script src='<?php echo choosology_asset('scripts/messages.js'); ?>'></script>
+    <script src='<?php echo choosology_asset('scripts/member-card.js'); ?>'></script>
     <script src='<?php echo choosology_asset('scripts/clipboard.js'); ?>'></script>
     <script src='<?php echo choosology_asset('scripts/office.js'); ?>'></script>
     <script src='<?php echo choosology_asset('scripts/shelf.js'); ?>'></script>
@@ -130,7 +131,7 @@
 
 
 </head>
-<body<?php echo !empty($_SESSION['user']) ? ' data-logged-in="1"' : ''; ?>>
+<body<?php echo !empty($_SESSION['user']) ? ' data-logged-in="1" data-user="' . htmlspecialchars((string) $_SESSION['user'], ENT_QUOTES, 'UTF-8') . '"' : ''; ?>>
 <?php /* Home's picture; the others are fetched when a window that shows them opens (bgcol in scripts/index.js). */ ?>
 <div class='fakebackground' id = 'fakebackground'>
 <img src='images/bg_default.jpg' id='bg-blue' class='is-shown' alt='' />
@@ -261,6 +262,11 @@ $liteBtnDismissed = choosology_lite_btn_dismissed();
 <div class='genericwindow' id="authorwindow">
     <div class='ajaxloader'></div>
 </div>
+<?php if (!empty($_SESSION['user'])) { ?>
+<div class='genericwindow' id="visitwindow">
+    <div class='ajaxloader'></div>
+</div>
+<?php } ?>
 <div class='genericwindow' id="newswindow">
 
     <div class='ajaxloader'></div>

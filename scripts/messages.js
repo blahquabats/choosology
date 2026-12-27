@@ -677,7 +677,50 @@
 		window.dialogClosed($("#msg_quick_modal .msg-quick-panel")[0]);
 	}
 
+	/* A new message to one member, wherever you are: their card and their profile ([data-message-to]). */
+	function composeTo(name) {
+		$("#msgto").remove();
+		var $box = $(
+			'<div class="msg-compose" id="msgto"><div class="msg-compose-backdrop"></div>' +
+			'<div class="msg-compose-panel" role="dialog" aria-modal="true" aria-labelledby="msgto_heading">' +
+			'<header class="msg-compose-header"><div><p class="clic-legend clic-legend--compact">' + esc(T("messages.compose.legend")) + '</p>' +
+			'<h3 class="msg-compose-title" id="msgto_heading">' + esc(T("messages.clic.compose")) + '</h3></div>' +
+			'<button type="button" class="msg-compose-x" aria-label="' + esc(T("common.close")) + '">&times;</button></header>' +
+			'<form class="msg-compose-form">' +
+			'<label class="msg-label" for="msgto_to">' + esc(T("messages.compose.to")) + '</label><input type="text" id="msgto_to" class="msg-input" readonly>' +
+			'<label class="msg-label" for="msgto_title">' + esc(T("messages.compose.subject")) + '</label><input type="text" id="msgto_title" class="msg-input" maxlength="55">' +
+			'<label class="msg-label" for="msgto_body">' + esc(T("messages.compose.message")) + '</label><textarea id="msgto_body" class="msg-textarea" rows="7" maxlength="4000" required></textarea>' +
+			'<div class="msg-compose-actions"><button type="submit" class="msg-btn msg-btn--primary">' + esc(T("messages.compose.send")) + '</button>' +
+			'<button type="button" class="msg-btn msgto-cancel">' + esc(T("common.cancel")) + '</button><span class="msg-compose-status" aria-live="polite"></span></div></form></div></div>'
+		).appendTo("body");
+		var panel = $box.find("[role=dialog]")[0];
+		var $send = $box.find("[type=submit]");
+		function close() {
+			$box.remove();
+			window.dialogClosed(panel);
+		}
+		function say(text) {
+			$send.prop("disabled", false);
+			$box.find(".msg-compose-status").text(text);
+		}
+		$box.find("#msgto_to").val(name);
+		$box.find(".msg-compose-backdrop, .msg-compose-x, .msgto-cancel").on("click", close);
+		$box.find("form").on("submit", function (e) {
+			e.preventDefault();
+			say(T("common.sending"));
+			$send.prop("disabled", true);
+			post("send", { to: name, title: $("#msgto_title").val().trim(), body: $("#msgto_body").val().trim() }).done(function (res) {
+				if (!res || !res.ok) return say((res && res.error) || T("messages.compose.failed"));
+				close();
+				window.showAlert(T("messages.compose.sent_alert"), "success");
+			}).fail(function (xhr) { say(window.requestErrorText(xhr)); });
+		});
+		applyClicTheme(getClicTheme());
+		window.dialogOpened(panel, close, $("#msgto_title")[0]);
+	}
+
 	window.ChoosologyMessages = {
+		composeTo: composeTo,
 		initCenter: initCenter,
 		openModal: openModal,
 		closeModal: closeModal,
@@ -692,6 +735,9 @@
 			e.preventDefault();
 			e.stopPropagation();
 			openModal();
+		});
+		$(document).on("click", "[data-message-to]", function () {
+			composeTo(this.getAttribute("data-message-to"));
 		});
 		if ($("body").attr("data-logged-in") === "1") {
 			refreshUnread();

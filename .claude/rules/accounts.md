@@ -3,6 +3,9 @@ paths:
   - "authent.php"
   - "resetpass.php"
   - "author.php"
+  - "ajax/membercard.php"
+  - "lib/member-card.php"
+  - "scripts/member-card.js"
   - "ajax/{authentajax,signup,signupchallenge,passwordreset,saveaccount,removeaccount}.php"
   - "lib/{account,signin,signup,session,password,password-reset,visit}-helpers.php"
   - "lib/account-removal.php"
@@ -15,7 +18,9 @@ paths:
 # Accounts, signing in and profiles
 
 - **Account settings:** Classic My Information (`mystuff/account.php`, JSON to `ajax/saveaccount.php`) and Lite **My Account** (`lite/account.php`, plain form post with a session token) both save through `choosology_account_save()` in `lib/account-helpers.php`; validation is the pure `choosology_account_validate_input()` (a missing key leaves that setting unchanged). Lite My Account carries account facts, profile image + bio, every setting, password change and account removal. Both take an image upload right there (`choosology_picture_store()`, see `pictures.md`).
-- **Public profile** (Classic `author.php` at `#/author/<name>`, Lite `lite/author.php`): a lab ID badge from `choosology_author_badge_html()` (`lib/play-surface.php`, shared; Classic hangs it on a lanyard, Lite draws a bevelled 3.1 card) with role band (Researcher / Lab staff), photo, badge number from the account id (`choosology_author_badge_number()`), join date, stat boxes (experiments, plays, rating, Degrees) and a barcode generated from the name; Field notes (bio) and published experiments sit beside it.
+- **Profiles are for members.** Signed-out visitors see names as plain text and can't open a profile or an office by its address: names are printed with `choosology_author_byline_html()` (or check `choosology_profiles_open()`), Classic's routes go Home, 3.1 asks them to sign in.
+- **The card over a name** (Classic, `scripts/member-card.js`, `lib/member-card.php`): resting the mouse on any `a[href^="#/author/"]` but your own asks `ajax/membercard.php` once per name and page. Nothing is asked for before that. Not for touch or the keyboard: the name goes to the profile, which has everything the card has. 3.1 has no card.
+- **Profile** (Classic `author.php` at `#/author/<name>`, Lite `lite/author.php`): a lab ID badge from `choosology_author_badge_html()` (`lib/play-surface.php`, shared; Classic hangs it on a lanyard, Lite draws a bevelled 3.1 card) with role band (Researcher / Lab staff), photo, badge number from the account id (`choosology_author_badge_number()`), join date, stat boxes (experiments, plays, rating, Degrees) and a barcode generated from the name; Field notes (bio) and published experiments sit beside it.
 - **Visitor strip (Classic header):** signed-out visitors see a slim strip like the signed-in one, "Visitor · Sign in · Apply for lab access". **Sign in** folds the login form (`#loginbox-inner.loginbox-drop`, same ids as before) down beneath it at the strip's width; Esc or a click elsewhere closes it, and `#/signin` (or any `a[href='#/signin']`, `window.choosologyOpenSignIn()`) opens it. Lite's sign-in page maps to `#/signin` both ways.
 - Signup is available from the visitor strip via **Apply for lab access** (modal → `ajax/signupchallenge.php` + `ajax/signup.php`). Successful signup logs the user in immediately. The form labels **Email address** and puts the email policy plus the two email checkboxes (confirmation, Lab bulletin) in an inset right under it (`.signup-email-inset`; Lite `fieldset.lite-inset`). Welcome mail uses PHP `mail()` when available; otherwise `welcome_pending` stays set for a later send.
 - **Forgot credentials?** in the sign-in panel opens a reset-request modal (`ajax/passwordreset.php` → email link → `resetpass.php`). Lite uses `lite/forgot.php` then the same `resetpass.php` landing page. Stored in `users.reset_token` / `reset_expires`. Responses stay generic so account existence is not leaked; when `mail()` fails and `CHOOSOLOGY_DEBUG=1`, the JSON/Lite form may include a `debug_url`. Classic wrong-password feedback shakes `#loginbox-inner` vertically (not `#topbox`) so the right-edge login chrome does not walk off-screen.

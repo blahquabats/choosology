@@ -19,10 +19,10 @@
 		if (/^#\/(?:browse|search)\b/.test(h)) return "lite/browse.php";
 		if ((m = h.match(/^#\/news\/(\d+)/))) return "lite/news.php?id=" + m[1];
 		if (/^#\/news\b/.test(h)) return "lite/news.php";
-		if ((m = h.match(/^#\/author\/([^/?#]+)/))) {
+		if ((m = h.match(/^#\/(author|office)\/([^/?#]+)/))) {
 			var name;
-			try { name = decodeURIComponent(m[1]); } catch (e) { name = m[1]; }
-			return "lite/author.php?user=" + encodeURIComponent(name);
+			try { name = decodeURIComponent(m[2]); } catch (e) { name = m[2]; }
+			return "lite/" + (m[1] === "office" ? "visit" : "author") + ".php?user=" + encodeURIComponent(name);
 		}
 		if (/^#\/try\b/.test(h)) return "lite/try.php";
 		if ((m = h.match(/^#\/edit\/(\d+)/))) return "lite/write.php?id=" + m[1];

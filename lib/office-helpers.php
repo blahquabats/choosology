@@ -624,6 +624,116 @@ function choosology_office_earned_text(array $item, string $source): string
 	return '';
 }
 
+/** What stands in each slot of the room, ready to draw. */
+function choosology_office_layers(array $catalog, array $loadout): array
+{
+	$layers = array();
+	foreach (choosology_office_decor_slots() as $slot) {
+		$item = $catalog[$loadout[$slot] ?? ''] ?? null;
+		$layers[$slot] = $item === null ? null : array(
+			'item_key' => $item['item_key'],
+			'label' => $item['label'],
+			'asset_url' => choosology_office_asset_url($item['asset_path']),
+			'perch' => $slot === 'computer' ? choosology_office_perch($item) : null,
+		);
+	}
+	return $layers;
+}
+
+/** The display shelf, ready to draw. $catalog has each Degree's trinket at the member's level already. */
+function choosology_office_shelf(array $catalog, array $pedestals, array $degrees, array $held, array $owned): array
+{
+	$out = array();
+	foreach ($pedestals as $idx => $key) {
+		$entry = array('index' => (int) $idx, 'item_key' => null, 'label' => null, 'asset_url' => null, 'level' => 0);
+		if ($key !== null && isset($catalog[$key])) {
+			$entry['item_key'] = $key;
+			$entry['label'] = $catalog[$key]['label'];
+			$entry['asset_url'] = choosology_office_asset_url($catalog[$key]['asset_path']);
+			$entry['level'] = isset($owned[$key]) ? (choosology_office_item_degree($catalog[$key], $degrees, $held)['level'] ?? 0) : 0;
+		}
+		$out[] = $entry;
+	}
+	return $out;
+}
+
+/** Whether a member lets others visit their office. Off until they say so, in My Office. */
+function choosology_office_is_open(mysqli $db, string $uname): bool
+{
+	return trim($uname) !== '' && (int) choosology_db_value($db, 'SELECT office_open FROM users WHERE name = ?', array(trim($uname))) === 1;
+}
+
+function choosology_office_set_open(mysqli $db, string $uname, bool $open): void
+{
+	choosology_db_exec($db, 'UPDATE users SET office_open = ? WHERE name = ?', array($open ? 1 : 0, $uname));
+}
+
+/**
+ * Someone's office for a visitor: the room and the shelf, and nothing about how or when they came by
+ * any of it. Null unless they let others in (or it's their own). Only reads: visiting must not give
+ * the owner anything (choosology_office_state() does).
+ *
+ * @return array{name:string,layers:array,shelf:list<array>,pedestal_art:array}|null
+ */
+function choosology_office_visit(mysqli $db, string $name, string $viewer): ?array
+{
+	$row = choosology_db_one($db, 'SELECT name, office_open FROM users WHERE name = ?', array(trim($name)));
+	if ($row === null || ((int) $row['office_open'] !== 1 && strcasecmp((string) $row['name'], $viewer) !== 0)) {
+		return null;
+	}
+	require_once __DIR__ . '/clipboard-helpers.php';
+	$owner = (string) $row['name'];
+	$catalog = choosology_office_catalog_map($db);
+	$degrees = choosology_achievement_catalog($db);
+	$held = choosology_degree_held($db, $owner);
+	$loadout = choosology_office_loadout($db, $owner);
+	foreach ($catalog as $item) { /* as in choosology_office_ensure_starter(): an empty slot has its starter */
+		if ($item['kind'] === 'decor' && $item['unlock_rule'] === 'starter') {
+			$loadout[$item['slot']] = $loadout[$item['slot']] ?? $item['item_key'];
+		}
+	}
+	$placed = choosology_office_trinket_placement($db, $owner);
+	$shown = array_fill_keys(array_filter($placed), true);
+	foreach ($shown as $key => $_) {
+		$degree = isset($catalog[$key]) ? choosology_office_item_degree($catalog[$key], $degrees, $held) : null;
+		if ($degree !== null) {
+			$catalog[$key]['asset_path'] = choosology_degree_trinket_path($degree['degree'], $degree['level'], (string) $catalog[$key]['asset_path']);
+		}
+	}
+	$shelf = choosology_office_shelf($catalog, $placed, $degrees, $held, $shown);
+	foreach ($shelf as $i => $p) {
+		$degree = $p['item_key'] === null ? null : choosology_office_item_degree($catalog[$p['item_key']], $degrees, $held);
+		$shelf[$i]['blurb'] = $p['item_key'] === null ? '' : (string) $catalog[$p['item_key']]['blurb'];
+		$shelf[$i]['level_label'] = $degree !== null && choosology_degree_has_levels($degree['degree'], $degree['level']) ? choosology_degree_level_label($degree['level']) : '';
+	}
+	return array('name' => $owner, 'layers' => choosology_office_layers($catalog, $loadout), 'shelf' => $shelf, 'pedestal_art' => choosology_office_pedestal_art());
+}
+
+/** The metal plinths of the higher Degree levels: level => url. */
+function choosology_office_pedestal_art(): array
+{
+	return array_map('choosology_office_asset_url', array(2 => choosology_degree_pedestal_path(2), 3 => choosology_degree_pedestal_path(3), 4 => choosology_degree_pedestal_path(4)));
+}
+
+/** The room itself, back to front. */
+function choosology_office_scene_html(array $layers): string
+{
+	$h = static fn(string $s): string => htmlspecialchars($s, ENT_QUOTES, 'UTF-8');
+	$html = '';
+	foreach (array('window', 'wallpaper', 'flooring', 'frame', '-fixtures', 'bookshelf', 'corner', 'desk', 'computer', 'mascot', '-desk-props', 'lighting') as $slot) {
+		$fixed = $slot[0] === '-';
+		$src = $fixed ? choosology_office_asset_url('images/office/room__' . str_replace('-', '_', substr($slot, 1)) . '.png') : (string) ($layers[$slot]['asset_url'] ?? '');
+		$style = '';
+		if ($slot === 'mascot') { /* The chosen mascot, as a doll: only to look at. It sits on whichever computer is in use. */
+			$perch = $layers['computer']['perch'] ?? array(0, 0);
+			$style = ' style="--perch-x: ' . (int) $perch[0] . '; --perch-y: ' . (int) $perch[1] . '"';
+		}
+		$html .= '<div class="ms-room-layer ms-room-layer--' . ltrim($slot, '-') . '"' . ($fixed ? '' : ' data-slot="' . $slot . '"') . $style . '>'
+			. '<img src="' . $h($src) . '" alt="" draggable="false"></div>';
+	}
+	return $html;
+}
+
 /**
  * Public JSON-friendly state for the office UI.
  *
@@ -694,31 +804,8 @@ function choosology_office_state(mysqli $db, string $uname): array
 		);
 	}
 
-	$layers = array();
-	foreach (choosology_office_decor_slots() as $slot) {
-		$key = $loadout[$slot] ?? null;
-		$layers[$slot] = null;
-		if ($key !== null && isset($catalog[$key])) {
-			$layers[$slot] = array(
-				'item_key' => $key,
-				'label' => $catalog[$key]['label'],
-				'asset_url' => choosology_office_asset_url($catalog[$key]['asset_path']),
-				'perch' => $slot === 'computer' ? choosology_office_perch($catalog[$key]) : null,
-			);
-		}
-	}
-
-	$pedOut = array();
-	foreach ($pedestals as $idx => $key) {
-		$entry = array('index' => (int) $idx, 'item_key' => null, 'label' => null, 'asset_url' => null, 'level' => 0);
-		if ($key !== null && isset($catalog[$key])) {
-			$entry['item_key'] = $key;
-			$entry['label'] = $catalog[$key]['label'];
-			$entry['asset_url'] = choosology_office_asset_url($catalog[$key]['asset_path']);
-			$entry['level'] = isset($owned[$key]) ? (choosology_office_item_degree($catalog[$key], $degrees, $held)['level'] ?? 0) : 0;
-		}
-		$pedOut[] = $entry;
-	}
+	$layers = choosology_office_layers($catalog, $loadout);
+	$pedOut = choosology_office_shelf($catalog, $pedestals, $degrees, $held, $owned);
 
 	return array(
 		'ok' => 1,
@@ -727,7 +814,8 @@ function choosology_office_state(mysqli $db, string $uname): array
 		'slots' => choosology_office_decor_slots(),
 		'pedestal_count' => choosology_office_pedestal_count(),
 		'layers' => $layers,
-		'pedestal_art' => array_map('choosology_office_asset_url', array(2 => choosology_degree_pedestal_path(2), 3 => choosology_degree_pedestal_path(3), 4 => choosology_degree_pedestal_path(4))),
+		'pedestal_art' => choosology_office_pedestal_art(),
+		'open' => choosology_office_is_open($db, $uname),
 		'pedestals' => $pedOut,
 		'catalog' => $catalogOut,
 	);

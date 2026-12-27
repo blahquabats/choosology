@@ -535,7 +535,7 @@
     "context": "Author page heading when the name is unknown"
   },
   "browse.author.unknown": {
-    "message": "No public profile for that name.",
+    "message": "No profile for that name.",
     "context": "Author page for an unknown name"
   },
   "browse.author.notes": {

@@ -8,12 +8,20 @@ choosology_lite_bootstrap();
 require_once dirname(__DIR__) . '/lib/shelf-helpers.php';
 require_once dirname(__DIR__) . '/lib/structure-templates.php';
 require_once dirname(__DIR__) . '/lib/write-helpers.php';
+require_once dirname(__DIR__) . '/lib/office-helpers.php';
 
 global $db;
 
 $user = (string) ($_SESSION['user'] ?? '');
 if ($user === '') {
 	header('Location: ' . choosology_lite_url('login.php?next=office.php'));
+	exit;
+}
+if (isset($_POST['office_open_form'])) {
+	if (hash_equals(choosology_write_token(), choosology_post('token'))) {
+		choosology_office_set_open($db, $user, choosology_post('office_open') === '1');
+	}
+	header('Location: ' . choosology_lite_url('office.php'));
 	exit;
 }
 $url = static fn(string $path): string => htmlspecialchars(choosology_lite_url($path), ENT_QUOTES, 'UTF-8');
@@ -46,6 +54,12 @@ choosology_lite_header(array('title' => t('common.nav.office_plain'), 'active' =
 		<button type="submit" class="lite-btn"><?php echo th('write.experiments.start'); ?></button>
 	</form>
 </fieldset>
+<form class="lite-office-open" method="post" action="<?php echo $url('office.php'); ?>">
+	<?php echo choosology_write_token_field(); ?>
+	<input type="hidden" name="office_open_form" value="1">
+	<label title="<?php echo ta('office.visit.toggle_title'); ?>"><input type="checkbox" name="office_open" value="1"<?php echo choosology_office_is_open($db, $user) ? ' checked' : ''; ?>> <?php echo th('office.visit.toggle'); ?></label>
+	<button type="submit" class="lite-btn lite-btn--small"><?php echo th('write.screen.save'); ?></button>
+</form>
 <p class="lite-office-links">
 	<a class="lite-btn" href="<?php echo $url('results.php'); ?>"><?php echo th('office.hotspot.results'); ?></a>
 	<a class="lite-btn" href="<?php echo $url('ledger.php'); ?>"><?php echo th('office.hotspot.ledger'); ?></a>

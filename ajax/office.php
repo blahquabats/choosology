@@ -44,6 +44,11 @@ if ($action === 'state') {
 	choosology_office_json(choosology_office_state($db, $user));
 }
 
+if ($action === 'set_open') {
+	choosology_office_set_open($db, $user, !empty($data['open']));
+	choosology_office_json(array('ok' => 1, 'open' => choosology_office_is_open($db, $user)));
+}
+
 if ($action === 'buy') {
 	$itemKey = (string) ($data['item_key'] ?? '');
 	$result = choosology_office_buy($db, $user, $itemKey);

@@ -2311,3 +2311,16 @@ p.write-note { margin-bottom: 0.75rem; }
 	.lite-results td { display: flex; justify-content: space-between; }
 	.lite-results td::before { content: attr(data-label); color: var(--lite-muted); }
 }
+
+/* Another member's office (lite/visit.php): Classic's 320x200 room, its pictures one over the other. */
+.lite-room { position: relative; max-width: 640px; aspect-ratio: 16 / 10; overflow: hidden; border: 1px solid var(--lite-ink); }
+.lite-room img { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
+.lite-room .ms-room-layer { position: absolute; inset: 0; }
+.lite-room .ms-room-layer--mascot { transform: translate(calc(var(--perch-x, 0) / 320 * 100%), calc(var(--perch-y, 0) / 200 * 100%)); }
+.lite-room-trinket { position: absolute; top: 20.5%; width: 5.625%; aspect-ratio: 1; }
+.lite-room-trinket--0 { left: 69.7%; }
+.lite-room-trinket--1 { left: 75.6%; }
+.lite-room-trinket--2 { left: 81.6%; }
+.lite-room .lite-room-stand { position: absolute; top: 100%; left: 0; height: auto; }
+.lite-office-open { margin: 10px 0; }
+.author-badge .lite-visit { display: table; margin: 6px auto 0; }

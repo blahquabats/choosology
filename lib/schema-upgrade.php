@@ -75,6 +75,7 @@ function choosology_schema_tables(): array
 			date_format varchar(8) NOT NULL DEFAULT 'mdy'
 			ui_mode varchar(16) NOT NULL DEFAULT 'classic'
 			guide_enabled tinyint(1) NOT NULL DEFAULT 1
+			office_open tinyint(1) NOT NULL DEFAULT 0
 			prev_login datetime NULL DEFAULT NULL
 			clipboard_auto tinyint(1) NOT NULL DEFAULT 1
 			awards_seen_at datetime NULL DEFAULT NULL

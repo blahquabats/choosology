@@ -44,8 +44,8 @@ function choosology_comment_html(array $row, string $surface, string $storyAutho
 		$html .= '<span class="comment-text--gone">' . th('messages.comments.gone') . '</span></div>';
 	} else {
 		$name = (string) $row['author'];
-		/* A removed account keeps its comments, without a profile to link to. */
-		$who = ($row['member'] ?? null) === null ? choosology_comment_esc($name)
+		/* A removed account keeps its comments, without a profile to link to; visitors get no links to anyone's. */
+		$who = ($row['member'] ?? null) === null || !choosology_profiles_open() ? choosology_comment_esc($name)
 			: '<a href="' . choosology_comment_esc(choosology_author_profile_href($name, $surface)) . '">' . choosology_comment_esc($name) . '</a>';
 		$when = choosology_comment_esc(choosology_format_user_date((string) $row['date'], 'date'));
 		if ($where && choosology_comment_ending($row) !== '') {

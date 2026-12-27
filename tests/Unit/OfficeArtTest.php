@@ -40,7 +40,7 @@ final class OfficeArtTest extends TestCase
 
 	public function testRoomStacksFixturesBetweenTheSlots(): void
 	{
-		$page = (string) file_get_contents(CHOOSOLOGY_ROOT . '/mystuff/office.php');
+		$page = choosology_office_scene_html(array());
 		foreach (array('room__fixtures.png', 'room__desk_props.png') as $art) {
 			$this->assertStringContainsString($art, $page);
 			$size = getimagesize(CHOOSOLOGY_ROOT . '/images/office/' . $art);

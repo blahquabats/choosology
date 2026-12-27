@@ -207,8 +207,9 @@ function choosology_lite_classic_equivalent(): string
 			$route = $id > 0 ? '#/news/' . $id : '#/news';
 			break;
 		case 'author.php':
+		case 'visit.php':
 			$u = choosology_get('user');
-			$route = $u !== '' ? '#/author/' . rawurlencode($u) : '#/home';
+			$route = $u !== '' ? ($script === 'visit.php' ? '#/office/' : '#/author/') . rawurlencode($u) : '#/home';
 			break;
 		case 'about.php':
 		case 'terms.php':

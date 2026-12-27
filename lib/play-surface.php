@@ -34,6 +34,12 @@ function choosology_author_profile_href(string $name, string $surface): string
 	return '#/author/' . $encoded;
 }
 
+/** Profiles and offices are for members: a signed-out visitor gets plain names, and no way in. */
+function choosology_profiles_open(): bool
+{
+	return !empty($_SESSION['user']);
+}
+
 /**
  * Author name as a link, or plain text when there is no account to show (draft guest).
  */
@@ -43,6 +49,9 @@ function choosology_author_byline_html(string $name, string $surface, string $cl
 	$safe = htmlspecialchars($name, ENT_QUOTES, 'UTF-8');
 	if ($name === '' || strcasecmp($name, 'guest') === 0) {
 		return $safe !== '' ? $safe : 'guest';
+	}
+	if (!choosology_profiles_open()) {
+		return $safe;
 	}
 	$href = htmlspecialchars(choosology_author_profile_href($name, $surface), ENT_QUOTES, 'UTF-8');
 	$class = $surface === 'classic' ? ' class="' . $class . '"' : '';
@@ -77,7 +86,7 @@ function choosology_author_public_profile(mysqli $db, string $name): ?array
 	$esc = mysqli_real_escape_string($db, $name);
 	$userRes = mysqli_query(
 		$db,
-		"SELECT id, name, about, pic, joined, usertype FROM users WHERE name='$esc' LIMIT 1"
+		"SELECT id, name, about, pic, joined, usertype, office_open FROM users WHERE name='$esc' LIMIT 1"
 	);
 	$user = $userRes ? mysqli_fetch_assoc($userRes) : null;
 	if (!$user) {
@@ -164,6 +173,7 @@ function choosology_author_public_profile(mysqli $db, string $name): ?array
 		'about_html' => $about,
 		'pic_id' => (int) ($user['pic'] ?? 0),
 		'joined' => $joinedLabel,
+		'office_open' => (int) ($user['office_open'] ?? 0) === 1,
 		'published_count' => $stats['n'],
 		'play_starts' => $stats['plays'],
 		'rating_avg' => $ratingAvg,

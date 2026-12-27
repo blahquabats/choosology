@@ -80,6 +80,18 @@ var configmenu = {
       bgcol: 0,
       effect: "blind"
   },
+  visit: {
+      show: "#visitwindow",
+      id: 'visit',
+      name: window.i18n.t('common.route.visit'),
+      load: "visit.php",
+      bgtop: 0,
+      bgleft: 0,
+      bgcolor: "#d4ded4",
+      direction: "up",
+      bgcol: 0,
+      effect: "blind"
+  },
   tryedit: {
       show: "#editadvwindow",
       needs: "editor",
@@ -695,7 +707,7 @@ $(function () { window.setTimeout(explainSignedOut, 600); });
 function windowArrived(conf, first)
 {
     var $w = $(conf.show);
-    var title = ["viewadv", "storycomments", "author"].indexOf(conf.id) > -1 ? $w.find("h2").first().text().trim() : "";
+    var title = ["viewadv", "storycomments", "author", "visit"].indexOf(conf.id) > -1 ? $w.find("h2").first().text().trim() : "";
     title = title || conf.name;
     document.title = conf.id === "home" ? "Choosology" : window.i18n.t("common.page_title", { title: title });
     $w.addClass("focus-quiet").attr({ tabindex: "-1", role: "main", "aria-label": title });

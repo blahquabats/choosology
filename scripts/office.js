@@ -622,6 +622,22 @@
         e.preventDefault();
         closeOverlay();
       })
+      .on("change.choosologyOffice", "#ms_room_open", function () {
+        var box = this;
+        var open = box.checked;
+        box.disabled = true;
+        post("set_open", { open: open ? 1 : 0 }).done(function (res) {
+          if (!res || !res.ok) {
+            box.checked = !open;
+            window.showAlert((res && res.error) || T("common.network_error"), "error");
+            return;
+          }
+          window.showAlert(T(open ? "office.visit.opened" : "office.visit.closed"), "success");
+        }).fail(function (xhr) {
+          box.checked = !open;
+          window.showAlert(window.requestErrorText(xhr), "error");
+        }).always(function () { box.disabled = false; });
+      })
       .on("click.choosologyOffice", ".ms-room-pedestal-spot", function () {
         /* A trinket's card shows while its button has focus; Safari doesn't focus a clicked button. */
         if ($(this).parent().hasClass("is-filled")) this.focus();

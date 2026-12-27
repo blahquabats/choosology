@@ -131,9 +131,11 @@ final class BrowseSearchTest extends TestCase
 
 	public function testAFeaturedCardsAuthorLinksToTheirProfile(): void
 	{
-		$code = 'chdir($argv[1]); $_SERVER["HTTP_HOST"] = "127.0.0.1"; require "connect.php"; require_once "auxfuncs.php";
+		$code = 'chdir($argv[1]); $_SERVER["HTTP_HOST"] = "127.0.0.1"; require "connect.php"; require_once "auxfuncs.php"; $_SESSION["user"] = $argv[2];
 			echo buildAdvFlag(choosology_story_cards_by_id($db, array((int) choosology_db_value($db, "SELECT MIN(id) FROM advs")))[0], "");';
-		$card = (string) shell_exec('CHOOSOLOGY_DB_DATABASE=choosology_test ' . escapeshellarg(PHP_BINARY) . ' -r ' . escapeshellarg($code) . ' -- ' . escapeshellarg(CHOOSOLOGY_ROOT));
+		$card = static fn(string $who): string => (string) shell_exec('CHOOSOLOGY_DB_DATABASE=choosology_test ' . escapeshellarg(PHP_BINARY) . ' -r ' . escapeshellarg($code) . ' -- ' . escapeshellarg(CHOOSOLOGY_ROOT) . ' ' . escapeshellarg($who));
+		$this->assertStringNotContainsString('#/author/', $card(''));
+		$card = $card('adminuser');
 		$this->assertStringContainsString('<a class="link" href="#/author/testuser">testuser</a>', $card);
 		$this->assertStringNotContainsString('#/mystuff', $card);
 	}

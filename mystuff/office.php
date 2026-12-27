@@ -17,12 +17,6 @@ $state = choosology_office_state($db, $user);
 $layers = $state['layers'];
 $pedestals = $state['pedestals'];
 
-function choosology_office_layer_url(array $layers, string $slot): string
-{
-	$url = $layers[$slot]['asset_url'] ?? '';
-	return htmlspecialchars((string) $url, ENT_QUOTES, 'UTF-8');
-}
-
 /* Hotspots sit on the object they open (positions in style/choosology.css follow the art grid). */
 $hotspots = array(
 	'experiments' => array(t('office.hotspot.experiments'), t('office.hotspot.experiments')),
@@ -33,8 +27,6 @@ $hotspots = array(
 	'ledger' => array(t('office.hotspot.ledger'), t('office.hotspot.ledger')),
 	'account' => array(t('office.hotspot.account'), t('office.hotspot.account_title')),
 );
-$officeArt = choosology_office_asset_url('images/office/room__fixtures.png');
-$officeDeskProps = choosology_office_asset_url('images/office/room__desk_props.png');
 ?>
 <div class="intabs ms-room-page" id="ms_room_page" data-office-hub="1">
 	<div class="ms-room-chrome">
@@ -44,6 +36,7 @@ $officeDeskProps = choosology_office_asset_url('images/office/room__desk_props.p
 			<p class="ms-room-lede"><?php echo th('office.room.intro'); ?></p>
 		</div>
 		<div class="ms-room-toolbar" role="toolbar" aria-label="<?php echo ta('office.room.tools_label'); ?>">
+			<label class="ms-room-open" title="<?php echo ta('office.visit.toggle_title'); ?>"><input type="checkbox" id="ms_room_open"<?php echo $state['open'] ? ' checked' : ''; ?>> <?php echo th('office.visit.toggle'); ?></label>
 			<span class="ms-room-balance" id="ms_room_balance"><?php echo $state['balance_html']; ?></span>
 			<button type="button" class="ms-room-btn" id="ms_room_furnishings" data-office-panel="furnishings" aria-expanded="false"><?php echo th('office.room.furnishings'); ?></button>
 		</div>
@@ -51,44 +44,7 @@ $officeDeskProps = choosology_office_asset_url('images/office/room__desk_props.p
 
 	<div class="ms-room-stage-wrap">
 		<div class="ms-room-stage" id="ms_room_stage" aria-label="<?php echo ta('office.room.scene_label'); ?>">
-			<div class="ms-room-layer ms-room-layer--window" data-slot="window">
-				<img src="<?php echo choosology_office_layer_url($layers, 'window'); ?>" alt="" draggable="false">
-			</div>
-			<div class="ms-room-layer ms-room-layer--wallpaper" data-slot="wallpaper">
-				<img src="<?php echo choosology_office_layer_url($layers, 'wallpaper'); ?>" alt="" draggable="false">
-			</div>
-			<div class="ms-room-layer ms-room-layer--flooring" data-slot="flooring">
-				<img src="<?php echo choosology_office_layer_url($layers, 'flooring'); ?>" alt="" draggable="false">
-			</div>
-			<div class="ms-room-layer ms-room-layer--frame" data-slot="frame">
-				<img src="<?php echo choosology_office_layer_url($layers, 'frame'); ?>" alt="" draggable="false">
-			</div>
-			<div class="ms-room-layer ms-room-layer--fixtures">
-				<img src="<?php echo htmlspecialchars($officeArt, ENT_QUOTES, 'UTF-8'); ?>" alt="" draggable="false">
-			</div>
-			<div class="ms-room-layer ms-room-layer--bookshelf" data-slot="bookshelf">
-				<img src="<?php echo choosology_office_layer_url($layers, 'bookshelf'); ?>" alt="" draggable="false">
-			</div>
-			<div class="ms-room-layer ms-room-layer--corner" data-slot="corner">
-				<img src="<?php echo choosology_office_layer_url($layers, 'corner'); ?>" alt="" draggable="false">
-			</div>
-			<div class="ms-room-layer ms-room-layer--desk" data-slot="desk">
-				<img src="<?php echo choosology_office_layer_url($layers, 'desk'); ?>" alt="" draggable="false">
-			</div>
-			<div class="ms-room-layer ms-room-layer--computer" data-slot="computer">
-				<img src="<?php echo choosology_office_layer_url($layers, 'computer'); ?>" alt="" draggable="false">
-			</div>
-			<?php /* The chosen mascot, as a doll: only to look at. It sits on whichever computer is in use. */
-			$perch = $layers['computer']['perch'] ?? array(0, 0); ?>
-			<div class="ms-room-layer ms-room-layer--mascot" data-slot="mascot" style="--perch-x: <?php echo (int) $perch[0]; ?>; --perch-y: <?php echo (int) $perch[1]; ?>">
-				<img src="<?php echo choosology_office_layer_url($layers, 'mascot'); ?>" alt="" draggable="false">
-			</div>
-			<div class="ms-room-layer ms-room-layer--desk-props">
-				<img src="<?php echo htmlspecialchars($officeDeskProps, ENT_QUOTES, 'UTF-8'); ?>" alt="" draggable="false">
-			</div>
-			<div class="ms-room-layer ms-room-layer--lighting" data-slot="lighting">
-				<img src="<?php echo choosology_office_layer_url($layers, 'lighting'); ?>" alt="" draggable="false">
-			</div>
+			<?php echo choosology_office_scene_html($layers); ?>
 
 			<?php foreach ($hotspots as $key => $hs) { ?>
 			<button type="button" class="ms-room-hotspot ms-room-hotspot--<?php echo $key; ?>" data-hotspot="<?php echo $key; ?>" title="<?php echo htmlspecialchars($hs[1], ENT_QUOTES, 'UTF-8'); ?>"><span class="ms-room-hotspot-label"><?php echo htmlspecialchars($hs[0], ENT_QUOTES, 'UTF-8'); ?></span></button>

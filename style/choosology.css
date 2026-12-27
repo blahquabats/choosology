@@ -7942,6 +7942,20 @@ body.clipboard-modal-open
     align-items: center;
     gap: 0.4rem;
 }
+.ms-room-open
+{
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    margin-right: 0.35rem;
+    font: 0.78rem/1.2 Verdana, sans-serif;
+    color: #4a525a;
+    cursor: pointer;
+}
+.ms-room-open input { margin: 0; }
+/* Someone else's room: only the trinkets say anything. */
+.ms-room-page--visit { padding: 14px 18px 18px; }
+.ms-room-page--visit .ms-room-btn { text-decoration: none; }
 .ms-room-balance
 {
     display: inline-flex;
@@ -9902,9 +9916,12 @@ label.restricted-check input
 
 /* Under the badge: "Follow Career With Interest" (lib/follow-helpers.php). Drab like the
    role tag; pressed in while following. */
-.author-badge .follow-career
+.author-badge .badge-action,
+.author-actions .badge-action,
+.member-card .badge-action
 {
     display: block;
+    box-sizing: border-box;
     width: 100%;
     margin: 14px 0 0;
     padding: 9px 10px;
@@ -9915,19 +9932,52 @@ label.restricted-check input
     font: 700 0.72rem/1.3 Consolas, "Courier New", monospace;
     letter-spacing: 0.06em;
     text-transform: uppercase;
+    text-align: center;
+    text-decoration: none;
     cursor: pointer;
 }
 
-.author-badge .follow-career:hover
+.author-badge .badge-action:hover,
+.author-actions .badge-action:hover,
+.member-card .badge-action:hover
 {
     background: linear-gradient(180deg, #edf0ec, #d5dad4);
 }
 
-.author-badge .follow-career.is-following
+.author-badge .badge-action.is-following,
+.member-card .badge-action.is-following
 {
     background: #c9cfc8;
     box-shadow: inset 0 2px 4px rgba(20, 34, 48, 0.3);
 }
+.author-actions { display: flex; gap: 8px; margin: 0 0 16px; }
+.author-actions .badge-action { width: auto; margin: 0; padding: 9px 16px; }
+
+/* The card over another member's name (scripts/member-card.js). */
+.member-card
+{
+    position: fixed;
+    z-index: 6600;
+    box-sizing: border-box;
+    width: 270px;
+    padding: 11px 12px 12px;
+    border: 1px solid #a3ada6;
+    border-radius: 7px;
+    background: #fbfcfa;
+    box-shadow: 0 8px 24px rgba(20, 34, 48, 0.28);
+    font: 0.78rem/1.4 Verdana, "Trebuchet MS", sans-serif;
+    color: #22303c;
+    text-align: left;
+}
+.member-card-who { display: flex; gap: 10px; align-items: center; }
+.member-card-pic { width: 48px; height: 48px; object-fit: cover; border: 1px solid #a3ada6; border-radius: 4px; }
+.member-card-name { display: block; font-size: 0.95rem; overflow-wrap: anywhere; }
+.member-card-role, .member-card-since { display: block; font-size: 0.7rem; color: #4d5c68; }
+.member-card-stats, .member-card-about { margin: 8px 0 0; overflow-wrap: anywhere; }
+.member-card-about { color: #3c4a56; }
+.member-card-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 10px; }
+.member-card .badge-action { margin: 0; padding: 7px 6px; font-size: 0.68rem; }
+.member-card .follow-career { grid-column: 1 / -1; }
 
 /* The file beside the badge. */
 .author-file

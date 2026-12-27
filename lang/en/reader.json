@@ -398,7 +398,15 @@
 	},
 	"reader.follow.follow": {
 		"message": "Follow Career With Interest",
-		"context": "Button for signed-in members on the story sidebar (Classic), under the story title (Lite) and on public profiles: get a CLIC notice when this member publishes"
+		"context": "Button for signed-in members on the story sidebar (Classic), under the story title (Lite) and on profiles: get a CLIC notice when this member publishes"
+	},
+	"reader.card.stats": {
+		"message": "{n, plural, one {# experiment} other {# experiments}} · {plays, plural, one {# play} other {# plays}}",
+		"context": "Card over another member's name (Classic): what they have published"
+	},
+	"reader.card.profile": {
+		"message": "Full profile",
+		"context": "Card over another member's name (Classic): link"
 	},
 	"reader.follow.following": {
 		"message": "Following With Interest",

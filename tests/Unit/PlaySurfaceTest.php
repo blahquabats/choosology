@@ -24,10 +24,16 @@ final class PlaySurfaceTest extends TestCase
 		$this->assertStringNotContainsString('account.php', $lite);
 	}
 
-	public function testGuestBylineIsNotALink(): void
+	/** Profiles are for members: signed-out visitors see names, not links. */
+	public function testOnlyMembersGetNamesAsLinks(): void
 	{
+		foreach (array('classic', 'lite') as $surface) {
+			$this->assertSame('Ada &amp; Bo', choosology_author_byline_html('Ada & Bo', $surface));
+		}
+		$_SESSION['user'] = 'reader';
 		$this->assertSame('guest', choosology_author_byline_html('guest', 'classic'));
 		$this->assertStringContainsString('href="#/author/Ada"', choosology_author_byline_html('Ada', 'classic'));
+		unset($_SESSION['user']);
 	}
 
 	public function testBadgeNumberAndBarcodeAreStablePerResearcher(): void
