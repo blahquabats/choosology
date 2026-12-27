@@ -157,13 +157,23 @@ function choosology_guide_admin_validate_interaction(array $input, array $mascot
 		if (!choosology_guide_key_ok($pose)) {
 			$errors[] = 'Beat pose must be a lowercase key.';
 		}
+		$highlight = trim((string) ($rawBeat['highlight'] ?? ''));
+		if ($highlight !== '' && !isset(choosology_guide_highlight_registry()[$highlight])) {
+			$errors[] = 'Choose something the guide can point at.';
+		}
 		$choices = array();
+		$labels = array();
 		$choiceInput = is_array($rawBeat['choices'] ?? null) ? $rawBeat['choices'] : array();
 		foreach ($choiceInput as $choice) {
+			$label = '';
 			if (is_array($choice)) {
+				$label = choosology_guide_admin_plain($choice['label'] ?? '', 80);
 				$choice = trim((string) ($choice['id'] ?? ''));
 			} else {
 				$choice = trim((string) $choice);
+			}
+			if ($label !== '') {
+				$labels[$choice] = $label;
 			}
 			if (choosology_guide_choice_effect($choice) === '') {
 				$errors[] = 'Unknown beat choice: ' . $choice;
@@ -176,12 +186,16 @@ function choosology_guide_admin_validate_interaction(array $input, array $mascot
 		if (!$choices) {
 			$errors[] = 'Every beat needs at least one choice.';
 		}
+		$lite = choosology_guide_admin_plain($rawBeat['body_lite'] ?? '', 2000);
 		$beats[] = array(
 			'id' => $id,
 			'role' => $role,
 			'pose' => $pose,
+			'highlight' => $highlight,
 			'body' => choosology_guide_admin_plain($rawBeat['body'] ?? '', 2000),
-			'choices' => $choices,
+		) + ($lite !== '' ? array('body_lite' => $lite) : array()) + array(
+			/* A button with words of its own keeps them; the others use the mascot's. */
+			'choices' => array_map(static fn(string $id) => isset($labels[$id]) ? array('id' => $id, 'label' => $labels[$id]) : $id, $choices),
 		);
 	}
 
@@ -229,6 +243,12 @@ function choosology_guide_admin_save_mascot(mysqli $db, array $input): array
 	$isDefault = $m['is_default'] ? 1 : 0;
 	$availability = mysqli_real_escape_string($db, (string) $m['availability']);
 	$sort = (int) $m['sort_order'];
+	if ((!$isDefault || !$enabled) && (int) choosology_db_value($db, 'SELECT is_default FROM guide_mascots WHERE mascot_key = ?', array($m['key'])) === 1) {
+		return array('ok' => false, 'error' => 'This is the mascot that speaks. Make another one the default first.');
+	}
+	if ($isDefault && !$enabled) {
+		return array('ok' => false, 'error' => 'The default mascot has to be enabled.');
+	}
 	if ($isDefault) {
 		mysqli_query($db, 'UPDATE guide_mascots SET is_default=0');
 	}
@@ -402,6 +422,7 @@ function choosology_guide_admin_preview(
 	if (!$offer) {
 		return array('ok' => false, 'error' => 'Preview could not be rendered.');
 	}
+	$next = choosology_guide_next_beat($interaction['beats'], (string) $offer['beat']['id']);
 	$html = choosology_guide_render_panel($offer, 'classic');
 	$html = str_replace(
 		array('id="guide_panel"', 'data-guide-choice='),
@@ -412,6 +433,7 @@ function choosology_guide_admin_preview(
 		'ok' => true,
 		'offer' => $offer,
 		'html' => $html,
+		'next' => $next === null ? '' : (string) $next['id'],
 	);
 }
 

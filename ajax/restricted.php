@@ -80,6 +80,7 @@ if ($action === 'state') {
 		'to_read' => count(choosology_story_review_queue($db)),
 		'events' => choosology_guide_event_registry(),
 		'features' => choosology_guide_feature_registry(),
+		'highlights' => choosology_guide_highlight_registry(),
 		'poses' => $poses,
 		'mascots' => $mascots,
 		'interactions' => choosology_guide_load_interactions($db),
@@ -255,6 +256,8 @@ if ($action === 'reset_my_guide_progress') {
 	$subject = choosology_guide_subject_key();
 	choosology_db_exec($db, 'DELETE FROM guide_progress WHERE subject_key = ?', array($subject));
 	choosology_db_exec($db, 'DELETE FROM guide_seen WHERE subject_key = ?', array($subject));
+	/* The tour of the side buttons too, from the next visit to Home. */
+	$_SESSION['choosology_first_login'] = 1;
 	choosology_restricted_json(array('ok' => 1));
 }
 

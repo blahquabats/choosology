@@ -19,6 +19,8 @@
 	/* Features with nothing to say on this page. */
 	var quiet = {};
 	var glowing = false;
+	/* One of its buttons was pressed; pressing it turned it off, which drops the focus. */
+	var answered = false;
 
 	function post(payload) {
 		return $.ajax({
@@ -63,6 +65,8 @@
 
 	function paint(html) {
 		var before = String($("#guide_panel").attr("data-feature") || "");
+		var hadFocus = answered || $("#guide_panel").find(document.activeElement).length > 0;
+		answered = false;
 		$("#guide_panel").remove();
 		clearHighlight();
 		if (!html) {
@@ -70,6 +74,11 @@
 		}
 		$("body").append(html);
 		applyHighlight($("#guide_panel").attr("data-highlight"));
+		if (hadFocus) { /* the button that was pressed went with the last step */
+			$("#guide_panel .guide-text").attr("tabindex", "-1").addClass("focus-quiet").trigger("focus");
+		} else { /* it came by itself: a screen reader hears it without being moved */
+			$("#guide_said").text($("#guide_panel .guide-text").text());
+		}
 		if (before && before !== $("#guide_panel").attr("data-feature")) {
 			interrupted = before;
 		}
@@ -120,12 +129,14 @@
 		if (!choice || !key) {
 			return;
 		}
+		answered = true;
 		$panel.find("[data-guide-choice]").prop("disabled", true);
 		post({ action: "respond", interaction_key: key, choice: choice, surface: "classic" }).done(function (res) {
 			if (res && res.ok && res.offer && res.offer.html) {
 				paint(res.offer.html);
 				return;
 			}
+			answered = false;
 			$panel.remove();
 			clearHighlight();
 			if (key === "first_login_tour") {
@@ -133,18 +144,22 @@
 			}
 			if (res && res.goto) {
 				var dest = String(res.goto);
-				if (dest.charAt(0) === "#") {
+				if (dest === "#/home" && window.location.hash === dest) {
+					$("[data-home-first] input[name=title]").trigger("focus");
+				} else if (dest.charAt(0) === "#") {
 					window.location.hash = dest;
 				} else if (dest) {
 					window.location.href = dest;
 				}
 			}
 		}).fail(function () {
+			answered = false;
 			$panel.find("[data-guide-choice]").prop("disabled", false);
 		});
 	});
 
 	$(function () {
+		$("<div id='guide_said' role='status' aria-live='polite'>").css({ position: "absolute", width: 1, height: 1, overflow: "hidden", clipPath: "inset(50%)" }).appendTo("body");
 		startTourAtHome();
 	});
 

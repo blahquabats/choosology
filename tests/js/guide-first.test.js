@@ -106,6 +106,17 @@ describe("the Lab guide before the Clipboard", () => {
     expect(decided).toHaveBeenLastCalledWith(false);
   });
 
+  test("the next step takes the focus from the button that was pressed; one that comes by itself doesn't", () => {
+    const step = (text) => ({ ok: 1, offer: { html: `<div id='guide_panel' data-interaction='t'><p class='guide-text'>${text}</p><button data-guide-choice='next'>Next</button></div>` } });
+    window.ChoosologyGuide.signal("first_login");
+    sent[0].resolve(step("One"));
+    expect(document.activeElement).toBe(document.body);
+    document.querySelector("[data-guide-choice]").focus();
+    document.querySelector("[data-guide-choice]").click();
+    sent[1].resolve(step("Two"));
+    expect(document.activeElement.textContent).toBe("Two");
+  });
+
   test("after signing up, the draft is opened once, by the reload", () => {
     const js = read("scripts/index.js");
     const at = js.slice(js.indexOf("if (res.draft_id)"));

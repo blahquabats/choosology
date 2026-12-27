@@ -245,10 +245,20 @@
 	function formatBeatChoices(choices) {
 		return (choices || []).map(function (choice) {
 			if (choice && typeof choice === "object") {
-				return String(choice.id || choice.label || "");
+				return String(choice.id || "") + (choice.label ? ": " + choice.label : "");
 			}
 			return String(choice == null ? "" : choice);
-		}).filter(Boolean).join(", ");
+		}).filter(Boolean).join("\n");
+	}
+
+	/* One a line: "next", or "start_writing: start writing" for a button with words of its own. */
+	function parseBeatChoices(text) {
+		return String(text || "").split("\n").map(function (line) {
+			var at = line.indexOf(":");
+			var id = (at < 0 ? line : line.slice(0, at)).trim();
+			var label = at < 0 ? "" : line.slice(at + 1).trim();
+			return label ? { id: id, label: label } : id;
+		}).filter(function (choice) { return choice && (choice.id !== ""); });
 	}
 
 	function beatRow(beat) {
@@ -291,12 +301,23 @@
 		}
 		$pose.append($select, $custom);
 		$("<label>").text("Pose ").append($pose).appendTo($top);
+		var $point = $("<select>").addClass("restricted-beat-highlight");
+		$("<option>").val("").text("Nothing").appendTo($point);
+		$.each((state && state.highlights) || {}, function (key, label) {
+			$("<option>").val(key).text(label).appendTo($point);
+		});
+		$point.val(beat.highlight || "");
+		$("<label>").text("Points at ").append($point).appendTo($top);
 		$("<button>").attr("type", "button").addClass("restricted-btn restricted-btn--danger restricted-beat-remove").text("Remove").appendTo($top);
-		$("<label>").text("Body ").append(
+		$("<label>").text("What it says ").append(
 			$("<textarea>").addClass("restricted-beat-body").attr("rows", 3).val(beat.body || "")
 		).appendTo($row);
-		$("<label>").text("Choices (comma separated) ").append(
-			$("<input>").addClass("restricted-beat-choices").val(formatBeatChoices(beat.choices))
+		$("<label>").text("What it says in 3.1, if different ").append(
+			$("<textarea>").addClass("restricted-beat-body-lite").attr("rows", 2).val(beat.body_lite || "")
+		).appendTo($row);
+		var choices = formatBeatChoices(beat.choices);
+		$("<label>").text("Buttons, one a line (add “: words” to give one its own words) ").append(
+			$("<textarea>").addClass("restricted-beat-choices").attr("rows", Math.max(1, choices.split("\n").length)).val(choices)
 		).appendTo($row);
 		return $row;
 	}
@@ -333,9 +354,10 @@
 				id: String($beat.find(".restricted-beat-id").val() || "").trim(),
 				role: String($beat.find(".restricted-beat-role").val() || "").trim(),
 				pose: beatPose($beat),
+				highlight: String($beat.find(".restricted-beat-highlight").val() || ""),
 				body: String($beat.find(".restricted-beat-body").val() || "").trim(),
-				choices: String($beat.find(".restricted-beat-choices").val() || "")
-					.split(",").map(function (choice) { return choice.trim(); }).filter(Boolean)
+				body_lite: String($beat.find(".restricted-beat-body-lite").val() || "").trim(),
+				choices: parseBeatChoices($beat.find(".restricted-beat-choices").val())
 			});
 		});
 		return {
@@ -346,7 +368,7 @@
 			surface: value("#restricted_interaction_surface"),
 			audience: value("#restricted_interaction_audience"),
 			mascot_key: "",
-			priority: parseInt(value("#restricted_interaction_priority"), 10) || 100,
+			priority: isNaN(parseInt(value("#restricted_interaction_priority"), 10)) ? 100 : parseInt(value("#restricted_interaction_priority"), 10),
 			enabled: root.find("#restricted_interaction_enabled").is(":checked"),
 			beats: beats
 		};
@@ -377,7 +399,7 @@
 		root.find("#restricted_interaction_feature").val(interaction.feature_key || "");
 		root.find("#restricted_interaction_surface").val(interaction.surface || "classic");
 		root.find("#restricted_interaction_audience").val(interaction.audience || "both");
-		root.find("#restricted_interaction_priority").val(interaction.priority || 100);
+		root.find("#restricted_interaction_priority").val(interaction.priority == null ? 100 : interaction.priority);
 		root.find("#restricted_interaction_enabled").prop("checked", !!interaction.enabled);
 		renderBeats(interaction.beats || []);
 	}
@@ -1010,30 +1032,41 @@
 				mutate("delete_interaction", { key: key }, "Interaction deleted.");
 			}
 		});
-		root.on("click.restricted", "#restricted_interaction_preview", function () {
+		/* Any button goes on to the next step, and the last one closes it. */
+		var previewNext = "";
+		function preview(beat) {
 			status("Rendering preview…");
 			post("preview_interaction", {
 				interaction: currentInteraction(),
+				beat_id: beat || "",
 				mascot_key: value("#restricted_preview_mascot")
 			}).done(function (res) {
 				if (!res || !res.ok) {
 					status((res && res.error) || "Preview failed.", true);
 					return;
 				}
+				previewNext = res.next || "";
 				$dock().find("#restricted_preview").html(res.html || "");
 				status("Preview does not change anyone's progress.");
 			}).fail(function (xhr) {
 				status(errorText(xhr, "Preview failed."), true);
 			});
-		});
+		}
+		root.on("click.restricted", "#restricted_interaction_preview", function () { preview(""); });
 		$dock().off(".restrictedDock").on("click.restrictedDock", "#guide_preview_panel [data-guide-preview-choice]", function (event) {
 			event.preventDefault();
+			if (previewNext) {
+				preview(previewNext);
+				return;
+			}
 			$dock().find("#restricted_preview").empty();
 			status("Preview closed; guide progress was not changed.");
 		});
 		root.on("click.restricted", "#restricted_reset_progress", function () {
 			if (window.confirm("Clear your own guide history so first-visit offers can run again?")) {
-				mutate("reset_my_guide_progress", {}, "Your guide history was reset.");
+				mutate("reset_my_guide_progress", {}, "Your guide history was reset. The tour starts next time you go to Home.").done(function (res) {
+					if (res && res.ok) window.CHOOSOLOGY_FIRST_LOGIN = 1;
+				});
 			}
 		});
 

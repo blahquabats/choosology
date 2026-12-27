@@ -119,6 +119,35 @@ final class GuideAdminHelpersTest extends TestCase
 		$this->assertStringContainsString('unique lowercase keys', implode(' ', $result['errors']));
 	}
 
+	/** Saving or resetting a tour once dropped what its steps point at, their words for 3.1 and their own button labels. */
+	public function testABuiltInTourIsSavedWhole(): void
+	{
+		foreach (choosology_guide_interaction_seed() as $seed) {
+			$result = choosology_guide_admin_validate_interaction($seed, array());
+			$this->assertTrue($result['ok'], $seed['key'] . ': ' . implode(' ', $result['errors']));
+			foreach ($seed['beats'] as $i => $beat) {
+				$this->assertEquals($beat + array('highlight' => ''), $result['value']['beats'][$i], $seed['key'] . ' ' . $beat['id']);
+			}
+		}
+		$tour = array_column(choosology_guide_interaction_seed(), null, 'key')['first_login_tour'];
+		$tour['beats'][0]['highlight'] = 'the_moon';
+		$this->assertFalse(choosology_guide_admin_validate_interaction($tour, array())['ok']);
+	}
+
+	public function testATourTheOldPageDamagedIsMended(): void
+	{
+		$seed = array_column(choosology_guide_interaction_seed(), null, 'key')['first_login_tour']['beats'];
+		$damaged = array_map(static fn(array $b): array => array(
+			'id' => $b['id'], 'role' => $b['role'], 'pose' => $b['pose'], 'body' => $b['body'], 'choices' => choosology_guide_beat_choice_ids($b),
+		), $seed);
+		$this->assertEquals($seed, choosology_guide_mend_beats($damaged, $seed));
+		$damaged[1]['body'] = 'News, in my own words.';
+		$this->assertArrayNotHasKey('highlight', choosology_guide_mend_beats($damaged, $seed)[1], 'a step an admin rewrote is theirs');
+		$kept = $seed;
+		$kept[0]['highlight'] = '';
+		$this->assertSame($kept, choosology_guide_mend_beats($kept, $seed), 'pointing at nothing can be a choice');
+	}
+
 	public function testAdminSessionGate(): void
 	{
 		$_SESSION = array('user' => 'admin', 'usertype' => 1);

@@ -930,7 +930,9 @@ details:not([open]) > summary > .comment-when-open, details[open] > summary > .c
 	flex-wrap: wrap;
 	gap: 0.35rem;
 }
-.lite-menubar a.guide-target {
+.lite-menubar a.guide-target,
+.lite-menubar a.guide-target[aria-current] {
+	color: var(--lite-navy);
 	outline: 3px solid #c4a35a;
 	outline-offset: 2px;
 	background: #f4ecd8;

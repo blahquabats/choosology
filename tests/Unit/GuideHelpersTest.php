@@ -261,6 +261,8 @@ final class GuideHelpersTest extends TestCase
 		$write = choosology_guide_apply_choice($tour, $progress, 'start_writing', $now);
 		$this->assertSame('completed', $write['status']);
 		$this->assertSame('#/mystuff/experiments', choosology_guide_choice_destination('start_writing', 'classic'));
+		$this->assertSame('#/home', choosology_guide_choice_destination('start_writing', 'classic', false), 'Home asks for a first title');
+		$this->assertStringEndsWith('/lite/write.php', choosology_guide_choice_destination('start_writing', 'lite', false), '3.1 has its own writing pages');
 		$this->assertSame('#/browse', choosology_guide_choice_destination('start_reading', 'classic'));
 
 		$alone = choosology_guide_apply_choice($tour, $progress, 'leave_alone', $now);

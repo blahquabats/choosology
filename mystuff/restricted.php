@@ -121,7 +121,7 @@ if (!choosology_restricted_is_admin()) {
 			</div>
 			<button type="button" class="restricted-btn" id="restricted_reset_progress">Reset my guide progress</button>
 		</div>
-		<p class="restricted-note">These interactions are shared by every mascot. At runtime the site default pack speaks them. Choose a pack only when previewing.</p>
+		<p class="restricted-note">These are shared by every mascot; the default one speaks them. Preview steps through them without changing anyone’s progress.</p>
 		<div class="restricted-actions restricted-preview-bar">
 			<label>Preview mascot <select id="restricted_preview_mascot" aria-label="Preview mascot"></select></label>
 			<button type="button" class="restricted-btn" id="restricted_interaction_preview">Preview</button>

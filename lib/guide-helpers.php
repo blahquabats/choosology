@@ -81,6 +81,26 @@ function choosology_guide_feature_known(string $feature): bool
 	return $feature !== '' && isset(choosology_guide_feature_registry()[$feature]);
 }
 
+/**
+ * What a step can point at. The key is the element's data-guide-target, except start_card, which the
+ * graph editor draws.
+ *
+ * @return array<string,string> key => what an admin sees
+ */
+function choosology_guide_highlight_registry(): array
+{
+	return array(
+		'home' => 'Home button',
+		'news' => 'News button',
+		'browse' => 'Browse button',
+		'office' => 'My Office button (Ledger in 3.1)',
+		'apply' => 'Apply for lab access (visitors)',
+		'start_card' => 'First card on the graph',
+		'settings' => 'Experiment settings button',
+		'try_preview' => 'Preview button (trial draft)',
+	);
+}
+
 function choosology_guide_key_ok(string $key): bool
 {
 	return (bool) preg_match('/^[a-z0-9_]{1,64}$/', $key);
@@ -467,6 +487,30 @@ function choosology_guide_former_beats(): array
 	);
 }
 
+/**
+ * Pure: a built-in tour's steps with what an older admin page dropped when it saved them (what they
+ * point at, the words for 3.1, their own button labels) put back, where the step is otherwise ours.
+ *
+ * @param list<array<string,mixed>> $beats
+ * @param list<array<string,mixed>> $seed
+ * @return list<array<string,mixed>>
+ */
+function choosology_guide_mend_beats(array $beats, array $seed): array
+{
+	$seed = array_column($seed, null, 'id');
+	foreach ($beats as $i => $beat) {
+		$own = is_array($beat) ? ($seed[(string) ($beat['id'] ?? '')] ?? null) : null;
+		if ($own === null || array_key_exists('highlight', $beat) || !array_key_exists('highlight', $own) || ($beat['body'] ?? '') !== $own['body']) {
+			continue;
+		}
+		$beats[$i] = array_replace($beat, array_intersect_key($own, array('highlight' => 1, 'body_lite' => 1)));
+		if (choosology_guide_beat_choice_ids($beat) === choosology_guide_beat_choice_ids($own)) {
+			$beats[$i]['choices'] = $own['choices'];
+		}
+	}
+	return $beats;
+}
+
 /** Bring stored built-in lines and steps up to date. Returns how many interactions changed. */
 function choosology_guide_refresh_lines(mysqli $db): int
 {
@@ -479,6 +523,9 @@ function choosology_guide_refresh_lines(mysqli $db): int
 		$key = (string) $row['interaction_key'];
 		if (isset($former[$key]) && $beats == $former[$key]) {
 			$reworded = $seed[$key];
+		}
+		if (is_array($reworded) && isset($seed[$key])) {
+			$reworded = choosology_guide_mend_beats($reworded, $seed[$key]);
 		}
 		if ($reworded !== $beats) {
 			$json = json_encode($reworded, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
@@ -790,19 +837,19 @@ function choosology_guide_choice_effect(string $choiceId): string
 }
 
 /**
- * Where a finished tour choice should send the reader. Empty means stay put.
+ * Where a finished tour choice should send the reader. Empty means stay put. Someone with nothing
+ * written yet starts on Home, which asks them for a title; their bookshelf would be empty.
  */
-function choosology_guide_choice_destination(string $choiceId, string $surface): string
+function choosology_guide_choice_destination(string $choiceId, string $surface, bool $hasWritten = true): string
 {
 	$surface = choosology_guide_surface_normalize($surface);
 	if ($choiceId === 'start_writing') {
 		if ($surface === 'lite') {
-			if (!function_exists('choosology_site_url')) {
-				return '/index.php?stay=1#/mystuff/experiments';
-			}
-			return choosology_site_url('index.php') . '?stay=1#/mystuff/experiments';
+			require_once dirname(__DIR__) . '/paths-config.php';
+			require_once __DIR__ . '/lite-helpers.php';
+			return choosology_lite_url('write.php');
 		}
-		return '#/mystuff/experiments';
+		return $hasWritten ? '#/mystuff/experiments' : '#/home';
 	}
 	if ($choiceId === 'start_reading') {
 		if ($surface === 'lite') {
@@ -839,6 +886,9 @@ function choosology_guide_arm_first_login(mysqli $db, array $userRow): void
 		unset($_SESSION['choosology_first_login']);
 		return;
 	}
+	/* What visitors were told is no use once their visit is long over. */
+	choosology_db_exec($db, "DELETE FROM guide_seen WHERE subject_key LIKE 's:%' AND first_seen_at < NOW() - INTERVAL 7 DAY");
+	choosology_db_exec($db, "DELETE FROM guide_progress WHERE subject_key LIKE 's:%' AND updated_at < NOW() - INTERVAL 7 DAY");
 	$subject = 'u:' . $name;
 	$seen = choosology_guide_has_seen($db, $subject, 'first_login', 'classic')
 		|| choosology_guide_has_seen($db, $subject, 'first_login', 'lite');
@@ -1613,7 +1663,8 @@ function choosology_guide_respond(mysqli $db, string $interactionKey, string $ch
 	$feature = (string) ($interaction['feature_key'] ?? '');
 	$goto = '';
 	if (!empty($applied['finished'])) {
-		$goto = choosology_guide_choice_destination($choiceId, $surface);
+		$goto = choosology_guide_choice_destination($choiceId, $surface, $choiceId !== 'start_writing'
+			|| choosology_db_value($db, 'SELECT id FROM advs WHERE user = ? LIMIT 1', array((string) ($_SESSION['user'] ?? ''))) !== null);
 		if ($choiceId === 'leave_alone') {
 			choosology_guide_set_enabled($db, false);
 		}
