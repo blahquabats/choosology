@@ -66,6 +66,7 @@
     <script>window.CHOOSOLOGY_UI = <?php echo json_encode($choosology_ui_route); ?>;</script>
     <script src="<?php echo choosology_asset('scripts/lite-route.js'); ?>"></script>
     <title>Choosology</title>
+    <?php echo choosology_icon_links(); ?>
     <link rel="stylesheet" href="<?php echo choosology_asset('style/choosology.css'); ?>" />
 <?php if ($choosology_member) { ?>
     <link rel="stylesheet" href="<?php echo choosology_asset('style/shelf.css'); ?>" />

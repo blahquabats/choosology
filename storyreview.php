@@ -60,6 +60,7 @@ $said = array('saved' => 'Saved.', 'removed' => 'Deleted, and its author has bee
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title><?php echo $h($title); ?> — Adventure Review</title>
+<?php echo choosology_icon_links(); ?>
 <link rel="stylesheet" href="<?php echo choosology_asset('style/story-review.css'); ?>">
 </head>
 <body>

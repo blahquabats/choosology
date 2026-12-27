@@ -71,6 +71,13 @@ a:visited { color: #000060; }
 	gap: 0.5rem;
 }
 
+/* 16 pixels square, and square pixels on a sharp screen too. */
+.lite-titlebar-icon {
+	flex: none;
+	margin-right: -0.1rem;
+	image-rendering: pixelated;
+}
+
 .lite-titlebar-sys {
 	font-weight: normal;
 	font-size: 0.75rem;
@@ -1703,6 +1710,7 @@ button.lite-btn--small {
 .lite-wrap--wide { max-width: 68rem; }
 
 .lite-titlebar-name {
+	flex: 1 1 auto;
 	min-width: 0;
 	overflow: hidden;
 	text-overflow: ellipsis;

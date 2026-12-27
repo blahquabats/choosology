@@ -113,6 +113,14 @@ function choosology_asset(string $path): string
 	return $path . '?v=' . ($changed ? base_convert((string) $changed, 10, 36) : '0');
 }
 
+/** The browser's icon for the site, for every page's <head>. Drawn in tools/icons/. */
+function choosology_icon_links(): string
+{
+	$url = static fn(string $file): string => htmlspecialchars(choosology_site_url(choosology_asset($file)), ENT_QUOTES, 'UTF-8');
+	return '<link rel="icon" href="' . $url('favicon.ico') . '" sizes="16x16 32x32 48x48">' . "\n"
+		. '<link rel="apple-touch-icon" href="' . $url('images/apple-touch-icon.png') . '">' . "\n";
+}
+
 /** Site-root URL path (leading slash, no trailing slash on base). */
 function choosology_site_url(string $path): string
 {
