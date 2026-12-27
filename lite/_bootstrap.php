@@ -70,6 +70,10 @@ function choosology_lite_header(array $opts = array()): void
 			$guideOffer = choosology_guide_signal($db, $guideFeature, 'lite');
 		}
 	}
+	/* A member back on Home, once the welcome is over. */
+	if ($guideFeature === 'first_login' && $guideOffer === null && $user !== '' && isset($db) && $db instanceof mysqli) {
+		$guideOffer = choosology_guide_signal($db, 'home', 'lite');
+	}
 	$guideHighlight = is_array($guideOffer) ? (string) ($guideOffer['beat']['highlight'] ?? '') : '';
 
 	$nav = static function (string $key, string $href, string $label) use ($active, $guideHighlight): string {
@@ -149,7 +153,7 @@ function choosology_lite_header(array $opts = array()): void
 	if (is_array($guideOffer)) {
 		echo choosology_guide_render_panel($guideOffer, 'lite', array(
 			'action' => choosology_lite_url('guide.php'),
-			'next' => 'index.php',
+			'next' => (string) ($opts['guide_next'] ?? 'index.php'),
 		));
 	}
 	if ($user !== '') {
@@ -230,19 +234,20 @@ function choosology_lite_footer(): void
 /**
  * Lab guide offer for this Lite page, when an interaction matches.
  */
-function choosology_lite_guide_panel(string $feature, string $nextPath): void
+function choosology_lite_guide_panel(string $feature, string $nextPath): bool
 {
 	global $db;
 	if (!($db instanceof mysqli) || !function_exists('choosology_guide_signal')) {
-		return;
+		return false;
 	}
 	$offer = choosology_guide_signal($db, $feature, 'lite');
 	if (!is_array($offer)) {
-		return;
+		return false;
 	}
 	echo choosology_guide_render_panel($offer, 'lite', array(
 		'action' => choosology_lite_url('guide.php'),
 		'next' => $nextPath,
 	));
+	return true;
 }
 

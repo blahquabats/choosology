@@ -321,7 +321,7 @@ label.sel:before {
     color: #333333;
 }
 
-.vised-settings-button.guide-target, #opensignup.guide-target
+.vised-settings-button.guide-target, #opensignup.guide-target, #clipboard_office_btn.guide-target
 {
     outline: 3px solid #c4a35a;
     outline-offset: 3px;
@@ -3506,6 +3506,17 @@ h2.browse-program-eyebrow
   {
       display: none;
   }
+  #vised_preview[hidden]
+  {
+      display: none !important; /* .fakebutton's is too */
+  }
+
+  /* On a laptop the whole bar still fits beside it. */
+  @media (max-width: 1420px)
+  {
+      .vised-toolbar .vised-structure-select { width: 168px; }
+      .vised-toolbar .vised-snap { margin-left: 0; }
+  }
 
   .vised-toolbar .vised-structure-add::before
   {
@@ -3914,6 +3925,7 @@ h2.browse-program-eyebrow
       font-size: 0.76rem;
   }
 
+  #vised_preview::before,
   #vised_try_preview::before,
   #vised_try_save::before
   {
@@ -8007,6 +8019,8 @@ body.clipboard-modal-open
 .ms-room-layer--corner { z-index: 7; }
 .ms-room-layer--desk { z-index: 8; }
 .ms-room-layer--computer { z-index: 9; }
+/* The room is 320 x 200 art pixels; --perch is how far this computer's top is from the basic one's. */
+.ms-room-layer--mascot { z-index: 9; transform: translate(calc(var(--perch-x, 0) / 320 * 100%), calc(var(--perch-y, 0) / 200 * 100%)); }
 .ms-room-layer--computer img
 {
     animation: ms-room-crt-blink 5.5s ease-in-out infinite;
@@ -8599,7 +8613,7 @@ body.clipboard-modal-open
 }
 /* In the editor the guide stands under the side buttons: the to-do panel, the messages and the
    screen editor's own buttons are all at the bottom right. */
-.guide-panel--classic:is([data-feature="try_writing"], [data-feature="graph_editor"], [data-feature="screen_editor"])
+.guide-panel--classic:is([data-feature="try_writing"], [data-feature="graph_editor"], [data-feature="screen_editor"], [data-feature^="story_"])
 {
     left: 10px;
     right: auto;
@@ -8635,6 +8649,7 @@ body.clipboard-modal-open
 }
 .guide-bubble
 {
+    position: relative;
     flex: 1 1 auto;
     min-width: 0;
     background: var(--guide-paper, #f4ecd8);
@@ -8652,7 +8667,22 @@ body.clipboard-modal-open
     font: 700 0.72rem/1.2 Consolas, "Courier New", monospace;
     letter-spacing: 0.06em;
     text-transform: uppercase;
-    color: var(--guide-accent, #c4a35a);
+    padding-right: 20px;
+}
+/* Every step can be closed. */
+.guide-close
+{
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: 700 1.15rem/1 Trebuchet MS, Verdana, sans-serif;
+    cursor: pointer;
 }
 .guide-text
 {
@@ -8701,9 +8731,31 @@ body.clipboard-modal-open
     }
 }
 
+/* On a laptop there's no room under the side buttons: it stands in the graph's top right corner,
+   away from the first card (top left) and the to-do panel (bottom right). */
 @media (max-height: 860px)
 {
-    .guide-panel--classic:is([data-feature="try_writing"], [data-feature="graph_editor"], [data-feature="screen_editor"]) .guide-portrait { display: none; }
+    .guide-panel--classic:is([data-feature="try_writing"], [data-feature="graph_editor"], [data-feature="screen_editor"], [data-feature^="story_"])
+    {
+        left: auto;
+        right: 92px;
+        top: 170px;
+        bottom: auto;
+        flex-direction: row;
+        align-items: flex-start;
+        gap: 8px;
+        width: min(23rem, calc(100vw - 40px));
+    }
+    /* Beside the screen's name, clear of the text and its tools. */
+    .guide-panel--classic[data-feature="screen_editor"]
+    {
+        top: 104px;
+        right: 136px;
+        width: min(40rem, calc(100vw - 40px));
+    }
+    .guide-panel--classic[data-feature="screen_editor"] .guide-portrait { width: 70px; height: 84px; }
+    .guide-panel--classic[data-feature="screen_editor"] .guide-bubble { padding: 6px 12px 8px; font-size: 0.86rem; }
+    .guide-panel--classic[data-feature="screen_editor"] .guide-text { margin-bottom: 6px; padding-right: 14px; }
 }
 
 /* ---- Top-level Admin hub ---- */

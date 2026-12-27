@@ -924,7 +924,23 @@ details:not([open]) > summary > .comment-when-open, details[open] > summary > .c
 	font-weight: bold;
 	color: var(--lite-navy);
 }
-.guide-panel--lite .guide-text { margin: 0 0 0.45rem; }
+/* Every step can be closed. */
+.guide-panel--lite { position: relative; }
+.guide-panel--lite .guide-close {
+	position: absolute;
+	top: 0;
+	right: 0;
+	width: 1.9rem;
+	height: 1.9rem;
+	padding: 0;
+	border: 0;
+	background: none;
+	color: inherit;
+	font-weight: bold;
+	font-size: 1.2rem;
+	cursor: pointer;
+}
+.guide-panel--lite .guide-text { margin: 0 0 0.45rem; padding-right: 1.4rem; }
 .guide-panel--lite .guide-choices {
 	display: flex;
 	flex-wrap: wrap;

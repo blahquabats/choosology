@@ -281,6 +281,7 @@ if (!$posted && isset($_GET['saved'])) {
 		}
 	}
 	choosology_write_header($name, $bar, $menu);
+	choosology_write_guide($db, $story, '', choosology_write_path($story, $sid, '&saved=1'));
 	?>
 	<p class="write-note" role="status" data-saved="<?php echo $h($justSaved); ?>"><b><?php echo th('write.saved.title'); ?></b> <?php
 		echo $choices ? th('write.saved.with_choices', array('screen' => $name, 'words' => $count, 'n' => count($choices))) : th('write.saved.ending', array('screen' => $name, 'words' => $count)); ?></p>
@@ -315,6 +316,9 @@ $plain = choosology_write_as_plain($text);
 $added = (int) ($_GET['added'] ?? 0);
 
 choosology_write_header($name, $bar, $menu, true);
+if (!$posted) {
+	choosology_write_guide($db, $story, 'write_screen', choosology_write_path($story, $sid));
+}
 ?>
 <div class="write-columns">
 <aside class="write-side">

@@ -35,6 +35,8 @@ if (empty($_SESSION['user'])) {
 	<p class='try-draft-note'><?php echo th('editor.toolbar.try_note'); ?></p>
 <?php } else { ?>
 	<button type='button' class='fakebutton vised-settings-button' id='vised_opensettings' data-guide-target='settings'><?php echo th('editor.toolbar.settings'); ?></button>
+	<?php /* Takes the starting structure's place once there is more than one screen (vised.js). */ ?>
+	<a class='fakebutton vised-settings-button' id='vised_preview' data-guide-target='try_preview' href='#/view/<?php echo (int) $id; ?>' hidden><?php echo th('editor.toolbar.try_preview'); ?></a>
 	<button type='button' class='fakebutton vised-settings-button vised-undo-button is-disabled' id='vised_undo' aria-disabled='true'><?php echo th('editor.toolbar.undo'); ?></button>
 	<?php /* The map is a drawing. This is the way to the same screens for a keyboard or a screen reader. */ ?>
 	<a class='fakebutton vised-settings-button vised-list-button' id='vised_list' href='<?php echo htmlspecialchars(choosology_site_url('lite/write.php?id=' . (int) $id), ENT_QUOTES, 'UTF-8'); ?>' title='<?php echo ta('editor.toolbar.list_title'); ?>'><?php echo th('editor.toolbar.list'); ?></a>

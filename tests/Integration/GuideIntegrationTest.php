@@ -195,4 +195,53 @@ final class GuideIntegrationTest extends TestCase
 		$this->assertNull($this->editorTourAfterSignup(null, ''));
 		$this->assertSame('offer', choosology_guide_signal($db, 'graph_editor', 'classic')['beat']['id'], 'never tried writing: the whole tour');
 	}
+
+	public function testTheDollAMemberEquipsIsWhoGuidesThem(): void
+	{
+		$db = ChoosologyTestDb::mysqli();
+		$this->assertSame('', choosology_guide_member_mascot($db, 'testuser'));
+		$this->assertSame('lab_guide', choosology_guide_signal($db, 'graph_editor', 'classic')['mascot']['key']);
+		choosology_db_exec($db, "REPLACE INTO office_loadout (uname, slot, item_key) VALUES ('testuser', 'mascot', 'mascot__specimen_scout')");
+		$offer = choosology_guide_signal($db, 'graph_editor', 'classic');
+		$this->assertSame('specimen_scout', $offer['mascot']['key']);
+		$this->assertStringContainsString('images/mascots/specimen_scout/', $offer['mascot']['portrait_url']);
+		$this->assertSame('specimen_scout', choosology_guide_respond($db, 'first_graph_editor', 'accept')['offer']['mascot']['key'], 'and stays so');
+		choosology_db_exec($db, "UPDATE office_loadout SET item_key = 'mascot__long_gone' WHERE uname = 'testuser' AND slot = 'mascot'");
+		$this->assertSame('lab_guide', choosology_guide_signal($db, 'graph_editor', 'classic')['mascot']['key'], 'a pack that has gone: the default');
+		choosology_db_exec($db, "DELETE FROM office_loadout WHERE uname = 'testuser' AND slot = 'mascot'");
+	}
+
+	public function testAFirstExperimentIsSpokenOfAsItGrows(): void
+	{
+		$db = ChoosologyTestDb::mysqli();
+		choosology_db_exec($db, "INSERT INTO users (name, pass, email, joined, hint, newsletter, lastlogin, usertype, view_restricted, pic, fbshow, authent) VALUES ('firsttimer', 'x', 'f@example.com', NOW(), '', 0, NOW(), 0, 0, 0, 0, '')");
+		$screen = static function (int $adv, string $text, string $choice = '') use ($db): int {
+			choosology_db_exec($db, "INSERT INTO advscreens (user, name, text, advused, choice1, created) VALUES ('firsttimer', 's', ?, ?, ?, NOW())", array($text, (string) $adv, $choice));
+			return (int) mysqli_insert_id($db);
+		};
+		choosology_db_exec($db, "INSERT INTO advs (user, title, avail, created, edited, totalwordcount) VALUES ('firsttimer', 'Mine', 'none', NOW(), NOW(), 0)");
+		$adv = (int) mysqli_insert_id($db);
+		$start = $screen($adv, '');
+		choosology_db_exec($db, 'UPDATE advs SET begin = ? WHERE id = ?', array($start, $adv));
+		$at = static fn(): string => choosology_guide_story_feature($db, 'firsttimer', $adv);
+		try {
+			$this->assertSame('', $at(), 'nothing written');
+			choosology_db_exec($db, "UPDATE advscreens SET text = '<p>A dark room.</p>' WHERE id = ?", array($start));
+			$this->assertSame('story_first_screen', $at());
+			$end = $screen($adv, '');
+			choosology_db_exec($db, 'UPDATE advscreens SET choice1 = ? WHERE id = ?', array('Go on|Q-D-|' . $end, $start));
+			$this->assertSame('', $at(), 'the next screen is empty');
+			choosology_db_exec($db, "UPDATE advscreens SET text = '<p>Daylight.</p>' WHERE id = ?", array($end));
+			$this->assertSame('story_ready', $at());
+			$this->assertSame('', choosology_guide_story_feature($db, 'testuser', $adv), 'not theirs');
+			$_SESSION['user'] = 'firsttimer';
+			$this->assertStringContainsString('Preview it', choosology_guide_signal($db, 'story_ready', 'lite')['beat']['text']);
+			choosology_db_exec($db, "UPDATE advs SET avail = 'all', published = NOW() WHERE id = ?", array($adv));
+			$this->assertSame('', $at(), 'published');
+		} finally {
+			choosology_db_exec($db, "DELETE FROM advscreens WHERE user = 'firsttimer'");
+			choosology_db_exec($db, "DELETE FROM advs WHERE user = 'firsttimer'");
+			choosology_db_exec($db, "DELETE FROM users WHERE name = 'firsttimer'");
+		}
+	}
 }

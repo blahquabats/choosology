@@ -37,10 +37,6 @@ function choosology_guide_admin_validate_mascot(array $input): array
 		}
 	}
 	$theme = choosology_guide_theme_tokens($themeInput);
-	$availability = choosology_guide_availability_normalize((string) ($input['availability'] ?? 'global'));
-	if ($availability === '') {
-		$errors[] = 'Availability must be global, purchased, or earned.';
-	}
 	$portraits = $key !== '' && choosology_guide_key_ok($key)
 		? choosology_guide_mascot_scan_portraits($key)
 		: array();
@@ -86,7 +82,6 @@ function choosology_guide_admin_validate_mascot(array $input): array
 			'display_name' => $name,
 			'enabled' => !empty($input['enabled']),
 			'is_default' => !empty($input['is_default']),
-			'availability' => $availability,
 			'sort_order' => max(-9999, min(9999, (int) ($input['sort_order'] ?? 0))),
 			'theme' => $theme,
 			'portraits' => $portraits,
@@ -221,6 +216,25 @@ function choosology_guide_admin_validate_interaction(array $input, array $mascot
 	);
 }
 
+/** How members come by a mascot: it's an item in My Office, kept in Admin → Office Shop. */
+function choosology_guide_admin_shop_note(mysqli $db, array $mascot): string
+{
+	require_once __DIR__ . '/office-helpers.php';
+	$item = choosology_office_catalog_map($db)['mascot__' . $mascot['key']] ?? null;
+	if (!empty($mascot['is_default'])) {
+		return 'Speaks to visitors and new members, until someone equips another’s doll in My Office.' . ($item === null ? ' It has no doll yet: add one under Office Shop.' : '');
+	}
+	if ($item === null) {
+		return 'Members can’t choose it yet. Add its doll under Office Shop: slot Mascot, with this mascot’s name.';
+	}
+	if (empty($item['active'])) {
+		return 'Its doll isn’t offered in the Office Shop, so only members who own it can choose it.';
+	}
+	return (int) $item['price'] > 0
+		? 'In the Office Shop for ' . (int) $item['price'] . ' DataScrip. Members who equip its doll are guided by it.'
+		: 'Members who own its doll can choose it (Office Shop).';
+}
+
 /**
  * @return array{ok:bool,error?:string,mascot?:array<string,mixed>}
  */
@@ -241,7 +255,6 @@ function choosology_guide_admin_save_mascot(mysqli $db, array $input): array
 	), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
 	$enabled = $m['enabled'] ? 1 : 0;
 	$isDefault = $m['is_default'] ? 1 : 0;
-	$availability = mysqli_real_escape_string($db, (string) $m['availability']);
 	$sort = (int) $m['sort_order'];
 	if ((!$isDefault || !$enabled) && (int) choosology_db_value($db, 'SELECT is_default FROM guide_mascots WHERE mascot_key = ?', array($m['key'])) === 1) {
 		return array('ok' => false, 'error' => 'This is the mascot that speaks. Make another one the default first.');
@@ -255,10 +268,10 @@ function choosology_guide_admin_save_mascot(mysqli $db, array $input): array
 	$ok = mysqli_query(
 		$db,
 		"INSERT INTO guide_mascots
-			(mascot_key, display_name, enabled, is_default, availability, theme_json, lines_json, portraits_json, sort_order)
-		 VALUES ('$key', '$name', $enabled, $isDefault, '$availability', '$theme', '$dialog', '$portraits', $sort)
+			(mascot_key, display_name, enabled, is_default, theme_json, lines_json, portraits_json, sort_order)
+		 VALUES ('$key', '$name', $enabled, $isDefault, '$theme', '$dialog', '$portraits', $sort)
 		 ON DUPLICATE KEY UPDATE
-			display_name='$name', enabled=$enabled, is_default=$isDefault, availability='$availability',
+			display_name='$name', enabled=$enabled, is_default=$isDefault,
 			theme_json='$theme', lines_json='$dialog', portraits_json='$portraits', sort_order=$sort"
 	);
 	return $ok

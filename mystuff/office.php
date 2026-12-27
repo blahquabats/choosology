@@ -78,6 +78,11 @@ $officeDeskProps = choosology_office_asset_url('images/office/room__desk_props.p
 			<div class="ms-room-layer ms-room-layer--computer" data-slot="computer">
 				<img src="<?php echo choosology_office_layer_url($layers, 'computer'); ?>" alt="" draggable="false">
 			</div>
+			<?php /* The chosen mascot, as a doll: only to look at. It sits on whichever computer is in use. */
+			$perch = $layers['computer']['perch'] ?? array(0, 0); ?>
+			<div class="ms-room-layer ms-room-layer--mascot" data-slot="mascot" style="--perch-x: <?php echo (int) $perch[0]; ?>; --perch-y: <?php echo (int) $perch[1]; ?>">
+				<img src="<?php echo choosology_office_layer_url($layers, 'mascot'); ?>" alt="" draggable="false">
+			</div>
 			<div class="ms-room-layer ms-room-layer--desk-props">
 				<img src="<?php echo htmlspecialchars($officeDeskProps, ENT_QUOTES, 'UTF-8'); ?>" alt="" draggable="false">
 			</div>

@@ -63,6 +63,12 @@
       if (layer && layer.asset_url) {
         $img.attr("src", layer.asset_url).attr("alt", layer.label || "");
       }
+      if (slot === "computer" && layer && layer.perch) { /* the doll moves to the top of the new one */
+        $root.find(".ms-room-layer--mascot").each(function () {
+          this.style.setProperty("--perch-x", layer.perch[0]);
+          this.style.setProperty("--perch-y", layer.perch[1]);
+        });
+      }
     });
   }
 
@@ -272,7 +278,7 @@
     var item = catalogItem(key);
     if (!item || isEquipped(item)) return;
     var before = (state.layers && state.layers[slot]) || null;
-    showLayer(slot, { item_key: key, label: item.label, asset_url: item.asset_url });
+    showLayer(slot, { item_key: key, label: item.label, asset_url: item.asset_url, perch: item.perch });
     if (saving[slot]) {
       saving[slot].want = key;
       return;

@@ -50,7 +50,7 @@ describe("Admin hub wiring", () => {
     expect(src).toContain("restricted_preview_mascot");
     expect(src).toContain("scan_poses");
     expect(src).toContain('.val("__new")');
-    expect(src).toContain("availability");
+    expect(src).toContain("restricted_choice_help");
     expect(src).toContain("minicolors");
     expect(src).toContain('setProperty("--guide-accent"');
     const css = read("style/choosology.css");
@@ -63,7 +63,7 @@ describe("Admin hub wiring", () => {
     expect(page).toContain("Dialog Beats");
     expect(page).toContain("Adventure Review");
     expect(page).toContain('data-restricted-view="adventures"');
-    expect(page).toContain("restricted_mascot_availability");
+    expect(page).toContain("restricted_mascot_shop");
     expect(page).toContain(">Admin</h2>");
     expect(page).not.toContain("restricted_interaction_mascot");
     expect(page).not.toContain("restricted_portrait_idle");

@@ -856,6 +856,7 @@
         var $wrap = $("#vised_structure");
         if (!$wrap.length) return;
         $wrap.prop("hidden", st.screens !== 1);
+        $("#vised_preview").prop("hidden", st.screens === 1);
         var chosen = String($("#vised_structure_select").val() || "") !== "";
         $("#vised_structure_add").toggleClass("is-disabled", !chosen).attr("aria-disabled", chosen ? "false" : "true");
     }

@@ -56,7 +56,7 @@ if (!$tableOk[0]) {
 	}
 }
 
-choosology_lite_header(array('title' => t('browse.lite_news.title'), 'active' => 'news'));
+choosology_lite_header(array('title' => t('browse.lite_news.title'), 'active' => 'news', 'guide_feature' => 'news', 'guide_next' => 'news.php'));
 ?>
 <fieldset class="lite-panel">
 	<legend><?php echo th('browse.lite_news.legend'); ?></legend>

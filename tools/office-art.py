@@ -1399,6 +1399,100 @@ def trophy_bay_tile():
     return cv
 
 
+# ---------------------------------------------------------------- mascot dolls (sitting on the computer)
+# Drawn on the CRT: seated on PERCH, legs hanging over the screen's edge. The page moves the layer
+# to the top of whichever computer is in use (choosology_office_perch() in lib/office-helpers.php).
+PERCH = (134, 74)
+COAT_WHITE, COAT_SHADE = (246, 243, 232), (204, 198, 180)
+
+
+def doll(cv, head, face, limb):
+    """A stuffed figure in a lab coat: outlined head, coat, two arms on its lap."""
+    x, y = PERCH
+    cv.rect(x - 6, y - 9, x + 6, y - 1, INK)
+    cv.rect(x - 5, y - 9, x + 5, y - 1, COAT_WHITE)
+    cv.vline(x + 5, y - 7, y - 1, COAT_SHADE)
+    cv.vline(x, y - 6, y - 1, COAT_SHADE)
+    head(cv, x, y - 15)
+    face(cv, x, y - 15)
+    for side in (-1, 1):                                     # arms, resting on the monitor
+        cv.box(x + side * 7 - 1, y - 8, x + side * 7 + 1, y - 2, COAT_WHITE)
+        cv.rect(x + side * 7 - 1, y - 2, x + side * 7 + 1, y - 1, limb)
+
+
+def mascot_lab_guide():
+    cv = Canvas()
+    fur, dark, light = (128, 108, 168), (94, 76, 130), (164, 146, 200)
+
+    def head(cv, x, y):
+        for sx in (-8, 8):                                   # a little fuzz
+            cv.put(x + sx, y - 3, INK)
+            cv.put(x + sx + (1 if sx > 0 else -1), y, INK)
+        cv.vline(x - 1, y - 10, y - 7, INK)
+        cv.vline(x + 1, y - 9, y - 7, INK)
+        cv.ellipse(x, y, 8, 7, INK)
+        cv.ellipse(x, y, 7, 6, fur)
+        cv.hline(x - 4, x - 2, y - 5, light)
+        cv.put(x - 5, y - 4, light)
+        cv.hline(x - 3, x + 4, y + 5, dark)
+
+    def face(cv, x, y):
+        for ex in (x - 3, x + 3):                            # round glasses
+            cv.rect(ex - 2, y - 1, ex + 2, y + 1, INK)
+            cv.rect(ex - 1, y - 2, ex + 1, y + 2, INK)
+            cv.rect(ex - 1, y - 1, ex + 1, y + 1, WHITE)
+            cv.put(ex, y, INK)
+        for ex, ey in ((-4, -4), (-1, -4), (2, -4), (5, -3)):
+            cv.put(x + ex, y + ey, INK)
+        cv.hline(x - 2, x + 2, y + 4, INK)
+        cv.put(x - 1, y + 5, WHITE)
+        cv.put(x + 1, y + 5, WHITE)
+        cv.rect(x - 2, y + 7, x + 2, y + 8, BRASS)           # bow tie
+        cv.put(x, y + 7, BRASS_DK)
+        cv.put(x, y + 8, BRASS_DK)
+
+    doll(cv, head, face, fur)
+    x, y = PERCH
+    for side in (-1, 1):                                     # the second pair of arms
+        cv.line(x + side * 9, y - 5, x + side * 10, y - 1, INK)
+        cv.put(x + side * 10, y - 1, fur)
+    for lx in (-6, -2, 2, 6):                                # four legs over the edge
+        cv.rect(x + lx - 1, y, x + lx + 1, y + 3, INK)
+        cv.vline(x + lx, y, y + 2, fur)
+    return cv
+
+
+def mascot_specimen_scout():
+    cv = Canvas()
+    skin, hair, hair_lt = (232, 188, 146), (78, 58, 44), (112, 86, 66)
+
+    def head(cv, x, y):
+        cv.ellipse(x, y, 7, 7, INK)
+        cv.ellipse(x, y, 6, 6, skin)
+        cv.rect(x - 5, y - 6, x + 5, y - 3, hair)
+        cv.hline(x - 3, x + 3, y - 7, INK)
+        cv.vline(x - 6, y - 3, y, hair)
+        cv.vline(x + 6, y - 3, y, hair)
+        cv.hline(x - 4, x - 1, y - 5, hair_lt)
+        cv.put(x + 1, y - 8, INK)
+
+    def face(cv, x, y):
+        for ex in (x - 3, x + 3):                            # square glasses
+            cv.box(ex - 2, y - 2, ex + 2, y + 2, WHITE)
+            cv.put(ex, y, INK)
+        cv.hline(x - 1, x + 1, y + 4, (150, 70, 60))
+        cv.rect(x - 1, y + 7, x + 1, y + 10, BRASS)          # tie
+        cv.put(x, y + 11, BRASS_DK)
+
+    doll(cv, head, face, skin)
+    x, y = PERCH
+    for lx in (-3, 3):
+        cv.rect(x + lx - 2, y, x + lx + 2, y + 5, INK)
+        cv.rect(x + lx - 1, y, x + lx + 1, y + 2, STEEL_DK)
+        cv.rect(x + lx - 1, y + 3, x + lx + 1, y + 4, WOOD_DK)
+    return cv
+
+
 # ---------------------------------------------------------------- output
 DECOR = {
     "window": {"courtyard": view_courtyard, "dusk": view_dusk, "rain": view_rain},
@@ -1411,9 +1505,10 @@ DECOR = {
     "computer": {"crt": computer_crt, "beige": computer_beige, "slate": computer_slate},
     "lighting": {"fluorescent": lighting_fluorescent, "desk_lamp": lighting_desk_lamp, "spot": lighting_spot,
                  "lonely_bulb": lighting_lonely_bulb},
+    "mascot": {"lab_guide": mascot_lab_guide, "specimen_scout": mascot_specimen_scout},
 }
 STARTER = {"window": "courtyard", "frame": "painted", "wallpaper": "plain", "flooring": "linoleum", "bookshelf": "empty",
-           "corner": "sparse", "desk": "beige", "computer": "crt", "lighting": "fluorescent"}
+           "corner": "sparse", "desk": "beige", "computer": "crt", "mascot": "lab_guide", "lighting": "fluorescent"}
 TRINKETS = {
     "lab_initiate": trinket_lab_initiate, "screenwright": trinket_screenwright,
     "field_release": trinket_field_release, "clipboard_clerk": trinket_clipboard_clerk,
@@ -1422,7 +1517,7 @@ TRINKETS = {
     "orientation_complete": trinket_orientation_complete, "red_letter_day": trinket_red_letter_day,
 }
 # Stacking order, back to front (must match mystuff/office.php).
-ORDER = ["window", "wallpaper", "flooring", "frame", "_fixtures", "bookshelf", "corner", "desk", "computer",
+ORDER = ["window", "wallpaper", "flooring", "frame", "_fixtures", "bookshelf", "corner", "desk", "computer", "mascot",
          "_desk_props", "lighting"]
 # Where each slot's art may go (x0, y0, x1, y1; x1/y1 exclusive): the samples' extent
 # plus a few pixels. Admin uploads (lib/office-admin-helpers.php) use the same areas;
@@ -1430,13 +1525,13 @@ ORDER = ["window", "wallpaper", "flooring", "frame", "_fixtures", "bookshelf", "
 SLOT_REGIONS = {
     "window": (122, 18, 197, 81), "frame": (114, 14, 205, 89), "wallpaper": (0, 0, 320, 130), "flooring": (0, 130, 320, 200),
     "bookshelf": (0, 30, 68, 155), "corner": (221, 108, 290, 169), "desk": (91, 104, 230, 179),
-    "computer": (108, 62, 167, 113), "lighting": (0, 0, 320, 200),
+    "computer": (108, 62, 167, 113), "mascot": (120, 46, 148, 82), "lighting": (0, 0, 320, 200),
 }
 # Shop thumbnail crop per slot (4:3), in native pixels.
 THUMB_CROP = {
     "window": (112, 12, 208, 84), "frame": (108, 10, 212, 88), "wallpaper": (0, 0, 160, 120), "flooring": (100, 110, 220, 200),
     "bookshelf": (0, 30, 90, 150), "corner": (210, 100, 290, 160), "desk": (90, 70, 230, 175),
-    "computer": (104, 62, 172, 113), "lighting": (60, 0, 260, 150),
+    "computer": (104, 62, 172, 113), "mascot": (106, 46, 162, 88), "lighting": (60, 0, 260, 150),
 }
 
 
@@ -1464,8 +1559,8 @@ def thumbnail_room(images, pick, slot):
     for name in ORDER:
         if only and name not in only:
             continue
-        if name == "lighting" and slot != "lighting":
-            continue                                   # placeholders skip the lighting effect
+        if name in ("lighting", "mascot") and slot != name:
+            continue                                   # placeholders skip the lighting effect and the doll
         layer = images[name] if name.startswith("_") else images[(name, pick[name])]
         out = Image.alpha_composite(out, layer if name == slot else greyed(layer))
     return out

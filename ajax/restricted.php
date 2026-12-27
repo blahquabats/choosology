@@ -60,6 +60,7 @@ if ($action === 'state') {
 		$inventory = choosology_guide_pose_inventory((string) $mascot['key'], $poses);
 		$mascots[$index]['pose_files'] = $inventory['found'];
 		$mascots[$index]['pose_missing'] = $inventory['missing'];
+		$mascots[$index]['shop'] = choosology_guide_admin_shop_note($db, $mascot);
 	}
 	choosology_restricted_json(array(
 		'ok' => 1,
@@ -81,6 +82,7 @@ if ($action === 'state') {
 		'events' => choosology_guide_event_registry(),
 		'features' => choosology_guide_feature_registry(),
 		'highlights' => choosology_guide_highlight_registry(),
+		'choices' => array_map(static fn(array $c): string => $c[1], choosology_guide_choice_registry()),
 		'poses' => $poses,
 		'mascots' => $mascots,
 		'interactions' => choosology_guide_load_interactions($db),

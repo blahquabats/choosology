@@ -10,7 +10,6 @@ final class GuideAdminHelpersTest extends TestCase
 		$result = choosology_guide_admin_validate_mascot($this->mascot());
 		$this->assertTrue($result['ok']);
 		$this->assertSame('test_guide', $result['value']['key']);
-		$this->assertSame('global', $result['value']['availability']);
 		$this->assertSame('#abcdef', $result['value']['theme']['accent']);
 		$this->assertSame(
 			'Looks like {feature}.',
@@ -18,16 +17,14 @@ final class GuideAdminHelpersTest extends TestCase
 		);
 	}
 
-	public function testMascotRejectsCssAndUnknownAvailability(): void
+	public function testMascotRejectsCss(): void
 	{
 		$mascot = $this->mascot();
 		$mascot['theme']['accent'] = 'red;background:url(evil)';
-		$mascot['availability'] = 'rented';
 		$result = choosology_guide_admin_validate_mascot($mascot);
 		$this->assertFalse($result['ok']);
 		$errors = implode(' ', $result['errors']);
 		$this->assertStringContainsString('hex color', $errors);
-		$this->assertStringContainsString('Availability', $errors);
 	}
 
 	public function testPoseScanUsesMatchingPngNames(): void

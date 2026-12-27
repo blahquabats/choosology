@@ -149,7 +149,7 @@ describe("DataScrip UI wiring", () => {
     const topIdx = src.indexOf('id="topbox"');
     const clusterEnd = src.indexOf("classic-top-cluster", topIdx);
     const end = clusterEnd > topIdx ? src.indexOf("</div>", src.indexOf("contentcontainer", topIdx)) : topIdx + 4000;
-    const topboxChunk = src.slice(topIdx, Math.max(end, topIdx + 3500));
+    const topboxChunk = src.slice(topIdx, Math.max(end, topIdx + 4500));
     expect(topboxChunk).not.toContain("DataScrip");
     expect(topboxChunk).not.toContain("msg-login-scrip-label");
     expect(topboxChunk).not.toContain("msg-login-notify-label");

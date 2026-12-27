@@ -78,6 +78,7 @@
     window.CHOOSOLOGY_PARTS = <?php echo json_encode($choosology_parts, JSON_UNESCAPED_SLASHES); ?>;
     window.CHOOSOLOGY_DATE_FMT = <?php echo json_encode($choosology_date_fmt, JSON_UNESCAPED_SLASHES); ?>;
     window.CHOOSOLOGY_GUIDE = <?php echo $choosology_guide_on ? '1' : '0'; ?>;
+    window.CHOOSOLOGY_GUIDE_FEATURES = <?php echo json_encode($choosology_guide_on ? choosology_guide_features_here(choosology_guide_load_interactions($db), choosology_guide_load_progress($db, choosology_guide_subject_key()), 'classic', empty($_SESSION['user']) ? 'anonymous' : 'logged_in') : array()); ?>;
     window.CHOOSOLOGY_FIRST_LOGIN = <?php echo !empty($_SESSION['choosology_first_login']) ? '1' : '0'; ?>;
     /* Set when this visit is a first one or follows a few days away (lib/visit-helpers.php). */
     window.CHOOSOLOGY_CLIPBOARD_AUTO = <?php echo !empty($_SESSION['user']) && !empty($_SESSION['clipboard_auto_pending']) ? '1' : '0'; ?>;
@@ -222,7 +223,7 @@ $liteBtnDismissed = choosology_lite_btn_dismissed();
 	        echo "<div class='msg-login-row msg-login-row--compact'>";
 	        echo "<span class='msg-login-as'>" . th('auth.strip.logged_in_as', array('name' => (string) $_SESSION['user']), array('link_start' => "<a href='#/mystuff/account'>", 'link_end' => '</a>')) . "</span>";
 	        echo "<span class='msg-login-scrip'><strong class='msg-login-scrip-amt'>{$scripFmtHtml}</strong>" . choosology_hint('datascrip', '', 'right') . "</span>";
-	        echo "<button type='button' class='msg-login-notify msg-login-icon-btn ms-clipboard-btn' id='clipboard_office_btn' title='" . ta('common.header.clipboard') . "' aria-label='" . ta('common.header.clipboard') . "'>";
+	        echo "<button type='button' class='msg-login-notify msg-login-icon-btn ms-clipboard-btn' id='clipboard_office_btn' data-guide-target='clipboard' title='" . ta('common.header.clipboard') . "' aria-label='" . ta('common.header.clipboard') . "'>";
 	        echo "<img class='msg-login-icon' src='{$clipIcon}' alt='' width='16' height='14' decoding='async'>";
 	        echo "</button>";
 	        echo "<button type='button' class='msg-login-notify msg-login-icon-btn' id='msg_login_notify_btn' data-unread='{$unreadAttr}' title='" . ta('common.header.clic_title') . "' aria-label='" . ta('common.header.clic_label', array('n' => $unreadMsg)) . "'>";

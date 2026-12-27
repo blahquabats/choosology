@@ -102,7 +102,6 @@
 			display_name: value("#restricted_mascot_name"),
 			enabled: root.find("#restricted_mascot_enabled").is(":checked"),
 			is_default: root.find("#restricted_mascot_default").is(":checked"),
-			availability: value("#restricted_mascot_availability") || "global",
 			sort_order: parseInt(value("#restricted_mascot_sort"), 10) || 0,
 			theme: {
 				accent: value("#restricted_theme_accent"),
@@ -130,7 +129,6 @@
 			display_name: "",
 			enabled: true,
 			is_default: false,
-			availability: "global",
 			sort_order: 100,
 			pose_files: {},
 			pose_missing: (state && state.poses) ? state.poses.slice() : ["done", "explain", "idle", "offer"],
@@ -219,7 +217,7 @@
 		root.find("#restricted_mascot_key").val(mascot.key || "");
 		root.find("#restricted_mascot_name").val(mascot.display_name || "");
 		root.find("#restricted_mascot_sort").val(mascot.sort_order || 0);
-		root.find("#restricted_mascot_availability").val(mascot.availability || "global");
+		root.find("#restricted_mascot_shop").text(mascot.shop || "");
 		root.find("#restricted_mascot_enabled").prop("checked", !!mascot.enabled);
 		root.find("#restricted_mascot_default").prop("checked", !!mascot.is_default);
 		["accent", "paper", "ink"].forEach(function (token) {
@@ -263,7 +261,7 @@
 
 	function beatRow(beat) {
 		beat = beat || {
-			id: "beat",
+			id: "",
 			role: "explain",
 			pose: "explain",
 			body: "",
@@ -351,7 +349,7 @@
 		root.find(".restricted-beat").each(function () {
 			var $beat = $(this);
 			beats.push({
-				id: String($beat.find(".restricted-beat-id").val() || "").trim(),
+				id: String($beat.find(".restricted-beat-id").val() || "").trim() || "step_" + (beats.length + 1),
 				role: String($beat.find(".restricted-beat-role").val() || "").trim(),
 				pose: beatPose($beat),
 				highlight: String($beat.find(".restricted-beat-highlight").val() || ""),
@@ -360,10 +358,12 @@
 				choices: parseBeatChoices($beat.find(".restricted-beat-choices").val())
 			});
 		});
+		var title = value("#restricted_interaction_title");
 		return {
-			key: value("#restricted_interaction_key"),
-			title: value("#restricted_interaction_title"),
-			event_key: value("#restricted_interaction_event"),
+			/* A new one is keyed by its title. */
+			key: value("#restricted_interaction_key") || title.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "").slice(0, 64),
+			title: title,
+			event_key: value("#restricted_interaction_event") || "feature_first_seen",
 			feature_key: value("#restricted_interaction_feature"),
 			surface: value("#restricted_interaction_surface"),
 			audience: value("#restricted_interaction_audience"),
@@ -379,15 +379,12 @@
 			key: "",
 			title: "",
 			event_key: "feature_first_seen",
-			feature_key: "graph_editor",
-			surface: "classic",
+			feature_key: "browse",
+			surface: "both",
 			audience: "both",
 			priority: 100,
 			enabled: true,
-			beats: [
-				{ id: "offer", role: "offer_help", pose: "offer", body: "", choices: ["accept", "later", "decline"] },
-				{ id: "explain", role: "explain", pose: "explain", body: "", choices: ["done"] }
-			]
+			beats: [{ id: "", role: "explain", pose: "explain", body: "", choices: ["done"] }]
 		};
 	}
 
@@ -830,8 +827,7 @@
 			$("<option>").val(user.value).appendTo($users);
 		});
 		var mascotRows = (state.mascots || []).map(function (m) {
-			var availability = m.availability || "global";
-			return { value: m.key, label: m.display_name + " [" + m.key + ", " + availability + "]" };
+			return { value: m.key, label: m.display_name + " [" + m.key + "]" + (m.is_default ? ", the default" : "") };
 		});
 		selectedMascot = selectedMascot || (state.mascots[0] && state.mascots[0].key) || "";
 		fillOptions(root.find("#restricted_mascot_select"), mascotRows, selectedMascot);
@@ -850,9 +846,12 @@
 		});
 		fillOptions(root.find("#restricted_interaction_event"), eventRows);
 		var featureRows = Object.keys(state.features || {}).map(function (key) {
-			return { value: key, label: state.features[key].label + " [" + key + "]" };
+			return { value: key, label: state.features[key].label };
 		});
-		fillOptions(root.find("#restricted_interaction_feature"), featureRows, undefined, "Any registered feature");
+		fillOptions(root.find("#restricted_interaction_feature"), featureRows, undefined, "Anywhere");
+		root.find("#restricted_choice_help").text("Buttons: " + Object.keys(state.choices || {}).map(function (id) {
+			return id + " (" + state.choices[id] + ")";
+		}).join(", ") + ". Every step also has an × that closes it.");
 		showInteraction(findByKey(state.interactions, selectedInteraction));
 
 		var degreeRows = Object.keys(state.degrees || {}).map(function (key) {
@@ -1015,7 +1014,7 @@
 		});
 		root.on("click.restricted", "#restricted_interaction_save", function () {
 			var interaction = currentInteraction();
-			mutate("save_interaction", { interaction: interaction }, "Interaction saved.", {
+			mutate("save_interaction", { interaction: interaction }, "Saved.", {
 				interaction: interaction.key,
 				mascot: value("#restricted_mascot_select")
 			});

@@ -42,6 +42,7 @@ function choosology_office_slot_label(string $slot): string
 		case 'lighting': return t('office.slot.lighting');
 		case 'window': return t('office.slot.window');
 		case 'frame': return t('office.slot.frame');
+		case 'mascot': return t('office.slot.mascot');
 	}
 	return $slot;
 }
@@ -49,7 +50,44 @@ function choosology_office_slot_label(string $slot): string
 /** Décor slot keys (exactly one equipped each). */
 function choosology_office_decor_slots(): array
 {
-	return array('wallpaper', 'flooring', 'computer', 'desk', 'bookshelf', 'corner', 'lighting', 'window', 'frame');
+	return array('wallpaper', 'flooring', 'computer', 'desk', 'bookshelf', 'corner', 'lighting', 'window', 'frame', 'mascot');
+}
+
+/** Where the dolls are drawn sitting: the middle of the basic CRT's top edge (tools/office-art.py). */
+const CHOOSOLOGY_OFFICE_PERCH = array(134, 74);
+
+/**
+ * How far (x, y, in art pixels) the mascot's doll moves to sit on top of this computer.
+ *
+ * @param array<string,mixed> $item a computer
+ * @return array{0:int,1:int}
+ */
+function choosology_office_perch(array $item): array
+{
+	$known = array('computer__crt' => array(0, 0), 'computer__beige' => array(-4, -2), 'computer__slate' => array(1, -8));
+	$art = 'images/office/' . $item['item_key'] . '.png';
+	return isset($known[$item['item_key']]) && $item['asset_path'] === $art ? $known[$item['item_key']] : choosology_office_perch_of($item);
+}
+
+/** The same worked out from the picture: the middle of its topmost row. An uploaded computer can be any shape. */
+function choosology_office_perch_of(array $item): array
+{
+	require_once __DIR__ . '/office-admin-helpers.php';
+	$file = choosology_office_asset_file((string) $item['asset_path']);
+	$im = function_exists('imagecreatefrompng') && is_file($file) ? @imagecreatefrompng($file) : false;
+	for ($y = 0; $im && $y < imagesy($im); $y++) {
+		$row = array();
+		for ($x = 0; $x < imagesx($im); $x++) {
+			$c = imagecolorsforindex($im, imagecolorat($im, $x, $y));
+			if ($c['alpha'] < 64) {
+				$row[] = $x;
+			}
+		}
+		if ($row) {
+			return array(intdiv($row[0] + end($row), 2) - CHOOSOLOGY_OFFICE_PERCH[0], $y - CHOOSOLOGY_OFFICE_PERCH[1]);
+		}
+	}
+	return array(0, 0);
 }
 
 /** Number of office display pedestals. */
@@ -113,6 +151,12 @@ function choosology_office_catalog_defs(): array
 			array('courtyard', 'Gray Courtyard', 'Muted concrete courtyard.', 0, 'starter'),
 			array('dusk', 'Dusk Skyline', 'Soft evening lab campus.', 45, 'shop'),
 			array('rain', 'Rain Pane', 'Streaked glass, gray day.', 55, 'shop'),
+		),
+		/* Who guides you (lib/guide-helpers.php): "mascot__" and the pack's key. Its doll sits on the
+		   computer. The spare costs what a new member starts with, for anyone who'd rather not meet a spider. */
+		'mascot' => array(
+			array('lab_guide', 'Lab Guide', 'Your lab assistant. More legs than most.', 0, 'starter'),
+			array('specimen_scout', 'Specimen Scout', 'The same help, with fewer legs.', 5, 'shop'),
 		),
 	);
 
@@ -632,6 +676,7 @@ function choosology_office_state(mysqli $db, string $uname): array
 			'raised' => $degree !== null ? choosology_degree_raised_text($degree['degree'], $level, (int) ($metrics[$degree['degree']['metric']] ?? 0)) : '',
 			'next' => $degree !== null ? choosology_degree_next_text($degree['degree'], $level, (int) ($metrics[$degree['degree']['metric']] ?? 0)) : '',
 			'since' => $isTrinket ? nicedatetime($owned[$key]['acquired_at'], 'date') : '',
+			'perch' => $item['slot'] === 'computer' ? choosology_office_perch($item) : null,
 		);
 	}
 
@@ -644,6 +689,7 @@ function choosology_office_state(mysqli $db, string $uname): array
 				'item_key' => $key,
 				'label' => $catalog[$key]['label'],
 				'asset_url' => choosology_office_asset_url($catalog[$key]['asset_path']),
+				'perch' => $slot === 'computer' ? choosology_office_perch($catalog[$key]) : null,
 			);
 		}
 	}

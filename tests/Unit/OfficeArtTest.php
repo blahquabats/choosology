@@ -46,7 +46,7 @@ final class OfficeArtTest extends TestCase
 			$size = getimagesize(CHOOSOLOGY_ROOT . '/images/office/' . $art);
 			$this->assertSame(array(320, 200), array($size[0], $size[1]), $art);
 		}
-		$order = array('window', 'wallpaper', 'flooring', '--frame', '--fixtures', 'bookshelf', 'corner', 'desk"', 'computer', '--desk-props', 'lighting');
+		$order = array('window', 'wallpaper', 'flooring', '--frame', '--fixtures', 'bookshelf', 'corner', 'desk"', 'computer', 'mascot', '--desk-props', 'lighting');
 		$last = -1;
 		foreach ($order as $layer) {
 			$at = strpos($page, 'ms-room-layer--' . ltrim($layer, '-'));
@@ -54,6 +54,23 @@ final class OfficeArtTest extends TestCase
 			$this->assertGreaterThan($last, $at, $layer);
 			$last = $at;
 		}
+	}
+
+	/** The doll sits on whichever computer is in use, and each mascot has one. */
+	public function testMascotDollsHaveAPackAndASeatOnEveryComputer(): void
+	{
+		$packs = array_column(choosology_guide_mascot_seed(), 'key');
+		$dolls = array();
+		foreach (choosology_office_catalog_defs() as $item) {
+			if (($item['slot'] ?? '') === 'mascot') {
+				$dolls[] = substr($item['item_key'], strlen('mascot__'));
+			} elseif (($item['slot'] ?? '') === 'computer') {
+				$this->assertSame(choosology_office_perch_of($item), choosology_office_perch($item), $item['item_key'] . ': the listed seat is the drawn one');
+			}
+		}
+		sort($packs);
+		sort($dolls);
+		$this->assertSame($packs, $dolls);
 	}
 
 	public function testEveryHotspotAndPedestalHasAPositionOnTheGrid(): void

@@ -74,6 +74,7 @@
 		}
 		$("body").append(html);
 		applyHighlight($("#guide_panel").attr("data-highlight"));
+		$(document).trigger("choosology:guide");
 		if (hadFocus) { /* the button that was pressed went with the last step */
 			$("#guide_panel .guide-text").attr("tabindex", "-1").addClass("focus-quiet").trigger("focus");
 		} else { /* it came by itself: a screen reader hears it without being moved */
@@ -92,7 +93,16 @@
 		}
 	}
 
-	function signal(feature) {
+	/* index.php lists what something is written for; the rest isn't worth asking about. */
+	function worthAsking(feature) {
+		var here = window.CHOOSOLOGY_GUIDE_FEATURES;
+		return !here || here.indexOf("") !== -1 || here.some(function (f) {
+			return f === feature || (feature === "story" && /^story_/.test(f));
+		});
+	}
+
+	/* Something that may happen at any time (their first screen written) is asked about each time. */
+	function signal(feature, id) {
 		feature = String(feature || "");
 		if (!feature) {
 			return;
@@ -101,10 +111,13 @@
 			$("#guide_panel").remove();
 			return;
 		}
-		if (quiet[feature]) {
+		if (quiet[feature] || !worthAsking(feature)) {
+			if (feature === "graph_editor") {
+				signalStory();
+			}
 			return;
 		}
-		asking = post({ action: "signal", feature: feature, surface: "classic" });
+		asking = post({ action: "signal", feature: feature, id: id || 0, surface: "classic" });
 		asking.done(function (res) {
 			if (!res || !res.ok) {
 				return;
@@ -113,13 +126,35 @@
 				paint(res.offer.html);
 				return;
 			}
-			quiet[feature] = true;
+			quiet[feature] = feature !== "story";
 			if (feature === "first_login") {
 				window.CHOOSOLOGY_FIRST_LOGIN = 0;
 			}
 			clearFeature(res.feature || feature);
+			if (feature === "graph_editor") {
+				signalStory();
+			}
 		});
 	}
+
+	/* The editor has nothing to explain: maybe there is something to say about the story itself. */
+	function signalStory() {
+		var at = /^#\/edit\/(\d+)/.exec(window.location.hash);
+		if (at && !$("#guide_panel").length) {
+			signal("story", Number(at[1]));
+		}
+	}
+
+	/** Which page an address opens, for what an admin has written about it. */
+	function pageFeature(hash) {
+		if (/^(#?\/?|#\/home.*)$/.test(hash)) return "home";
+		if (/^#\/news/.test(hash)) return "news";
+		if (/^#\/(browse|search)/.test(hash)) return "browse";
+		if (/^#\/mystuff(\/office)?$/.test(hash)) return "office";
+		if (/^#\/view\//.test(hash)) return "view";
+		return "";
+	}
+	var PAGES = ["home", "news", "browse", "office", "view", "ledger"];
 
 	$(document).on("click", "#guide_panel [data-guide-choice]", function () {
 		var $btn = $(this);
@@ -151,6 +186,8 @@
 				} else if (dest) {
 					window.location.href = dest;
 				}
+			} else {
+				signalStory(); /* the tour of the editor is over: is there more to say? */
 			}
 		}).fail(function () {
 			answered = false;
@@ -163,6 +200,11 @@
 		startTourAtHome();
 	});
 
+	/* Doing what a tip points at is as good as "Got it". */
+	$(document).on("click", "#clipboard_office_btn", function () {
+		$("#guide_panel[data-highlight=clipboard] [data-guide-choice=done]").trigger("click");
+	});
+
 	/** What a tip was about has closed: take it away and carry on with the tour it interrupted. */
 	function resume(feature) {
 		var tour = interrupted;
@@ -170,6 +212,8 @@
 		interrupted = "";
 		if (tour) {
 			signal(tour);
+		} else if (feature === "screen_editor") {
+			window.setTimeout(signalStory, 700); /* once the editor has shut */
 		}
 	}
 
@@ -180,24 +224,33 @@
 	}
 
 	function startTourAtHome() {
-		if (tourPending() && /^(#?\/?|#\/home.*)$/.test(window.location.hash) && !$("#guide_panel").length) {
-			signal("first_login");
+		var page = pageFeature(window.location.hash);
+		if (!page || $("#guide_panel").length) {
+			return;
 		}
+		if (tourPending()) {
+			if (page === "home") signal("first_login");
+			return;
+		}
+		signal(page);
 	}
 
 	/* A tour of the editor doesn't follow you out of it. */
 	$(window).on("hashchange.guide", function () {
 		window.setTimeout(startTourAtHome, 0); /* after what's below has cleared the way */
+		var page = pageFeature(window.location.hash);
+		PAGES.forEach(function (feature) {
+			if (feature !== page) clearFeature(feature);
+		});
 		if (/^#\/(try$|edit\/)/.test(window.location.hash)) {
 			return;
 		}
 		interrupted = "";
-		["try_writing", "graph_editor", "screen_editor"].forEach(clearFeature);
+		["try_writing", "graph_editor", "screen_editor", "story_first_screen", "story_ready"].forEach(clearFeature);
 	});
 	$(document).on("choosology:vised-screens", function () {
-		if (glowing && window.visedGlowStart) {
-			window.visedGlowStart(true);
-		}
+		/* The graph and its toolbar may arrive after the guide has begun to speak. */
+		applyHighlight($("#guide_panel").attr("data-highlight"));
 	});
 
 	/**

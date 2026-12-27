@@ -231,6 +231,10 @@
 		"message": "Window frame",
 		"context": "Décor slot name, on Furnishings tabs and tiles"
 	},
+	"office.slot.mascot": {
+		"message": "Mascot",
+		"context": "A tab in Furnishings and a line on its cards: who guides you around the site; their doll sits on the computer"
+	},
 	"office.req.experiments": {
 		"message": "{count, plural, one {# experiment created} other {# experiments created}}",
 		"context": "Shop goal, and what a Degree level takes"
@@ -1390,6 +1394,22 @@
 	"office.item.frame__broken_blinds.blurb": {
 		"message": "Venetian blinds with a few slats missing.",
 		"context": "One-line description of the office décor (Window frame) named 'Broken Blinds'"
+	},
+	"office.item.mascot__lab_guide.label": {
+		"message": "Lab Guide",
+		"context": "Name of an office item (Mascot): the spider in a lab coat who guides members, and its doll"
+	},
+	"office.item.mascot__lab_guide.blurb": {
+		"message": "Your lab assistant. More legs than most.",
+		"context": "One-line description of the Mascot named Lab Guide, a spider"
+	},
+	"office.item.mascot__specimen_scout.label": {
+		"message": "Specimen Scout",
+		"context": "Name of an office item (Mascot): a human guide instead of the spider, and his doll"
+	},
+	"office.item.mascot__specimen_scout.blurb": {
+		"message": "The same help, with fewer legs.",
+		"context": "One-line description of the Mascot named Specimen Scout"
 	},
 	"office.item.window__courtyard.label": {
 		"message": "Gray Courtyard",

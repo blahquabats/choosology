@@ -51,8 +51,23 @@
 		schedule($toast);
 	}
 
+	/* The Lab guide and this message both come up at the bottom right. */
+	function coversGuide() {
+		var guide = document.getElementById("guide_panel");
+		var at = guide && guide.getBoundingClientRect();
+		return !!at && at.bottom > window.innerHeight - 60 && at.right > window.innerWidth - 380;
+	}
+
+	/* Its place is over the screen editor's Save and Close, so it waits until that is shut, and
+	   until the guide has been answered. */
 	function schedule($toast) {
 		clearTimeout(hideTimer);
+		if ($("#editorcontents:visible").length || coversGuide()) {
+			$toast.hide();
+			hideTimer = setTimeout(function () { schedule($toast); }, 1000);
+			return;
+		}
+		$toast.show();
 		hideTimer = setTimeout(function () {
 			$toast.fadeOut(400, function () { $toast.remove(); });
 		}, 14000);
@@ -72,6 +87,10 @@
 
 	$(function () {
 		check(true);
+		/* One already up when the screen editor opens steps aside. */
+		$(document).on("choosology:screen-editor choosology:guide", function () {
+			if ($("#awards_toast").length) schedule($("#awards_toast"));
+		});
 		$(window).on("hashchange.awards", function () { setTimeout(check, 900); });
 	});
 

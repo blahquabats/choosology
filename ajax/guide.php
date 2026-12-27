@@ -1,7 +1,7 @@
 <?php
 /**
  * Lab guide API for Classic.
- * action=signal  { feature, surface }
+ * action=signal  { feature, surface }, or feature "story" with an experiment's id: what it has reached
  * action=respond { interaction_key, choice }
  */
 ob_start();
@@ -42,6 +42,9 @@ $action = (string) ($data['action'] ?? '');
 if ($action === 'signal') {
 	$feature = (string) ($data['feature'] ?? '');
 	$surface = (string) ($data['surface'] ?? 'classic');
+	if ($feature === 'story') {
+		$feature = choosology_guide_story_feature($db, (string) ($_SESSION['user'] ?? ''), (int) ($data['id'] ?? 0));
+	}
 	$offer = choosology_guide_signal($db, $feature, $surface);
 	if (is_array($offer)) {
 		$offer['html'] = choosology_guide_render_panel($offer, 'classic');

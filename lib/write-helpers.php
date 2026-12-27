@@ -426,6 +426,20 @@ function choosology_write_header(string $title, string $bar, array $menu, bool $
 }
 
 /**
+ * The lab guide on a story's pages: about the page the first time, then about what a first
+ * experiment has reached. $next: the page itself, to come back to.
+ */
+function choosology_write_guide(mysqli $db, array $story, string $feature, string $next): void
+{
+	if (($feature === '' || !choosology_lite_guide_panel($feature, $next)) && $story['id'] > 0) {
+		$reached = choosology_guide_story_feature($db, (string) $story['user'], (int) $story['id']);
+		if ($reached !== '') {
+			choosology_lite_guide_panel($reached, $next);
+		}
+	}
+}
+
+/**
  * The menu over a member's story, or a visitor's draft. $page: which page it is on ('screens' the
  * list, 'screen' one of them, 'settings', 'todos').
  *

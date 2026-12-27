@@ -67,7 +67,7 @@ if (!is_array($rows)) {
 	$rows = array();
 }
 
-choosology_lite_header(array('title' => t('browse.lite_browse.title'), 'active' => 'browse'));
+choosology_lite_header(array('title' => t('browse.lite_browse.title'), 'active' => 'browse', 'guide_feature' => 'browse', 'guide_next' => 'browse.php'));
 ?>
 <fieldset class="lite-panel">
 	<legend><?php echo th('browse.browse.catalog', array(), array('experiments' => choosology_hint('experiments', th('browse.home.experiments_word')))); ?></legend>

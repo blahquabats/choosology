@@ -41,7 +41,7 @@ final class RestrictedAdminIntegrationTest extends TestCase
 		$mascot = $this->mascot();
 		$savedMascot = choosology_guide_admin_save_mascot($this->db, $mascot);
 		$this->assertTrue($savedMascot['ok']);
-		$this->assertSame('earned', $savedMascot['mascot']['availability']);
+
 		$this->assertSame(
 			'images/mascots/admin_test_guide/idle.png',
 			$savedMascot['mascot']['portraits']['idle']
@@ -161,7 +161,6 @@ final class RestrictedAdminIntegrationTest extends TestCase
 			'display_name' => 'Admin Test Guide',
 			'enabled' => true,
 			'is_default' => false,
-			'availability' => 'earned',
 			'sort_order' => 50,
 			'theme' => array('accent' => '#123456', 'paper' => '#ffffff', 'ink' => '#111111'),
 			'portraits' => array(

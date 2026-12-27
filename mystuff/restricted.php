@@ -46,7 +46,7 @@ if (!choosology_restricted_is_admin()) {
 				<h3 id="restricted_mascot_heading">Mascot packs</h3>
 			</div>
 		</div>
-		<p class="restricted-note">A pack owns colors, voice, button labels, and availability. Pose art is read from <code>images/mascots/{key}/{pose}.png</code>. The corner shows this pack’s idle pose and dialog styling.</p>
+		<p class="restricted-note">Who can speak: colors, manner and button labels. Pictures are read from <code>images/mascots/{key}/{pose}.png</code>; new files show up by themselves. What is said, and where, is under Dialog Beats.</p>
 		<form class="restricted-card restricted-form" id="restricted_mascot_form" onsubmit="return false;">
 			<div class="restricted-card-head">
 				<h4>Pack</h4>
@@ -65,18 +65,12 @@ if (!choosology_restricted_is_admin()) {
 						<label>Stable key <input id="restricted_mascot_key" maxlength="64" pattern="[a-z0-9_]+"></label>
 						<label>Display name <input id="restricted_mascot_name" maxlength="80"></label>
 						<label>Sort order <input id="restricted_mascot_sort" type="number" value="0"></label>
-						<label>Availability
-							<select id="restricted_mascot_availability">
-								<option value="global">Global</option>
-								<option value="purchased">Purchased</option>
-								<option value="earned">Earned</option>
-							</select>
-						</label>
 						<span class="restricted-checks">
 							<label><input id="restricted_mascot_enabled" type="checkbox" checked> Enabled</label>
 							<label><input id="restricted_mascot_default" type="checkbox"> Default</label>
 						</span>
 					</div>
+					<p class="restricted-note" id="restricted_mascot_shop"></p>
 					<fieldset class="restricted-fieldset">
 						<legend>Theme tokens</legend>
 						<div class="restricted-fields restricted-fields--three restricted-colors">
@@ -121,14 +115,14 @@ if (!choosology_restricted_is_admin()) {
 			</div>
 			<button type="button" class="restricted-btn" id="restricted_reset_progress">Reset my guide progress</button>
 		</div>
-		<p class="restricted-note">These are shared by every mascot; the default one speaks them. Preview steps through them without changing anyone’s progress.</p>
+		<p class="restricted-note">Everything the guide says, and where. Change any of it, or press New to add a tip to a page. Every mascot says the same; Preview steps through it without changing anyone’s progress.</p>
 		<div class="restricted-actions restricted-preview-bar">
 			<label>Preview mascot <select id="restricted_preview_mascot" aria-label="Preview mascot"></select></label>
 			<button type="button" class="restricted-btn" id="restricted_interaction_preview">Preview</button>
 		</div>
 		<form class="restricted-card restricted-form" id="restricted_interaction_form" onsubmit="return false;">
 			<div class="restricted-card-head">
-				<h4>Interaction</h4>
+				<h4>Tip or tour</h4>
 				<div class="restricted-card-picker">
 					<select id="restricted_interaction_select" aria-label="Interaction"></select>
 					<button type="button" class="restricted-btn" id="restricted_interaction_new">New</button>
@@ -137,8 +131,8 @@ if (!choosology_restricted_is_admin()) {
 			<div class="restricted-fields restricted-fields--two">
 				<label>Stable key <input id="restricted_interaction_key" maxlength="64" pattern="[a-z0-9_]+"></label>
 				<label>Title <input id="restricted_interaction_title" maxlength="120"></label>
-				<label>Event <select id="restricted_interaction_event"></select></label>
-				<label>Feature <select id="restricted_interaction_feature"></select></label>
+				<select id="restricted_interaction_event" style="display:none" aria-hidden="true" tabindex="-1"></select>
+				<label>Where or when <select id="restricted_interaction_feature"></select></label>
 				<label>Surface
 					<select id="restricted_interaction_surface">
 						<option value="classic">Classic</option>
@@ -157,12 +151,14 @@ if (!choosology_restricted_is_admin()) {
 				<label class="restricted-check"><input id="restricted_interaction_enabled" type="checkbox" checked> Enabled</label>
 			</div>
 			<div class="restricted-beats-head">
-				<h5>Beats</h5>
-				<button type="button" class="restricted-btn" id="restricted_beat_add">Add beat</button>
+				<h5>Steps</h5>
+				<button type="button" class="restricted-btn" id="restricted_beat_add">Add step</button>
 			</div>
+			<p class="restricted-note">{user} becomes the reader’s name, {name} the mascot’s, {feature} the page. Each is said once to each person; after a change, only people who haven’t had it see the new words.</p>
 			<div id="restricted_beats" class="restricted-beats"></div>
+			<p class="restricted-note" id="restricted_choice_help"></p>
 			<div class="restricted-actions">
-				<button type="button" class="restricted-btn restricted-btn--primary" id="restricted_interaction_save">Save interaction</button>
+				<button type="button" class="restricted-btn restricted-btn--primary" id="restricted_interaction_save">Save</button>
 				<button type="button" class="restricted-btn" id="restricted_interaction_reset">Reset built-in</button>
 				<button type="button" class="restricted-btn restricted-btn--danger" id="restricted_interaction_delete">Delete custom</button>
 			</div>

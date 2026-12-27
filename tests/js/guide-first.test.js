@@ -7,14 +7,16 @@ const path = require("path");
 const read = (f) => fs.readFileSync(path.join(__dirname, "../..", f), "utf8").replace(/\r\n/g, "\n");
 
 describe("the Lab guide before the Clipboard", () => {
-  let sent;
+  let sent, asked;
   beforeEach(() => {
     window.eval(read("scripts/vendor/jquery-3.8.0/jquery.min.js"));
     document.body.innerHTML = "";
     window.CHOOSOLOGY_GUIDE = 1;
     window.CHOOSOLOGY_FIRST_LOGIN = 0;
+    window.CHOOSOLOGY_GUIDE_FEATURES = ["first_login", "try_writing", "graph_editor", "screen_editor"];
+    asked = [];
     sent = [];
-    window.jQuery.ajax = () => { const d = window.jQuery.Deferred(); sent.push(d); return d; };
+    window.jQuery.ajax = (o) => { asked.push(JSON.parse(o.data)); const d = window.jQuery.Deferred(); sent.push(d); return d; };
     window.eval(read("scripts/guide.js"));
   });
   const tick = () => new Promise((r) => setTimeout(r, 20)); /* $.when() answers a moment later */
@@ -115,6 +117,42 @@ describe("the Lab guide before the Clipboard", () => {
     document.querySelector("[data-guide-choice]").click();
     sent[1].resolve(step("Two"));
     expect(document.activeElement.textContent).toBe("Two");
+  });
+
+  test("a page is asked about only if something is written for it, and its tip goes when you leave", async () => {
+    window.CHOOSOLOGY_GUIDE_FEATURES = ["browse"];
+    window.location.hash = "#/news";
+    await tick(); await tick();
+    expect(sent.length).toBe(0);
+    window.location.hash = "#/browse/newest";
+    await tick(); await tick();
+    expect(asked.map((a) => a.feature)).toEqual(["browse"]);
+    sent[0].resolve(panel("browse"));
+    expect(speaking()).toBe("browse");
+    window.location.hash = "#/news";
+    await tick(); await tick();
+    expect(speaking()).toBeUndefined();
+  });
+
+  test("with no tour left, the editor asks about the story, each time its screen editor shuts", async () => {
+    window.CHOOSOLOGY_GUIDE_FEATURES = ["story_first_screen"];
+    window.location.hash = "#/edit/42";
+    window.ChoosologyGuide.signal("graph_editor");
+    expect(asked).toEqual([{ action: "signal", feature: "story", id: 42, surface: "classic" }]);
+    sent[0].resolve({ ok: 1, offer: null });
+    window.ChoosologyGuide.resume("screen_editor");
+    await new Promise((r) => setTimeout(r, 750));
+    expect(asked.length).toBeGreaterThan(1);
+  });
+
+  test("opening the Clipboard answers the tip that points at it", () => {
+    document.body.innerHTML = "<button id='clipboard_office_btn' data-guide-target='clipboard'></button>";
+    window.CHOOSOLOGY_GUIDE_FEATURES = ["home"];
+    window.ChoosologyGuide.signal("home");
+    sent[0].resolve({ ok: 1, offer: { html: "<div id='guide_panel' data-feature='home' data-interaction='meet_clipboard' data-highlight='clipboard'><button data-guide-choice='done'></button></div>" } });
+    expect(document.querySelector("#clipboard_office_btn").className).toBe("guide-target");
+    document.querySelector("#clipboard_office_btn").click();
+    expect(asked[1]).toMatchObject({ action: "respond", interaction_key: "meet_clipboard", choice: "done" });
   });
 
   test("after signing up, the draft is opened once, by the reload", () => {

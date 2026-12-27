@@ -47,19 +47,45 @@ final class GuideHelpersTest extends TestCase
 	{
 		$picked = choosology_guide_select_interaction(
 			array($this->graphInteraction()),
-			$this->ctx(array('already_seen' => false))
+			$this->ctx(array())
 		);
 		$this->assertNotNull($picked);
 		$this->assertSame('first_graph_editor', $picked['key']);
 	}
 
-	public function testSelectSkipsRepeatWhenAlreadySeenWithoutProgress(): void
+	/** Steps an admin adds to a page people know already are said to them too. */
+	public function testWhatWasSaidIsWhatCountsNotWhetherThePageWasSeen(): void
 	{
-		$picked = choosology_guide_select_interaction(
-			array($this->graphInteraction()),
-			$this->ctx(array('already_seen' => true))
-		);
-		$this->assertNull($picked);
+		$mine = $this->graphInteraction();
+		$this->assertNotNull(choosology_guide_select_interaction(array($mine), $this->ctx(array())));
+		$said = array($mine['key'] => array('status' => 'completed', 'beat_id' => ''));
+		$this->assertNull(choosology_guide_select_interaction(array($mine), $this->ctx(array('progress' => $said))));
+		$this->assertSame(array('graph_editor'), choosology_guide_features_here(array($mine), array(), 'classic', 'logged_in'));
+		$this->assertSame(array(), choosology_guide_features_here(array($mine), $said, 'classic', 'logged_in'));
+		$this->assertSame(array(), choosology_guide_features_here(array($mine), array(), 'lite', 'logged_in'));
+	}
+
+	public function testEveryStepCanBeClosed(): void
+	{
+		$tour = null;
+		foreach (choosology_guide_interaction_seed() as $row) {
+			$tour = $row['key'] === 'first_login_tour' ? $row : $tour;
+		}
+		$first = $tour['beats'][0];
+		$this->assertSame(array('start_writing', 'start_reading', 'show_around', 'leave_alone'), choosology_guide_beat_choice_ids($first), 'it asks first');
+		$at = array('status' => 'in_progress', 'beat_id' => $first['id']);
+		$this->assertSame('home', choosology_guide_apply_choice($tour, $at, 'show_around', time())['beat_id']);
+		$this->assertTrue(choosology_guide_apply_choice($tour, $at, 'start_writing', time())['finished'], 'the rest of the tour is skipped');
+		$this->assertSame('completed', choosology_guide_apply_choice($tour, $at, 'close', time())['status']);
+		$said = choosology_guide_present($tour, choosology_guide_mascot_seed()[0], $at, array('user' => 'Ada', 'name' => 'Lab Guide', 'feature' => 'the lab', 'feature_key' => 'first_login', 'surface' => 'classic'));
+		$this->assertSame('Welcome to the lab, Ada! What would you like to do first?', $said['beat']['text']);
+		$offer = $this->graphInteraction();
+		$offer['beats'][0]['role'] = 'offer_help';
+		$this->assertSame('dismissed', choosology_guide_apply_choice($offer, array('status' => 'offered', 'beat_id' => $offer['beats'][0]['id']), 'close', time())['status'], 'no to an offer');
+		$this->assertFalse(choosology_guide_apply_choice($tour, $at, 'made_up', time())['ok']);
+		foreach (choosology_guide_choice_registry() as $id => $c) {
+			$this->assertNotSame('', choosology_guide_choice_effect($id));
+		}
 	}
 
 	public function testSelectResumesOpenProgressAfterSeen(): void
@@ -67,7 +93,6 @@ final class GuideHelpersTest extends TestCase
 		$picked = choosology_guide_select_interaction(
 			array($this->graphInteraction()),
 			$this->ctx(array(
-				'already_seen' => true,
 				'progress' => array(
 					'first_graph_editor' => array('status' => 'in_progress', 'beat_id' => 'explain'),
 				),
@@ -84,7 +109,6 @@ final class GuideHelpersTest extends TestCase
 			array($this->graphInteraction()),
 			$this->ctx(array(
 				'now' => $now,
-				'already_seen' => true,
 				'progress' => array(
 					'first_graph_editor' => array(
 						'status' => 'snoozed',
@@ -100,7 +124,6 @@ final class GuideHelpersTest extends TestCase
 			array($this->graphInteraction()),
 			$this->ctx(array(
 				'now' => $now,
-				'already_seen' => true,
 				'progress' => array(
 					'first_graph_editor' => array(
 						'status' => 'snoozed',
@@ -131,19 +154,19 @@ final class GuideHelpersTest extends TestCase
 
 		$surface = choosology_guide_select_interaction(
 			array($liteOnly),
-			$this->ctx(array('surface' => 'classic', 'already_seen' => false))
+			$this->ctx(array('surface' => 'classic'))
 		);
 		$this->assertNull($surface);
 
 		$anon = choosology_guide_select_interaction(
 			array($loggedIn),
-			$this->ctx(array('audience' => 'anonymous', 'already_seen' => false))
+			$this->ctx(array('audience' => 'anonymous'))
 		);
 		$this->assertNull($anon);
 
 		$picked = choosology_guide_select_interaction(
 			array($general, $loggedIn),
-			$this->ctx(array('audience' => 'logged_in', 'already_seen' => false))
+			$this->ctx(array('audience' => 'logged_in'))
 		);
 		$this->assertNotNull($picked);
 		$this->assertSame('members', $picked['key']);
@@ -254,7 +277,7 @@ final class GuideHelpersTest extends TestCase
 		foreach ($offer['beat']['choices'] as $choice) {
 			$labels[] = $choice['label'];
 		}
-		$this->assertSame(array('start writing', 'start reading', 'please leave me alone'), $labels);
+		$this->assertSame(array('Write something', 'Read something', 'Leave me alone'), $labels);
 		$this->assertSame('', $offer['beat']['highlight']);
 
 		$now = strtotime('2026-12-05 12:00:00');
@@ -337,7 +360,6 @@ final class GuideHelpersTest extends TestCase
 			'surface' => 'classic',
 			'audience' => 'logged_in',
 			'now' => strtotime('2026-10-10 12:00:00'),
-			'already_seen' => false,
 			'progress' => array(),
 		), $overrides);
 	}

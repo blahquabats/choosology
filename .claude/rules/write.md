@@ -17,3 +17,4 @@ paths:
 - **Removing a screen** takes the choices to it along; the list then offers Undo (kept in the session). The starting screen can't be removed.
 - **The list** (`choosology_write_outline()`): each screen once, under the shortest way to it; other choices to it read "returns to" or "goes to". Screens nothing leads to are listed apart. The indent stops after eight levels.
 - These pages have their own short header (`compact` in `choosology_lite_header()`), so a phone's screen is for writing; from 800px wide the list stands beside the screen.
+- **The Lab guide** speaks on the list of screens, on a screen, and once a first experiment gets somewhere: `choosology_write_guide()`, called after the page's header (`clipboard.md`, "Lab guide").

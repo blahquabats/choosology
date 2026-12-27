@@ -37,6 +37,7 @@
         function ready() {
             $("#screenal").hide();
             $panel.prop("hidden", false);
+            $(document).trigger("choosology:screen-editor");
         }
 
         /* This experiment's to-dos, beside the choices, with this screen picked. */

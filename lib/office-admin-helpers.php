@@ -244,6 +244,7 @@ function choosology_office_slot_regions(): array
 		'corner' => array(221, 108, 69, 61),
 		'desk' => array(91, 104, 139, 75),
 		'computer' => array(108, 62, 59, 51),
+		'mascot' => array(120, 46, 28, 36),
 		'lighting' => array(0, 0, 320, 200),
 	);
 }
@@ -262,7 +263,7 @@ function choosology_office_admin_slots(): array
 	$labels = array(
 		'window' => 'Window view', 'frame' => 'Window frame', 'wallpaper' => 'Wallpaper', 'flooring' => 'Flooring',
 		'bookshelf' => 'Bookshelf', 'corner' => 'Corner', 'desk' => 'Desk',
-		'computer' => 'Computer', 'lighting' => 'Lighting',
+		'computer' => 'Computer', 'lighting' => 'Lighting', 'mascot' => 'Mascot',
 	);
 	$notes = array(
 		'window' => 'Only the glass shows; the window frame covers a few pixels at each edge.',
@@ -273,6 +274,7 @@ function choosology_office_admin_slots(): array
 		'corner' => 'Stands on the floor beside the door, below the display shelf.',
 		'desk' => 'Keep the desktop on the 5th row from the top (4 px down): the computers, ledger and nameplate sit on it.',
 		'computer' => 'Sits on the desk: rest its base on row 46 from the top (the desktop).',
+		'mascot' => 'The doll on the computer; owning it lets a member choose who guides them. Name it exactly like its mascot pack. Seat it on row 28 from the top, in the middle; what is below hangs over the screen.',
 		'lighting' => 'Covers the whole office. Use transparency for glows, tints and shadows.',
 	);
 	$regions = choosology_office_slot_regions();
@@ -512,7 +514,7 @@ function choosology_office_thumb_crop(string $slot): ?array
 		'window' => array(112, 12, 96, 72), 'frame' => array(108, 10, 104, 78), 'wallpaper' => array(0, 0, 160, 120),
 		'flooring' => array(100, 110, 120, 90), 'bookshelf' => array(0, 30, 90, 120),
 		'corner' => array(210, 100, 80, 60), 'desk' => array(90, 70, 140, 105),
-		'computer' => array(104, 62, 68, 51), 'lighting' => array(60, 0, 200, 150),
+		'computer' => array(104, 62, 68, 51), 'mascot' => array(106, 46, 56, 42), 'lighting' => array(60, 0, 200, 150),
 	);
 	return $crops[$slot] ?? null;
 }
@@ -536,13 +538,13 @@ function choosology_office_render_thumb(mysqli $db, string $slot, string $itemFi
 	$root = dirname(__DIR__) . '/images/office/';
 	$order = $slot === 'flooring'
 		? array('window', 'wallpaper', 'flooring')
-		: array('window', 'wallpaper', 'flooring', 'frame', '@' . $root . 'room__fixtures.png', 'bookshelf', 'corner', 'desk', 'computer', '@' . $root . 'room__desk_props.png', 'lighting');
+		: array('window', 'wallpaper', 'flooring', 'frame', '@' . $root . 'room__fixtures.png', 'bookshelf', 'corner', 'desk', 'computer', 'mascot', '@' . $root . 'room__desk_props.png', 'lighting');
 	/* The item in color; the rest of the room as grey placeholders (no lighting effect). */
 	$canvas = imagecreatetruecolor(320, 200);
 	imagefill($canvas, 0, 0, imagecolorallocate($canvas, 176, 176, 176));
 	imagealphablending($canvas, true);
 	foreach ($order as $layer) {
-		if ($layer === 'lighting' && $slot !== 'lighting') {
+		if (in_array($layer, array('lighting', 'mascot'), true) && $layer !== $slot) {
 			continue;
 		}
 		$file = $layer[0] === '@' ? substr($layer, 1) : ($layer === $slot ? $itemFile : ($starter[$layer] ?? ''));
@@ -594,6 +596,23 @@ function choosology_office_admin_save(mysqli $db, array $in, string $imageBytes,
 	}
 	if ($existing === null) {
 		$key = $degreeKey !== '' ? 'trinket__' . $degreeKey : choosology_office_new_item_key($item['slot'], $item['label'], $catalog);
+	}
+	if ($existing === null && $item['slot'] === 'mascot') {
+		/* It stands for a mascot pack, so it takes that pack's key. */
+		require_once __DIR__ . '/guide-helpers.php';
+		$packs = array();
+		foreach (choosology_guide_load_mascots($db) as $m) {
+			if (!isset($catalog['mascot__' . $m['key']])) {
+				$packs[mb_strtolower($m['display_name'])] = $m;
+			}
+		}
+		$pack = $packs[mb_strtolower($item['label'])] ?? null;
+		if ($pack === null) {
+			return array('ok' => false, 'error' => $packs
+				? 'Name it like a mascot pack that has no doll yet: ' . implode(', ', array_column($packs, 'display_name')) . '.'
+				: 'Every mascot pack has its doll. Add a pack first, under Mascot Packs.');
+		}
+		$key = 'mascot__' . $pack['key'];
 	}
 
 	$assetPath = $existing['asset_path'] ?? '';

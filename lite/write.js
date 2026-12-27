@@ -251,4 +251,16 @@
     if (forget) forget.addEventListener("click", function () { copies.drop(forget.getAttribute("data-forget")); });
     setUpRename(doc);
     setUpBox(doc);
+
+    /* Answering the lab guide leaves the page as it is, with whatever has been typed on it. */
+    var guide = doc.getElementById("guide_panel");
+    if (guide && root.fetch) guide.addEventListener("submit", function (e) {
+        var pressed = e.submitter;
+        if (!pressed) return;
+        e.preventDefault();
+        var answer = new root.URLSearchParams(new root.FormData(guide));
+        answer.set(pressed.name, pressed.value);
+        root.fetch(guide.action, { method: "POST", body: answer, redirect: "manual", credentials: "same-origin" }).catch(function () { /* it asks again next time */ });
+        guide.remove();
+    });
 })(typeof window !== "undefined" ? window : this);
