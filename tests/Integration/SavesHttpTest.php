@@ -456,7 +456,8 @@ final class SavesHttpTest extends TestCase
 		$this->assertSame($before['about'], $mine()['about']);
 		$this->assertStringContainsString('<option value="' . $id . '" selected>IMG_1</option>', $page);
 		$this->assertSame(array(750, 1000), array_slice(getimagesizefromstring($stored($id)), 0, 2));
-		$this->assertStringNotContainsString('GPS', $stored($id));
+		/* The whole tag: three letters turn up by chance in a picture's bytes. */
+		$this->assertFalse(str_contains($stored($id), 'GPS-51.5'), 'where it was taken is not kept');
 
 		/* With everything else, from the page's own Save. */
 		$this->upload('/lite/account.php', $fields + array('op' => 'save'), 'picture', $photo, 'other.jpg');
