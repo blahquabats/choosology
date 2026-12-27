@@ -9,7 +9,7 @@
   },
   "common.close": {
     "message": "Close",
-    "context": "Accessible name of a dialog's × button (screen readers only)"
+    "context": "Accessible name of a window's × (screen readers only)"
   },
   "common.slip_dismiss": {
     "message": "Dismiss message",

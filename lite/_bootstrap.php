@@ -112,8 +112,13 @@ function choosology_lite_header(array $opts = array()): void
 	echo '<div class="lite-wrap' . (!empty($compact['wide']) ? ' lite-wrap--wide' : '') . '">' . "\n";
 	echo '<div class="lite-win">' . "\n";
 	$icon = '<img class="lite-titlebar-icon" src="' . htmlspecialchars(choosology_site_url(choosology_asset('images/choosology31.gif')), ENT_QUOTES, 'UTF-8') . '" width="16" height="16" alt="">';
+	/* Closing a window goes to what is behind it: a story's list from its screens, Home from anywhere
+	   else. Behind Home there is nothing, so its X is gray. */
+	$behind = $compact ? $compact['menu'][0][1] : (basename((string) ($_SERVER['SCRIPT_NAME'] ?? '')) === 'index.php' ? '' : $home);
+	$close = $behind === '' ? '<span class="lite-x" aria-hidden="true"></span>'
+		: '<a class="lite-x" href="' . $behind . '" aria-label="' . ta('common.close') . '"></a>';
 	if ($compact) {
-		echo '<div class="lite-titlebar">' . $icon . '<span class="lite-titlebar-name">' . htmlspecialchars($compact['bar'], ENT_QUOTES, 'UTF-8') . '</span><span class="lite-titlebar-sys" aria-hidden="true">_ □ ×</span></div>' . "\n";
+		echo '<div class="lite-titlebar">' . $icon . '<span class="lite-titlebar-name">' . htmlspecialchars($compact['bar'], ENT_QUOTES, 'UTF-8') . '</span>' . $close . '</div>' . "\n";
 		echo '<nav class="lite-menubar lite-menubar--compact" aria-label="' . ta('common.lite.menu_label') . '">' . "\n";
 		foreach ($compact['menu'] as $item) {
 			[$label, $href] = $item;
@@ -122,7 +127,7 @@ function choosology_lite_header(array $opts = array()): void
 		echo $helpMenu . '</nav>' . "\n" . '<div class="lite-inner write-page"><main id="main" tabindex="-1">' . "\n";
 		return;
 	}
-	echo '<div class="lite-titlebar">' . $icon . '<span class="lite-titlebar-name">' . th('common.lite.titlebar') . '</span><span class="lite-titlebar-sys" aria-hidden="true">_ □ ×</span></div>' . "\n";
+	echo '<div class="lite-titlebar">' . $icon . '<span class="lite-titlebar-name">' . th('common.lite.titlebar') . '</span>' . $close . '</div>' . "\n";
 	echo '<div class="lite-inner">' . "\n";
 	echo '<div class="lite-brand-row">' . "\n";
 	echo '<p class="lite-brand">' . th('common.lite.brand') . '</p>' . "\n";
@@ -252,8 +257,8 @@ function choosology_lite_about_window(): string
 	$user = trim((string) ($_SESSION['user'] ?? ''));
 	$src = htmlspecialchars(choosology_site_url(choosology_asset('images/choosology31-large.gif')), ENT_QUOTES, 'UTF-8');
 	return '<dialog class="lite-about" id="lite_about" aria-labelledby="lite_about_title">'
-		. '<div class="lite-about-bar"><button type="button" class="lite-about-box" data-about-close aria-label="' . ta('common.close') . '"></button>'
-		. '<h2 id="lite_about_title">' . th('common.lite.about.title') . '</h2></div>'
+		. '<div class="lite-titlebar"><h2 class="lite-titlebar-name" id="lite_about_title">' . th('common.lite.about.title') . '</h2>'
+		. '<button type="button" class="lite-x" data-about-close aria-label="' . ta('common.close') . '"></button></div>'
 		. '<div class="lite-about-body"><img src="' . $src . '" width="32" height="32" alt="">'
 		. '<div class="lite-about-text"><p>' . th('common.lite.about.name') . '<br>' . th('common.lite.about.version') . '<br>'
 		. th('common.lite.about.copyright', array('year' => date('Y'))) . '</p>'

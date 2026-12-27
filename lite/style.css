@@ -78,12 +78,50 @@ a:visited { color: #000060; }
 	image-rendering: pixelated;
 }
 
-.lite-titlebar-sys {
-	font-weight: normal;
-	font-size: 0.75rem;
-	opacity: 0.9;
-	letter-spacing: 0.08em;
+/* The X that closes a window: a link on a page, a button in About. The mark is drawn, so it is as
+   sharp and as centered in every font; the finger gets the bar's whole corner. */
+.lite-x {
+	position: relative;
+	flex: none;
+	width: 1.35rem;
+	height: 1.15rem;
+	margin: -0.1rem -0.2rem -0.1rem 0;
+	padding: 0;
+	border: solid;
+	border-width: 1px 2px 2px 1px;
+	border-color: var(--lite-hilite) var(--lite-darkshadow) var(--lite-darkshadow) var(--lite-hilite);
+	background: #c0c0c0;
+	color: var(--lite-ink);
+	cursor: pointer;
 }
+
+.lite-x::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	margin: auto;
+	width: 9px;
+	height: 9px;
+	background:
+		linear-gradient(45deg, transparent calc(50% - 1px), currentColor calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px)),
+		linear-gradient(-45deg, transparent calc(50% - 1px), currentColor calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px));
+}
+
+.lite-x::after {
+	content: "";
+	position: absolute;
+	inset: -0.45rem -0.5rem -0.45rem -0.7rem;
+}
+
+.lite-x:active { border-color: var(--lite-darkshadow) var(--lite-hilite) var(--lite-hilite) var(--lite-darkshadow); }
+
+.lite-x:focus-visible {
+	outline: 1px dotted var(--lite-title-text);
+	outline-offset: 2px;
+}
+
+span.lite-x { color: var(--lite-shadow); cursor: default; }
+span.lite-x:active { border-color: var(--lite-hilite) var(--lite-darkshadow) var(--lite-darkshadow) var(--lite-hilite); }
 
 .lite-inner { padding: 0.55rem 0.65rem 0.75rem; }
 
@@ -289,7 +327,7 @@ main:focus { outline: 0; }
 
 .lite-menubar--compact .lite-menu summary { padding: 0.7rem 0.6rem; }
 
-/* About...: white, thick navy frame, a control box that closes it. */
+/* About...: white, thick navy frame, OK at the bottom right. */
 .lite-about {
 	width: 33rem;
 	max-width: calc(100vw - 1.5rem);
@@ -304,60 +342,21 @@ main:focus { outline: 0; }
 
 .lite-about::backdrop { background: none; }
 
-.lite-about-bar {
-	display: flex;
-	align-items: stretch;
-	background: var(--lite-navy);
-	border-bottom: 1px solid var(--lite-ink);
-}
-
-.lite-about-bar h2 {
-	flex: 1;
-	margin: 0 1.7rem 0 0;
-	padding: 0.1rem 0 0.2rem;
-	color: var(--lite-title-text);
-	font-size: 0.95rem;
-	text-align: center;
-}
-
-.lite-about-box {
-	position: relative;
-	width: 1.7rem;
-	padding: 0;
-	border: 0;
-	border-right: 1px solid var(--lite-ink);
-	background: #c0c0c0;
-}
-
-.lite-about-box::before {
-	content: "";
-	position: absolute;
-	left: 25%;
-	right: 25%;
-	top: calc(50% - 3px);
-	height: 5px;
-	border: 1px solid var(--lite-ink);
-	background: var(--lite-paper);
-	box-shadow: 1px 1px 0 var(--lite-shadow);
-}
-
-.lite-about-box:focus-visible {
-	outline: 1px dotted var(--lite-ink);
-	outline-offset: -4px;
+.lite-about h2 {
+	margin: 0;
+	font-size: inherit;
 }
 
 .lite-about-body {
 	display: grid;
-	grid-template-columns: auto minmax(0, 1fr) auto;
+	grid-template-columns: auto minmax(0, 1fr);
 	gap: 0.6rem 1.6rem;
 	align-items: start;
 	padding: 0.9rem 0.9rem 1.1rem 1.6rem;
 }
 
 .lite-about-body img { image-rendering: pixelated; }
-.lite-about-text { grid-column: 2 / -1; grid-row: 1; }
 .lite-about-text p { margin: 0 0 1.1rem; }
-.lite-about-text p:first-child { padding-right: 6.5rem; }
 
 .lite-about .lite-about-ruled {
 	margin-bottom: 0.7rem;
@@ -377,8 +376,8 @@ main:focus { outline: 0; }
 .lite-about dd { margin: 0; }
 
 .lite-about-ok.lite-btn {
-	grid-column: 3;
-	grid-row: 1;
+	grid-column: 1 / -1;
+	justify-self: end;
 	min-width: 5.5rem;
 	padding: 0.2rem 0.6rem;
 	background: #c0c0c0;
@@ -394,8 +393,6 @@ main:focus { outline: 0; }
 
 @media (max-width: 480px) {
 	.lite-about-body { gap: 0.6rem 0.8rem; padding-left: 0.8rem; }
-	.lite-about-text p:first-child { padding-right: 0; }
-	.lite-about-ok.lite-btn { grid-column: 1 / -1; grid-row: 2; justify-self: center; }
 }
 
 .lite-userbox {

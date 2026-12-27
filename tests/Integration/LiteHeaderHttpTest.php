@@ -147,6 +147,23 @@ final class LiteHeaderHttpTest extends TestCase
 		$this->assertStringContainsString('<br>testuser</p>', $this->part($this->page('/lite/write.php'), '/<dialog class="lite-about".*?<\/dialog>/s'));
 	}
 
+	public function testTheXGoesToWhatIsBehindTheWindow(): void
+	{
+		$x = '/<(a|span) class="lite-x"(?: href="([^"]*)")?/';
+		preg_match($x, $this->page('/lite/index.php'), $m);
+		$this->assertSame('span', $m[1], 'nothing is behind Home');
+		$this->page('/lite/login.php', array('logname' => 'testuser', 'logpass' => 'testpass'));
+		preg_match('/name="token" value="([^"]+)"/', $this->page('/lite/write.php'), $m);
+		$this->page('/lite/write.php', array('title' => 'Tide', 'structure' => '', 'token' => $m[1]));
+		$story = (array) choosology_db_one(ChoosologyTestDb::mysqli(), 'SELECT id, begin FROM advs ORDER BY id DESC LIMIT 1');
+		foreach (array('about.php' => 'index.php', 'browse.php' => 'index.php', 'write.php' => 'index.php', "write.php?id=$story[id]" => 'write.php', "screen.php?id=$story[id]&screen=$story[begin]" => "write.php?id=$story[id]") as $path => $behind) {
+			$html = $this->page('/lite/' . $path);
+			$this->assertSame(1, preg_match($x, $html, $m), $path);
+			$this->assertStringEndsWith('/lite/' . $behind, $m[2], $path);
+			$this->assertStringNotContainsString('□', $html);
+		}
+	}
+
 	public function testMyAccountIsMarkedOnItsOwnPages(): void
 	{
 		$current = '/<a [^>]*aria-current="page"[^>]*>([^<]*)</';
