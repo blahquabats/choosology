@@ -155,8 +155,8 @@ function choosology_office_catalog_defs(): array
 		/* Who guides you (lib/guide-helpers.php): "mascot__" and the pack's key. Its doll sits on the
 		   computer. The spare costs what a new member starts with, for anyone who'd rather not meet a spider. */
 		'mascot' => array(
-			array('lab_guide', 'Lab Guide', 'Your lab assistant. More legs than most.', 0, 'starter'),
-			array('specimen_scout', 'Specimen Scout', 'The same help, with fewer legs.', 5, 'shop'),
+			array('lab_guide', 'Lab Guide', 'Your lab assistant. She has more brains, and legs, than most.', 0, 'starter'),
+			array('specimen_scout', 'Specimen Scout', 'A friendly colleague with a can-do attitude.', 5, 'shop'),
 		),
 	);
 

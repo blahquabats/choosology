@@ -235,7 +235,7 @@ final class GuideIntegrationTest extends TestCase
 			$this->assertSame('story_ready', $at());
 			$this->assertSame('', choosology_guide_story_feature($db, 'testuser', $adv), 'not theirs');
 			$_SESSION['user'] = 'firsttimer';
-			$this->assertStringContainsString('Preview it', choosology_guide_signal($db, 'story_ready', 'lite')['beat']['text']);
+			$this->assertStringContainsString('make sure to Preview', choosology_guide_signal($db, 'story_ready', 'lite')['beat']['text']);
 			choosology_db_exec($db, "UPDATE advs SET avail = 'all', published = NOW() WHERE id = ?", array($adv));
 			$this->assertSame('', $at(), 'published');
 		} finally {

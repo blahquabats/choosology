@@ -500,7 +500,7 @@ function choosology_guide_interaction_seed(): array
 					'pose' => 'done',
 					'highlight' => 'settings',
 					'body' => 'You have a beginning and an ending. Preview it, then publish from Experiment settings when you’re ready.',
-					'body_lite' => 'You have a beginning and an ending. Preview it, then publish from Settings when you’re ready.',
+					'body_lite' => 'Once you think you might be done, make sure to Preview the experiment first. If you’re ready to go, publish from the Experiment Settings!',
 					'choices' => array('done'),
 				),
 			),
@@ -522,7 +522,7 @@ function choosology_guide_interaction_seed(): array
 					'role' => 'explain',
 					'pose' => 'explain',
 					'highlight' => 'clipboard',
-					'body' => 'Your Clipboard is up here. It holds your notes, your to-dos and a checklist for new researchers.',
+					'body' => 'Up here is your Clipboard. It holds your notes, your to-dos and a checklist for new researchers.',
 					'choices' => array('done'),
 				),
 			),
@@ -544,7 +544,7 @@ function choosology_guide_interaction_seed(): array
 					'role' => 'explain',
 					'pose' => 'explain',
 					'highlight' => '',
-					'body' => 'Every line here is a screen. Open one to write it, then give it choices that lead to others.',
+					'body' => 'Every line here represents one screen. Open one to write it, then connect it to others with choices.',
 					'choices' => array('done'),
 				),
 			),
@@ -566,7 +566,7 @@ function choosology_guide_interaction_seed(): array
 					'role' => 'explain',
 					'pose' => 'write',
 					'highlight' => '',
-					'body' => 'Write what the reader sees, then add their choices below. A screen with no choices is an ending.',
+					'body' => 'When a reader gets here, they’ll see whatever you write. If you add choices, they’ll be able to choose one. If not, this is an end! Is it good? Bad? Ambiguous? Your call!',
 					'choices' => array('done'),
 				),
 			),
@@ -583,6 +583,14 @@ function choosology_guide_interaction_seed(): array
 function choosology_guide_reworded_lines(): array
 {
 	return array(
+		'Your Clipboard is up here. It holds your notes, your to-dos and a checklist for new researchers.'
+			=> 'Up here is your Clipboard. It holds your notes, your to-dos and a checklist for new researchers.',
+		'Every line here is a screen. Open one to write it, then give it choices that lead to others.'
+			=> 'Every line here represents one screen. Open one to write it, then connect it to others with choices.',
+		'Write what the reader sees, then add their choices below. A screen with no choices is an ending.'
+			=> 'When a reader gets here, they’ll see whatever you write. If you add choices, they’ll be able to choose one. If not, this is an end! Is it good? Bad? Ambiguous? Your call!',
+		'You have a beginning and an ending. Preview it, then publish from Settings when you’re ready.'
+			=> 'Once you think you might be done, make sure to Preview the experiment first. If you’re ready to go, publish from the Experiment Settings!',
 		'Home is the front of the lab. Featured experiments and recent notes start here.'
 			=> 'Home is the front of the lab. Your latest experiments sit here, ready to open. If you have none yet, this is where you start your first. There is something to read below, too.',
 		'Browse is the catalog of experiments. This is where you start reading.'

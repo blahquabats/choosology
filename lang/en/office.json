@@ -1400,7 +1400,7 @@
 		"context": "Name of an office item (Mascot): the spider in a lab coat who guides members, and its doll"
 	},
 	"office.item.mascot__lab_guide.blurb": {
-		"message": "Your lab assistant. More legs than most.",
+		"message": "Your lab assistant. She has more brains, and legs, than most.",
 		"context": "One-line description of the Mascot named Lab Guide, a spider"
 	},
 	"office.item.mascot__specimen_scout.label": {
@@ -1408,7 +1408,7 @@
 		"context": "Name of an office item (Mascot): a human guide instead of the spider, and his doll"
 	},
 	"office.item.mascot__specimen_scout.blurb": {
-		"message": "The same help, with fewer legs.",
+		"message": "A friendly colleague with a can-do attitude.",
 		"context": "One-line description of the Mascot named Specimen Scout"
 	},
 	"office.item.window__courtyard.label": {
