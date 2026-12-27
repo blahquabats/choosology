@@ -58,16 +58,7 @@ choosology_lite_header(array('title' => t('browse.lite_home.title'), 'active' =>
 <?php } elseif ($binders) { ?>
 <fieldset class="lite-panel lite-home-panel">
 	<legend><?php echo th('browse.lite_home.yours'); ?></legend>
-	<ul class="lite-list">
-		<?php foreach ($binders as $b) { ?>
-		<li>
-			<a href="<?php echo $url('write.php?id=' . $b['id']); ?>"><?php echo $h($b['title']); ?></a>
-			<span class="lite-muted"> <?php echo th('browse.lite_home.yours_edited', array('date' => nicedatetime((string) $b['adv']['edited'], 'date'))); ?></span>
-			<a href="<?php echo $url('view.php?id=' . $b['id']); ?>"><?php echo $b['draft'] ? th('editor.shelf.preview') : th('editor.shelf.read'); ?></a>
-			<?php if ($b['comment']) { ?>· <a href="<?php echo $url('comments.php?id=' . $b['id']); ?>"><?php echo th('reader.view.comments_link', array('n' => (int) $b['comment']['n'])); ?></a><?php } ?>
-		</li>
-		<?php } ?>
-	</ul>
+	<?php echo choosology_lite_experiments_html($binders); ?>
 	<p class="lite-btn-row">
 		<a class="lite-btn" href="<?php echo $url('write.php?id=' . $binders[0]['id']); ?>"><?php echo th('browse.lite_home.carry_on', array('title' => $binders[0]['title'])); ?></a>
 		<a class="lite-btn" href="<?php echo $url('write.php'); ?>"><?php echo th('browse.lite_home.all_yours'); ?></a>

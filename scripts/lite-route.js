@@ -4,7 +4,7 @@
  * Goes to the matching Lite page when the visitor prefers Lite, or is on a phone and
  * has not explicitly chosen Classic (cookie choosology_ui=classic, set by Lite's
  * "Classic view" link or by saving the Interface setting). ?stay=1 always stays.
- * Classic-only pages (My Office, admin) stay in Classic.
+ * Classic-only pages (My Office's other panels, admin) stay in Classic.
  *
  * Reads window.CHOOSOLOGY_UI = { pref: "classic"|"lite", explicitClassic: bool, stay: bool, base: "" }.
  */
@@ -33,7 +33,9 @@
 		if (/^#\/privacy\b/.test(h)) return "lite/privacy.php";
 		if (/^#\/labels\b/.test(h)) return "lite/labels.php";
 		if (/^#\/mystuff\/ledger\b/.test(h)) return "lite/ledger.php";
+		if (/^#\/mystuff\/results\b/.test(h)) return "lite/results.php";
 		if (/^#\/mystuff\/account\b/.test(h)) return "lite/account.php";
+		if (/^#\/mystuff(\/office)?\/?$/.test(h)) return "lite/office.php"; /* the rest of the furniture is Classic's */
 		return null;
 	}
 

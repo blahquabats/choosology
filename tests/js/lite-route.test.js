@@ -26,11 +26,13 @@ describe("liteTarget", () => {
     ["#/signin", "lite/login.php"],
     ["#/edit/12", "lite/write.php?id=12"],
     ["#/mystuff/experiments", "lite/write.php"],
+    ["#/mystuff/results", "lite/results.php"],
+    ["#/mystuff", "lite/office.php"],
   ])("%s -> %s", (hash, target) => {
     expect(liteTarget(hash)).toBe(target);
   });
 
-  test.each(["#/mystuff", "#/mystuff/furnishings", "#/admin"])("%s stays in Classic", (hash) => {
+  test.each(["#/mystuff/messages", "#/mystuff/furnishings", "#/admin"])("%s stays in Classic", (hash) => {
     expect(liteTarget(hash)).toBeNull();
   });
 });

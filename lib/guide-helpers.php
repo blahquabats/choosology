@@ -43,7 +43,7 @@ function choosology_guide_feature_registry(): array
 		'home' => array('label' => 'Home, any later visit (members)', 'name' => 'Home', 'surfaces' => $both),
 		'news' => array('label' => 'News', 'name' => 'News', 'surfaces' => $both),
 		'browse' => array('label' => 'Browse', 'name' => 'Browse', 'surfaces' => $both),
-		'office' => array('label' => 'My Office', 'name' => 'My Office', 'surfaces' => array('classic')),
+		'office' => array('label' => 'My Office', 'name' => 'My Office', 'surfaces' => $both),
 		'ledger' => array('label' => 'The Ledger', 'name' => 'the Ledger', 'surfaces' => $both),
 		'clipboard' => array('label' => 'The Clipboard, when it’s opened', 'name' => 'the Clipboard', 'surfaces' => array('classic')),
 		'view' => array('label' => 'Reading an experiment', 'name' => 'reading an experiment', 'surfaces' => $both),
@@ -131,7 +131,7 @@ function choosology_guide_highlight_registry(): array
 		'home' => 'Home button',
 		'news' => 'News button',
 		'browse' => 'Browse button',
-		'office' => 'My Office button (Ledger in 3.1)',
+		'office' => 'My Office button',
 		'clipboard' => 'Clipboard button',
 		'apply' => 'Apply for lab access (visitors)',
 		'start_card' => 'First card on the graph',
@@ -443,7 +443,7 @@ function choosology_guide_interaction_seed(): array
 					'pose' => 'explain',
 					'highlight' => 'office',
 					'body' => 'My Office is your desk. Your whole bookshelf is in there, with your messages, your Ledger and your Degrees.',
-					'body_lite' => 'Ledger is your record on this screen. The rest of your desk, bookshelf included, is in My Office in Classic.',
+					'body_lite' => 'My Office is your desk. Your experiments are in there, with their Results, your Ledger and your account.',
 					'choices' => array('next'),
 				),
 				array(
@@ -599,8 +599,10 @@ function choosology_guide_reworded_lines(): array
 			=> 'Browse is the catalog of experiments. Search it when you want something in particular to read.',
 		'My Office is your desk. This is where you start writing a new experiment.'
 			=> 'My Office is your desk. Your whole bookshelf is in there, with your messages, your Ledger and your Degrees.',
+		'Ledger is your record on this screen. The rest of your desk, bookshelf included, is in My Office in Classic.'
+			=> 'My Office is your desk. Your experiments are in there, with their Results, your Ledger and your account.',
 		'Ledger is your record on this screen. A new experiment is started from My Office in Classic.'
-			=> 'Ledger is your record on this screen. The rest of your desk, bookshelf included, is in My Office in Classic.',
+			=> 'My Office is your desk. Your experiments are in there, with their Results, your Ledger and your account.',
 		'Experiment settings holds the title, the colours and who can see it. Nobody but you can until you publish.'
 			=> 'Experiment settings holds the title, the colors and who can see it. Nobody but you can until you publish.',
 	);
@@ -688,7 +690,7 @@ function choosology_guide_former_beats(): array
 					'pose' => 'explain',
 					'highlight' => 'office',
 					'body' => 'My Office is your desk. Your whole bookshelf is in there, with your messages, your Ledger and your Degrees.',
-					'body_lite' => 'Ledger is your record on this screen. The rest of your desk, bookshelf included, is in My Office in Classic.',
+					'body_lite' => 'My Office is your desk. Your experiments are in there, with their Results, your Ledger and your account.',
 					'choices' => array('next'),
 				),
 				array(

@@ -2287,3 +2287,27 @@ p.write-note { margin-bottom: 0.75rem; }
 .write-page .ways-in .ways-ending { margin: 0.2rem 0; font-style: italic; }
 .ways-empty { padding: 0 0.3rem; border: 1px solid #a0a000; background: #ffffc8; color: #000; font-size: 0.8em; }
 .ways-more { margin-top: 0.5rem; }
+
+/* My Office: a new experiment on one line where there's room, and the way to what else is kept here. */
+.lite-office-new { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.6rem; }
+.lite-office-new p { margin: 0; }
+.lite-office-new p:first-of-type { flex: 1 1 16rem; }
+.lite-office-new input[type="text"],
+.lite-office-new select { max-width: none; }
+.lite-office-links { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.65rem 0 0; }
+.lite-office-links .lite-btn { flex: 1 1 8rem; }
+
+/* Results: a table with room for it, a card for each experiment on a phone. */
+.lite-results tbody th { font-weight: bold; overflow-wrap: anywhere; }
+@media (max-width: 640px) {
+	.lite-results thead { position: absolute; left: -999rem; }
+	.lite-results,
+	.lite-results tbody { display: block; }
+	.lite-results tr { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1rem; padding: 0.5rem 0; border-bottom: 1px solid #ccc; }
+	.lite-results tr:last-child { border-bottom: 0; }
+	.lite-results tbody th { grid-column: 1 / -1; }
+	.lite-results td,
+	.lite-results tbody th { border: 0; padding: 0.15rem 0; }
+	.lite-results td { display: flex; justify-content: space-between; }
+	.lite-results td::before { content: attr(data-label); color: var(--lite-muted); }
+}

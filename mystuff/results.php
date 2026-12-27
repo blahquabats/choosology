@@ -14,13 +14,7 @@ if (empty($_SESSION['user'])) {
 
 $user = (string) $_SESSION['user'];
 
-$_SESSION['clipboard_results_visited'] = 1;
-choosology_award_achievement($db, $user, 'results_analyst');
-choosology_clipboard_set_checklist_flag($db, $user, 'review_results', 'completed', 1);
-choosology_clipboard_sync_checklist($db, $user, array(
-	'visited_clipboard' => !empty($_SESSION['clipboard_visited']),
-	'visited_results' => true,
-));
+choosology_results_visited($db, $user);
 
 $metrics = choosology_clipboard_experiment_metrics($db, $user);
 $q = isset($_GET['q']) ? trim((string) $_GET['q']) : '';
@@ -35,7 +29,7 @@ foreach ($metrics as $m) {
 		continue;
 	}
 	if ($q !== '') {
-		$hay = strtolower(choosology_plain_text($m['title'] ?? ''));
+		$hay = strtolower(html_entity_decode(strip_tags($m['title']), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
 		if (strpos($hay, strtolower($q)) === false) {
 			continue;
 		}
@@ -93,7 +87,7 @@ foreach ($metrics as $m) {
 					</thead>
 					<tbody>
 					<?php foreach ($filtered as $m) {
-						$title = choosology_plain_text_html($m['title']);
+						$title = $m['title']; /* clean HTML already */
 						$availRaw = (string) $m['avail'];
 						$availLabels = array(
 							'public' => t('office.results.status_public'),

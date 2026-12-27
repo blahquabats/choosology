@@ -48,9 +48,9 @@ if (!$trying && $id < 1) {
 	}
 	$binders = choosology_shelf_for($db, $user)['binders'];
 	choosology_write_header(t('write.experiments.title'), t('write.experiments.title'), array(
+		array(t('common.nav.office_plain'), $url('office.php')),
 		array(t('common.nav.home'), $url('index.php')),
 		array(t('common.nav.browse'), $url('browse.php')),
-		array(t('common.nav.ledger'), $url('ledger.php')),
 		array(t('write.experiments.classic'), $h(choosology_classic_url('mystuff/experiments'))),
 	));
 	?>

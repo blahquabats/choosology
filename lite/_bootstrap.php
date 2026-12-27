@@ -47,7 +47,7 @@ function choosology_lite_header(array $opts = array()): void
 	$home = htmlspecialchars(choosology_lite_url('index.php'), ENT_QUOTES, 'UTF-8');
 	$browse = htmlspecialchars(choosology_lite_url('browse.php'), ENT_QUOTES, 'UTF-8');
 	$news = htmlspecialchars(choosology_lite_url('news.php'), ENT_QUOTES, 'UTF-8');
-	$ledger = htmlspecialchars(choosology_lite_url('ledger.php'), ENT_QUOTES, 'UTF-8');
+	$office = htmlspecialchars(choosology_lite_url('office.php'), ENT_QUOTES, 'UTF-8');
 	$admin = htmlspecialchars(choosology_classic_url('admin'), ENT_QUOTES, 'UTF-8'); /* admin tools are Classic-only */
 	$login = htmlspecialchars(choosology_lite_url('login.php'), ENT_QUOTES, 'UTF-8');
 	$switchClassic = htmlspecialchars(choosology_lite_url('switch.php?to=classic&next=' . rawurlencode(choosology_lite_classic_equivalent())), ENT_QUOTES, 'UTF-8');
@@ -86,11 +86,10 @@ function choosology_lite_header(array $opts = array()): void
 
 	$nav = static function (string $key, string $href, string $label) use ($active, $guideHighlight): string {
 		$cur = ($active === $key) ? ' aria-current="page"' : '';
-		$target = $key === 'ledger' ? 'office' : $key;
 		$guideAttr = '';
-		if (in_array($target, array('home', 'news', 'browse', 'office'), true)) {
-			$cls = ($guideHighlight === $target) ? ' class="guide-target"' : '';
-			$guideAttr = $cls . ' data-guide-target="' . $target . '"';
+		if (in_array($key, array('home', 'news', 'browse', 'office'), true)) {
+			$cls = ($guideHighlight === $key) ? ' class="guide-target"' : '';
+			$guideAttr = $cls . ' data-guide-target="' . $key . '"';
 		}
 		return '<a href="' . $href . '"' . $guideAttr . $cur . '>' . htmlspecialchars($label, ENT_QUOTES, 'UTF-8') . '</a>';
 	};
@@ -112,9 +111,10 @@ function choosology_lite_header(array $opts = array()): void
 	echo '<div class="lite-wrap' . (!empty($compact['wide']) ? ' lite-wrap--wide' : '') . '">' . "\n";
 	echo '<div class="lite-win">' . "\n";
 	$icon = '<img class="lite-titlebar-icon" src="' . htmlspecialchars(choosology_site_url(choosology_asset('images/choosology31.gif')), ENT_QUOTES, 'UTF-8') . '" width="16" height="16" alt="">';
-	/* Closing a window goes to what is behind it: a story's list from its screens, Home from anywhere
-	   else. Behind Home there is nothing, so its X is gray. */
-	$behind = $compact ? $compact['menu'][0][1] : (basename((string) ($_SERVER['SCRIPT_NAME'] ?? '')) === 'index.php' ? '' : $home);
+	/* Closing a window goes to what is behind it: a story's list from its screens, My Office from what
+	   is kept there, Home from anywhere else. Behind Home there is nothing, so its X is gray. */
+	$script = basename((string) ($_SERVER['SCRIPT_NAME'] ?? ''));
+	$behind = $compact ? $compact['menu'][0][1] : ($script === 'index.php' ? '' : ($active === 'office' && $script !== 'office.php' ? $office : $home));
 	$close = $behind === '' ? '<span class="lite-x" aria-hidden="true"></span>'
 		: '<a class="lite-x" href="' . $behind . '" aria-label="' . ta('common.close') . '"></a>';
 	if ($compact) {
@@ -154,7 +154,7 @@ function choosology_lite_header(array $opts = array()): void
 	echo $nav('news', $news, t('common.nav.news')) . "\n";
 	echo $nav('browse', $browse, t('common.nav.browse')) . "\n";
 	if ($user !== '') {
-		echo $nav('ledger', $ledger, t('common.nav.ledger')) . "\n";
+		echo $nav('office', $office, t('common.nav.office_plain')) . "\n";
 		if (!empty($_SESSION['usertype']) && (int) $_SESSION['usertype'] >= 1) {
 			echo $nav('admin', $admin, t('common.nav.admin')) . "\n";
 		}
@@ -230,7 +230,11 @@ function choosology_lite_classic_equivalent(): string
 			$route = '#/signin';
 			break;
 		case 'ledger.php':
+		case 'results.php':
 		case 'account.php':
+			$route = '#/mystuff/' . substr($script, 0, -4);
+			break;
+		case 'office.php':
 			$route = '#/mystuff';
 			break;
 		default:
@@ -272,6 +276,20 @@ function choosology_lite_about_window(): string
 		. '<dt>' . th('common.lite.about.will') . '</dt><dd>' . th('common.lite.about.will_value') . '</dd>'
 		. '</dl></div>'
 		. '<button type="button" class="lite-btn lite-about-ok" data-about-close autofocus>' . th('common.lite.about.ok') . '</button></div></dialog>' . "\n";
+}
+
+/** A member's latest experiments, on Home and in My Office: to write in, to read, and what was said. */
+function choosology_lite_experiments_html(array $binders): string
+{
+	$url = static fn(string $path): string => htmlspecialchars(choosology_lite_url($path), ENT_QUOTES, 'UTF-8');
+	$html = '';
+	foreach ($binders as $b) {
+		$html .= '<li><a href="' . $url('write.php?id=' . $b['id']) . '">' . htmlspecialchars($b['title'], ENT_QUOTES, 'UTF-8') . '</a>'
+			. ' <span class="lite-muted">' . th('browse.lite_home.yours_edited', array('date' => nicedatetime((string) $b['adv']['edited'], 'date'))) . '</span>'
+			. ' <a href="' . $url('view.php?id=' . $b['id']) . '">' . ($b['draft'] ? th('editor.shelf.preview') : th('editor.shelf.read')) . '</a>'
+			. ($b['comment'] ? ' · <a href="' . $url('comments.php?id=' . $b['id']) . '">' . th('reader.view.comments_link', array('n' => (int) $b['comment']['n'])) . '</a>' : '') . '</li>';
+	}
+	return '<ul class="lite-list">' . $html . '</ul>';
 }
 
 function choosology_lite_footer(): void

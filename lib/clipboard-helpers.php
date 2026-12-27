@@ -735,68 +735,57 @@ function choosology_clipboard_experiment_metrics(mysqli $db, string $uname): arr
 {
 	require_once __DIR__ . '/story-metrics.php';
 	choosology_story_words_fill($db, $uname);
-	$escU = mysqli_real_escape_string($db, $uname);
-	$rows = array();
-	$r = mysqli_query(
+	$advs = choosology_db_all(
 		$db,
 		"SELECT id, title, avail, rating, edited, published, play_starts, last_played, totalwordcount
-		 FROM advs WHERE user = '$escU' ORDER BY edited DESC, id DESC LIMIT 100"
+		 FROM advs WHERE user = ? AND avail <> 'removed' ORDER BY edited DESC, id DESC LIMIT 100",
+		array($uname)
 	);
-	if (!$r) {
-		return $rows;
+	if (!$advs) {
+		return array();
 	}
-	while ($adv = mysqli_fetch_assoc($r)) {
-		$advid = (int) ($adv['id'] ?? 0);
-		$screens = 0;
-		$sr = mysqli_query(
-			$db,
-			"SELECT COUNT(*) AS c FROM advscreens WHERE advused = '$advid' AND IFNULL(deleted,0) NOT IN (1,'1')"
-		);
-		if ($sr && ($srow = mysqli_fetch_assoc($sr))) {
-			$screens = (int) ($srow['c'] ?? 0);
-		}
-		$comments = 0;
-		$cr = mysqli_query(
-			$db,
-			"SELECT COUNT(*) AS c FROM comments WHERE whichboard = 'adv$advid' AND removed < 2"
-		);
-		if ($cr && ($crow = mysqli_fetch_assoc($cr))) {
-			$comments = (int) ($crow['c'] ?? 0);
-		}
-		$endingFinds = 0;
-		try {
-			$er = mysqli_query(
-				$db,
-				"SELECT COUNT(*) AS c FROM ending_finds ef WHERE ef.adv = $advid AND " . choosology_not_author_sql('ef', 'uname')
-			);
-			if ($er && ($erow = mysqli_fetch_assoc($er))) {
-				$endingFinds = (int) ($erow['c'] ?? 0);
-			}
-		} catch (Throwable $e) {
-			$endingFinds = 0;
-		}
-		$ratings = 0;
-		$rr = @mysqli_query($db, "SELECT COUNT(*) AS c FROM ratings r WHERE r.adv = $advid AND " . choosology_not_author_sql('r', 'who'));
-		if ($rr && ($rrow = mysqli_fetch_assoc($rr))) {
-			$ratings = (int) ($rrow['c'] ?? 0);
-		}
+	/* One query for each count, however many experiments there are. */
+	$ids = array_map(static fn(array $a): string => (string) (int) $a['id'], $advs);
+	$marks = implode(',', array_fill(0, count($ids), '?'));
+	$count = static function (string $sql, array $params) use ($db): array {
+		return array_column(choosology_db_all($db, $sql, $params), 'n', 'k');
+	};
+	$screens = $count("SELECT advused AS k, COUNT(*) AS n FROM advscreens WHERE advused IN ($marks) AND IFNULL(deleted, 0) NOT IN (1, '1') GROUP BY advused", $ids);
+	$comments = $count("SELECT whichboard AS k, COUNT(*) AS n FROM comments WHERE whichboard IN ($marks) AND removed < 2 GROUP BY whichboard", array_map(static fn(string $id): string => 'adv' . $id, $ids));
+	$endings = $count("SELECT ef.adv AS k, COUNT(*) AS n FROM ending_finds ef WHERE ef.adv IN ($marks) AND " . choosology_not_author_sql('ef', 'uname') . ' GROUP BY ef.adv', $ids);
+	$ratings = $count("SELECT r.adv AS k, COUNT(*) AS n FROM ratings r WHERE r.adv IN ($marks) AND " . choosology_not_author_sql('r', 'who') . ' GROUP BY r.adv', $ids);
+	$rows = array();
+	foreach ($advs as $adv) {
+		$id = (int) $adv['id'];
 		$rows[] = array(
-			'id' => $advid,
+			'id' => $id,
 			'title' => choosology_clipboard_title_html((string) ($adv['title'] ?? '')),
 			'avail' => (string) ($adv['avail'] ?? 'none'),
 			'rating' => (string) ($adv['rating'] ?? 'NA'),
-			'rating_count' => $ratings,
+			'rating_count' => (int) ($ratings[$id] ?? 0),
 			'edited' => (string) ($adv['edited'] ?? ''),
 			'published' => (string) ($adv['published'] ?? ''),
 			'play_starts' => (int) ($adv['play_starts'] ?? 0),
 			'last_played' => (string) ($adv['last_played'] ?? ''),
 			'wordcount' => (int) ($adv['totalwordcount'] ?? 0),
-			'screens' => $screens,
-			'comments' => $comments,
-			'ending_finds' => $endingFinds,
+			'screens' => (int) ($screens[$id] ?? 0),
+			'comments' => (int) ($comments['adv' . $id] ?? 0),
+			'ending_finds' => (int) ($endings[$id] ?? 0),
 		);
 	}
 	return $rows;
+}
+
+/** Someone opened their Results, in Classic or in 3.1: the Degree for it, and its line on the checklist. */
+function choosology_results_visited(mysqli $db, string $user): void
+{
+	$_SESSION['clipboard_results_visited'] = 1;
+	choosology_award_achievement($db, $user, 'results_analyst');
+	choosology_clipboard_set_checklist_flag($db, $user, 'review_results', 'completed', 1);
+	choosology_clipboard_sync_checklist($db, $user, array(
+		'visited_clipboard' => !empty($_SESSION['clipboard_visited']),
+		'visited_results' => true,
+	));
 }
 
 function choosology_adv_record_play_start(mysqli $db, int $advid): void

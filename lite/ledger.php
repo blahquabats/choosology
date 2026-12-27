@@ -6,7 +6,7 @@ require_once dirname(__DIR__) . '/lib/datascrip-helpers.php';
 global $db;
 
 if (empty($_SESSION['user'])) {
-	choosology_lite_header(array('title' => t('office.ledger.title'), 'active' => 'ledger'));
+	choosology_lite_header(array('title' => t('office.ledger.title'), 'active' => 'office'));
 	echo '<fieldset class="lite-panel"><legend>' . th('office.ledger.lite_sign_in_title') . '</legend>';
 	echo '<p>' . th('office.ledger.lite_sign_in') . '</p>';
 	echo '<p><a class="lite-btn" href="' . htmlspecialchars(choosology_lite_url('login.php'), ENT_QUOTES, 'UTF-8') . '">' . th('auth.nav.sign_in') . '</a></p>';
@@ -21,7 +21,7 @@ $page = $ledger['page'];
 $totalPages = $ledger['pages'];
 
 $here = 'ledger.php' . ($page > 1 ? '?page=' . $page : '');
-choosology_lite_header(array('title' => t('office.ledger.title'), 'active' => 'ledger', 'help' => 'ledger', 'guide_next' => $here));
+choosology_lite_header(array('title' => t('office.ledger.title'), 'active' => 'office', 'help' => 'ledger', 'guide_next' => $here));
 choosology_lite_guide_panel('ledger', $here);
 ?>
 <fieldset class="lite-panel">

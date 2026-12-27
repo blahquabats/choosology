@@ -66,7 +66,7 @@ final class LiteHeaderHttpTest extends TestCase
 			$check($path);
 		}
 		$this->page('/lite/login.php', array('logname' => 'testuser', 'logpass' => 'testpass'));
-		foreach (array('account.php', 'ledger.php', 'write.php') as $path) {
+		foreach (array('account.php', 'office.php', 'results.php', 'ledger.php', 'write.php') as $path) {
 			$check($path);
 		}
 		preg_match('/name="token" value="([^"]+)"/', $this->page('/lite/write.php'), $m);
@@ -156,12 +156,40 @@ final class LiteHeaderHttpTest extends TestCase
 		preg_match('/name="token" value="([^"]+)"/', $this->page('/lite/write.php'), $m);
 		$this->page('/lite/write.php', array('title' => 'Tide', 'structure' => '', 'token' => $m[1]));
 		$story = (array) choosology_db_one(ChoosologyTestDb::mysqli(), 'SELECT id, begin FROM advs ORDER BY id DESC LIMIT 1');
-		foreach (array('about.php' => 'index.php', 'browse.php' => 'index.php', 'write.php' => 'index.php', "write.php?id=$story[id]" => 'write.php', "screen.php?id=$story[id]&screen=$story[begin]" => "write.php?id=$story[id]") as $path => $behind) {
+		foreach (array('about.php' => 'index.php', 'browse.php' => 'index.php', 'write.php' => 'office.php', 'office.php' => 'index.php', 'ledger.php' => 'office.php', 'results.php' => 'office.php', "write.php?id=$story[id]" => 'write.php', "screen.php?id=$story[id]&screen=$story[begin]" => "write.php?id=$story[id]") as $path => $behind) {
 			$html = $this->page('/lite/' . $path);
 			$this->assertSame(1, preg_match($x, $html, $m), $path);
 			$this->assertStringEndsWith('/lite/' . $behind, $m[2], $path);
 			$this->assertStringNotContainsString('□', $html);
 		}
+	}
+
+	public function testMyOfficeHoldsTheLatestExperimentsANewOneAndTheWayToTheRest(): void
+	{
+		$menu = '/<nav class="lite-menubar".*?<\/nav>/s';
+		$this->assertStringNotContainsString('office.php', $this->part($this->page('/lite/index.php'), $menu), 'a visitor has none');
+		$this->page('/lite/login.php', array('logname' => 'testuser', 'logpass' => 'testpass'));
+		$db = ChoosologyTestDb::mysqli();
+		preg_match('/name="token" value="([^"]+)"/', $this->page('/lite/office.php'), $m);
+		for ($i = 1; $i <= 6; $i++) {
+			$this->page('/lite/write.php', array('title' => "Tide $i <3 <doors>", 'structure' => '', 'token' => $m[1]));
+		}
+		$mine = (int) choosology_db_value($db, "SELECT COUNT(*) FROM advs WHERE user = 'testuser' AND avail <> 'removed'");
+		$office = $this->page('/lite/office.php');
+		$bar = $this->part($office, $menu);
+		$this->assertStringContainsString('aria-current="page">My Office</a>', $bar);
+		$this->assertStringNotContainsString('ledger.php', $bar);
+		$this->assertSame(5, substr_count($this->part($office, '/<ul class="lite-list">.*?<\/ul>/s'), '<li>'));
+		$this->assertStringContainsString(th('office.lite.all', array('n' => $mine)), $office);
+		foreach (array('results', 'ledger', 'account') as $page) {
+			$this->assertMatchesRegularExpression('/class="lite-btn" href="[^"]*' . $page . '\.php"/', $office);
+		}
+		$results = $this->page('/lite/results.php');
+		$this->assertStringContainsString('>Tide 6 &lt;3 &lt;doors&gt;</a>', $results, 'the whole title');
+		$this->assertStringContainsString('Tide 6 &lt;3 &lt;doors&gt;', $this->page('/mystuff/results.php?q=doors'), 'in Classic too');
+		$this->assertNotNull(choosology_db_one($db, "SELECT 1 AS x FROM user_achievements WHERE uname = 'testuser' AND achievement_key = 'results_analyst'"));
+		$this->cookie = '';
+		$this->assertStringNotContainsString('lite-office-new', $this->page('/lite/office.php'));
 	}
 
 	public function testMyAccountIsMarkedOnItsOwnPages(): void

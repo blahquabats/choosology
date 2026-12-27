@@ -109,7 +109,7 @@
 	},
 	"office.hotspot.results": {
 		"message": "Results",
-		"context": "Hotspot label on the wall chart"
+		"context": "Hotspot label on the wall chart, and a button in 3.1's My Office"
 	},
 	"office.hotspot.results_title": {
 		"message": "Experiment Results",
@@ -121,7 +121,7 @@
 	},
 	"office.hotspot.ledger": {
 		"message": "Ledger",
-		"context": "Hotspot label and panel title: DataScrip history"
+		"context": "Hotspot label and panel title: DataScrip history. Also a button in 3.1's My Office"
 	},
 	"office.hotspot.account": {
 		"message": "Profile",
@@ -925,7 +925,7 @@
 	},
 	"office.results.title": {
 		"message": "Experiment Results",
-		"context": "Results page title"
+		"context": "Results page title (Classic and 3.1)"
 	},
 	"office.results.lede": {
 		"message": "Usage signals for experiments you own. Everyday notes and checklist live on your {clipboard}.",
@@ -1082,6 +1082,14 @@
 	"office.ledger.by": {
 		"message": "· by {name}",
 		"context": "After an entry an admin made"
+	},
+	"office.lite.recent": {
+		"message": "Recent experiments",
+		"context": "My Office in 3.1: heading over the last five edited"
+	},
+	"office.lite.all": {
+		"message": "All {n} experiments",
+		"context": "My Office in 3.1, under those five when there are more: button to the whole list"
 	},
 	"office.ledger.lite_sign_in_title": {
 		"message": "Sign in required",

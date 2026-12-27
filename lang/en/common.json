@@ -87,10 +87,6 @@
     "message": "Admin",
     "context": "Main menu button for admins"
   },
-  "common.nav.ledger": {
-    "message": "Ledger",
-    "context": "Lite main menu: DataScrip history"
-  },
   "common.nav.back_to": {
     "message": "Back to {page}",
     "context": "Classic: link back to the previous page. page = e.g. 'Home'"
