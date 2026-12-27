@@ -5,6 +5,7 @@
     require_once("./lib/date-format-helpers.php");
     require_once("./lib/guide-helpers.php");
     require_once("./lib/password-helpers.php");
+    require_once("./lib/signin-strip.php");
     $choosology_date_fmt = choosology_date_format_preferred($db);
     $choosology_guide_on = choosology_guide_enabled($db) ? 1 : 0;
     /*
@@ -119,6 +120,7 @@
     <script src='<?php echo choosology_asset('scripts/lite-suggest.js'); ?>'></script>
     <script src='<?php echo choosology_asset('scripts/share-story.js'); ?>'></script>
     <script src='<?php echo choosology_asset('scripts/follow.js'); ?>'></script>
+    <script src='<?php echo choosology_asset('scripts/sign-in-again.js'); ?>'></script>
     <script src='<?php echo choosology_asset('scripts/labels.js'); ?>'></script>
 <?php if ($choosology_member) { /* Signing in reloads the page, so visitors never need these. */ ?>
     <script src='<?php echo choosology_asset('scripts/messages.js'); ?>'></script>
@@ -196,21 +198,7 @@ $liteBtnDismissed = choosology_lite_btn_dismissed();
 	    <?php
 	    if (empty($_SESSION['user']))
 	    {
-	        /* Visitors get a slim strip like the signed-in one; the sign-in form folds down
-	           beneath it, at the strip's width, only when asked for (scripts/index.js). */
-	        echo "<div class='msg-login-row msg-login-row--compact visitor-row'>";
-	        echo "<span class='msg-login-as'>" . th('auth.strip.visitor') . "</span><span class='visitor-sep' aria-hidden='true'>&middot;</span>";
-	        echo "<button type='button' class='login-signup-link visitor-signin' id='visitor_signin' aria-expanded='false' aria-controls='loginbox-inner'>" . th('auth.strip.sign_in') . "</button>";
-	        echo "<span class='visitor-sep' aria-hidden='true'>&middot;</span>";
-	        echo "<span class='login-signup-apply'><button type='button' class='login-signup-link' id='opensignup' data-guide-target='apply'>" . th('auth.strip.apply') . "</button>" . choosology_hint('lab_access', '', 'right') . "</span>";
-	        echo "</div>\n";
-	        echo "<div id='loginbox-inner' class='loginbox-inner loginbox-drop' hidden>\n";
-	        echo "<label class='loginbox-field' for='loginuser'><span class='loginbox-label'>" . th('auth.signin.user_name') . "</span><input type='text' name='logname' id='loginuser' autocomplete='username' /></label>\n";
-	        echo "<label class='loginbox-field' for='loginpass'><span class='loginbox-label'>" . th('auth.signin.password') . "</span><input type='password' name='logpass' id='loginpass' autocomplete='current-password' /></label>\n";
-	        echo "<div class='loginbox-actions'><div class='rememberme'><input type='checkbox' name='rememberlogin' id='rememberlogin'> <label for='rememberlogin'>" . th('auth.signin.remember') . "</label></div>";
-	        echo "<button type='button' id='loginsubmit'>" . th('auth.signin.submit') . "</button></div>\n";
-	        echo "<div class='login-signup-row login-signup-row--end'><button type='button' class='login-signup-link' id='openforgot'>" . th('auth.signin.forgot') . "</button></div>\n";
-	        echo "</div>\n";
+	        echo choosology_signin_strip_html();
 	    }
 	    else
 	    {
@@ -238,6 +226,9 @@ $liteBtnDismissed = choosology_lite_btn_dismissed();
 	    ?>
 	</div>
 </div>
+<?php if (!empty($_SESSION['user'])) { /* For someone signed out while they write (scripts/sign-in-again.js). */ ?>
+<template id='signin_again'><?php echo choosology_signin_strip_html(true); ?></template>
+<?php } ?>
 <div class='contentcontainer'>
 <?php if (!empty($_SESSION['user'])) { ?>
 <div id="officewindow" class="office-window">

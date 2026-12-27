@@ -303,7 +303,7 @@
             contentType: "application/json; charset=utf-8",
             dataType: "json",
             data: JSON.stringify(data)
-        }).done(function (res) {
+        }).done(function (res, status, xhr) {
             $btn.prop("disabled", false);
             if (res && res.ok) {
                 state.saved = snapshot;
@@ -331,10 +331,20 @@
                 return;
             }
             failed(res);
+            saveWhenBack(xhr, checkAck);
         }).fail(function (xhr) {
             $btn.prop("disabled", false);
             failed(xhr.responseJSON || { error: root.i18n.t("editor.settings.not_saved_connection") });
         });
+    }
+
+    /* Signed out meanwhile: what was asked for is done once they are back. */
+    function saveWhenBack(xhr, checkAck) {
+        var form = $("#advsettings_panel")[0];
+        var again = root.choosologySignInAgain && root.choosologySignInAgain(xhr, true);
+        if (!again) return;
+        setStatus("error", root.i18n.t("editor.graph.save_signed_out"));
+        again.done(function () { if (form && document.contains(form)) save(checkAck); });
     }
 
     /* The publish check found something: show it in place of the form. Nothing is saved yet. */

@@ -90,13 +90,13 @@ describe("To-dos tied to screens", () => {
     expect(src).toContain('$("#vised_todo_submit").html(TH("editor.todos.save"));');
   });
 
-  test("hovering a to-do glows its screen and the tag slides the graph there", () => {
+  test("hovering a to-do glows its screen and the tag opens it to write in", () => {
     expect(src).toContain('"mouseenter.visedTodos focusin.visedTodos", "#vised_todo_panel .vised-todo"');
     expect(src).toContain("window.visedHighlightScreen(sid, on);");
-    expect(src).toContain("window.visedPanToScreen(sid);");
+    expect(src).toContain("window.visedOpenScreen(sid);");
     expect(vised).toContain("window.visedTodoScreens = function () {");
     expect(vised).toContain("window.visedHighlightScreen = function (sid, on) {");
-    expect(vised).toContain("window.visedPanToScreen = function (sid) {");
+    expect(vised).toContain("window.visedOpenScreen = function (sid) {");
     expect(vised).toContain('$(document).trigger("choosology:vised-screens");');
     // deleted screens are left out of the picker
     expect(vised).toMatch(/if \(!bg \|\| bg\.deleted \|\| !screens\[sid\]/);

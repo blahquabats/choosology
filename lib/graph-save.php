@@ -50,11 +50,10 @@ function choosology_graph_coord($value, int $fallback): int
 	return (int) round(max(-CHOOSOLOGY_GRAPH_COORD_MAX, min(CHOOSOLOGY_GRAPH_COORD_MAX, (float) $value)));
 }
 
-/** Pure: a new screen's name as it is stored (plain text, up to the column's 60 characters). */
+/** Pure: a new screen's name as it is stored (plain text, up to the column's 60 characters); '' gets its number, once it has one. */
 function choosology_graph_screen_name($title): string
 {
-	$name = is_scalar($title) ? choosology_plain_store((string) $title, 60) : '';
-	return $name === '' ? t('editor.graph.new_screen_default') : $name;
+	return is_scalar($title) ? choosology_plain_store((string) $title, 60) : '';
 }
 
 /**
@@ -136,6 +135,9 @@ function choosology_graph_save(mysqli $db, int $advid, string $user, array $boxe
 			$id = choosology_db_insert_id();
 			if ($ok < 1 || $id < 1) {
 				throw new RuntimeException('could not add a screen');
+			}
+			if (choosology_graph_screen_name($box['title'] ?? '') === '') {
+				choosology_db_must($db, 'UPDATE advscreens SET name = ? WHERE id = ?', array(t('editor.graph.new_screen_default', array('id' => $id)), $id));
 			}
 			$newIds[substr($key, 4)] = $id;
 			$added[$id] = $box;

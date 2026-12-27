@@ -110,7 +110,8 @@ final class GraphSaveTest extends TestCase
 		$this->assertSame(array('testuser', (string) $this->adv, 50, 60, 60), array($new['user'], (string) $new['advused'], (int) $new['xpos'], (int) $new['ypos'], mb_strlen($new['name'])));
 
 		$this->save(array("new0_box_$b" => self::box(array(), array('title' => '  '))));
-		$this->assertSame(choosology_i18n_message('editor.graph.new_screen_default', 'en'), choosology_db_value($this->db, 'SELECT name FROM advscreens ORDER BY id DESC LIMIT 1'));
+		$row = choosology_db_one($this->db, 'SELECT id, name FROM advscreens ORDER BY id DESC LIMIT 1');
+		$this->assertSame('Node ' . $row['id'], $row['name']);
 	}
 
 	public function testDeletingAndUndoingAScreen(): void

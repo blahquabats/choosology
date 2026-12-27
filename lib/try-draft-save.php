@@ -117,7 +117,7 @@ function choosology_try_draft_save_as_experiment(mysqli $db, string $user, array
 		foreach ($screens as $oldId => $screen) {
 			$name = trim((string) ($screen['name'] ?? ''));
 			if ($name === '') {
-				$name = t('editor.graph.new_screen_default');
+				$name = t('editor.graph.new_screen_default', array('id' => $oldId));
 			}
 			$text = choosology_author_html((string) ($screen['text'] ?? ''), 'block');
 			$words[$oldId] = choosology_try_draft_word_count($text);

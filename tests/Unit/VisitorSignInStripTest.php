@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+require_once CHOOSOLOGY_ROOT . '/lib/signin-strip.php';
+
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -16,8 +18,9 @@ final class VisitorSignInStripTest extends TestCase
 
 	public function testVisitorsGetASlimStripWithTheFormFoldedAway(): void
 	{
-		$index = $this->src('index.php');
-		$this->assertStringContainsString("<span class='msg-login-as'>\" . th('auth.strip.visitor') . \"</span>", $index);
+		$this->assertStringContainsString('echo choosology_signin_strip_html();', $this->src('index.php'));
+		$index = choosology_signin_strip_html();
+		$this->assertStringContainsString("<span class='msg-login-as'>Visitor</span>", $index);
 		$this->assertSame('Visitor', t('auth.strip.visitor'));
 		$this->assertStringContainsString("id='visitor_signin' aria-expanded='false' aria-controls='loginbox-inner'", $index);
 		$this->assertStringContainsString("<div id='loginbox-inner' class='loginbox-inner loginbox-drop' hidden>", $index);
@@ -28,6 +31,10 @@ final class VisitorSignInStripTest extends TestCase
 			$this->assertStringContainsString($id, $index);
 		}
 		$this->assertStringNotContainsString('loginbox-eyebrow', $index);
+		/* A member signed out while writing gets the same form, and nothing about joining. */
+		$again = choosology_signin_strip_html(true);
+		$this->assertStringContainsString("id='loginpass'", $again);
+		$this->assertStringNotContainsString('opensignup', $again);
 	}
 
 	public function testPanelOpensFromTheStripAndFromSigninLinks(): void

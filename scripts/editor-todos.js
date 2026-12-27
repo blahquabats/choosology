@@ -384,8 +384,8 @@
 		});
 		$(document).on("click.visedTodos", "#vised_todo_panel [data-todo-screen]", function () {
 			var sid = parseInt($(this).attr("data-todo-screen"), 10) || 0;
-			if (sid > 0 && typeof window.visedPanToScreen === "function") {
-				window.visedPanToScreen(sid);
+			if (sid > 0 && typeof window.visedOpenScreen === "function") {
+				window.visedOpenScreen(sid);
 			}
 		});
 		/* Picking a screen glows it while the picker has focus. */

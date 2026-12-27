@@ -278,6 +278,18 @@
             }
         }
 
+        /* Signed out meanwhile: the save is made again once they are back. */
+        var awaited = false;
+        function saveWhenBack(xhr, asked) {
+            var again = root.choosologySignInAgain && root.choosologySignInAgain(xhr, asked);
+            if (!again || awaited) return;
+            awaited = true;
+            again.done(function () {
+                awaited = false;
+                if (alive() && autosave) autosave.flush();
+            });
+        }
+
         function saveState(raw, reason, done) {
             var state = JSON.parse(raw);
             var pr = markProblems(state);
@@ -292,12 +304,13 @@
             var req = tryEditor
                 ? $.ajax({ type: "POST", url: url("ajax/trydraft.php"), contentType: "application/json; charset=UTF-8", dataType: "json", data: tryPayload(state) })
                 : $.ajax({ type: "POST", url: url("vised/saveadvscreen.php"), data: postData(state) });
-            req.done(function (response) {
+            req.done(function (response, status, xhr) {
                 $("#savescreen").prop("disabled", false);
                 var failed = tryEditor ? !(response && response.ok) : /^\s*Error/.test(String(response || ""));
                 if (failed) {
                     done(false, false);
                     setStatus("error", tryEditor ? root.i18n.t("editor.screen.not_saved_draft") : root.i18n.t("editor.screen.not_saved_server", { reason: String(response).replace(/^\s*Error:\s*/, "") }));
+                    saveWhenBack(xhr, reason !== "auto");
                     return;
                 }
                 saved(state, done);
@@ -486,8 +499,10 @@
             if (root.tinymce && typeof root.tinymce.remove === "function") {
                 try { root.tinymce.remove(); } catch (e) { /* ignore */ }
             }
-            $("#editscreenwindow").load(url("vised/screeneditor.php?screenid=" + encodeURIComponent(id) + (tryEditor ? "&try=1" : "")), function (response, status) {
-                if (status !== "error") init();
+            $("#editscreenwindow").load(url("vised/screeneditor.php?screenid=" + encodeURIComponent(id) + (tryEditor ? "&try=1" : "")), function (response, status, xhr) {
+                var again = root.choosologySignInAgain && root.choosologySignInAgain(xhr, true);
+                if (again) again.done(function () { reloadEditor(id); });
+                else if (status !== "error") init();
             });
         }
 

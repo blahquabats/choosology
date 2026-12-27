@@ -303,8 +303,8 @@ $(function() {
                 }
                 return true;
             }
-            window.choosologyOpenSignIn = function () {
-                return choosologySignInPanel(true);
+            window.choosologyOpenSignIn = function (focus) {
+                return choosologySignInPanel(true, focus);
             };
             $(document).on("click", "#visitor_signin", function (e) {
                 e.preventDefault();
@@ -312,6 +312,7 @@ $(function() {
             });
             $(document).on("keydown", "#loginbox-inner.loginbox-drop", function (e) {
                 if (e.key === "Escape") {
+                    e.stopPropagation(); /* not what is open under it (scripts/sign-in-again.js) */
                     choosologySignInPanel(false);
                     $("#visitor_signin").trigger("focus");
                 }
@@ -321,7 +322,7 @@ $(function() {
                 if (!$panel.length || $panel.prop("hidden")) {
                     return;
                 }
-                if (!$(e.target).closest("#topbox").length) {
+                if (!$(e.target).closest("#topbox").length && !$("#topbox").hasClass("is-signin-again")) {
                     choosologySignInPanel(false, false);
                 }
             });
@@ -532,6 +533,7 @@ $(function() {
                         /* "2" = wrong name or password, "3" = too many failed attempts (ajax/authentajax.php). */
                         if(response != 2 && response != 3)
                         {
+                            if (window.choosologySignedInAgain && window.choosologySignedInAgain(response)) return;
                             choosologyShowLoginReloadSpinner();
                             if($('.ending-panel [data-comments]').length) reloadScreen($('#screenid').val()); // show interactive comments/rating if you're on a last screen
                         }

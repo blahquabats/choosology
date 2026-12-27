@@ -70,6 +70,20 @@ $digestNotify = strtolower(trim((string) ($adv['digest_notify'] ?? 'off')));
 if (!in_array($digestNotify, array('off', 'daily', 'weekly'), true)) {
 	$digestNotify = 'off';
 }
+/* One of ten samples for the live preview, a different one each time. */
+$samples = array(
+	array(t('editor.settings.preview_text'), t('editor.settings.preview_choice')),
+	array(t('editor.settings.preview_text_2'), t('editor.settings.preview_choice_2')),
+	array(t('editor.settings.preview_text_3'), t('editor.settings.preview_choice_3')),
+	array(t('editor.settings.preview_text_4'), t('editor.settings.preview_choice_4')),
+	array(t('editor.settings.preview_text_5'), t('editor.settings.preview_choice_5')),
+	array(t('editor.settings.preview_text_6'), t('editor.settings.preview_choice_6')),
+	array(t('editor.settings.preview_text_7'), t('editor.settings.preview_choice_7')),
+	array(t('editor.settings.preview_text_8'), t('editor.settings.preview_choice_8')),
+	array(t('editor.settings.preview_text_9'), t('editor.settings.preview_choice_9')),
+	array(t('editor.settings.preview_text_10'), t('editor.settings.preview_choice_10')),
+);
+$sample = $samples[array_rand($samples)];
 $iconPreviewUrl = ($picVal !== '' && ctype_digit($picVal)) ? getPicUrl((int) $picVal, true) : '';
 $bgPreviewUrl = $bgpicVal > 0 ? getPicUrl($bgpicVal, true) : '';
 $checked = static function (bool $on): string {
@@ -184,10 +198,10 @@ $descMax = 275;
 			<p class="labpanel-label" id="as_livepreview_label"><?php echo th('editor.settings.preview'); ?></p>
 			<div class="advsettings-livepreview-page" id="as_livepreview_chrome" aria-labelledby="as_livepreview_label">
 				<div class="advsettings-livepreview-panel" id="as_livepreview_panel">
-					<p class="advsettings-livepreview-text" id="as_livepreview_text"><?php echo th('editor.settings.preview_text'); ?></p>
+					<p class="advsettings-livepreview-text" id="as_livepreview_text"><?php echo htmlspecialchars($sample[0], ENT_QUOTES, 'UTF-8'); ?></p>
 				</div>
 				<div class="advsettings-livepreview-panel advsettings-livepreview-choices" id="as_livepreview_choices">
-					<span class="advsettings-livepreview-choice" id="as_livepreview_link"><?php echo th('editor.settings.preview_choice'); ?></span>
+					<span class="advsettings-livepreview-choice" id="as_livepreview_link"><?php echo htmlspecialchars($sample[1], ENT_QUOTES, 'UTF-8'); ?></span>
 				</div>
 			</div>
 		</div>

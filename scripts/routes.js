@@ -62,14 +62,14 @@
         });
         this.get('#/try/play', function(context) {
                 if ($("body").attr("data-logged-in") === "1") {
-                    window.location.hash = "#/home";
+                    window.location.hash = "#/mystuff/experiments";
                     return;
                 }
                 showMenuOption("tryplay", "try=1" + storyPlaceParam("try"));
         });
         this.get('#/try', function(context) {
                 if ($("body").attr("data-logged-in") === "1") {
-                    window.location.hash = "#/home";
+                    window.location.hash = "#/mystuff/experiments";
                     return;
                 }
                 showMenuOption("tryedit", "try=1");

@@ -36,10 +36,6 @@
 		"message": "Loading",
 		"context": "Lite: shown briefly while the next screen loads"
 	},
-	"reader.view.try_signed_in": {
-		"message": "Try it yourself is only for visitors who are not signed in.",
-		"context": "Classic: a signed-in member opened the Try-it-yourself player"
-	},
 	"reader.nav.label": {
 		"message": "Experiment navigation",
 		"context": "Classic: accessible name of the sidebar's navigation buttons (screen readers only)"

@@ -69,8 +69,12 @@ describe("Leaving the editor", () => {
     expect(read("scripts/index.js")).toMatch(/window\.visedTeardown\(\);\s*\$\(hideconf\.show\)\.html\(/);
   });
 
+  test("a new screen without a name is sent without one: the server gives it its number", () => {
+    expect(vised).toContain('boxgroups[name].title = /^box_/.test(name) ? title : given;');
+  });
+
   test("the graph is sent as JSON, which has no limit on the number of fields", () => {
-    const from = vised.indexOf("function postGraph(");
+    const from = vised.indexOf("function sendGraph(");
     const post = vised.slice(from, vised.indexOf("\n    }\n", from));
     expect(post).toContain('contentType: "application/json');
     expect(post).toContain("JSON.stringify({ advid: advid, boxes: adventureBoxPayload() })");

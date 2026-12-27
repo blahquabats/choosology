@@ -33,8 +33,7 @@ $tryMode = isset($_GET['try']) && (string) $_GET['try'] === '1';
 if ($tryMode) {
 	require_once __DIR__ . '/lib/try-draft.php';
 	if (choosology_try_visitor_is_logged_in()) {
-		echo "<p class='home-copy-card'>" . th('reader.view.try_signed_in') . "</p>";
-		echo "<script>location.hash='#/home';</script>";
+		echo "<script>location.hash='#/mystuff/experiments';</script>";
 		exit;
 	}
 	$draft = choosology_try_draft_get(true);

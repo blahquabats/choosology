@@ -64,7 +64,7 @@
     "context": "Read aloud for a binder with a sticky note: its experiment has a recent comment"
   },
   "editor.shelf.empty": {
-    "message": "Your shelf is empty. Choose New binder to start your first experiment.",
+    "message": "Your shelf is empty! How sad. Choose “New” to launch a new experiment.",
     "context": "My Experiments with no experiments"
   },
   "editor.shelf.organize": {
@@ -100,7 +100,7 @@
     "context": "Arranging button: most recently edited first"
   },
   "editor.shelf.moved": {
-    "message": "{title} is now {n} of {total} on its shelf.",
+    "message": "{title} is now {n} of {total} on your shelf.",
     "context": "Read aloud after moving a binder with the arrow keys"
   },
   "editor.shelf.save_failed": {
@@ -124,7 +124,7 @@
     "context": "Stamp on the open binder; shown in capitals"
   },
   "editor.shelf.state_held": {
-    "message": "Held for review",
+    "message": "In review",
     "context": "Stamp on the open binder: listed, but waiting for Adventure Review; shown in capitals"
   },
   "editor.shelf.edited": {
@@ -140,7 +140,7 @@
     "context": "Binder color palette: take the color from the experiment's own colors (the default)"
   },
   "editor.shelf.color_match_hint": {
-    "message": "Takes its color from Experiment settings",
+    "message": "Takes its color from the Experiment settings",
     "context": "Binder color palette: tooltip on Match the experiment"
   },
   "editor.shelf.color_other": {
@@ -236,11 +236,11 @@
     "context": "Open binder: heading of the experiment's to-do list"
   },
   "editor.shelf.todos_none": {
-    "message": "Nothing on the list.",
+    "message": "No outstanding to-dos.",
     "context": "Open binder: the experiment has no open to-dos"
   },
   "editor.shelf.todos_more": {
-    "message": "and {n} more in the editor",
+    "message": "(+{n} more)",
     "context": "Open binder: open to-dos beyond the first three"
   },
   "editor.shelf.comment_by": {
@@ -252,7 +252,7 @@
     "context": "Open binder, sticky note: link to the page with every comment"
   },
   "editor.shelf.comments_draft": {
-    "message": "Comments arrive here once it's published.",
+    "message": "Upon publishing, comments will be compiled here for you.",
     "context": "Open binder, sticky note: unpublished experiment"
   },
   "editor.shelf.comments_none": {
@@ -300,11 +300,11 @@
     "context": "Button in the to-do panel: opens the full Clipboard with this experiment's list first"
   },
   "editor.todos.full_title": {
-    "message": "Open the whole Clipboard, with this experiment's list first",
+    "message": "Open the full Clipboard",
     "context": "Tooltip on the to-do panel's Clipboard button"
   },
   "editor.todos.hide_title": {
-    "message": "Hide the to-do panel (the toolbar's To-dos button brings it back)",
+    "message": "Hide the to-do panel",
     "context": "Tooltip and accessible label of the to-do panel's close (×) button"
   },
   "editor.todos.loading": {
@@ -324,11 +324,11 @@
     "context": "Accessible label of a to-do's remove (×) button; {task} is the to-do"
   },
   "editor.todos.screen_jump": {
-    "message": "Show this screen on the graph",
-    "context": "Tooltip on the screen tag under a to-do in the editor's to-do panel; clicking slides the graph to that screen"
+    "message": "Open this screen",
+    "context": "Tooltip on the screen name beside a to-do: opens that screen to write in"
   },
   "editor.todos.screen_unnamed": {
-    "message": "Screen {id}",
+    "message": "Node {id}",
     "context": "Name used for a screen with no label, in the to-do screen picker and tags; {id} is the screen's number"
   },
   "editor.todos.edit": {
@@ -348,7 +348,7 @@
     "context": "Label of the to-do screen picker (editor panel and Lite to-do page): which screen the to-do is about, chosen before typing it"
   },
   "editor.todos.screen_whole": {
-    "message": "Whole experiment",
+    "message": "All",
     "context": "Screen picker option: the to-do isn't about one screen"
   },
   "editor.todos.screen_start": {
@@ -368,7 +368,7 @@
     "context": "To-do panel button while editing a to-do: stops editing without saving"
   },
   "editor.todos.need_text": {
-    "message": "Type a to-do first.",
+    "message": "Type something first.",
     "context": "To-do panel status after Add with an empty field"
   },
   "editor.todos.save_failed": {
@@ -380,7 +380,7 @@
     "context": "To-do panel status when its list can't be loaded"
   },
   "editor.toolbar.try_note": {
-    "message": "Session draft only. Eight screens maximum. Nothing is written to an account.",
+    "message": "Trial draft only—eight screens maximum.",
     "context": "Try-it-yourself editor: note in the toolbar"
   },
   "editor.toolbar.settings": {
@@ -408,7 +408,7 @@
     "context": "Button adding the chosen starting structure"
   },
   "editor.toolbar.structure_hint": {
-    "message": "Adds blank screens and choices after the starting screen. Its text stays as it is.",
+    "message": "Adds some preset blank screen structures after the starting screen.",
     "context": "Tooltip on the Starting structure picker"
   },
   "editor.toolbar.undo_label": {
@@ -416,7 +416,7 @@
     "context": "Tooltip on Undo: what it would undo and the keyboard shortcut (Ctrl+Z or ⌘+Z)"
   },
   "editor.toolbar.undo_nothing": {
-    "message": "Nothing to undo. Deleting a screen or removing a connection can be undone.",
+    "message": "Nothing yet to undo (deleting a screen or removing a connection can be undone)",
     "context": "Tooltip on Undo when there's nothing to undo"
   },
   "editor.toolbar.undo_delete": {
@@ -456,7 +456,7 @@
     "context": "After adding a starting structure"
   },
   "editor.structure.error_choose": {
-    "message": "Choose a starting structure.",
+    "message": "Choose a structure first!",
     "context": "Adding a structure without picking one"
   },
   "editor.structure.error_one_screen": {
@@ -520,15 +520,15 @@
     "context": "Graph editor: button that stops connecting or unlinking"
   },
   "editor.graph.new_screen_default": {
-    "message": "New Screen",
-    "context": "Label of a new screen when the author doesn't name it (saved with the experiment)"
+    "message": "Node {id}",
+    "context": "Label of a new screen when the author doesn't name it (saved with the experiment); {id} is the screen's number"
   },
   "editor.graph.new_screen_prompt": {
     "message": "Name the new screen:",
     "context": "Browser prompt when adding a screen"
   },
   "editor.graph.too_many_children": {
-    "message": "You cannot create more than eight children of one screen!",
+    "message": "You cannot create more than eight choices from one screen!",
     "context": "Graph editor error: a screen holds at most eight choices"
   },
   "editor.graph.already_connected": {
@@ -560,7 +560,7 @@
     "context": "Undo of a removed connection failed"
   },
   "editor.graph.nothing_to_undo": {
-    "message": "Nothing to undo.",
+    "message": "There ain’t nothin’ not to dis-undo!",
     "context": "Undo pressed with nothing to undo"
   },
   "editor.graph.editor_load_failed": {
@@ -588,12 +588,12 @@
     "context": "Developer-facing addition to the load error. Starts with a space"
   },
   "editor.graph.save_failed": {
-    "message": "Could not save the graph.",
+    "message": "Could not save!",
     "context": "Saving screen positions or connections failed"
   },
   "editor.graph.save_signed_out": {
-    "message": "You're signed out, so that change wasn't saved. Sign in again, then make it once more.",
-    "context": "Graph editor: a change couldn't be saved because the member's sign-in has ended"
+    "message": "You're signed out. Sign in again, and this change will be saved.",
+    "context": "Graph editor and Experiment settings: a change couldn't be saved because the member's sign-in has ended. It is saved by itself once they are back"
   },
   "editor.graph.draft_update_failed": {
     "message": "Could not update the draft.",
@@ -664,7 +664,7 @@
     "context": "Accessible name of a choice's text box (screen readers only)"
   },
   "editor.screen.no_choices": {
-    "message": "No choices: readers reach an ending here. To continue the story, add a choice below or draw a path on the graph.",
+    "message": "No choices: readers reach the end after reading this screen.",
     "context": "Screen editor: screen without choices"
   },
   "editor.screen.add_open": {
@@ -696,7 +696,7 @@
     "context": "Add-choice form button"
   },
   "editor.screen.full": {
-    "message": "This screen has all eight choices a screen can hold.",
+    "message": "This screen has all the choices it can handle (eight)",
     "context": "Shown instead of the add-choice button"
   },
   "editor.screen.close": {
@@ -784,11 +784,11 @@
     "context": "After adding a choice to a new screen"
   },
   "editor.screen.error_label": {
-    "message": "Give the screen a label: it names the card on the graph.",
+    "message": "Give the screen a label so you can find it later.",
     "context": "Screen editor field error"
   },
   "editor.screen.error_choice": {
-    "message": "Write what the reader clicks to take this path.",
+    "message": "Choices need text to click on!",
     "context": "Screen editor field error: empty choice text"
   },
   "editor.screen.error_choice_long": {
@@ -808,7 +808,7 @@
     "context": "Server error"
   },
   "editor.screen.error_signed_out": {
-    "message": "you're signed out. Sign in again in another tab, then save",
+    "message": "you're signed out. Sign in again, and it will be saved",
     "context": "Saving a screen after the member's sign-in has ended. Shown after 'Not saved:'"
   },
   "editor.screen.error_not_allowed": {
@@ -852,7 +852,7 @@
     "context": "Shown while something loads (image chooser, settings panel)"
   },
   "editor.images.upload_hint": {
-    "message": "Upload pictures in My Office → Resources.",
+    "message": "Upload pictures to your Resources, or paste into screens directly.",
     "context": "Image chooser footer"
   },
   "editor.images.none": {
@@ -876,7 +876,7 @@
     "context": "Image chooser error"
   },
   "editor.settings.error_invalid": {
-    "message": "Invalid adventure.",
+    "message": "Invalid experiment.",
     "context": "Settings panel opened without a valid experiment"
   },
   "editor.settings.sign_in": {
@@ -884,7 +884,7 @@
     "context": "Settings panel opened while signed out"
   },
   "editor.settings.not_found": {
-    "message": "Adventure not found or not yours.",
+    "message": "Experiment not found or not yours.",
     "context": "Settings panel / save: wrong experiment"
   },
   "editor.settings.eyebrow": {
@@ -924,7 +924,7 @@
     "context": "Starting screen dropdown option"
   },
   "editor.settings.begin_hint": {
-    "message": "Where every reader begins.",
+    "message": "Where every reader begins",
     "context": "Hint under Starting screen"
   },
   "editor.settings.description": {
@@ -936,7 +936,7 @@
     "context": "Characters left in the description (shown near the limit)"
   },
   "editor.settings.description_hint": {
-    "message": "Shown under the title when browsing.",
+    "message": "Shown under the title when browsing",
     "context": "Hint under Description"
   },
   "editor.settings.tags": {
@@ -948,7 +948,7 @@
     "context": "Tags field placeholder"
   },
   "editor.settings.tags_hint": {
-    "message": "Up to 10 tags, 50 characters each.",
+    "message": "Up to 10 tags; up to 50 characters each",
     "context": "Hint under Tags"
   },
   "editor.settings.tag_remove": {
@@ -960,7 +960,7 @@
     "context": "Settings section"
   },
   "editor.settings.who": {
-    "message": "Who can read it",
+    "message": "How available should it be?",
     "context": "Publishing choice"
   },
   "editor.settings.avail_none": {
@@ -968,7 +968,7 @@
     "context": "Publishing option"
   },
   "editor.settings.avail_none_hint": {
-    "message": "Only you, while you work on it",
+    "message": "Don’t publish until you’re ready for primetime!",
     "context": "Publishing option hint"
   },
   "editor.settings.avail_private": {
@@ -984,19 +984,19 @@
     "context": "Publishing option"
   },
   "editor.settings.avail_public_hint": {
-    "message": "Listed in Browse for everyone",
+    "message": "Listed in Browse for all users",
     "context": "Publishing option hint"
   },
   "editor.settings.publish_note_public": {
-    "message": "Saving lists it in Browse for everyone, and adds it to site administration’s routine review.",
+    "message": "Saving lists it in Browse for everyone to find.",
     "context": "Note when switching to Public"
   },
   "editor.settings.publish_note_private": {
-    "message": "Saving takes it out of Browse. Anyone with the link can still read it.",
+    "message": "Saving takes it out of Browse.",
     "context": "Note when switching from listed to Private"
   },
   "editor.settings.publish_note_none": {
-    "message": "Saving takes it out of Browse and closes it to readers, link or not.",
+    "message": "Saving takes it out of Browse and closes it to all readers.",
     "context": "Note when switching to Unpublished"
   },
   "editor.settings.private_link": {
@@ -1020,7 +1020,7 @@
     "context": "Button on the “saved” note, right after an experiment is made Private"
   },
   "editor.settings.restricted_note": {
-    "message": "A site administrator marked this experiment <strong>Restricted</strong>: only readers who opt in can find it. If this is a mistake, or if you edit the experiment to remove the restricted material, you may request re-review.",
+    "message": "A site administrator marked this experiment <strong>Restricted</strong>: only readers who opt in will find it. If this is a mistake, or if you edit the experiment to remove the restricted material, you may request re-review.",
     "context": "Note on an experiment a site administrator restricted"
   },
   "editor.settings.restricted_relist": {
@@ -1064,7 +1064,7 @@
     "context": "Checkbox for the choice blind; the quoted text should match reader.choices.reveal"
   },
   "editor.settings.blind_hint": {
-    "message": "Keeps readers from seeing their options before they finish a screen. End screens work the same way.",
+    "message": "Keeps readers from seeing their options—or imminent demise—until they click to reveal.",
     "context": "Hint under the choice blind checkbox"
   },
   "editor.settings.digest": {
@@ -1084,7 +1084,7 @@
     "context": "Activity digest option"
   },
   "editor.settings.digest_hint": {
-    "message": "While it is public, a CLIC message summing up new comments, ending finds and ratings. Comment alerts still arrive as they happen.",
+    "message": "While it is public, a CLIC (not email) message will be sent to you, summing up activity on this experiment. Comment alerts will still arrive as they happen.",
     "context": "Hint under Activity digest. CLIC = the site's messages"
   },
   "editor.settings.look": {
@@ -1103,6 +1103,78 @@
     "message": "Open the door",
     "context": "Sample choice in the live preview"
   },
+  "editor.settings.preview_text_2": {
+    "message": "The elevator stops between floors. Nobody pressed anything.",
+    "context": "Sample story text in the live preview, one of ten shown at random"
+  },
+  "editor.settings.preview_choice_2": {
+    "message": "Press something",
+    "context": "Sample choice that goes with it"
+  },
+  "editor.settings.preview_text_3": {
+    "message": "The map shows a room that isn't there.",
+    "context": "Sample story text in the live preview, one of ten shown at random"
+  },
+  "editor.settings.preview_choice_3": {
+    "message": "Look for the room",
+    "context": "Sample choice that goes with it"
+  },
+  "editor.settings.preview_text_4": {
+    "message": "Your coffee is still warm. You don't remember making it.",
+    "context": "Sample story text in the live preview, one of ten shown at random"
+  },
+  "editor.settings.preview_choice_4": {
+    "message": "Drink it anyway",
+    "context": "Sample choice that goes with it"
+  },
+  "editor.settings.preview_text_5": {
+    "message": "The phone has been ringing since Tuesday.",
+    "context": "Sample story text in the live preview, one of ten shown at random"
+  },
+  "editor.settings.preview_choice_5": {
+    "message": "Answer the phone",
+    "context": "Sample choice that goes with it"
+  },
+  "editor.settings.preview_text_6": {
+    "message": "A goose is blocking the only bridge. It looks prepared.",
+    "context": "Sample story text in the live preview, one of ten shown at random"
+  },
+  "editor.settings.preview_choice_6": {
+    "message": "Negotiate with the goose",
+    "context": "Sample choice that goes with it"
+  },
+  "editor.settings.preview_text_7": {
+    "message": "The lighthouse blinks twice. It has never done that before.",
+    "context": "Sample story text in the live preview, one of ten shown at random"
+  },
+  "editor.settings.preview_choice_7": {
+    "message": "Blink back",
+    "context": "Sample choice that goes with it"
+  },
+  "editor.settings.preview_text_8": {
+    "message": "There are two levers. One is labeled “No.”",
+    "context": "Sample story text in the live preview, one of ten shown at random"
+  },
+  "editor.settings.preview_choice_8": {
+    "message": "Pull the other one",
+    "context": "Sample choice that goes with it"
+  },
+  "editor.settings.preview_text_9": {
+    "message": "The butler clears his throat. So does the portrait.",
+    "context": "Sample story text in the live preview, one of ten shown at random"
+  },
+  "editor.settings.preview_choice_9": {
+    "message": "Question the portrait",
+    "context": "Sample choice that goes with it"
+  },
+  "editor.settings.preview_text_10": {
+    "message": "It's raining upward again.",
+    "context": "Sample story text in the live preview, one of ten shown at random"
+  },
+  "editor.settings.preview_choice_10": {
+    "message": "Find an umbrella",
+    "context": "Sample choice that goes with it"
+  },
   "editor.settings.icon": {
     "message": "Experiment icon",
     "context": "Settings image field"
@@ -1112,7 +1184,7 @@
     "context": "Empty icon slot"
   },
   "editor.settings.icon_hint": {
-    "message": "Square images look best.",
+    "message": "Square images look best!",
     "context": "Hint under Experiment icon"
   },
   "editor.settings.icon_choose": {
@@ -1192,7 +1264,7 @@
     "context": "Settings field"
   },
   "editor.settings.font_hint": {
-    "message": "For screen text and choices. The screen editor can still change the font of a passage.",
+    "message": "This is a global default, but individual screens or passages can still override it.",
     "context": "Hint under Font"
   },
   "editor.settings.font_group_site": {
@@ -1260,7 +1332,7 @@
     "context": "Heading of the warning shown when publishing an experiment in which the check found something"
   },
   "editor.publish_check.intro": {
-    "message": "A quick automatic check found something worth a second look. It can’t judge context, so what happens next is up to you. Nothing has been saved yet.",
+    "message": "A quick automatic check flagged something. Please review—nothing has been saved yet.",
     "context": "Publish warning, under the heading"
   },
   "editor.publish_check.slur": {
@@ -1268,7 +1340,7 @@
     "context": "Publish warning group: racial, homophobic, ableist and similar slurs"
   },
   "editor.publish_check.slur_note": {
-    "message": "These can hurt people even in a villain’s mouth. If the story needs them, fine; if not, consider another word.",
+    "message": "We found some words that might hurt or discomfort people, depending on the context.",
     "context": "Publish warning, under the Slurs heading"
   },
   "editor.publish_check.strong": {
@@ -1276,7 +1348,7 @@
     "context": "Publish warning group: swearing"
   },
   "editor.publish_check.strong_note": {
-    "message": "Swearing is allowed. The label lets people who’d rather skip it do that.",
+    "message": "Beyond PG-level swearing should be labeled.",
     "context": "Publish warning, under the Strong language heading"
   },
   "editor.publish_check.sexual": {
@@ -1292,7 +1364,7 @@
     "context": "Publish warning group: screens with no words or pictures"
   },
   "editor.publish_check.empty_note": {
-    "message": "Readers who get here find nothing to read. These screens have gray cards on the graph.",
+    "message": "Readers who get here find nothing to read. These screens have gray cards in the visual editor.",
     "context": "Publish warning, under the Empty screens heading"
   },
   "editor.publish_check.back_to_start": {
@@ -1463,16 +1535,12 @@
     "message": "Try it yourself",
     "context": "Lite page title; also the name of the feature: build a draft without an account"
   },
-  "editor.try.signed_in": {
-    "message": "Try it yourself is only for visitors who are not signed in.",
-    "context": "A signed-in member opened Try it yourself"
-  },
   "editor.try.account_message": {
-    "message": "This draft stays in this browser session and is not saved to the lab until you create an account (Apply for lab access) in this browser. Signing up keeps it as a private experiment.",
+    "message": "This draft is just to get a feel for the system. Nobody else will be able to experience it until you create an account (“Apply for lab access”) in this browser. Then it will convert into a real experiment you can unleash upon the world!",
     "context": "Try it yourself: how to keep the draft"
   },
   "editor.try.cap_message": {
-    "message": "This draft holds eight screens, the same ceiling as one screen’s outgoing choices. {account}",
+    "message": "This draft can hold only eight screens. {account}",
     "context": "Try it yourself: the eight-screen limit was reached. account = the message above"
   },
   "editor.try.picture_cap": {

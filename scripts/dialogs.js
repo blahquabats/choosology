@@ -42,7 +42,7 @@ document.addEventListener("keydown", function (e) {
     if (!top || e.defaultPrevented) return;
     var at = document.activeElement;
     if (e.key === "Escape") {
-        if (!top.close || $(e.target).closest(".minicolors").length) return;
+        if (!top.close || $(e.target).closest(".minicolors, #topbox.is-signin-again").length) return;
         e.preventDefault();
         e.stopImmediatePropagation();
         top.close();
@@ -51,7 +51,7 @@ document.addEventListener("keydown", function (e) {
     /* A panel beside the page, not over it: the keyboard may go from one to the other. */
     if (top.panel.getAttribute("aria-modal") === "false") return;
     /* Pickers that sit outside the window but belong to it. */
-    if (at && !top.panel.contains(at) && $(at).closest(".tox, .imgpick, #alertbox").length) return;
+    if (at && !top.panel.contains(at) && $(at).closest(".tox, .imgpick, #alertbox, #topbox.is-signin-again").length) return;
     var stops = $(top.panel).find("a[href], button, input, select, textarea, summary, [tabindex]").filter(function () {
         return !this.disabled && this.tabIndex >= 0 && this.getClientRects().length > 0 && getComputedStyle(this).visibility !== "hidden";
     });

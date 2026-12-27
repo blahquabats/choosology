@@ -22,7 +22,7 @@ final class TryDraftTest extends TestCase
 		$this->assertStringContainsString('editor.graph.too_many_connections', $src);
 		$this->assertStringContainsString('editor.graph.too_many_children', $src);
 		$this->assertStringContainsString('eight outgoing connections', t('editor.graph.too_many_connections'));
-		$this->assertStringContainsString('eight children of one screen', t('editor.graph.too_many_children'));
+		$this->assertStringContainsString('eight choices from one screen', t('editor.graph.too_many_children'));
 	}
 
 	public function testApplyAddsAScreenWithoutTouchingTheDatabase(): void

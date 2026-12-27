@@ -70,7 +70,7 @@ function choosology_try_blank_screen(string $id, string $name, int $x, int $y, s
 {
 	$screen = array(
 		'id' => $id,
-		'name' => $name !== '' ? $name : t('editor.graph.new_screen_default'),
+		'name' => $name !== '' ? $name : t('editor.graph.new_screen_default', array('id' => $id)),
 		'title' => '',
 		'text' => $text,
 		'xpos' => (string) $x,
@@ -180,7 +180,7 @@ function choosology_try_apply_boxes(array $draft, array $boxes): array
 		$box = $boxes[$key];
 		$screens[$newId] = choosology_try_blank_screen(
 			$newId,
-			choosology_plain_store((string) ($box['title'] ?? t('editor.graph.new_screen_default')), 60),
+			choosology_plain_store((string) ($box['title'] ?? ''), 60),
 			(int) ($box['x'] ?? 100),
 			(int) ($box['y'] ?? 100)
 		);

@@ -21,7 +21,7 @@ $plain = static function ($s): string {
 $tryEditor = choosology_get('try') === '1';
 if ($tryEditor) {
 	if (choosology_try_visitor_is_logged_in()) {
-		echo "<p class='home-copy-card'>" . th('editor.try.signed_in') . "</p>";
+		/* Signed in since, in another tab: scripts/sign-in-again.js takes them to My Experiments. */
 		exit;
 	}
 	$sid = choosology_get('screenid');

@@ -27,15 +27,16 @@ if (!is_array($data)) {
 
 $op = (string) ($data['op'] ?? '');
 
+/* Signed in since, in another tab: scripts/sign-in-again.js takes them to My Experiments. */
 if (choosology_try_visitor_is_logged_in()) {
 	if ($op === 'load') {
-		echo json_encode(array('0', t('editor.try.signed_in')), $jsonFlags);
+		echo json_encode(array('0', t('common.invalid_request')), $jsonFlags);
 	} else {
 		echo json_encode(array(
 			'ok' => 0,
 			'logged_in' => 1,
 			'account' => 0,
-			'error' => t('editor.try.signed_in'),
+			'error' => t('common.invalid_request'),
 		), $jsonFlags);
 	}
 	exit;

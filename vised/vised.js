@@ -77,7 +77,39 @@
     }
 
     /* JSON: PHP drops form fields past the first 1,000, which a large graph has. */
+    var graphWaiting = null;
     function postGraph()
+    {
+        /* Signed out: one save waits for them to sign in again, and sends the graph as it is by then. */
+        if (graphWaiting) return graphWaiting.promise();
+        var out = $.Deferred();
+        var mine = String(advid);
+        function send()
+        {
+            sendGraph().done(function () {
+                graphWaiting = null;
+                out.resolve();
+            }).fail(function (xhr) {
+                var answer = xhr.responseJSON;
+                var again = window.choosologySignInAgain && window.choosologySignInAgain(xhr, true);
+                showAlert((answer && answer.error) || i18n.t("editor.graph.save_failed"), "error");
+                if (!again) {
+                    graphWaiting = null;
+                    out.reject(xhr);
+                    return;
+                }
+                graphWaiting = out;
+                $("#visedloader").hide();
+                again.done(function () {
+                    if (graphWaiting === out && $("#visedcontainer").length && String(advid) === mine) send();
+                });
+            });
+        }
+        send();
+        return out.promise();
+    }
+
+    function sendGraph()
     {
         return $.ajax({
             type: "POST",
@@ -85,11 +117,6 @@
             contentType: "application/json; charset=UTF-8",
             dataType: "json",
             data: JSON.stringify({ advid: advid, boxes: adventureBoxPayload() })
-        }).fail(function (xhr) {
-            var answer = xhr.responseJSON;
-            if (typeof showAlert === "function") {
-                showAlert((answer && answer.error) || i18n.t("editor.graph.save_failed"), "error");
-            }
         });
     }
 
@@ -126,7 +153,13 @@
         w.removeClass("advsettings-hidden").addClass("advsettings-open").attr("aria-hidden", "false");
         var url = choosologyUrl("vised/advsettings.php?advid=" + encodeURIComponent(String(typeof advid !== "undefined" ? advid : "")));
         $("#advsettingscontents").html("<div class='ajaxloader'>" + i18n.th("editor.images.loading") + "</div>");
-        $("#advsettingscontents").load(url, function (response, status) {
+        $("#advsettingscontents").load(url, function (response, status, xhr) {
+            var again = window.choosologySignInAgain && window.choosologySignInAgain(xhr, true);
+            if (again) {
+                $("#advsettingscontents").html("<div class='ajaxloader'></div>");
+                again.done(function () { if (w.hasClass("advsettings-open")) openAdvSettings(); });
+                return;
+            }
             if (status === "error") {
                 if (typeof showAlert === "function") showAlert(i18n.t("editor.graph.settings_load_failed"), "error");
                 return;
@@ -388,7 +421,8 @@
         x = parseInt(x);
         y = parseInt(y);
 
-        if(!title) title = i18n.t("editor.graph.new_screen_default");
+        var given = title || "";
+        if(!title) title = i18n.t("editor.graph.new_screen_default", { id: (/^box_(\d+)$/.exec(name) || [])[1] || "…" }); /* its number comes with saving */
         var cardShadow = new Konva.Rect({
             x: 5,
             y: 6,
@@ -435,7 +469,7 @@
            y: y
           // height:boxes[name].height()
         });
-        boxgroups[name].title = title;
+        boxgroups[name].title = /^box_/.test(name) ? title : given; /* a new one without a name is given its number by the server */
         boxgroups[name].stripe = cardStripe;
         boxgroups[name].inDots = inDots;
         boxgroups[name].outDots = outDots;
@@ -663,7 +697,13 @@
             ensureTinyMCE(function () {
                 var screenUrl = "vised/screeneditor.php?screenid=" + encodeURIComponent(idstuff[1]);
                 if (window.choosologyTryDraft) screenUrl += "&try=1";
-                es.load(screenUrl, function (response, status) {
+                es.load(screenUrl, function arrived(response, status, xhr) {
+                    var again = window.choosologySignInAgain && window.choosologySignInAgain(xhr, true);
+                    if (again) {
+                        es.html("<div class='ajaxloader'></div>");
+                        again.done(function () { if (es.hasClass("editscreenopen")) es.load(screenUrl, arrived); });
+                        return;
+                    }
                     if (status !== "error" && window.ChoosologyScreenEditor) window.ChoosologyScreenEditor.init();
                     if (status !== "error" && window.ChoosologyGuide) window.ChoosologyGuide.signal("screen_editor");
                 });
@@ -984,41 +1024,11 @@
         return x + w > 0 && x < view.w && y + h > 0 && y < view.h;
     };
 
-    /* Slide the graph so a screen's card sits in the middle, then glow it for a moment. */
-    window.visedPanToScreen = function (sid) {
+    /* A to-do's screen, open to write in. */
+    window.visedOpenScreen = function (sid) {
         var bg = boxgroups["box_" + sid];
-        if (!bg || bg.deleted || typeof graphPan === "undefined" || typeof stage === "undefined") return false;
-        var w = (boxes["box_" + sid] && boxes["box_" + sid].width()) || VISED_CARD_W;
-        var h = (boxes["box_" + sid] && boxes["box_" + sid].height()) || 54;
-        /* Centre it in what's visible, left of the to-do panel when that's open. */
-        var view = visedViewSize();
-        var panel = document.getElementById("vised_todo_panel");
-        var usable = view.w;
-        if (panel && !panel.hidden && panel.offsetWidth) {
-            usable = Math.max(VISED_CARD_W + 40, view.w - panel.offsetWidth - 28);
-        }
-        var tx = Math.round(usable / 2 - (bg.x() + w / 2));
-        var ty = Math.round(view.h / 2 - (bg.y() + h / 2));
-        var finish = function () {
-            graphPan.position({ x: tx, y: ty });
-            refreshPanReadout();
-            if (typeof layerScene !== "undefined") layerScene.batchDraw();
-            window.visedHighlightScreen(sid, true);
-            window.setTimeout(function () { window.visedHighlightScreen(sid, false); }, 1400);
-        };
-        try {
-            new Konva.Tween({
-                node: graphPan,
-                x: tx,
-                y: ty,
-                duration: 0.35,
-                easing: Konva.Easings.EaseInOut,
-                onUpdate: refreshPanReadout,
-                onFinish: finish
-            }).play();
-        } catch (err) {
-            finish();
-        }
+        if (!bg || bg.deleted) return false;
+        editScreen(bg);
         return true;
     };
 
@@ -1929,6 +1939,7 @@ function drawPath(box1, box2)
     {
         window.clearTimeout(visedQuietTimer);
         visedQuietTimer = null;
+        graphWaiting = null;
         window.clearTimeout(visedRingTimer);
         window.visedGlowStart = null;
         visedCloseUndoSlip();

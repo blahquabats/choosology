@@ -608,6 +608,9 @@ label.sel:before {
 {
     position: relative;
 }
+/* Signed out while the editor is open: over the screen or the settings being written. */
+.classic-top-cluster:has(#topbox.is-signin-again) { z-index: 6800; }
+#topbox.is-signin-again { min-width: 270px; box-shadow: 0 6px 22px rgba(20, 34, 48, 0.35); }
 #topbox.is-signin-open
 {
     border-bottom-left-radius: 0;

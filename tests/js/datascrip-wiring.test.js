@@ -52,13 +52,14 @@ describe("DataScrip UI wiring", () => {
       path.join(__dirname, "../../scripts/index.js"),
       "utf8"
     );
-    expect(indexSrc).toContain("id='openforgot'");
-    expect(indexSrc).toContain("th('auth.signin.forgot')");
+    const strip = fs.readFileSync(path.join(__dirname, "../../lib/signin-strip.php"), "utf8");
+    expect(strip).toContain("id='openforgot'");
+    expect(strip).toContain("th('auth.signin.forgot')");
     expect(indexSrc).toContain('id="forgotmodal"');
-    expect(indexSrc).toContain("loginbox-inner");
-    expect(indexSrc).toContain("loginbox-field");
-    expect(indexSrc).not.toContain("loginbox-eyebrow"); // the slim visitor strip dropped the heading
-    expect(indexSrc).toContain("id='loginsubmit'>\" . th('auth.signin.submit')");
+    expect(strip).toContain("loginbox-inner");
+    expect(strip).toContain("loginbox-field");
+    expect(strip).not.toContain("loginbox-eyebrow"); // the slim visitor strip dropped the heading
+    expect(strip).toContain("id='loginsubmit'>\" . th('auth.signin.submit')");
     expect(jsSrc).toContain('"#openforgot"');
     expect(jsSrc).toContain("choosologyOpenForgotModal");
     expect(jsSrc).toContain('direction: "up"');
