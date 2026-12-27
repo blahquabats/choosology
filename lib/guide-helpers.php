@@ -499,8 +499,8 @@ function choosology_guide_interaction_seed(): array
 					'role' => 'explain',
 					'pose' => 'done',
 					'highlight' => 'settings',
-					'body' => 'You have a beginning and an ending. Preview it, then publish from Experiment settings when you’re ready.',
-					'body_lite' => 'Once you think you might be done, make sure to Preview the experiment first. If you’re ready to go, publish from the Experiment Settings!',
+					'body' => 'Once you think you might be done, make sure to Preview the experiment first. If you’re ready to go, publish from the Experiment Settings!',
+					'body_lite' => 'Once you think you might be done, make sure to Preview the experiment first. If you’re ready to go, publish from Settings!',
 					'choices' => array('done'),
 				),
 			),
@@ -590,6 +590,8 @@ function choosology_guide_reworded_lines(): array
 		'Write what the reader sees, then add their choices below. A screen with no choices is an ending.'
 			=> 'When a reader gets here, they’ll see whatever you write. If you add choices, they’ll be able to choose one. If not, this is an end! Is it good? Bad? Ambiguous? Your call!',
 		'You have a beginning and an ending. Preview it, then publish from Settings when you’re ready.'
+			=> 'Once you think you might be done, make sure to Preview the experiment first. If you’re ready to go, publish from Settings!',
+		'You have a beginning and an ending. Preview it, then publish from Experiment settings when you’re ready.'
 			=> 'Once you think you might be done, make sure to Preview the experiment first. If you’re ready to go, publish from the Experiment Settings!',
 		'Home is the front of the lab. Featured experiments and recent notes start here.'
 			=> 'Home is the front of the lab. Your latest experiments sit here, ready to open. If you have none yet, this is where you start your first. There is something to read below, too.',
@@ -633,6 +635,18 @@ function choosology_guide_reword_beats(array $beats): array
 function choosology_guide_former_beats(): array
 {
 	return array(
+		/* For a day 3.1 was told "Experiment Settings", which is Classic's name for them. */
+		'story_ready' => array(
+				array(
+					'id' => 'publish',
+					'role' => 'explain',
+					'pose' => 'done',
+					'highlight' => 'settings',
+					'body' => 'Once you think you might be done, make sure to Preview the experiment first. If you’re ready to go, publish from the Experiment Settings!',
+					'body_lite' => 'Once you think you might be done, make sure to Preview the experiment first. If you’re ready to go, publish from the Experiment Settings!',
+					'choices' => array('done'),
+				),
+		),
 		'first_screen_editor' => array(
 				array(
 					'id' => 'explain',
