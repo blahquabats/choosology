@@ -11,7 +11,7 @@ The page scales them up with crisp pixels.
 Grid (native pixels): back wall y 0-129, floor y 130-199.
   bookshelf x 4-60 · filing cabinet x 64-96 · desk x 98-222 (top surface y 108)
   window view x 126-192, y 22-76 · window frame + sill x 118-200, y 18-84 · CLIC tube x 200-216 · display shelf x 220-281 (y 62)
-  corner x 226-282 (floor) · door x 286-318
+  corner x 226-282 (floor) · door x 286-316, in the wall (y 40-129)
 Hotspot and pedestal positions in style/choosology.css follow this grid.
 """
 
@@ -495,7 +495,7 @@ def frame_broken_blinds():
 
 
 # ---------------------------------------------------------------- room fixtures (always present)
-DOOR = (286, 40, 318, 146)
+DOOR = (286, 40, 316, WALL_BOTTOM - 1)   # in the wall, so it ends where the floor begins
 SHELF = (220, 62, 281, 67)        # display shelf plank under the three pedestals
 PEDESTAL_X = (223, 242, 261)      # pedestal left edges (18 px wide, y 41-58)
 
@@ -574,22 +574,29 @@ def fixtures():
         cv.vline(px + 1, sy0 - 3, sy0 - 1, INK)
         cv.vline(px + 16, sy0 - 3, sy0 - 1, INK)
 
-    # door to the Trophy Room
+    # a door, set into the wall: casing all round, meeting the baseboard; nothing opens it
     dx0, dy0, dx1, dy1 = DOOR
-    cv.rect(dx0 - 3, dy0 - 3, dx1, dy1, (196, 188, 168))           # casing
+    casing = (196, 188, 168)
+    cv.rect(dx0 - 3, dy0 - 3, dx1 + 3, dy1, casing)
+    cv.hline(dx0 - 2, dx1 + 2, dy0 - 2, (220, 212, 192))
     cv.vline(dx0 - 3, dy0 - 3, dy1, INK)
-    cv.hline(dx0 - 3, dx1, dy0 - 3, INK)
+    cv.vline(dx1 + 3, dy0 - 3, dy1, INK)
+    cv.hline(dx0 - 3, dx1 + 3, dy0 - 3, INK)
+    cv.rect(dx0 - 2, dy1 - 5, dx0 - 1, dy1, shade(casing, 0.88))    # plinth blocks
+    cv.rect(dx1 + 1, dy1 - 5, dx1 + 2, dy1, shade(casing, 0.88))
     cv.bevel(dx0, dy0, dx1, dy1, WOOD)
-    cv.bevel(dx0 + 4, dy0 + 6, dx1 - 4, dy0 + 40, shade(WOOD, 0.92))
-    cv.rect(dx0 + 7, dy0 + 9, dx1 - 7, dy0 + 30, (150, 176, 180))  # frosted glass
-    cv.dither(dx0 + 7, dy0 + 9, dx1 - 7, dy0 + 30, (190, 210, 210))
-    cv.rect(dx0 + 9, dy0 + 17, dx1 - 9, dy0 + 23, BRASS)            # TROPHY plate
-    cv.hline(dx0 + 9, dx1 - 9, dy0 + 17, BRASS_LT)
-    cv.hline(dx0 + 11, dx1 - 11, dy0 + 20, BRASS_DK)
-    cv.bevel(dx0 + 4, dy0 + 46, dx1 - 4, dy1 - 6, shade(WOOD, 0.92))
-    cv.rect(dx0 + 4, dy0 + 58, dx0 + 7, dy0 + 61, BRASS)            # knob
-    cv.put(dx0 + 4, dy0 + 58, BRASS_LT)
-    cv.shadow_under(dx0 - 3, dx1, dy1 + 1, 3, 60)
+    cv.bevel(dx0 + 4, dy0 + 6, dx1 - 4, dy0 + 38, shade(WOOD, 0.92))
+    cv.rect(dx0 + 7, dy0 + 9, dx1 - 7, dy0 + 29, (150, 176, 180))  # frosted glass
+    cv.dither(dx0 + 7, dy0 + 9, dx1 - 7, dy0 + 29, (190, 210, 210))
+    cv.rect(dx0 + 9, dy0 + 16, dx1 - 9, dy0 + 22, BRASS)            # name plate
+    cv.hline(dx0 + 9, dx1 - 9, dy0 + 16, BRASS_LT)
+    cv.hline(dx0 + 11, dx1 - 11, dy0 + 19, BRASS_DK)
+    cv.bevel(dx0 + 4, dy0 + 43, dx1 - 4, dy1 - 7, shade(WOOD, 0.92))
+    cv.rect(dx0 + 1, dy0 + 48, dx0 + 3, dy0 + 51, BRASS)            # knob
+    cv.put(dx0 + 1, dy0 + 48, BRASS_LT)
+    cv.rect(dx0 + 1, dy0 + 1, dx1 - 1, dy0 + 2, (0, 0, 0, 70))      # it stands back from its casing
+    cv.vline(dx0 + 1, dy0 + 3, dy1 - 1, (0, 0, 0, 40))
+    cv.hline(dx0, dx1, dy1, WOOD_XDK)                               # threshold
 
     # Resources: filing cabinet with a camera and a box of slides (x 64-96)
     cv.shadow_under(64, 96, 151)
@@ -792,12 +799,12 @@ def desk_oak():
     for x in range(DX0 + 6, DX1, 17):
         cv.hline(x, x + 6, DESK_TOP + 3, WOOD_DK)
     for px in (DX0 + 2, DX1 - 36):
-        cv.bevel(px, DESK_TOP + 6, px + 34, 168, WOOD)
+        cv.bevel(px, DESK_TOP + 6, px + 34, 170, WOOD)
         for dy in (DESK_TOP + 9, DESK_TOP + 28):
             cv.bevel(px + 3, dy, px + 31, dy + 16, shade(WOOD, 1.05))
             cv.rect(px + 15, dy + 7, px + 19, dy + 8, BRASS)
             cv.put(px + 15, dy + 7, BRASS_LT)
-        cv.rect(px + 1, 166, px + 33, 168, WOOD_XDK)
+        cv.rect(px + 1, 168, px + 33, 170, WOOD_XDK)
     cv.bevel(DX0 + 37, DESK_TOP + 6, DX1 - 37, DESK_TOP + 16, shade(WOOD, 1.05))   # center drawer
     cv.rect(160, DESK_TOP + 10, 164, DESK_TOP + 11, BRASS)
     return cv
