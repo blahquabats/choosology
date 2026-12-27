@@ -369,11 +369,13 @@ main:focus { outline: 0; }
 
 .lite-about dl {
 	display: grid;
-	grid-template-columns: 8rem 1fr;
+	grid-template-columns: auto 1fr;
+	column-gap: 1.2rem;
 	margin: 0;
 }
 
-.lite-about dd { margin: 0; }
+/* Regular, so that what is bold in them stands out from a window that is all bold. */
+.lite-about dd { margin: 0; font-weight: normal; }
 
 .lite-about-ok.lite-btn {
 	grid-column: 1 / -1;
@@ -393,6 +395,7 @@ main:focus { outline: 0; }
 
 @media (max-width: 480px) {
 	.lite-about-body { gap: 0.6rem 0.8rem; padding-left: 0.8rem; }
+	.lite-about dl { column-gap: 0.7rem; }
 }
 
 .lite-userbox {

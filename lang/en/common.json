@@ -271,29 +271,45 @@
     "message": "An unregistered visitor",
     "context": "3.1's About window: who the terminal is assigned to when nobody is signed in"
   },
-  "common.lite.about.serial": {
-    "message": "Your serial number is etched on the bottom of your flask. Please finish the contents before looking.",
+  "common.lite.about.notice": {
+    "message": "Choosology is not AI, but it can definitely make mistakes. Please report unexpected explosions.",
     "context": "3.1's About window, between two lines"
   },
-  "common.lite.about.mode": {
-    "message": "Multiple Choice Mode",
-    "context": "3.1's About window: old programs said Standard Mode here"
+  "common.lite.about.diagnostics": {
+    "message": "System Diagnostics",
+    "context": "3.1's About window: heading of the four lines at the bottom"
+  },
+  "common.lite.about.status": {
+    "message": "Status:",
+    "context": "3.1's About window, before the next message"
+  },
+  "common.lite.about.status_value": {
+    "message": "All systems are <strong>NOT EXPLODED</strong>",
+    "context": "3.1's About window, after Status:"
+  },
+  "common.lite.about.temperature": {
+    "message": "Core temperature:",
+    "context": "3.1's About window, before the next message"
+  },
+  "common.lite.about.temperature_value": {
+    "message": "448° F",
+    "context": "3.1's About window, after Core temperature:. A joke: paper burns at 451° F"
   },
   "common.lite.about.memory": {
     "message": "Memory:",
     "context": "3.1's About window, before the next message"
   },
-  "common.lite.about.memory_free": {
-    "message": "1,991 KB Free",
+  "common.lite.about.memory_value": {
+    "message": "Fading",
     "context": "3.1's About window, after Memory:"
   },
   "common.lite.about.will": {
-    "message": "Free Will:",
-    "context": "3.1's About window, before the next message. Old programs said System Resources"
+    "message": "Will:",
+    "context": "3.1's About window, before the next message. As in free will; old programs said System Resources: 83% Free"
   },
-  "common.lite.about.will_free": {
+  "common.lite.about.will_value": {
     "message": "83% Free",
-    "context": "3.1's About window, after Free Will:"
+    "context": "3.1's About window, after Will:"
   },
   "common.lite.about.ok": {
     "message": "OK",

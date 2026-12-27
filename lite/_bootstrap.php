@@ -264,9 +264,13 @@ function choosology_lite_about_window(): string
 		. th('common.lite.about.copyright', array('year' => date('Y'))) . '</p>'
 		. '<p>' . th('common.lite.mode_note') . '</p>'
 		. '<p>' . th('common.lite.about.assigned') . '<br>' . ($user !== '' ? htmlspecialchars($user, ENT_QUOTES, 'UTF-8') : th('common.lite.about.visitor')) . '</p>'
-		. '<p class="lite-about-ruled">' . th('common.lite.about.serial') . '</p>'
-		. '<p class="lite-about-mode">' . th('common.lite.about.mode') . '</p><dl><dt>' . th('common.lite.about.memory') . '</dt><dd>' . th('common.lite.about.memory_free') . '</dd>'
-		. '<dt>' . th('common.lite.about.will') . '</dt><dd>' . th('common.lite.about.will_free') . '</dd></dl></div>'
+		. '<p class="lite-about-ruled">' . th('common.lite.about.notice') . '</p>'
+		. '<p class="lite-about-mode">' . th('common.lite.about.diagnostics') . '</p><dl>'
+		. '<dt>' . th('common.lite.about.status') . '</dt><dd>' . th('common.lite.about.status_value') . '</dd>'
+		. '<dt>' . th('common.lite.about.temperature') . '</dt><dd>' . th('common.lite.about.temperature_value') . '</dd>'
+		. '<dt>' . th('common.lite.about.memory') . '</dt><dd>' . th('common.lite.about.memory_value') . '</dd>'
+		. '<dt>' . th('common.lite.about.will') . '</dt><dd>' . th('common.lite.about.will_value') . '</dd>'
+		. '</dl></div>'
 		. '<button type="button" class="lite-btn lite-about-ok" data-about-close autofocus>' . th('common.lite.about.ok') . '</button></div></dialog>' . "\n";
 }
 
