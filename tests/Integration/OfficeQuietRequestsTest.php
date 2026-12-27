@@ -50,6 +50,40 @@ final class OfficeQuietRequestsTest extends TestCase
 		$this->assertNull(choosology_db_columns($this->db, 'users` WHERE 1; --'));
 	}
 
+	/** Where a doll sits on an uploaded computer is measured when it's saved, never when an office opens. */
+	public function testAnUploadedComputersSeatIsKeptNotMeasuredAgain(): void
+	{
+		$region = choosology_office_slot_regions()['computer'];
+		$im = imagecreatetruecolor($region[2], $region[3]);
+		imagealphablending($im, false);
+		imagesavealpha($im, true);
+		imagefill($im, 0, 0, imagecolorallocatealpha($im, 0, 0, 0, 127));
+		imagefilledrectangle($im, 10, 7, 20, $region[3] - 1, imagecolorallocatealpha($im, 90, 90, 90, 0));
+		ob_start();
+		imagepng($im);
+		$saved = choosology_office_admin_save($this->db, array('slot' => 'computer', 'label' => 'Seat Test', 'blurb' => '', 'price' => 1, 'active' => 1), (string) ob_get_clean());
+		$this->assertTrue($saved['ok'], $saved['error'] ?? '');
+		$key = $saved['item_key'];
+		$seat = array($region[0] + 15 - CHOOSOLOGY_OFFICE_PERCH[0], $region[1] + 7 - CHOOSOLOGY_OFFICE_PERCH[1]);
+		$row = choosology_db_one($this->db, 'SELECT asset_path FROM office_catalog WHERE item_key = ?', array($key));
+		$file = choosology_office_asset_file((string) $row['asset_path']);
+		$now = fn(): array => choosology_office_perch(choosology_office_catalog_map($this->db)[$key]);
+		try {
+			$this->assertSame($seat, $now());
+			/* One from before the seat was kept is measured once, by the database upgrade. */
+			choosology_db_exec($this->db, 'UPDATE office_catalog SET perch_x = NULL, perch_y = NULL WHERE item_key = ?', array($key));
+			choosology_office_store_perches($this->db);
+			$this->assertSame($seat, $now());
+			/* A change of words keeps it; and with the picture gone, it can't have been looked at. */
+			unlink($file);
+			$this->assertTrue(choosology_office_admin_save($this->db, array('item_key' => $key, 'slot' => 'computer', 'label' => 'Renamed', 'blurb' => '', 'price' => 1, 'active' => 1), '')['ok']);
+			$this->assertSame($seat, $now());
+		} finally {
+			choosology_db_exec($this->db, 'DELETE FROM office_catalog WHERE item_key = ?', array($key));
+			array_map('unlink', glob(preg_replace('/\.png$/', '', $file) . '*') ?: array());
+		}
+	}
+
 	public function testARepeatRequestWritesNothing(): void
 	{
 		$first = choosology_office_state($this->db, 'quiet');

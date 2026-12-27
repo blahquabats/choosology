@@ -617,6 +617,7 @@ function choosology_office_admin_save(mysqli $db, array $in, string $imageBytes,
 
 	$assetPath = $existing['asset_path'] ?? '';
 	$thumbPath = $existing['thumb_path'] ?? '';
+	$perch = $existing['perch'] ?? null;
 	if ($imageBytes !== '') {
 		$img = choosology_office_image_check($imageBytes, $item['slot']);
 		if (!$img['ok']) {
@@ -647,6 +648,7 @@ function choosology_office_admin_save(mysqli $db, array $in, string $imageBytes,
 				? choosology_office_upload_asset_path($thumbFile, $version)
 				: $assetPath;
 		}
+		$perch = $item['slot'] === 'computer' ? choosology_office_perch_of(array('asset_path' => $assetPath)) : null;
 	}
 
 	$rule = $existing['unlock_rule'] ?? ($degreeKey !== '' ? 'degree:' . $degreeKey : 'admin');
@@ -664,15 +666,16 @@ function choosology_office_admin_save(mysqli $db, array $in, string $imageBytes,
 	$slotSql = $item['kind'] === 'trinket' ? 'NULL' : $e($item['slot']);
 	$ok = mysqli_query(
 		$db,
-		'INSERT INTO office_catalog (item_key, kind, slot, label, blurb, price, asset_path, sort, unlock_rule, req_type, req_count, thumb_path, active, admin_edited)
+		'INSERT INTO office_catalog (item_key, kind, slot, label, blurb, price, asset_path, sort, unlock_rule, req_type, req_count, thumb_path, perch_x, perch_y, active, admin_edited)
 		 VALUES (' . implode(', ', array(
 			$e($key), $e($item['kind']), $slotSql, $e($item['label']), $e($item['blurb']), (int) $item['price'],
 			$e($assetPath), (int) $sort, $e($rule), $e($item['req_type']), (int) $item['req_count'], $e($thumbPath),
+			$perch === null ? 'NULL' : (int) $perch[0], $perch === null ? 'NULL' : (int) $perch[1],
 			$item['active'] ? 1 : 0, 1,
 		)) . ')
 		 ON DUPLICATE KEY UPDATE label = VALUES(label), blurb = VALUES(blurb), price = VALUES(price),
 			asset_path = VALUES(asset_path), unlock_rule = VALUES(unlock_rule), req_type = VALUES(req_type),
-			req_count = VALUES(req_count), thumb_path = VALUES(thumb_path), active = VALUES(active), admin_edited = 1'
+			req_count = VALUES(req_count), thumb_path = VALUES(thumb_path), perch_x = VALUES(perch_x), perch_y = VALUES(perch_y), active = VALUES(active), admin_edited = 1'
 	);
 	if (!$ok) {
 		return array('ok' => false, 'error' => 'Could not save the item.');

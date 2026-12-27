@@ -275,6 +275,8 @@ function choosology_schema_tables(): array
 			req_type varchar(32) NOT NULL DEFAULT ''
 			req_count int NOT NULL DEFAULT 0
 			thumb_path varchar(255) NOT NULL DEFAULT ''
+			perch_x smallint NULL DEFAULT NULL
+			perch_y smallint NULL DEFAULT NULL
 			active tinyint(1) NOT NULL DEFAULT 1
 			admin_edited tinyint(1) NOT NULL DEFAULT 0
 			PRIMARY KEY (item_key)
@@ -512,6 +514,7 @@ function choosology_schema_changes(mysqli $db, array $added, array &$log): void
 	/* Built-in rows. */
 	require_once __DIR__ . '/office-helpers.php';
 	choosology_office_seed_catalog($db);
+	choosology_office_store_perches($db);
 	require_once __DIR__ . '/guide-helpers.php';
 	choosology_guide_seed_defaults($db);
 	$reworded = choosology_guide_refresh_lines($db);

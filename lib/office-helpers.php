@@ -57,7 +57,9 @@ function choosology_office_decor_slots(): array
 const CHOOSOLOGY_OFFICE_PERCH = array(134, 74);
 
 /**
- * How far (x, y, in art pixels) the mascot's doll moves to sit on top of this computer.
+ * How far (x, y, in art pixels) the mascot's doll moves to sit on top of this computer. Read for every
+ * computer each time an office opens, so it never looks at a picture: an uploaded one's was measured
+ * when it was saved.
  *
  * @param array<string,mixed> $item a computer
  * @return array{0:int,1:int}
@@ -66,10 +68,21 @@ function choosology_office_perch(array $item): array
 {
 	$known = array('computer__crt' => array(0, 0), 'computer__beige' => array(-4, -2), 'computer__slate' => array(1, -8));
 	$art = 'images/office/' . $item['item_key'] . '.png';
-	return isset($known[$item['item_key']]) && $item['asset_path'] === $art ? $known[$item['item_key']] : choosology_office_perch_of($item);
+	return isset($known[$item['item_key']]) && $item['asset_path'] === $art ? $known[$item['item_key']] : ($item['perch'] ?? array(0, 0));
 }
 
-/** The same worked out from the picture: the middle of its topmost row. An uploaded computer can be any shape. */
+/** Measures uploaded computers from before their seat was kept. */
+function choosology_office_store_perches(mysqli $db): void
+{
+	foreach (choosology_db_all($db, "SELECT item_key, asset_path FROM office_catalog WHERE slot = 'computer' AND admin_edited = 1 AND perch_x IS NULL") as $row) {
+		choosology_db_exec($db, 'UPDATE office_catalog SET perch_x = ?, perch_y = ? WHERE item_key = ?', array(...choosology_office_perch_of($row), ...array($row['item_key'])));
+	}
+}
+
+/**
+ * The same measured from the picture, a few milliseconds each: the middle of its topmost row, as an
+ * uploaded computer can be any shape. For when one is saved.
+ */
 function choosology_office_perch_of(array $item): array
 {
 	require_once __DIR__ . '/office-admin-helpers.php';
@@ -266,7 +279,7 @@ function choosology_office_seed_row_current(array $def, ?array $stored): bool
 function choosology_office_catalog_map(mysqli $db): array
 {
 	$map = array();
-	$r = mysqli_query($db, 'SELECT item_key, kind, slot, label, blurb, price, asset_path, sort, unlock_rule, req_type, req_count, thumb_path, active, admin_edited FROM office_catalog ORDER BY sort ASC, item_key ASC');
+	$r = mysqli_query($db, 'SELECT item_key, kind, slot, label, blurb, price, asset_path, sort, unlock_rule, req_type, req_count, thumb_path, perch_x, perch_y, active, admin_edited FROM office_catalog ORDER BY sort ASC, item_key ASC');
 	if ($r) {
 		while ($row = mysqli_fetch_assoc($r)) {
 			$key = (string) ($row['item_key'] ?? '');
@@ -287,6 +300,7 @@ function choosology_office_catalog_map(mysqli $db): array
 				'req_type' => (string) ($row['req_type'] ?? ''),
 				'req_count' => (int) ($row['req_count'] ?? 0),
 				'thumb_path' => (string) ($row['thumb_path'] ?? ''),
+				'perch' => isset($row['perch_x'], $row['perch_y']) ? array((int) $row['perch_x'], (int) $row['perch_y']) : null,
 				'active' => (int) ($row['active'] ?? 1) === 1,
 				'admin_edited' => (int) ($row['admin_edited'] ?? 0) === 1,
 			);
