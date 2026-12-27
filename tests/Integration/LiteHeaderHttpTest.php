@@ -101,9 +101,50 @@ final class LiteHeaderHttpTest extends TestCase
 			foreach (array('<strong>testuser</strong>', 'account.php', '>Sign out</a>') as $part) {
 				$this->assertStringContainsString($part, $box);
 			}
+			$this->assertDoesNotMatchRegularExpression('/<a [^>]*><strong>/', $box, 'the name is only a name');
 			$this->assertLessThan(strpos($html, 'lite-menubar'), strpos($html, 'lite-userbox'), 'above the menu');
 			$this->assertStringNotContainsString('login.php', $this->part($html, '/<nav class="lite-menubar".*?<\/nav>/s'));
 		}
+	}
+
+	/** Help: gray where the guide has nothing written; otherwise it starts over, seen, refused or turned off. */
+	public function testHelpStartsThePagesTourWhateverHappenedToItBefore(): void
+	{
+		$help = '/<button type="submit" name="help" value="([^"]*)"( disabled)?>/';
+		foreach (array('index.php', 'news.php') as $path) {
+			preg_match($help, $this->page('/lite/' . $path), $m);
+			$this->assertSame(' disabled', $m[2] ?? '', "$path, a visitor");
+		}
+		$this->page('/lite/login.php', array('logname' => 'testuser', 'logpass' => 'testpass'));
+		$db = ChoosologyTestDb::mysqli();
+		choosology_db_exec($db, "UPDATE users SET guide_enabled = 0 WHERE name = 'testuser'");
+		choosology_guide_save_progress($db, 'u:testuser', 'first_login_tour', 'dismissed', '', null);
+		$home = $this->page('/lite/index.php');
+		$this->assertStringNotContainsString('id="guide_panel"', $home);
+		preg_match($help, $home, $m);
+		$this->assertSame(array('first_login', ''), array($m[1], $m[2] ?? ''));
+
+		$this->page('/lite/guide.php', array('help' => 'first_login', 'next' => 'index.php'));
+		$home = $this->page('/lite/index.php');
+		$this->assertStringContainsString('data-interaction="first_login_tour"', $home, 'without scripts: on the page it returns to');
+		$answer = array('interaction_key' => 'first_login_tour', 'panel' => '1');
+		$next = json_decode($this->page('/lite/guide.php', $answer + array('choice' => 'show_around')), true);
+		$this->assertStringContainsString('data-highlight="home"', $next['html'], 'with them: the next step, in place');
+		$this->assertSame(array('goto' => '', 'html' => ''), json_decode($this->page('/lite/guide.php', $answer + array('choice' => 'close')), true));
+		$this->assertStringNotContainsString('id="guide_panel"', $this->page('/lite/index.php'), 'still turned off');
+		$this->assertSame('', json_decode($this->page('/lite/guide.php', array('help' => 'nonsense', 'panel' => '1')), true)['html']);
+	}
+
+	public function testAboutSaysWhichLayoutThisIsAndNowhereElseDoes(): void
+	{
+		$home = $this->page('/lite/index.php');
+		$about = $this->part($home, '/<dialog class="lite-about".*?<\/dialog>/s');
+		foreach (array(th('common.lite.mode_note'), '1991–' . date('Y'), t('common.lite.about.visitor')) as $part) {
+			$this->assertStringContainsString($part, $about);
+		}
+		$this->assertSame(1, substr_count($home, th('common.lite.mode_note')));
+		$this->page('/lite/login.php', array('logname' => 'testuser', 'logpass' => 'testpass'));
+		$this->assertStringContainsString('<br>testuser</p>', $this->part($this->page('/lite/write.php'), '/<dialog class="lite-about".*?<\/dialog>/s'));
 	}
 
 	public function testMyAccountIsMarkedOnItsOwnPages(): void

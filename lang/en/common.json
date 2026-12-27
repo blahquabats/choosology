@@ -233,7 +233,71 @@
   },
   "common.lite.mode_note": {
     "message": "You are on <strong>Choosology 3.1</strong> — the lite UI keeping the dream of the 90’s alive.",
-    "context": "Lite: top-right note"
+    "context": "Choosology 3.1's About window: which layout this is"
+  },
+  "common.lite.menu.title": {
+    "message": "Help",
+    "context": "Choosology 3.1: the menu at the right end of the menu bar. It holds Help and About..."
+  },
+  "common.lite.menu.help": {
+    "message": "Help",
+    "context": "Choosology 3.1's Help menu: starts the Lab guide's tour of the page. Gray when it has nothing to say there"
+  },
+  "common.lite.menu.about": {
+    "message": "About...",
+    "context": "Choosology 3.1's Help menu: opens a window like old programs had. Three dots on purpose, as they wrote it"
+  },
+  "common.lite.about.title": {
+    "message": "About Choosology",
+    "context": "Title of 3.1's About window. Everything in it is a joke in the style of 1991, except which layout this is"
+  },
+  "common.lite.about.name": {
+    "message": "Choosology Lab Terminal",
+    "context": "3.1's About window: name of the program"
+  },
+  "common.lite.about.version": {
+    "message": "Version 3.1",
+    "context": "3.1's About window, under the name"
+  },
+  "common.lite.about.copyright": {
+    "message": "Copyright © 1991–{year} The Grasssmith & Grasssmithery Worldwide",
+    "context": "3.1's About window. 1991 is part of the joke; Classic's footer has the real year"
+  },
+  "common.lite.about.assigned": {
+    "message": "This terminal is assigned to:",
+    "context": "3.1's About window. The member's name, or the next message, is on the line below"
+  },
+  "common.lite.about.visitor": {
+    "message": "An unregistered visitor",
+    "context": "3.1's About window: who the terminal is assigned to when nobody is signed in"
+  },
+  "common.lite.about.serial": {
+    "message": "Your serial number is etched on the bottom of your flask. Please finish the contents before looking.",
+    "context": "3.1's About window, between two lines"
+  },
+  "common.lite.about.mode": {
+    "message": "Multiple Choice Mode",
+    "context": "3.1's About window: old programs said Standard Mode here"
+  },
+  "common.lite.about.memory": {
+    "message": "Memory:",
+    "context": "3.1's About window, before the next message"
+  },
+  "common.lite.about.memory_free": {
+    "message": "1,991 KB Free",
+    "context": "3.1's About window, after Memory:"
+  },
+  "common.lite.about.will": {
+    "message": "Free Will:",
+    "context": "3.1's About window, before the next message. Old programs said System Resources"
+  },
+  "common.lite.about.will_free": {
+    "message": "83% Free",
+    "context": "3.1's About window, after Free Will:"
+  },
+  "common.lite.about.ok": {
+    "message": "OK",
+    "context": "3.1's About window: closes it"
   },
   "common.lite.switch_classic": {
     "message": "Switch to Modern Classic View",

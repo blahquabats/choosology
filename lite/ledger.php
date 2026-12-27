@@ -20,8 +20,9 @@ $ledger = choosology_datascrip_ledger_page($db, $user, choosology_get_int('page'
 $page = $ledger['page'];
 $totalPages = $ledger['pages'];
 
-choosology_lite_header(array('title' => t('office.ledger.title'), 'active' => 'ledger'));
-choosology_lite_guide_panel('ledger', 'ledger.php' . ($page > 1 ? ('?page=' . $page) : ''));
+$here = 'ledger.php' . ($page > 1 ? '?page=' . $page : '');
+choosology_lite_header(array('title' => t('office.ledger.title'), 'active' => 'ledger', 'help' => 'ledger', 'guide_next' => $here));
+choosology_lite_guide_panel('ledger', $here);
 ?>
 <fieldset class="lite-panel">
 	<legend><?php echo th('office.ledger.lite_title'); ?></legend>

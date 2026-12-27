@@ -31,9 +31,11 @@ function choosology_lite_bootstrap(): void
 }
 
 /**
+ * "help": the guide feature Help in the menu starts, on a page that shows its own guide panel
+ * ("guide_feature" otherwise); "guide_next": the page itself, to come back to.
  * "compact" (the writing pages, lib/write-helpers.php): only a title bar and a short menu of its own.
  *
- * @param array{title?:string,active?:string,guide_feature?:string,head_html?:string,compact?:array{bar:string,menu:array,wide:bool}} $opts
+ * @param array{title?:string,active?:string,guide_feature?:string,guide_next?:string,help?:string,head_html?:string,compact?:array{bar:string,menu:array,wide:bool}} $opts
  */
 function choosology_lite_header(array $opts = array()): void
 {
@@ -74,6 +76,12 @@ function choosology_lite_header(array $opts = array()): void
 	if ($guideFeature === 'first_login' && $guideOffer === null && $user !== '' && isset($db) && $db instanceof mysqli) {
 		$guideOffer = choosology_guide_signal($db, 'home', 'lite');
 	}
+	$helpFeature = '';
+	$helpWants = trim((string) ($opts['help'] ?? $guideFeature));
+	if ($helpWants !== '' && isset($GLOBALS['db']) && $GLOBALS['db'] instanceof mysqli) {
+		$helpFeature = choosology_guide_help_feature($GLOBALS['db'], $helpWants === 'first_login' && $user !== '' ? array('first_login', 'home') : array($helpWants), 'lite');
+	}
+	$helpMenu = choosology_lite_help_menu($helpFeature, (string) ($opts['guide_next'] ?? 'index.php'));
 	$guideHighlight = is_array($guideOffer) ? (string) ($guideOffer['beat']['highlight'] ?? '') : '';
 
 	$nav = static function (string $key, string $href, string $label) use ($active, $guideHighlight): string {
@@ -111,7 +119,7 @@ function choosology_lite_header(array $opts = array()): void
 			[$label, $href] = $item;
 			echo '<a href="' . $href . '"' . (!empty($item[2]) ? ' aria-current="page"' : '') . '>' . htmlspecialchars($label, ENT_QUOTES, 'UTF-8') . '</a>' . "\n";
 		}
-		echo '</nav>' . "\n" . '<div class="lite-inner write-page"><main id="main" tabindex="-1">' . "\n";
+		echo $helpMenu . '</nav>' . "\n" . '<div class="lite-inner write-page"><main id="main" tabindex="-1">' . "\n";
 		return;
 	}
 	echo '<div class="lite-titlebar">' . $icon . '<span class="lite-titlebar-name">' . th('common.lite.titlebar') . '</span><span class="lite-titlebar-sys" aria-hidden="true">_ □ ×</span></div>' . "\n";
@@ -122,7 +130,7 @@ function choosology_lite_header(array $opts = array()): void
 	$loginHere = $active === 'login' ? ' aria-current="page"' : '';
 	$accountHere = $active === 'account' ? ' aria-current="page"' : '';
 	if ($user !== '') {
-		echo '<p class="lite-userbox"><span>' . th('auth.nav.signed_in_as', array('name' => $user), array('link_start' => '<a href="' . htmlspecialchars(choosology_lite_url('account.php'), ENT_QUOTES, 'UTF-8') . '">', 'link_end' => '</a>'))
+		echo '<p class="lite-userbox"><span>' . th('auth.nav.signed_in_as', array('name' => $user))
 			. ($scripFmt !== '' ? ' <span class="lite-scrip">' . $scripFmt . choosology_hint('datascrip') . '</span>' : '') . '</span>'
 			. ' <span class="lite-userbox-links"><a href="' . htmlspecialchars(choosology_lite_url('account.php'), ENT_QUOTES, 'UTF-8') . '"' . $accountHere . '>' . th('auth.nav.my_account') . '</a>'
 			. ' · <a href="' . $login . '"' . $loginHere . '>' . th('auth.nav.sign_out') . '</a></span></p>' . "\n";
@@ -134,8 +142,7 @@ function choosology_lite_header(array $opts = array()): void
 	echo '<p class="lite-tag">' . th('common.lite.tagline');
 	echo ' <span class="lite-legal"><a href="' . $termsUrl . '">' . th('common.footer.terms') . '</a> · <a href="' . $privacyUrl . '">' . th('common.footer.privacy') . '</a></span>';
 	echo '</p>' . "\n";
-	echo '<div class="lite-mode"><p class="lite-mode-note">' . th('common.lite.mode_note') . '</p>'
-		. '<a class="lite-btn lite-mode-btn" href="' . $switchClassic . '" title="' . ta('common.lite.switch_classic_title') . '">' . th('common.lite.switch_classic') . '</a></div>' . "\n";
+	echo '<div class="lite-mode"><a class="lite-btn lite-mode-btn" href="' . $switchClassic . '" title="' . ta('common.lite.switch_classic_title') . '">' . th('common.lite.switch_classic') . '</a></div>' . "\n";
 	echo '</div>' . "\n";
 	echo '<nav class="lite-menubar" aria-label="' . ta('common.lite.menu_label') . '">' . "\n";
 	echo $nav('home', $home, t('common.nav.home')) . "\n";
@@ -147,7 +154,7 @@ function choosology_lite_header(array $opts = array()): void
 			echo $nav('admin', $admin, t('common.nav.admin')) . "\n";
 		}
 	}
-	echo '</nav>' . "\n" . '<main id="main" tabindex="-1">' . "\n";
+	echo $helpMenu . '</nav>' . "\n" . '<main id="main" tabindex="-1">' . "\n";
 	/* Every page has one h1. Most show their name as a frame's label instead, so this one is only heard. */
 	if (empty($opts['own_h1'])) {
 		echo '<h1 class="lite-sr">' . htmlspecialchars($title, ENT_QUOTES, 'UTF-8') . '</h1>' . "\n";
@@ -227,9 +234,41 @@ function choosology_lite_classic_equivalent(): string
 	return choosology_site_url('index.php') . $route;
 }
 
+/** The menu at the end of the menu bar. $feature: what the guide can say about this page, or ''. */
+function choosology_lite_help_menu(string $feature, string $next): string
+{
+	$esc = static fn(string $s): string => htmlspecialchars($s, ENT_QUOTES, 'UTF-8');
+	return '<details class="lite-menu" id="lite_menu"><summary>' . th('common.lite.menu.title') . '</summary>'
+		. '<form class="lite-menu-list" method="post" action="' . $esc(choosology_lite_url('guide.php')) . '">'
+		. '<input type="hidden" name="next" value="' . $esc($next) . '">'
+		. '<button type="submit" name="help" value="' . $esc($feature) . '"' . ($feature === '' ? ' disabled' : '') . '>' . th('common.lite.menu.help') . '</button>'
+		. '<button type="button" id="lite_about_open" aria-haspopup="dialog">' . th('common.lite.menu.about') . '</button>'
+		. '</form></details>' . "\n";
+}
+
+/** "About...": a window like the ones old programs had. Opened by lite/menu.js. */
+function choosology_lite_about_window(): string
+{
+	$user = trim((string) ($_SESSION['user'] ?? ''));
+	$src = htmlspecialchars(choosology_site_url(choosology_asset('images/choosology31-large.gif')), ENT_QUOTES, 'UTF-8');
+	return '<dialog class="lite-about" id="lite_about" aria-labelledby="lite_about_title">'
+		. '<div class="lite-about-bar"><button type="button" class="lite-about-box" data-about-close aria-label="' . ta('common.close') . '"></button>'
+		. '<h2 id="lite_about_title">' . th('common.lite.about.title') . '</h2></div>'
+		. '<div class="lite-about-body"><img src="' . $src . '" width="32" height="32" alt="">'
+		. '<div class="lite-about-text"><p>' . th('common.lite.about.name') . '<br>' . th('common.lite.about.version') . '<br>'
+		. th('common.lite.about.copyright', array('year' => date('Y'))) . '</p>'
+		. '<p>' . th('common.lite.mode_note') . '</p>'
+		. '<p>' . th('common.lite.about.assigned') . '<br>' . ($user !== '' ? htmlspecialchars($user, ENT_QUOTES, 'UTF-8') : th('common.lite.about.visitor')) . '</p>'
+		. '<p class="lite-about-ruled">' . th('common.lite.about.serial') . '</p>'
+		. '<p class="lite-about-mode">' . th('common.lite.about.mode') . '</p><dl><dt>' . th('common.lite.about.memory') . '</dt><dd>' . th('common.lite.about.memory_free') . '</dd>'
+		. '<dt>' . th('common.lite.about.will') . '</dt><dd>' . th('common.lite.about.will_free') . '</dd></dl></div>'
+		. '<button type="button" class="lite-btn lite-about-ok" data-about-close autofocus>' . th('common.lite.about.ok') . '</button></div></dialog>' . "\n";
+}
+
 function choosology_lite_footer(): void
 {
-	echo '</main></div></div></div>' . "\n";
+	echo '</main></div></div></div>' . "\n" . choosology_lite_about_window();
+	echo '<script src="' . htmlspecialchars(choosology_site_url(choosology_asset('lite/menu.js')), ENT_QUOTES, 'UTF-8') . '"></script>' . "\n";
 	echo '</body></html>' . "\n";
 }
 

@@ -176,12 +176,6 @@ main:focus { outline: 0; }
 	text-align: right;
 }
 
-.lite-mode-note {
-	margin: 0.15rem 0 0;
-	color: var(--lite-muted);
-	font-size: 0.78rem;
-}
-
 .lite-mode-btn {
 	padding: 0.2rem 0.55rem;
 	font-size: 0.82rem;
@@ -232,6 +226,176 @@ main:focus { outline: 0; }
 .lite-menubar a:focus-visible {
 	outline: 1px dotted var(--lite-ink);
 	outline-offset: 1px;
+}
+
+/* Help, at the end of the bar. Opens over the page, from its right edge so it can't hang off a phone. */
+.lite-menu {
+	position: relative;
+	margin-left: auto;
+}
+
+.lite-menu summary {
+	padding: 0.1rem 0.5rem;
+	list-style: none;
+	cursor: default;
+}
+
+.lite-menu summary::-webkit-details-marker { display: none; }
+
+.lite-menu summary:hover { background: #c8d4ee; }
+
+.lite-menu[open] summary {
+	background: var(--lite-navy);
+	color: var(--lite-title-text);
+}
+
+.lite-menu summary:focus-visible {
+	outline: 1px dotted var(--lite-ink);
+	outline-offset: 1px;
+}
+
+.lite-menu-list {
+	position: absolute;
+	right: 0;
+	top: 100%;
+	z-index: 5;
+	min-width: 8.5rem;
+	padding: 2px;
+	background: var(--lite-paper);
+	border: 1px solid var(--lite-ink);
+	box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.45);
+}
+
+.lite-menu-list button {
+	display: block;
+	width: 100%;
+	padding: 0.3rem 1.4rem;
+	border: 0;
+	background: none;
+	color: var(--lite-ink);
+	font: inherit;
+	text-align: left;
+	cursor: default;
+}
+
+.lite-menu-list button:hover:enabled,
+.lite-menu-list button:focus {
+	outline: 0;
+	background: var(--lite-navy);
+	color: var(--lite-title-text);
+}
+
+.lite-menu-list button:disabled { color: var(--lite-shadow); }
+
+.lite-menubar--compact .lite-menu summary { padding: 0.7rem 0.6rem; }
+
+/* About...: white, thick navy frame, a control box that closes it. */
+.lite-about {
+	width: 33rem;
+	max-width: calc(100vw - 1.5rem);
+	padding: 0;
+	border: 4px solid var(--lite-navy);
+	outline: 1px solid var(--lite-ink);
+	background: var(--lite-paper);
+	color: var(--lite-ink);
+	font-weight: bold;
+	font-size: 0.9rem;
+}
+
+.lite-about::backdrop { background: none; }
+
+.lite-about-bar {
+	display: flex;
+	align-items: stretch;
+	background: var(--lite-navy);
+	border-bottom: 1px solid var(--lite-ink);
+}
+
+.lite-about-bar h2 {
+	flex: 1;
+	margin: 0 1.7rem 0 0;
+	padding: 0.1rem 0 0.2rem;
+	color: var(--lite-title-text);
+	font-size: 0.95rem;
+	text-align: center;
+}
+
+.lite-about-box {
+	position: relative;
+	width: 1.7rem;
+	padding: 0;
+	border: 0;
+	border-right: 1px solid var(--lite-ink);
+	background: #c0c0c0;
+}
+
+.lite-about-box::before {
+	content: "";
+	position: absolute;
+	left: 25%;
+	right: 25%;
+	top: calc(50% - 3px);
+	height: 5px;
+	border: 1px solid var(--lite-ink);
+	background: var(--lite-paper);
+	box-shadow: 1px 1px 0 var(--lite-shadow);
+}
+
+.lite-about-box:focus-visible {
+	outline: 1px dotted var(--lite-ink);
+	outline-offset: -4px;
+}
+
+.lite-about-body {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr) auto;
+	gap: 0.6rem 1.6rem;
+	align-items: start;
+	padding: 0.9rem 0.9rem 1.1rem 1.6rem;
+}
+
+.lite-about-body img { image-rendering: pixelated; }
+.lite-about-text { grid-column: 2 / -1; grid-row: 1; }
+.lite-about-text p { margin: 0 0 1.1rem; }
+.lite-about-text p:first-child { padding-right: 6.5rem; }
+
+.lite-about .lite-about-ruled {
+	margin-bottom: 0.7rem;
+	padding: 0.8rem 0;
+	border: solid var(--lite-ink);
+	border-width: 2px 0;
+}
+
+.lite-about .lite-about-mode { margin: 0; }
+
+.lite-about dl {
+	display: grid;
+	grid-template-columns: 8rem 1fr;
+	margin: 0;
+}
+
+.lite-about dd { margin: 0; }
+
+.lite-about-ok.lite-btn {
+	grid-column: 3;
+	grid-row: 1;
+	min-width: 5.5rem;
+	padding: 0.2rem 0.6rem;
+	background: #c0c0c0;
+	font-weight: bold;
+	box-shadow: 0 0 0 1px var(--lite-ink);
+}
+
+.lite-about-ok:focus {
+	outline: 1px dotted var(--lite-ink);
+	outline-offset: -6px;
+	box-shadow: 0 0 0 2px var(--lite-ink);
+}
+
+@media (max-width: 480px) {
+	.lite-about-body { gap: 0.6rem 0.8rem; padding-left: 0.8rem; }
+	.lite-about-text p:first-child { padding-right: 0; }
+	.lite-about-ok.lite-btn { grid-column: 1 / -1; grid-row: 2; justify-self: center; }
 }
 
 .lite-userbox {

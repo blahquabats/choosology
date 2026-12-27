@@ -420,9 +420,9 @@ function choosology_write_token_field(): string
  *
  * @param list<array{0:string,1:string,2?:bool}> $menu label, href (HTML attribute text), whether it is this page
  */
-function choosology_write_header(string $title, string $bar, array $menu, bool $wide = false): void
+function choosology_write_header(string $title, string $bar, array $menu, bool $wide = false, string $help = '', string $next = 'index.php'): void
 {
-	choosology_lite_header(array('title' => $title, 'compact' => array('bar' => $bar, 'menu' => $menu, 'wide' => $wide)));
+	choosology_lite_header(array('title' => $title, 'compact' => array('bar' => $bar, 'menu' => $menu, 'wide' => $wide), 'help' => $help, 'guide_next' => $next));
 }
 
 /**

@@ -315,7 +315,7 @@ $text = $mine !== null && $mine['text'] !== null ? $mine['text'] : (string) $scr
 $plain = choosology_write_as_plain($text);
 $added = (int) ($_GET['added'] ?? 0);
 
-choosology_write_header($name, $bar, $menu, true);
+choosology_write_header($name, $bar, $menu, true, 'write_screen', choosology_write_path($story, $sid));
 if (!$posted) {
 	choosology_write_guide($db, $story, 'write_screen', choosology_write_path($story, $sid));
 }

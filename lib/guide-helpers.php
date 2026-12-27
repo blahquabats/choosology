@@ -1793,22 +1793,69 @@ function choosology_guide_offer_from(array $interaction, array $mascots, ?array 
  *
  * @return array<string, mixed>|null
  */
+/**
+ * What Help in 3.1's menu can start on a page: the first of its features that something enabled is
+ * written for, whether or not this reader has had it. '' = nothing.
+ *
+ * @param list<string> $features
+ */
+function choosology_guide_help_feature(mysqli $db, array $features, string $surface): string
+{
+	$interactions = $features ? choosology_guide_load_interactions($db) : array();
+	foreach ($features as $feature) {
+		if (choosology_guide_feature_known($feature)
+			&& choosology_guide_has_candidate($interactions, 'feature_first_seen', $feature, $surface, !empty($_SESSION['user']) ? 'logged_in' : 'anonymous')) {
+			return $feature;
+		}
+	}
+	return '';
+}
+
+/**
+ * Help was pressed: whatever is written for this page starts over. It speaks even to someone who
+ * turned the guide off, until it's answered; the guide stays off otherwise.
+ */
+function choosology_guide_help(mysqli $db, string $feature, string $surface): ?array
+{
+	if (choosology_guide_help_feature($db, array($feature), $surface) === '') {
+		return null;
+	}
+	$interactions = array_column(choosology_guide_load_interactions($db), null, 'key');
+	$asked = array();
+	$ctx = array('event' => 'feature_first_seen', 'feature' => $feature, 'surface' => $surface, 'audience' => !empty($_SESSION['user']) ? 'logged_in' : 'anonymous');
+	while (($i = choosology_guide_select_interaction(array_values($interactions), $ctx)) !== null) {
+		choosology_guide_save_progress($db, choosology_guide_subject_key(), $i['key'], 'offered', (string) ($i['beats'][0]['id'] ?? ''), null);
+		$asked[] = $i['key'];
+		unset($interactions[$i['key']]);
+	}
+	$_SESSION['choosology_guide_asked'] = $asked;
+	return choosology_guide_signal($db, $feature, $surface);
+}
+
+/** What Help started and hasn't been answered yet: interaction keys. */
+function choosology_guide_asked(): array
+{
+	return (array) ($_SESSION['choosology_guide_asked'] ?? array());
+}
+
 function choosology_guide_signal(mysqli $db, string $feature, string $surface): ?array
 {
 	$feature = strtolower(trim($feature));
 	if (!choosology_guide_feature_known($feature)) {
 		return null;
 	}
-	if (!choosology_guide_enabled($db)) {
-		return null;
-	}
-	if ($feature === 'first_login' && empty($_SESSION['choosology_first_login'])) {
+	$asked = choosology_guide_asked();
+	$onlyAsked = !choosology_guide_enabled($db) || ($feature === 'first_login' && empty($_SESSION['choosology_first_login']));
+	if ($onlyAsked && !$asked) {
 		return null;
 	}
 	$surface = choosology_guide_surface_normalize($surface);
 	$audience = !empty($_SESSION['user']) ? 'logged_in' : 'anonymous';
 	$event = 'feature_first_seen';
 	$interactions = choosology_guide_load_interactions($db);
+	if ($onlyAsked) {
+		$interactions = array_values(array_filter($interactions, static fn(array $i): bool => in_array($i['key'], $asked, true)));
+	}
 	if (!choosology_guide_has_candidate($interactions, $event, $feature, $surface, $audience)) {
 		return null;
 	}
@@ -1865,7 +1912,7 @@ function choosology_guide_respond(mysqli $db, string $interactionKey, string $ch
 	if (!choosology_guide_key_ok($interactionKey) || choosology_guide_choice_effect($choiceId) === '') {
 		return $empty;
 	}
-	if (!choosology_guide_enabled($db)) {
+	if (!in_array($interactionKey, choosology_guide_asked(), true) && !choosology_guide_enabled($db)) {
 		return array('ok' => true, 'offer' => null, 'feature' => '', 'goto' => '');
 	}
 	$interactions = choosology_guide_load_interactions($db);
@@ -1919,12 +1966,16 @@ function choosology_guide_respond(mysqli $db, string $interactionKey, string $ch
 			|| choosology_db_value($db, 'SELECT id FROM advs WHERE user = ? LIMIT 1', array((string) ($_SESSION['user'] ?? ''))) !== null);
 		if ($choiceId === 'leave_alone') {
 			choosology_guide_set_enabled($db, false);
+			unset($_SESSION['choosology_guide_asked']);
 		}
 		if ($feature === 'first_login') {
 			unset($_SESSION['choosology_first_login']);
 		}
 	}
 	if (!empty($applied['finished']) || (string) ($applied['status'] ?? '') === 'snoozed') {
+		if (isset($_SESSION['choosology_guide_asked'])) {
+			$_SESSION['choosology_guide_asked'] = array_values(array_diff(choosology_guide_asked(), array($interactionKey)));
+		}
 		return array('ok' => true, 'offer' => null, 'feature' => $feature, 'goto' => $goto);
 	}
 	$mascots = choosology_guide_load_mascots($db);

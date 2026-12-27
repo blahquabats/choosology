@@ -127,7 +127,7 @@ $next = choosology_write_carry_on($story, $outline);
 $undo = isset($_GET['removed']) ? ($_SESSION['write_undo'][$story['id']] ?? null) : null;
 $reviewing = $story['avail'] !== 'none' && (string) ($story['adv']['review_status'] ?? '') === 'pending' && !empty($story['adv']['review_hold']);
 
-choosology_write_header($trying ? t('editor.try.title') : $story['title'], $trying ? t('write.try.bar') : $story['title'], choosology_write_menu($db, $story, 'screens'));
+choosology_write_header($trying ? t('editor.try.title') : $story['title'], $trying ? t('write.try.bar') : $story['title'], choosology_write_menu($db, $story, 'screens'), false, 'write_list', choosology_write_path($story));
 if ($error === '') {
 	choosology_write_guide($db, $story, 'write_list', choosology_write_path($story));
 }
