@@ -63,6 +63,26 @@ describe("Furnishings", () => {
     expect(section("available").querySelector(".ms-room-section-count").textContent).toBe("3");
   });
 
+  test("it stands beside the room; anything else opens over it, and its button shuts it", () => {
+    const room = document.getElementById("ms_room_page");
+    const panel = document.querySelector(".ms-room-overlay-panel");
+    const how = () => [room.classList.contains("is-furnishing"), panel.getAttribute("aria-modal")];
+    expect(how()).toEqual([true, "false"]);
+    const answers = window.$.ajax;
+    window.$.ajax = () => Object.assign(window.$.Deferred(), { abort() {} });
+    window.ChoosologyOffice.openHotspot("degrees");
+    window.$.ajax = answers;
+    expect(how()).toEqual([false, "true"]);
+    room.insertAdjacentHTML("beforeend", "<button id='ms_room_furnishings' data-office-panel='furnishings' aria-expanded='false'></button>");
+    const button = document.getElementById("ms_room_furnishings");
+    button.click();
+    expect(how()).toEqual([true, "false"]);
+    expect(button.getAttribute("aria-expanded")).toBe("true");
+    button.click();
+    expect(how()).toEqual([false, "true"]);
+    expect(document.getElementById("ms_room_overlay").classList.contains("ms-room-overlay--hidden")).toBe(true);
+  });
+
   test("old shop and inventory links open it", () => {
     ["shop", "inventory"].forEach((name) => {
       window.ChoosologyOffice.closeOverlay();

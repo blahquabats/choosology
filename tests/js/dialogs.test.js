@@ -37,6 +37,18 @@ describe("dialogs", () => {
     expect(document.activeElement).toBe(el("opener"));
   });
 
+  test("a panel beside the page lets the keyboard out, and Escape still closes it", () => {
+    const close = jest.fn();
+    el("one").setAttribute("aria-modal", "false");
+    window.dialogOpened(el("one"), close);
+    el("c").focus();
+    expect(press("Tab").defaultPrevented).toBe(false);
+    el("opener").focus();
+    expect(press("Tab").defaultPrevented).toBe(false);
+    press("Escape");
+    expect(close).toHaveBeenCalledTimes(1);
+  });
+
   test("closing leaves the keyboard alone when it already went somewhere else", () => {
     window.dialogOpened(el("one"), () => {});
     el("d").focus();

@@ -161,25 +161,36 @@
     closeSwap();
     if (!$root) return;
     var $ov = $root.find("#ms_room_overlay");
+    beside(false);
     $ov.removeClass("ms-room-overlay--full").addClass("ms-room-overlay--hidden").attr("aria-hidden", "true");
     $root.find("#ms_room_panel_body").empty();
     window.dialogClosed($ov.find(".ms-room-overlay-panel")[0]);
   }
 
-  function openOverlay(title, htmlOrUrl, isUrl, done) {
+  /* Furnishings stands beside the room, so what is equipped is seen there; every other panel is over it. */
+  function beside(on) {
+    $root.toggleClass("is-furnishing", on);
+    $root.find(".ms-room-overlay-panel").attr("aria-modal", on ? "false" : "true");
+    $root.find("#ms_room_furnishings").attr("aria-expanded", on ? "true" : "false");
+  }
+
+  function openOverlay(title, htmlOrUrl, isUrl, done, aside) {
     if (!$root) return;
+    var redrawn = !!aside && furnishingsOpen();
     stopLoading();
     closeSwap();
     var $ov = $root.find("#ms_room_overlay");
     var $body = $root.find("#ms_room_panel_body");
     $root.find("#ms_room_overlay_title").text(title || T("office.room.panel"));
+    beside(!!aside);
     $ov.removeClass("ms-room-overlay--hidden").attr("aria-hidden", "false");
     if (isUrl) {
       loadPanel($body, htmlOrUrl, done);
     } else {
       $body.html(htmlOrUrl);
     }
-    window.dialogOpened($ov.find(".ms-room-overlay-panel")[0], closeOverlay);
+    /* Redrawn while someone is busy in the room: leave the keyboard there. */
+    if (!redrawn || !document.activeElement || document.activeElement === document.body) window.dialogOpened($ov.find(".ms-room-overlay-panel")[0], closeOverlay);
   }
 
   /* The open Furnishings tab, kept while the page is open: "all", a décor slot or "trinket". */
@@ -467,7 +478,7 @@
       sectionHtml("owned", window.i18n.th("office.shop.owned"), window.i18n.th("office.shop.owned_empty"), owned) +
       sectionHtml("available", window.i18n.th("office.shop.available"), window.i18n.th("office.shop.available_empty"), available) +
       "</div>";
-    openOverlay(HOTSPOT_TITLES.furnishings, html, false);
+    openOverlay(HOTSPOT_TITLES.furnishings, html, false, null, true);
     showTab(openTab);
     $root.find("#ms_room_panel_body").scrollTop(scroll);
   }
@@ -563,7 +574,9 @@
     /* "shop", "inventory" and "trophy" were separate screens; old links still work. */
     if (name === "furnishings" || name === "shop" || name === "inventory" || name === "trophy") {
       if (name === "trophy") openTab = "trinket";
+      var there = furnishingsOpen();
       renderFurnishings();
+      if (there) showTab(openTab, true);
       return;
     }
     var url = HOTSPOT_URLS[name];
@@ -602,7 +615,8 @@
       })
       .on("click.choosologyOffice", "[data-office-panel]", function (e) {
         e.preventDefault();
-        openHotspot($(this).attr("data-office-panel"));
+        if (this.getAttribute("aria-expanded") === "true") closeOverlay();
+        else openHotspot($(this).attr("data-office-panel"));
       })
       .on("click.choosologyOffice", "[data-office-close]", function (e) {
         e.preventDefault();

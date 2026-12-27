@@ -8327,6 +8327,65 @@ body.clipboard-modal-open
     margin: 0;
     box-shadow: none;
 }
+/* Furnishings: beside the room, which moves to the left edge and is drawn at a whole number of
+   screen pixels to each of its own (two, or three where both fit). The window is never narrower
+   than 1060px, so there is always room for two columns of tiles. */
+.ms-room-page.is-furnishing
+{
+    --ms-room-wide: 640px;
+}
+@media (min-width: 1700px) and (min-height: 860px)
+{
+    .ms-room-page.is-furnishing { --ms-room-wide: 960px; }
+}
+.ms-room-page.is-furnishing :is(.ms-room-chrome, .ms-room-stage-wrap)
+{
+    box-sizing: content-box;
+    width: var(--ms-room-wide);
+    margin-left: 0;
+    margin-right: 0;
+}
+.ms-room-page.is-furnishing .ms-room-chrome
+{
+    padding-left: 2px;
+    padding-right: 2px;
+}
+.ms-room-page.is-furnishing .ms-room-lede
+{
+    display: none;
+}
+.ms-room-page.is-furnishing .ms-room-overlay
+{
+    left: calc(var(--ms-room-wide) + 14px);
+    top: 10px;
+    right: 8px;
+    max-width: 760px;
+}
+/* At two pixels the ledger's label and the nameplate's would touch. */
+@media (max-width: 1699.9px), (max-height: 859.9px)
+{
+    .ms-room-page.is-furnishing .ms-room-hotspot-label { padding: 0.1rem 0.2rem; font-size: 0.53rem; letter-spacing: 0; }
+}
+.ms-room-page.is-furnishing .ms-room-overlay-backdrop
+{
+    display: none;
+}
+.ms-room-page.is-furnishing .ms-room-overlay-panel
+{
+    width: 100%;
+    max-height: none;
+    margin: 0;
+    box-shadow: none;
+}
+.ms-room-page.is-furnishing .ms-room-grid
+{
+    grid-template-columns: repeat(auto-fill, minmax(144px, 1fr));
+}
+#ms_room_furnishings[aria-expanded="true"]
+{
+    background: var(--ms-room-slate);
+    color: #f5f2ea;
+}
 .ms-room-overlay-head
 {
     display: flex;

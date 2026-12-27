@@ -1,7 +1,7 @@
 /**
  * Windows that open over the page (role="dialog"). Each one calls dialogOpened(its panel, how to
  * close it) and dialogClosed(its panel): the keyboard goes in, stays in, and goes back to where it
- * was. Escape closes the top one only. Without a `close`, the window looks after Escape itself.
+ * was (one with aria-modal="false" stands beside the page and lets it out). Escape closes the top one only. Without a `close`, the window looks after Escape itself.
  */
 var openDialogs = [];
 
@@ -48,6 +48,8 @@ document.addEventListener("keydown", function (e) {
         top.close();
         return;
     }
+    /* A panel beside the page, not over it: the keyboard may go from one to the other. */
+    if (top.panel.getAttribute("aria-modal") === "false") return;
     /* Pickers that sit outside the window but belong to it. */
     if (at && !top.panel.contains(at) && $(at).closest(".tox, .imgpick, #alertbox").length) return;
     var stops = $(top.panel).find("a[href], button, input, select, textarea, summary, [tabindex]").filter(function () {
