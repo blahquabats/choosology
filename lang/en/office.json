@@ -36,11 +36,11 @@
 		"context": "My Office toolbar button and panel title: the member's décor and trinkets, then those still to buy or earn"
 	},
 	"office.visit.toggle": {
-		"message": "Let others visit",
+		"message": "Open to visitors",
 		"context": "My Office: checkbox, off until the member turns it on"
 	},
 	"office.visit.toggle_title": {
-		"message": "Adds a link to your office on your profile, for signed-in members.",
+		"message": "Allows other Choosologists to admire your impeccable sense of interior design and/or disarray.",
 		"context": "Hover text on that checkbox"
 	},
 	"office.visit.opened": {
