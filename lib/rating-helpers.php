@@ -71,12 +71,11 @@ function choosology_rating_summaries(mysqli $db, array $advids): array
 		return array();
 	}
 	$sums = array_fill_keys($advids, array(0.0, 0, 0.0, 0)); /* signed sum and count, anonymous sum and count */
-	$res = mysqli_query(
+	foreach (choosology_db_all(
 		$db,
 		"SELECT r.adv, (r.who = '') AS anon, SUM(r.rating) AS s, COUNT(*) AS c FROM ratings r WHERE r.adv IN (" . implode(',', $advids)
 		. ') AND ' . choosology_not_author_sql('r', 'who') . ' GROUP BY r.adv, anon'
-	);
-	while ($res && ($row = mysqli_fetch_assoc($res))) {
+	) as $row) {
 		$at = (int) $row['anon'] === 1 ? 2 : 0;
 		$sums[(int) $row['adv']][$at] = (float) $row['s'];
 		$sums[(int) $row['adv']][$at + 1] = (int) $row['c'];
@@ -94,7 +93,7 @@ function choosology_rating_stored_value(array $summary): string
 function choosology_rating_store_average(mysqli $db, int $advid): array
 {
 	$sum = choosology_rating_summary($db, $advid);
-	mysqli_query($db, "UPDATE advs SET rating = '" . mysqli_real_escape_string($db, choosology_rating_stored_value($sum)) . "' WHERE id = " . (int) $advid . ' LIMIT 1');
+	choosology_db_must($db, "UPDATE advs SET rating = ? WHERE id = " . (int) $advid . ' LIMIT 1', array(choosology_rating_stored_value($sum)));
 	return $sum;
 }
 
@@ -104,17 +103,7 @@ function choosology_rating_mine_anon(mysqli $db, string $anonKey, int $advid): i
 	if (!choosology_rating_anon_key_valid($anonKey)) {
 		return 0;
 	}
-	$stmt = mysqli_prepare($db, "SELECT rating FROM ratings WHERE adv = ? AND who = '' AND anon_key = ? LIMIT 1");
-	if (!$stmt) {
-		return 0;
-	}
-	mysqli_stmt_bind_param($stmt, 'is', $advid, $anonKey);
-	mysqli_stmt_execute($stmt);
-	$mine = 0;
-	mysqli_stmt_bind_result($stmt, $mine);
-	$found = mysqli_stmt_fetch($stmt);
-	mysqli_stmt_close($stmt);
-	return $found ? (int) $mine : 0;
+	return (int) choosology_db_value($db, "SELECT rating FROM ratings WHERE adv = ? AND who = '' AND anon_key = ? LIMIT 1", array($advid, $anonKey));
 }
 
 /** Whether $user wrote the experiment (authors can't rate their own). */
@@ -123,8 +112,7 @@ function choosology_rating_is_author(mysqli $db, string $user, int $advid): bool
 	if ($user === '') {
 		return false;
 	}
-	$res = mysqli_query($db, 'SELECT user FROM advs WHERE id = ' . (int) $advid . ' LIMIT 1');
-	$row = $res ? mysqli_fetch_assoc($res) : null;
+	$row = choosology_db_one($db, 'SELECT user FROM advs WHERE id = ' . (int) $advid . ' LIMIT 1');
 	return is_array($row) && (string) ($row['user'] ?? '') === $user;
 }
 
@@ -134,17 +122,7 @@ function choosology_rating_mine(mysqli $db, string $user, int $advid): int
 	if ($user === '') {
 		return 0;
 	}
-	$stmt = mysqli_prepare($db, 'SELECT rating FROM ratings WHERE adv = ? AND who = ? LIMIT 1');
-	if (!$stmt) {
-		return 0;
-	}
-	mysqli_stmt_bind_param($stmt, 'is', $advid, $user);
-	mysqli_stmt_execute($stmt);
-	$mine = 0;
-	mysqli_stmt_bind_result($stmt, $mine);
-	$found = mysqli_stmt_fetch($stmt);
-	mysqli_stmt_close($stmt);
-	return $found ? (int) $mine : 0;
+	return (int) choosology_db_value($db, 'SELECT rating FROM ratings WHERE adv = ? AND who = ? LIMIT 1', array($advid, $user));
 }
 
 /**
@@ -179,8 +157,7 @@ function choosology_rating_save(mysqli $db, string $user, int $advid, int $scree
 	if ($user === '') {
 		return choosology_rating_save_anonymous($db, $advid, $screen, $rating);
 	}
-	$res = mysqli_query($db, 'SELECT * FROM advs WHERE id = ' . (int) $advid . ' LIMIT 1');
-	$adv = $res ? mysqli_fetch_assoc($res) : null;
+	$adv = choosology_db_one($db, 'SELECT * FROM advs WHERE id = ' . (int) $advid . ' LIMIT 1');
 	if (!function_exists('choosology_adventure_can_view')) {
 		require_once __DIR__ . '/adventure-review-helpers.php';
 	}
@@ -191,21 +168,12 @@ function choosology_rating_save(mysqli $db, string $user, int $advid, int $scree
 	if ($owner !== '' && $owner === $user) {
 		return array('ok' => 0, 'error' => t('reader.rating.error_own'));
 	}
-	if (choosology_rating_mine($db, $user, $advid) > 0) {
-		$stmt = mysqli_prepare($db, 'UPDATE ratings SET rating = ?, rated_at = NOW() WHERE adv = ? AND who = ?');
-		if ($stmt) {
-			mysqli_stmt_bind_param($stmt, 'iis', $rating, $advid, $user);
-		}
-	} else {
-		$stmt = mysqli_prepare($db, 'INSERT INTO ratings (adv, who, rating, screen, owner, rated_at) VALUES (?, ?, ?, ?, ?, NOW())');
-		if ($stmt) {
-			mysqli_stmt_bind_param($stmt, 'isiis', $advid, $user, $rating, $screen, $owner);
-		}
-	}
-	if (!$stmt || !mysqli_stmt_execute($stmt)) {
+	$saved = choosology_rating_mine($db, $user, $advid) > 0
+		? choosology_db_exec($db, 'UPDATE ratings SET rating = ?, rated_at = NOW() WHERE adv = ? AND who = ?', array($rating, $advid, $user))
+		: choosology_db_exec($db, 'INSERT INTO ratings (adv, who, rating, screen, owner, rated_at) VALUES (?, ?, ?, ?, ?, NOW())', array($advid, $user, $rating, $screen, $owner));
+	if ($saved < 0) {
 		return array('ok' => 0, 'error' => t('reader.rating.error_save'));
 	}
-	mysqli_stmt_close($stmt);
 	require_once __DIR__ . '/clipboard-helpers.php';
 	choosology_awards_expect();
 	$sum = choosology_rating_store_average($db, $advid);
@@ -226,8 +194,7 @@ function choosology_rating_save_anonymous(mysqli $db, int $advid, int $screen, i
 	if (!choosology_rating_anon_eligible($advid)) {
 		return array('ok' => 0, 'error' => t('reader.rating.error_ending_first'));
 	}
-	$res = mysqli_query($db, 'SELECT * FROM advs WHERE id = ' . (int) $advid . ' LIMIT 1');
-	$adv = $res ? mysqli_fetch_assoc($res) : null;
+	$adv = choosology_db_one($db, 'SELECT * FROM advs WHERE id = ' . (int) $advid . ' LIMIT 1');
 	if (!function_exists('choosology_adventure_can_view')) {
 		require_once __DIR__ . '/adventure-review-helpers.php';
 	}
@@ -236,21 +203,12 @@ function choosology_rating_save_anonymous(mysqli $db, int $advid, int $screen, i
 	}
 	$key = choosology_rating_anon_key(true);
 	$owner = (string) ($adv['user'] ?? '');
-	if (choosology_rating_mine_anon($db, $key, $advid) > 0) {
-		$stmt = mysqli_prepare($db, "UPDATE ratings SET rating = ?, rated_at = NOW() WHERE adv = ? AND who = '' AND anon_key = ?");
-		if ($stmt) {
-			mysqli_stmt_bind_param($stmt, 'iis', $rating, $advid, $key);
-		}
-	} else {
-		$stmt = mysqli_prepare($db, "INSERT INTO ratings (adv, who, rating, screen, owner, anon_key, rated_at) VALUES (?, '', ?, ?, ?, ?, NOW())");
-		if ($stmt) {
-			mysqli_stmt_bind_param($stmt, 'iiiss', $advid, $rating, $screen, $owner, $key);
-		}
-	}
-	if (!$stmt || !mysqli_stmt_execute($stmt)) {
+	$saved = choosology_rating_mine_anon($db, $key, $advid) > 0
+		? choosology_db_exec($db, "UPDATE ratings SET rating = ?, rated_at = NOW() WHERE adv = ? AND who = '' AND anon_key = ?", array($rating, $advid, $key))
+		: choosology_db_exec($db, "INSERT INTO ratings (adv, who, rating, screen, owner, anon_key, rated_at) VALUES (?, '', ?, ?, ?, ?, NOW())", array($advid, $rating, $screen, $owner, $key));
+	if ($saved < 0) {
 		return array('ok' => 0, 'error' => t('reader.rating.error_save'));
 	}
-	mysqli_stmt_close($stmt);
 	$sum = choosology_rating_store_average($db, $advid);
 	return array('ok' => 1, 'average' => $sum['average'], 'count' => $sum['count'], 'rating' => $rating);
 }

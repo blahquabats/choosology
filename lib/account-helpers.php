@@ -5,6 +5,8 @@
  * choosology_account_save() needs a database connection.
  */
 
+require_once __DIR__ . '/db-helpers.php';
+
 require_once __DIR__ . '/choosology-core.php';
 require_once __DIR__ . '/password-helpers.php';
 require_once __DIR__ . '/bulletin-helpers.php';
@@ -142,9 +144,7 @@ function choosology_account_save(mysqli $db, string $user, array $data): array
 	require_once __DIR__ . '/visit-helpers.php';
 	require_once __DIR__ . '/bulletin-helpers.php';
 
-	$escUser = mysqli_real_escape_string($db, $user);
-	$res = mysqli_query($db, "SELECT name, pass FROM users WHERE name = '$escUser' LIMIT 1");
-	$account = $res ? mysqli_fetch_assoc($res) : null;
+	$account = choosology_db_one($db, 'SELECT name, pass FROM users WHERE name = ? LIMIT 1', array($user));
 	if (!is_array($account)) {
 		return array('ok' => 0, 'error' => t('account.error.not_found'));
 	}
@@ -156,8 +156,7 @@ function choosology_account_save(mysqli $db, string $user, array $data): array
 
 	if ($v['pic'] !== null && $v['pic'] !== '0') {
 		$picId = (int) $v['pic'];
-		$pr = mysqli_query($db, "SELECT id, user FROM pics WHERE id = '$picId' LIMIT 1");
-		$picRow = $pr ? mysqli_fetch_assoc($pr) : null;
+		$picRow = choosology_db_one($db, "SELECT id, user FROM pics WHERE id = '$picId' LIMIT 1");
 		if (!is_array($picRow)) {
 			return array('ok' => 0, 'error' => t('account.error.pic_not_found'));
 		}
@@ -167,47 +166,32 @@ function choosology_account_save(mysqli $db, string $user, array $data): array
 		}
 	}
 
-
-	$sets = array();
-	if ($v['about'] !== null) {
-		$sets[] = "about = '" . mysqli_real_escape_string($db, $v['about']) . "'";
-	}
-	if ($v['pic'] !== null) {
-		$sets[] = "pic = '" . (int) $v['pic'] . "'";
-	}
-	if ($v['view_restricted'] !== null) {
-		$sets[] = "view_restricted = '" . (int) $v['view_restricted'] . "'";
-	}
-	if ($v['date_format'] !== null) {
-		$sets[] = "date_format = '" . mysqli_real_escape_string($db, $v['date_format']) . "'";
-	}
-	if ($v['guide_enabled'] !== null) {
-		$sets[] = "guide_enabled = '" . (int) $v['guide_enabled'] . "'";
-	}
-	if ($v['clipboard_auto'] !== null) {
-		$sets[] = "clipboard_auto = '" . (int) $v['clipboard_auto'] . "'";
-	}
-	if ($v['newsletter'] !== null) {
-		$sets[] = "newsletter = '" . (int) $v['newsletter'] . "'";
-	}
-	if ($v['bulletin_prefs'] !== null) {
-		$sets[] = "bulletin_prefs = '" . mysqli_real_escape_string($db, $v['bulletin_prefs']) . "'";
-	}
-	if ($v['bulletin_freq'] !== null) {
-		$sets[] = "bulletin_freq = '" . mysqli_real_escape_string($db, $v['bulletin_freq']) . "'";
-	}
-	if ($v['new_pass_hash'] !== null) {
-		$sets[] = "pass = '" . mysqli_real_escape_string($db, $v['new_pass_hash']) . "'";
-	}
-	if ($sets && !mysqli_query($db, 'UPDATE users SET ' . implode(', ', $sets) . " WHERE name = '$escUser' LIMIT 1")) {
-		return array('ok' => 0, 'error' => t('account.save.error_db'));
+	$changes = array_filter(
+		array(
+			'about' => $v['about'],
+			'pic' => $v['pic'] === null ? null : (int) $v['pic'],
+			'view_restricted' => $v['view_restricted'],
+			'date_format' => $v['date_format'],
+			'guide_enabled' => $v['guide_enabled'],
+			'clipboard_auto' => $v['clipboard_auto'],
+			'newsletter' => $v['newsletter'],
+			'bulletin_prefs' => $v['bulletin_prefs'],
+			'bulletin_freq' => $v['bulletin_freq'],
+			'pass' => $v['new_pass_hash'],
+		),
+		static fn($value): bool => $value !== null
+	);
+	if ($changes) {
+		if (choosology_db_exec($db, 'UPDATE users SET ' . implode(' = ?, ', array_keys($changes)) . ' = ? WHERE name = ?', array(...array_values($changes), $user)) < 0) {
+			return array('ok' => 0, 'error' => t('account.save.error_db'));
+		}
+		choosology_member_forget();
 	}
 
 	if ($v['view_restricted'] !== null) {
 		$_SESSION['view_restricted'] = $v['view_restricted'];
 	}
 	if ($v['date_format'] !== null) {
-		choosology_member_forget();
 		choosology_date_format_forget();
 		choosology_date_format_cookie_set($v['date_format']);
 	}

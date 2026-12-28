@@ -91,13 +91,5 @@ function choosology_password_length_error(string $password, int $min = CHOOSOLOG
 /** Store a new password for $name; false when nothing was updated. */
 function choosology_password_store(mysqli $db, string $name, string $password): bool
 {
-	$hash = choosology_password_hash($password);
-	$stmt = mysqli_prepare($db, 'UPDATE users SET pass = ? WHERE name = ? LIMIT 1');
-	if (!$stmt) {
-		return false;
-	}
-	mysqli_stmt_bind_param($stmt, 'ss', $hash, $name);
-	$ok = mysqli_stmt_execute($stmt) && mysqli_stmt_affected_rows($stmt) > 0;
-	mysqli_stmt_close($stmt);
-	return $ok;
+	return choosology_db_exec($db, 'UPDATE users SET pass = ? WHERE name = ?', array(choosology_password_hash($password), $name)) > 0;
 }

@@ -150,12 +150,7 @@ if ($action === 'dismiss_checklist') {
 	}
 	choosology_clipboard_set_checklist_flag($db, $user, $key, 'dismissed', 1);
 	/* Dismissing the last item clears the checklist for good and earns an introductory Degree. */
-	$escU = mysqli_real_escape_string($db, $user);
-	$dismissed = array();
-	$dr = mysqli_query($db, "SELECT item_key FROM clipboard_checklist WHERE uname = '$escU' AND dismissed = 1");
-	while ($dr && ($row = mysqli_fetch_assoc($dr))) {
-		$dismissed[(string) $row['item_key']] = true;
-	}
+	$dismissed = array_fill_keys(array_column(choosology_db_all($db, 'SELECT item_key FROM clipboard_checklist WHERE uname = ? AND dismissed = 1', array($user)), 'item_key'), true);
 	$items = array();
 	foreach (choosology_clipboard_checklist_defs() as $def) {
 		$items[] = array('dismissed' => !empty($dismissed[$def['key']]));
@@ -202,16 +197,12 @@ if (!empty($data['auto'])) {
 }
 choosology_clipboard_sync_checklist($db, $user, $sessionFlags);
 
-$escU = mysqli_real_escape_string($db, $user);
 $checkState = array();
-$cr = mysqli_query($db, "SELECT item_key, dismissed, completed FROM clipboard_checklist WHERE uname = '$escU'");
-if ($cr) {
-	while ($row = mysqli_fetch_assoc($cr)) {
-		$checkState[(string) $row['item_key']] = array(
-			'dismissed' => (int) ($row['dismissed'] ?? 0) === 1,
-			'completed' => (int) ($row['completed'] ?? 0) === 1,
-		);
-	}
+foreach (choosology_db_all($db, 'SELECT item_key, dismissed, completed FROM clipboard_checklist WHERE uname = ?', array($user)) as $row) {
+	$checkState[(string) $row['item_key']] = array(
+		'dismissed' => (int) $row['dismissed'] === 1,
+		'completed' => (int) $row['completed'] === 1,
+	);
 }
 $checklist = array();
 foreach (choosology_clipboard_checklist_defs() as $def) {

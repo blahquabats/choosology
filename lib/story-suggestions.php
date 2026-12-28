@@ -4,6 +4,8 @@
  * "That experiment isn't available" notice and at end screens.
  */
 
+require_once __DIR__ . '/db-helpers.php';
+
 require_once __DIR__ . '/choosology-core.php';
 
 /**
@@ -29,15 +31,14 @@ function choosology_story_suggestions(mysqli $db, array $excludeIds = array(), i
 	if ($author !== '') {
 		$where .= " AND a.user = '" . mysqli_real_escape_string($db, $author) . "'";
 	}
-	$res = mysqli_query(
+	$out = array();
+	foreach (choosology_db_all(
 		$db,
 		"SELECT a.id, a.title, a.user, a.pic FROM advs a
 		 INNER JOIN advscreens s ON s.id = a.`begin` AND IFNULL(s.deleted, 0) NOT IN (1, '1')
 		 WHERE $where
 		 ORDER BY RAND() LIMIT $limit"
-	);
-	$out = array();
-	while ($res && ($row = mysqli_fetch_assoc($res))) {
+	) as $row) {
 		$title = choosology_plain_text($row['title'] ?? '');
 		$pic = '';
 		$picId = trim((string) ($row['pic'] ?? ''));
@@ -152,7 +153,6 @@ function choosology_story_end_suggestions_html(mysqli $db, int $advid, string $a
  */
 function choosology_story_author(mysqli $db, int $advid): string
 {
-	$res = mysqli_query($db, 'SELECT user FROM advs WHERE id = ' . (int) $advid . ' LIMIT 1');
-	$row = $res ? mysqli_fetch_assoc($res) : null;
+	$row = choosology_db_one($db, 'SELECT user FROM advs WHERE id = ' . (int) $advid . ' LIMIT 1');
 	return is_array($row) ? (string) ($row['user'] ?? '') : '';
 }

@@ -87,10 +87,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 	}
 }
 
-$escUser = mysqli_real_escape_string($db, $user);
 require_once dirname(__DIR__) . '/lib/visit-helpers.php';
-$res = mysqli_query($db, "SELECT name, email, joined, about, pic, view_restricted, date_format, guide_enabled, clipboard_auto, newsletter, bulletin_prefs, bulletin_freq, ui_mode FROM users WHERE name = '$escUser' LIMIT 1");
-$account = $res ? mysqli_fetch_assoc($res) : null;
+$account = choosology_member_load($db, $user);
 if (!is_array($account)) {
 	choosology_lite_header(array('title' => t('account.page.title_lite'), 'active' => 'account'));
 	echo '<p class="lite-error">' . th('account.error.load_failed') . '</p>';
@@ -112,8 +110,8 @@ $uiMode = choosology_ui_normalize((string) ($submitted['ui_mode'] ?? 'lite'));
 $joined = trim((string) ($account['joined'] ?? ''));
 $joinedLabel = ($joined !== '' && strpos($joined, '0000') !== 0) ? choosology_format_user_date($joined, 'date', $dateFmt) : '';
 $counts = array('all' => 0, 'public' => 0);
-$cr = mysqli_query($db, "SELECT COUNT(*) AS c, SUM(avail = 'public') AS p FROM advs WHERE user = '$escUser'");
-if ($cr && ($row = mysqli_fetch_assoc($cr))) {
+$row = choosology_db_one($db, "SELECT COUNT(*) AS c, SUM(avail = 'public') AS p FROM advs WHERE user = ?", array($user));
+if ($row !== null) {
 	$counts = array('all' => (int) $row['c'], 'public' => (int) $row['p']);
 }
 $scrip = null;

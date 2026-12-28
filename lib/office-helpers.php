@@ -222,27 +222,17 @@ function choosology_office_seed_catalog(mysqli $db): void
 {
 	/* Runs on every office request, so write only the rows that are missing or out of date. */
 	$stored = array();
-	$r = mysqli_query($db, 'SELECT item_key, kind, slot, label, blurb, price, asset_path, sort, unlock_rule, admin_edited FROM office_catalog');
-	while ($r && ($have = mysqli_fetch_assoc($r))) {
-		$stored[(string) $have['item_key']] = $have;
+	foreach (choosology_db_all($db, 'SELECT item_key, kind, slot, label, blurb, price, asset_path, sort, unlock_rule, admin_edited FROM office_catalog') as $have) {
+		$stored[(string) $have['item_key']] = array_map(static fn($v): ?string => $v === null ? null : (string) $v, $have);
 	}
 	foreach (choosology_office_catalog_defs() as $row) {
 		if (choosology_office_seed_row_current($row, $stored[$row['item_key']] ?? null)) {
 			continue;
 		}
-		$k = mysqli_real_escape_string($db, $row['item_key']);
-		$kind = mysqli_real_escape_string($db, $row['kind']);
-		$slot = $row['slot'] === null ? 'NULL' : ("'" . mysqli_real_escape_string($db, $row['slot']) . "'");
-		$label = mysqli_real_escape_string($db, $row['label']);
-		$blurb = mysqli_real_escape_string($db, $row['blurb']);
-		$price = (int) $row['price'];
-		$asset = mysqli_real_escape_string($db, $row['asset_path']);
-		$sort = (int) $row['sort'];
-		$rule = mysqli_real_escape_string($db, $row['unlock_rule']);
-		mysqli_query(
+		choosology_db_must(
 			$db,
 			"INSERT INTO office_catalog (item_key, kind, slot, label, blurb, price, asset_path, sort, unlock_rule)
-			 VALUES ('$k', '$kind', $slot, '$label', '$blurb', $price, '$asset', $sort, '$rule')
+			 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
 			 ON DUPLICATE KEY UPDATE
 				kind = IF(admin_edited = 1, kind, VALUES(kind)),
 				slot = IF(admin_edited = 1, slot, VALUES(slot)),
@@ -251,7 +241,8 @@ function choosology_office_seed_catalog(mysqli $db): void
 				price = IF(admin_edited = 1, price, VALUES(price)),
 				asset_path = IF(admin_edited = 1, asset_path, VALUES(asset_path)),
 				sort = IF(admin_edited = 1, sort, VALUES(sort)),
-				unlock_rule = IF(admin_edited = 1, unlock_rule, VALUES(unlock_rule))"
+				unlock_rule = IF(admin_edited = 1, unlock_rule, VALUES(unlock_rule))",
+			array($row['item_key'], $row['kind'], $row['slot'], $row['label'], $row['blurb'], (int) $row['price'], $row['asset_path'], (int) $row['sort'], $row['unlock_rule'])
 		);
 	}
 }
@@ -279,33 +270,30 @@ function choosology_office_seed_row_current(array $def, ?array $stored): bool
 function choosology_office_catalog_map(mysqli $db): array
 {
 	$map = array();
-	$r = mysqli_query($db, 'SELECT item_key, kind, slot, label, blurb, price, asset_path, sort, unlock_rule, req_type, req_count, thumb_path, perch_x, perch_y, active, admin_edited FROM office_catalog ORDER BY sort ASC, item_key ASC');
-	if ($r) {
-		while ($row = mysqli_fetch_assoc($r)) {
-			$key = (string) ($row['item_key'] ?? '');
-			if ($key === '') {
-				continue;
-			}
-			$map[$key] = array(
-				'item_key' => $key,
-				'kind' => (string) ($row['kind'] ?? ''),
-				'slot' => isset($row['slot']) && $row['slot'] !== null && $row['slot'] !== '' ? (string) $row['slot'] : null,
-				'label' => (string) ($row['label'] ?? ''),
-				'blurb' => (string) ($row['blurb'] ?? ''),
-				'price' => (int) ($row['price'] ?? 0),
-				'asset_path' => (string) ($row['asset_path'] ?? ''),
-				'sort' => (int) ($row['sort'] ?? 0),
-				/* 'ending_find': an admin-edited Terminal Specimen from before it had a Degree. */
-				'unlock_rule' => ($row['unlock_rule'] ?? '') === 'ending_find' ? 'degree:terminal_specimen' : (string) ($row['unlock_rule'] ?? ''),
-				'req_type' => (string) ($row['req_type'] ?? ''),
-				'req_count' => (int) ($row['req_count'] ?? 0),
-				'thumb_path' => (string) ($row['thumb_path'] ?? ''),
-				'perch' => isset($row['perch_x'], $row['perch_y']) ? array((int) $row['perch_x'], (int) $row['perch_y']) : null,
-				'active' => (int) ($row['active'] ?? 1) === 1,
-				'admin_edited' => (int) ($row['admin_edited'] ?? 0) === 1,
-			);
-			$map[$key] = choosology_office_item_translated($map[$key]);
+	foreach (choosology_db_all($db, 'SELECT item_key, kind, slot, label, blurb, price, asset_path, sort, unlock_rule, req_type, req_count, thumb_path, perch_x, perch_y, active, admin_edited FROM office_catalog ORDER BY sort ASC, item_key ASC') as $row) {
+		$key = (string) ($row['item_key'] ?? '');
+		if ($key === '') {
+			continue;
 		}
+		$map[$key] = array(
+			'item_key' => $key,
+			'kind' => (string) ($row['kind'] ?? ''),
+			'slot' => isset($row['slot']) && $row['slot'] !== null && $row['slot'] !== '' ? (string) $row['slot'] : null,
+			'label' => (string) ($row['label'] ?? ''),
+			'blurb' => (string) ($row['blurb'] ?? ''),
+			'price' => (int) ($row['price'] ?? 0),
+			'asset_path' => (string) ($row['asset_path'] ?? ''),
+			'sort' => (int) ($row['sort'] ?? 0),
+			/* 'ending_find': an admin-edited Terminal Specimen from before it had a Degree. */
+			'unlock_rule' => ($row['unlock_rule'] ?? '') === 'ending_find' ? 'degree:terminal_specimen' : (string) ($row['unlock_rule'] ?? ''),
+			'req_type' => (string) ($row['req_type'] ?? ''),
+			'req_count' => (int) ($row['req_count'] ?? 0),
+			'thumb_path' => (string) ($row['thumb_path'] ?? ''),
+			'perch' => isset($row['perch_x'], $row['perch_y']) ? array((int) $row['perch_x'], (int) $row['perch_y']) : null,
+			'active' => (int) ($row['active'] ?? 1) === 1,
+			'admin_edited' => (int) ($row['admin_edited'] ?? 0) === 1,
+		);
+		$map[$key] = choosology_office_item_translated($map[$key]);
 	}
 	if (count($map) === 0) {
 		foreach (choosology_office_catalog_defs() as $row) {
@@ -348,18 +336,7 @@ function choosology_office_owned_keys(mysqli $db, string $uname): array
 	if ($uname === '') {
 		return array();
 	}
-	$esc = mysqli_real_escape_string($db, $uname);
-	$out = array();
-	$r = mysqli_query($db, "SELECT item_key FROM office_inventory WHERE uname = '$esc'");
-	if ($r) {
-		while ($row = mysqli_fetch_assoc($r)) {
-			$k = (string) ($row['item_key'] ?? '');
-			if ($k !== '') {
-				$out[] = $k;
-			}
-		}
-	}
-	return $out;
+	return array_map('strval', array_column(choosology_db_all($db, 'SELECT item_key FROM office_inventory WHERE uname = ?', array($uname)), 'item_key'));
 }
 
 function choosology_office_grant_item(mysqli $db, string $uname, string $itemKey, string $source = 'grant'): bool
@@ -373,15 +350,20 @@ function choosology_office_grant_item(mysqli $db, string $uname, string $itemKey
 	if (!isset($catalog[$itemKey])) {
 		return false;
 	}
-	$escU = mysqli_real_escape_string($db, $uname);
-	$escK = mysqli_real_escape_string($db, $itemKey);
-	$escS = mysqli_real_escape_string($db, substr($source, 0, 64));
-	$ok = mysqli_query(
+	return choosology_db_must(
 		$db,
-		"INSERT IGNORE INTO office_inventory (uname, item_key, acquired_at, source)
-		 VALUES ('$escU', '$escK', NOW(), '$escS')"
+		'INSERT IGNORE INTO office_inventory (uname, item_key, acquired_at, source) VALUES (?, ?, NOW(), ?)',
+		array($uname, $itemKey, substr($source, 0, 64))
+	) > 0;
+}
+
+function choosology_office_put_in_slot(mysqli $db, string $uname, string $slot, string $itemKey): void
+{
+	choosology_db_must(
+		$db,
+		'INSERT INTO office_loadout (uname, slot, item_key) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE item_key = VALUES(item_key)',
+		array($uname, $slot, $itemKey)
 	);
-	return (bool) $ok && mysqli_affected_rows($db) > 0;
 }
 
 /**
@@ -403,12 +385,7 @@ function choosology_office_ensure_starter(mysqli $db, string $uname, ?array $cat
 
 	/* Equip the starter in any empty slot (a new slot, like the window frame, reaches
 	   existing members this way). */
-	$escU = mysqli_real_escape_string($db, $uname);
-	$filled = array();
-	$r = mysqli_query($db, "SELECT slot FROM office_loadout WHERE uname = '$escU'");
-	while ($r && ($row = mysqli_fetch_assoc($r))) {
-		$filled[(string) $row['slot']] = true;
-	}
+	$filled = array_fill_keys(array_column(choosology_db_all($db, 'SELECT slot FROM office_loadout WHERE uname = ?', array($uname)), 'slot'), true);
 	foreach (choosology_office_decor_slots() as $slot) {
 		if (isset($filled[$slot])) {
 			continue;
@@ -425,30 +402,16 @@ function choosology_office_ensure_starter(mysqli $db, string $uname, ?array $cat
 		if ($starterKey === null) {
 			continue;
 		}
-		$escS = mysqli_real_escape_string($db, $slot);
-		$escK = mysqli_real_escape_string($db, $starterKey);
-		mysqli_query(
-			$db,
-			"INSERT INTO office_loadout (uname, slot, item_key) VALUES ('$escU', '$escS', '$escK')
-			 ON DUPLICATE KEY UPDATE item_key = VALUES(item_key)"
-		);
+		choosology_office_put_in_slot($db, $uname, $slot, $starterKey);
 	}
 
 	$n = choosology_office_pedestal_count();
-	$pedestals = array();
-	$r = mysqli_query($db, "SELECT pedestal_index FROM office_trinket_slots WHERE uname = '$escU'");
-	while ($r && ($row = mysqli_fetch_assoc($r))) {
-		$pedestals[(int) $row['pedestal_index']] = true;
-	}
+	$pedestals = array_fill_keys(array_column(choosology_db_all($db, 'SELECT pedestal_index FROM office_trinket_slots WHERE uname = ?', array($uname)), 'pedestal_index'), true);
 	for ($i = 0; $i < $n; $i++) {
 		if (isset($pedestals[$i])) {
 			continue;
 		}
-		mysqli_query(
-			$db,
-			"INSERT IGNORE INTO office_trinket_slots (uname, pedestal_index, item_key)
-			 VALUES ('$escU', $i, NULL)"
-		);
+		choosology_db_must($db, 'INSERT IGNORE INTO office_trinket_slots (uname, pedestal_index, item_key) VALUES (?, ?, NULL)', array($uname, $i));
 	}
 }
 
@@ -464,15 +427,7 @@ function choosology_office_sync_milestone_trinkets(mysqli $db, string $uname, ?a
 	$catalog = $catalog ?? choosology_office_catalog_map($db);
 
 	require_once __DIR__ . '/clipboard-helpers.php';
-	$escU = mysqli_real_escape_string($db, $uname);
-	$earned = array();
-	$r = mysqli_query($db, "SELECT achievement_key FROM user_achievements WHERE uname = '$escU'");
-	if ($r) {
-		while ($row = mysqli_fetch_assoc($r)) {
-			$earned[(string) $row['achievement_key']] = true;
-		}
-	}
-
+	$earned = choosology_degree_held($db, $uname);
 	$owned = array_fill_keys(choosology_office_owned_keys($db, $uname), true);
 	foreach ($catalog as $item) {
 		if (($item['kind'] ?? '') !== 'trinket' || isset($owned[$item['item_key']])) {
@@ -530,15 +485,11 @@ function choosology_office_loadout(mysqli $db, string $uname): array
 	if ($uname === '') {
 		return $out;
 	}
-	$esc = mysqli_real_escape_string($db, $uname);
-	$r = mysqli_query($db, "SELECT slot, item_key FROM office_loadout WHERE uname = '$esc'");
-	if ($r) {
-		while ($row = mysqli_fetch_assoc($r)) {
-			$slot = (string) ($row['slot'] ?? '');
-			$key = (string) ($row['item_key'] ?? '');
-			if ($slot !== '' && $key !== '') {
-				$out[$slot] = $key;
-			}
+	foreach (choosology_db_all($db, 'SELECT slot, item_key FROM office_loadout WHERE uname = ?', array($uname)) as $row) {
+		$slot = (string) ($row['slot'] ?? '');
+		$key = (string) ($row['item_key'] ?? '');
+		if ($slot !== '' && $key !== '') {
+			$out[$slot] = $key;
 		}
 	}
 	return $out;
@@ -558,19 +509,15 @@ function choosology_office_trinket_placement(mysqli $db, string $uname): array
 	if ($uname === '') {
 		return $out;
 	}
-	$esc = mysqli_real_escape_string($db, $uname);
-	$r = mysqli_query($db, "SELECT pedestal_index, item_key FROM office_trinket_slots WHERE uname = '$esc'");
-	if ($r) {
-		while ($row = mysqli_fetch_assoc($r)) {
-			$idx = (int) ($row['pedestal_index'] ?? -1);
-			if ($idx < 0 || $idx >= $n) {
-				continue;
-			}
-			$k = isset($row['item_key']) && $row['item_key'] !== null && $row['item_key'] !== ''
-				? (string) $row['item_key']
-				: null;
-			$out[$idx] = $k;
+	foreach (choosology_db_all($db, 'SELECT pedestal_index, item_key FROM office_trinket_slots WHERE uname = ?', array($uname)) as $row) {
+		$idx = (int) ($row['pedestal_index'] ?? -1);
+		if ($idx < 0 || $idx >= $n) {
+			continue;
 		}
+		$k = isset($row['item_key']) && $row['item_key'] !== null && $row['item_key'] !== ''
+			? (string) $row['item_key']
+			: null;
+		$out[$idx] = $k;
 	}
 	return $out;
 }
@@ -901,14 +848,7 @@ function choosology_office_equip_decor(mysqli $db, string $uname, string $slot, 
 	if (!isset($owned[$itemKey])) {
 		return array('ok' => false, 'error' => t('office.error.not_in_inventory'));
 	}
-	$escU = mysqli_real_escape_string($db, $uname);
-	$escS = mysqli_real_escape_string($db, $slot);
-	$escK = mysqli_real_escape_string($db, $itemKey);
-	mysqli_query(
-		$db,
-		"INSERT INTO office_loadout (uname, slot, item_key) VALUES ('$escU', '$escS', '$escK')
-		 ON DUPLICATE KEY UPDATE item_key = VALUES(item_key)"
-	);
+	choosology_office_put_in_slot($db, $uname, $slot, $itemKey);
 	return array('ok' => true, 'state' => choosology_office_state($db, $uname));
 }
 
@@ -924,14 +864,13 @@ function choosology_office_place_trinket(mysqli $db, string $uname, int $pedesta
 	}
 	choosology_office_ensure_starter($db, $uname);
 
-	$escU = mysqli_real_escape_string($db, $uname);
+	$put = static fn(?string $key): int => choosology_db_must(
+		$db,
+		'INSERT INTO office_trinket_slots (uname, pedestal_index, item_key) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE item_key = VALUES(item_key)',
+		array($uname, $pedestalIndex, $key)
+	);
 	if ($itemKey === null || $itemKey === '') {
-		mysqli_query(
-			$db,
-			"INSERT INTO office_trinket_slots (uname, pedestal_index, item_key)
-			 VALUES ('$escU', $pedestalIndex, NULL)
-			 ON DUPLICATE KEY UPDATE item_key = NULL"
-		);
+		$put(null);
 		return array('ok' => true, 'state' => choosology_office_state($db, $uname));
 	}
 
@@ -946,17 +885,7 @@ function choosology_office_place_trinket(mysqli $db, string $uname, int $pedesta
 	}
 
 	/* Clear from any other pedestal first. */
-	$escK = mysqli_real_escape_string($db, $itemKey);
-	mysqli_query(
-		$db,
-		"UPDATE office_trinket_slots SET item_key = NULL
-		 WHERE uname = '$escU' AND item_key = '$escK'"
-	);
-	mysqli_query(
-		$db,
-		"INSERT INTO office_trinket_slots (uname, pedestal_index, item_key)
-		 VALUES ('$escU', $pedestalIndex, '$escK')
-		 ON DUPLICATE KEY UPDATE item_key = VALUES(item_key)"
-	);
+	choosology_db_must($db, 'UPDATE office_trinket_slots SET item_key = NULL WHERE uname = ? AND item_key = ?', array($uname, $itemKey));
+	$put($itemKey);
 	return array('ok' => true, 'state' => choosology_office_state($db, $uname));
 }

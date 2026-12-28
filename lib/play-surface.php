@@ -3,6 +3,8 @@
  * Shared play-view rules: when Start over is useful, and the public author profile.
  */
 
+require_once __DIR__ . '/db-helpers.php';
+
 require_once __DIR__ . '/choosology-core.php';
 require_once __DIR__ . '/account-helpers.php';
 
@@ -83,12 +85,7 @@ function choosology_author_public_profile(mysqli $db, string $name): ?array
 	if ($name === '' || strlen($name) > 45) {
 		return null;
 	}
-	$esc = mysqli_real_escape_string($db, $name);
-	$userRes = mysqli_query(
-		$db,
-		"SELECT id, name, about, pic, joined, usertype, office_open FROM users WHERE name='$esc' LIMIT 1"
-	);
-	$user = $userRes ? mysqli_fetch_assoc($userRes) : null;
+	$user = choosology_db_one($db, 'SELECT id, name, about, pic, joined, usertype, office_open FROM users WHERE name=? LIMIT 1', array($name));
 	if (!$user) {
 		return null;
 	}
@@ -99,30 +96,31 @@ function choosology_author_public_profile(mysqli $db, string $name): ?array
 	}
 	require_once __DIR__ . '/clipboard-helpers.php';
 	$discovery = choosology_adventure_discovery_sql('a', false);
-	$escStored = mysqli_real_escape_string($db, $storedName);
 
 	$stats = array('n' => 0, 'plays' => 0);
-	$statsRes = mysqli_query(
+	$row = choosology_db_one(
 		$db,
 		"SELECT COUNT(*) AS n, COALESCE(SUM(a.play_starts),0) AS plays
 		 FROM advs a
-		 WHERE a.user='$escStored' AND $discovery"
+		 WHERE a.user=? AND $discovery",
+		array($storedName)
 	);
-	if ($statsRes && ($row = mysqli_fetch_assoc($statsRes))) {
+	if ($row !== null) {
 		$stats['n'] = (int) ($row['n'] ?? 0);
 		$stats['plays'] = (int) ($row['plays'] ?? 0);
 	}
 
 	$ratingAvg = null;
 	$ratingCount = 0;
-	$rateRes = mysqli_query(
+	$row = choosology_db_one(
 		$db,
 		"SELECT COUNT(r.rating) AS c, SUM(r.rating * " . choosology_rating_weight_sql('r') . ") / SUM(" . choosology_rating_weight_sql('r') . ") AS a
 		 FROM ratings r
 		 INNER JOIN advs a ON a.id = r.adv
-		 WHERE a.user='$escStored' AND r.who <> a.user AND $discovery"
+		 WHERE a.user=? AND r.who <> a.user AND $discovery",
+		array($storedName)
 	);
-	if ($rateRes && ($row = mysqli_fetch_assoc($rateRes))) {
+	if ($row !== null) {
 		$ratingCount = (int) ($row['c'] ?? 0);
 		if ($ratingCount > 0 && $row['a'] !== null) {
 			$ratingAvg = (float) $row['a'];
@@ -130,24 +128,22 @@ function choosology_author_public_profile(mysqli $db, string $name): ?array
 	}
 
 	$experiments = array();
-	$listRes = mysqli_query(
+	foreach (choosology_db_all(
 		$db,
 		"SELECT a.id, a.title, a.play_starts, a.rating
 		 FROM advs a
-		 WHERE a.user='$escStored' AND $discovery
+		 WHERE a.user=? AND $discovery
 		 ORDER BY COALESCE(a.published, a.edited) DESC, a.id DESC
-		 LIMIT 20"
-	);
-	if ($listRes) {
-		while ($row = mysqli_fetch_assoc($listRes)) {
-			$title = choosology_plain_text($row['title'] ?? '');
-			$experiments[] = array(
-				'id' => (int) ($row['id'] ?? 0),
-				'title' => $title,
-				'plays' => (int) ($row['play_starts'] ?? 0),
-				'rating' => (string) ($row['rating'] ?? 'NA'),
-			);
-		}
+		 LIMIT 20",
+		array($storedName)
+	) as $row) {
+		$title = choosology_plain_text($row['title'] ?? '');
+		$experiments[] = array(
+			'id' => (int) ($row['id'] ?? 0),
+			'title' => $title,
+			'plays' => (int) ($row['play_starts'] ?? 0),
+			'rating' => (string) ($row['rating'] ?? 'NA'),
+		);
 	}
 
 	$about = choosology_account_sanitize_about((string) ($user['about'] ?? ''));
@@ -156,8 +152,8 @@ function choosology_author_public_profile(mysqli $db, string $name): ?array
 	}
 
 	$degrees = 0;
-	$degRes = mysqli_query($db, "SELECT COUNT(*) AS n FROM user_achievements WHERE uname='$escStored'");
-	if ($degRes && ($row = mysqli_fetch_assoc($degRes))) {
+	$row = choosology_db_one($db, 'SELECT COUNT(*) AS n FROM user_achievements WHERE uname=?', array($storedName));
+	if ($row !== null) {
 		$degrees = (int) ($row['n'] ?? 0);
 	}
 

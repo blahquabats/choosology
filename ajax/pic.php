@@ -7,8 +7,8 @@ require_once __DIR__ . '/../connect.php';
 require_once __DIR__ . '/../auxfuncs.php';
 ob_end_clean();
 
-$id = isset($_GET['id']) ? (int) $_GET['id'] : 0;
-$thumb = !empty($_GET['thumb']) && ($_GET['thumb'] === '1' || $_GET['thumb'] === 'true');
+$id = choosology_get_int('id');
+$thumb = in_array(choosology_get('thumb'), array('1', 'true'), true);
 
 if ($id < 1) {
 	http_response_code(400);
@@ -19,13 +19,7 @@ if ($id < 1) {
 }
 
 global $db;
-$res = mysqli_query($db, 'SELECT * FROM pics WHERE id = ' . $id . ' LIMIT 1');
-if (!$res || mysqli_num_rows($res) === 0) {
-	http_response_code(404);
-	header('X-Content-Type-Options: nosniff');
-	exit;
-}
-$row = mysqli_fetch_assoc($res);
+$row = choosology_db_one($db, 'SELECT * FROM pics WHERE id = ?', array($id));
 if (!$row) {
 	http_response_code(404);
 	header('X-Content-Type-Options: nosniff');
@@ -83,6 +77,7 @@ if (!preg_match('#^image/#i', $mime)) {
 	}
 }
 
+session_write_close(); /* the other pictures on the page needn't wait for this one */
 header('Content-Type: ' . $mime);
 header('X-Content-Type-Options: nosniff');
 header('Cache-Control: ' . ($held ? 'private, max-age=3600' : 'public, max-age=86400'));

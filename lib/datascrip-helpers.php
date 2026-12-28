@@ -4,6 +4,8 @@
  * UI glyph: images/datascrip.png (U+20C3 has poor font support).
  */
 
+require_once __DIR__ . '/db-helpers.php';
+
 require_once __DIR__ . '/choosology-core.php';
 
 /** Plain-text / alt fallback for the DataScrip glyph (U+20C3). */
@@ -88,12 +90,7 @@ function choosology_datascrip_balance(mysqli $db, string $uname): int
 	if ($uname === '') {
 		return 0;
 	}
-	$esc = mysqli_real_escape_string($db, $uname);
-	$r = mysqli_query($db, "SELECT balance FROM datascrip_balances WHERE uname = '$esc' LIMIT 1");
-	if ($r && ($row = mysqli_fetch_assoc($r))) {
-		return (int) ($row['balance'] ?? 0);
-	}
-	return 0;
+	return (int) choosology_db_value($db, 'SELECT balance FROM datascrip_balances WHERE uname = ?', array($uname));
 }
 
 /**
@@ -128,20 +125,9 @@ function choosology_datascrip_apply(
 		$idempotencyKey = substr($idempotencyKey, 0, 128);
 	}
 
-	$escU = mysqli_real_escape_string($db, $uname);
-	$escReason = mysqli_real_escape_string($db, $reasonKey);
-	$escMemo = mysqli_real_escape_string($db, $memo);
-	$escIdem = mysqli_real_escape_string($db, $idempotencyKey);
-	$escActor = $actor !== null && $actor !== ''
-		? ("'" . mysqli_real_escape_string($db, $actor) . "'")
-		: 'NULL';
-
-	$dup = mysqli_query(
-		$db,
-		"SELECT id, balance_after FROM datascrip_ledger
-		 WHERE uname = '$escU' AND idempotency_key = '$escIdem' LIMIT 1"
-	);
-	if ($dup && ($drow = mysqli_fetch_assoc($dup))) {
+	$applied = static fn(): ?array => choosology_db_one($db, 'SELECT id, balance_after FROM datascrip_ledger WHERE uname = ? AND idempotency_key = ?', array($uname, $idempotencyKey));
+	$drow = $applied();
+	if ($drow !== null) {
 		return array(
 			'ok' => true,
 			'applied' => false,
@@ -153,13 +139,8 @@ function choosology_datascrip_apply(
 
 	mysqli_begin_transaction($db);
 	try {
-		$br = mysqli_query($db, "SELECT balance FROM datascrip_balances WHERE uname = '$escU' LIMIT 1 FOR UPDATE");
-		$balance = 0;
-		$hasRow = false;
-		if ($br && ($brow = mysqli_fetch_assoc($br))) {
-			$hasRow = true;
-			$balance = (int) ($brow['balance'] ?? 0);
-		}
+		$held = choosology_db_value($db, 'SELECT balance FROM datascrip_balances WHERE uname = ? FOR UPDATE', array($uname));
+		$balance = (int) $held;
 		$newBal = $balance + $amount;
 		if ($newBal < 0) {
 			mysqli_rollback($db);
@@ -171,31 +152,22 @@ function choosology_datascrip_apply(
 				'error' => t('office.scrip.error_insufficient'),
 			);
 		}
-		if ($hasRow) {
-			mysqli_query($db, "UPDATE datascrip_balances SET balance = $newBal, updated_at = NOW() WHERE uname = '$escU'");
-		} else {
-			mysqli_query(
-				$db,
-				"INSERT INTO datascrip_balances (uname, balance, updated_at) VALUES ('$escU', $newBal, NOW())"
-			);
-		}
-		$amt = (int) $amount;
-		$okIns = mysqli_query(
+		choosology_db_must(
 			$db,
-			"INSERT INTO datascrip_ledger
-				(uname, amount, balance_after, reason_key, memo, actor, idempotency_key, created_at)
-			 VALUES
-				('$escU', $amt, $newBal, '$escReason', '$escMemo', $escActor, '$escIdem', NOW())"
+			$held !== null
+				? 'UPDATE datascrip_balances SET balance = ?, updated_at = NOW() WHERE uname = ?'
+				: 'INSERT INTO datascrip_balances (balance, uname, updated_at) VALUES (?, ?, NOW())',
+			array($newBal, $uname)
 		);
-		if (!$okIns) {
+		if (choosology_db_exec(
+			$db,
+			'INSERT INTO datascrip_ledger (uname, amount, balance_after, reason_key, memo, actor, idempotency_key, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, NOW())',
+			array($uname, $amount, $newBal, $reasonKey, $memo, $actor === '' ? null : $actor, $idempotencyKey)
+		) < 0) {
 			mysqli_rollback($db);
 			/* Unique race: treat as already applied */
-			$dup2 = mysqli_query(
-				$db,
-				"SELECT id, balance_after FROM datascrip_ledger
-				 WHERE uname = '$escU' AND idempotency_key = '$escIdem' LIMIT 1"
-			);
-			if ($dup2 && ($d2 = mysqli_fetch_assoc($dup2))) {
+			$d2 = $applied();
+			if ($d2 !== null) {
 				return array(
 					'ok' => true,
 					'applied' => false,
@@ -206,7 +178,7 @@ function choosology_datascrip_apply(
 			}
 			return array('ok' => false, 'applied' => false, 'balance' => $balance, 'amount' => $amount, 'error' => t('office.scrip.error_write'));
 		}
-		$id = (int) mysqli_insert_id($db);
+		$id = choosology_db_insert_id();
 		mysqli_commit($db);
 		return array('ok' => true, 'applied' => true, 'balance' => $newBal, 'amount' => $amount, 'id' => $id);
 	} catch (Throwable $e) {
@@ -226,20 +198,16 @@ function choosology_datascrip_ledger_entries(mysqli $db, string $uname, int $lim
 	}
 	$limit = max(1, min(100, $limit));
 	$offset = max(0, $offset);
-	$esc = mysqli_real_escape_string($db, $uname);
-	$r = mysqli_query(
+	$out = array();
+	foreach (choosology_db_all(
 		$db,
 		"SELECT id, amount, balance_after, reason_key, memo, actor, idempotency_key, created_at
 		 FROM datascrip_ledger
-		 WHERE uname = '$esc'
+		 WHERE uname = ?
 		 ORDER BY created_at DESC, id DESC
-		 LIMIT $limit OFFSET $offset"
-	);
-	$out = array();
-	if (!$r) {
-		return $out;
-	}
-	while ($row = mysqli_fetch_assoc($r)) {
+		 LIMIT $limit OFFSET $offset",
+		array($uname)
+	) as $row) {
 		$out[] = array(
 			'id' => (int) ($row['id'] ?? 0),
 			'amount' => (int) ($row['amount'] ?? 0),
@@ -265,9 +233,8 @@ function choosology_datascrip_ledger_count(mysqli $db, string $uname): int
 	if ($uname === '') {
 		return 0;
 	}
-	$esc = mysqli_real_escape_string($db, $uname);
-	$r = mysqli_query($db, "SELECT COUNT(*) AS c FROM datascrip_ledger WHERE uname = '$esc'");
-	if ($r && ($row = mysqli_fetch_assoc($r))) {
+	$row = choosology_db_one($db, 'SELECT COUNT(*) AS c FROM datascrip_ledger WHERE uname = ?', array($uname));
+	if ($row !== null) {
 		return (int) ($row['c'] ?? 0);
 	}
 	return 0;
@@ -399,8 +366,8 @@ function choosology_datascrip_entry_label(string $reasonKey, string $memo, strin
 /** Calendar day in DB session timezone (matches connect.php time_zone). */
 function choosology_datascrip_db_day(mysqli $db): string
 {
-	$r = @mysqli_query($db, 'SELECT CURDATE() AS d');
-	if ($r && ($row = mysqli_fetch_assoc($r)) && !empty($row['d'])) {
+	$row = choosology_db_one($db, 'SELECT CURDATE() AS d');
+	if ($row !== null && !empty($row['d'])) {
 		return (string) $row['d'];
 	}
 	return date('Y-m-d');
@@ -541,26 +508,21 @@ function choosology_datascrip_admin_grant(
 
 	$names = array();
 	if ($allUsers) {
-		$r = mysqli_query($db, 'SELECT name FROM users ORDER BY id ASC');
-		if ($r) {
-			while ($row = mysqli_fetch_assoc($r)) {
-				$n = trim((string) ($row['name'] ?? ''));
-				if ($n !== '') {
-					$names[] = $n;
-				}
+		foreach (choosology_db_all($db, 'SELECT name FROM users ORDER BY id ASC') as $row) {
+			$n = trim((string) ($row['name'] ?? ''));
+			if ($n !== '') {
+				$names[] = $n;
 			}
 		}
 	} else {
 		if ($target === '') {
 			return array('ok' => false, 'error' => 'Recipient username required.', 'granted' => 0, 'amount' => 0, 'targets' => 0);
 		}
-		$escT = mysqli_real_escape_string($db, $target);
-		$chk = mysqli_query($db, "SELECT name FROM users WHERE name = '$escT' LIMIT 1");
-		if (!$chk || mysqli_num_rows($chk) < 1) {
+		$found = choosology_db_value($db, 'SELECT name FROM users WHERE name = ?', array($target));
+		if ($found === null) {
 			return array('ok' => false, 'error' => 'Unknown recipient.', 'granted' => 0, 'amount' => 0, 'targets' => 0);
 		}
-		$row = mysqli_fetch_assoc($chk);
-		$names[] = (string) $row['name'];
+		$names[] = (string) $found;
 	}
 
 	if (!$names) {

@@ -502,10 +502,6 @@
     "message": "News unavailable.",
     "context": "Lite News: news failed to load"
   },
-  "browse.lite_news.load_failed": {
-    "message": "Could not load news items.",
-    "context": "Lite News: list failed to load"
-  },
   "browse.lite_news.none": {
     "message": "No news items yet.",
     "context": "Lite News: no posts"

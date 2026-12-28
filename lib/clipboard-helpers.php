@@ -258,14 +258,13 @@ function choosology_clipboard_set_checklist_flag(mysqli $db, string $uname, stri
 	if (!in_array($field, array('dismissed', 'completed'), true)) {
 		return;
 	}
-	$escU = mysqli_real_escape_string($db, $uname);
-	$escK = mysqli_real_escape_string($db, $itemKey);
 	$val = $value ? 1 : 0;
-	@mysqli_query(
+	choosology_db_exec(
 		$db,
 		"INSERT INTO clipboard_checklist (uname, item_key, dismissed, completed, updated_at)
-		 VALUES ('$escU', '$escK', " . ($field === 'dismissed' ? $val : 0) . ', ' . ($field === 'completed' ? $val : 0) . ", NOW())
-		 ON DUPLICATE KEY UPDATE `$field` = $val, updated_at = NOW()"
+		 VALUES (?, ?, " . ($field === 'dismissed' ? $val : 0) . ', ' . ($field === 'completed' ? $val : 0) . ", NOW())
+		 ON DUPLICATE KEY UPDATE `$field` = $val, updated_at = NOW()",
+		array($uname, $itemKey)
 	);
 }
 
@@ -277,37 +276,24 @@ function choosology_clipboard_set_checklist_flag(mysqli $db, string $uname, stri
  */
 function choosology_clipboard_eval_auto(mysqli $db, string $uname, array $sessionFlags = array()): array
 {
-	$escU = mysqli_real_escape_string($db, $uname);
 
 	$hasAdv = false;
 	$hasPublic = false;
-	$r = mysqli_query($db, "SELECT avail FROM advs WHERE user = '$escU' LIMIT 50");
-	if ($r) {
-		while ($row = mysqli_fetch_assoc($r)) {
-			$hasAdv = true;
-			if ((string) ($row['avail'] ?? '') === 'public') {
-				$hasPublic = true;
-			}
+	foreach (choosology_db_all($db, 'SELECT avail FROM advs WHERE user = ? LIMIT 50', array($uname)) as $row) {
+		$hasAdv = true;
+		if ((string) ($row['avail'] ?? '') === 'public') {
+			$hasPublic = true;
 		}
 	}
 
 	$hasNote = false;
-	$nr = mysqli_query($db, "SELECT LENGTH(TRIM(body)) AS L FROM clipboard_pad WHERE uname = '$escU' LIMIT 1");
-	if ($nr && ($nrow = mysqli_fetch_assoc($nr)) && (int) ($nrow['L'] ?? 0) > 0) {
+	$nrow = choosology_db_one($db, 'SELECT LENGTH(TRIM(body)) AS L FROM clipboard_pad WHERE uname = ? LIMIT 1', array($uname));
+	if ($nrow !== null && (int) ($nrow['L'] ?? 0) > 0) {
 		$hasNote = true;
 	}
 
-	$hasTodo = false;
-	$tr = mysqli_query($db, "SELECT id FROM clipboard_todos WHERE uname = '$escU' LIMIT 1");
-	if ($tr && mysqli_num_rows($tr) > 0) {
-		$hasTodo = true;
-	}
-
-	$hasScreenwright = false;
-	$ar = mysqli_query($db, "SELECT achievement_key FROM user_achievements WHERE uname = '$escU' AND achievement_key = 'screenwright' LIMIT 1");
-	if ($ar && mysqli_num_rows($ar) > 0) {
-		$hasScreenwright = true;
-	}
+	$hasTodo = choosology_db_value($db, 'SELECT id FROM clipboard_todos WHERE uname = ? LIMIT 1', array($uname)) !== null;
+	$hasScreenwright = choosology_db_value($db, "SELECT achievement_key FROM user_achievements WHERE uname = ? AND achievement_key = 'screenwright'", array($uname)) !== null;
 
 	return array(
 		'has_adventure' => $hasAdv,
@@ -328,19 +314,15 @@ function choosology_clipboard_eval_auto(mysqli $db, string $uname, array $sessio
  */
 function choosology_clipboard_sync_checklist(mysqli $db, string $uname, array $sessionFlags = array()): array
 {
-	$escU = mysqli_real_escape_string($db, $uname);
 	$completedNow = array();
 	$autoMap = choosology_clipboard_eval_auto($db, $uname, $sessionFlags);
 
 	$state = array();
-	$sr = mysqli_query($db, "SELECT item_key, dismissed, completed FROM clipboard_checklist WHERE uname = '$escU'");
-	if ($sr) {
-		while ($row = mysqli_fetch_assoc($sr)) {
-			$state[(string) $row['item_key']] = array(
-				'dismissed' => (int) ($row['dismissed'] ?? 0) === 1,
-				'completed' => (int) ($row['completed'] ?? 0) === 1,
-			);
-		}
+	foreach (choosology_db_all($db, 'SELECT item_key, dismissed, completed FROM clipboard_checklist WHERE uname = ?', array($uname)) as $row) {
+		$state[(string) $row['item_key']] = array(
+			'dismissed' => (int) ($row['dismissed'] ?? 0) === 1,
+			'completed' => (int) ($row['completed'] ?? 0) === 1,
+		);
 	}
 
 	foreach (choosology_clipboard_checklist_defs() as $def) {
@@ -365,9 +347,8 @@ function choosology_clipboard_sync_checklist(mysqli $db, string $uname, array $s
  */
 function choosology_clipboard_get_pad(mysqli $db, string $uname): array
 {
-	$escU = mysqli_real_escape_string($db, $uname);
-	$r = mysqli_query($db, "SELECT body, updated_at FROM clipboard_pad WHERE uname = '$escU' LIMIT 1");
-	if ($r && ($row = mysqli_fetch_assoc($r))) {
+	$row = choosology_db_one($db, 'SELECT body, updated_at FROM clipboard_pad WHERE uname = ? LIMIT 1', array($uname));
+	if ($row !== null) {
 		return array(
 			'body' => (string) ($row['body'] ?? ''),
 			'updated_at' => (string) ($row['updated_at'] ?? ''),
@@ -379,18 +360,17 @@ function choosology_clipboard_get_pad(mysqli $db, string $uname): array
 function choosology_clipboard_save_pad(mysqli $db, string $uname, string $body): bool
 {
 	$body = choosology_text_clip($body, 50000);
-	$escU = mysqli_real_escape_string($db, $uname);
-	$escB = mysqli_real_escape_string($db, $body);
-	$ok = mysqli_query(
+	choosology_db_must(
 		$db,
-		"INSERT INTO clipboard_pad (uname, body, updated_at) VALUES ('$escU', '$escB', NOW())
-		 ON DUPLICATE KEY UPDATE body = VALUES(body), updated_at = NOW()"
+		'INSERT INTO clipboard_pad (uname, body, updated_at) VALUES (?, ?, NOW())
+		 ON DUPLICATE KEY UPDATE body = VALUES(body), updated_at = NOW()',
+		array($uname, $body)
 	);
-	if ($ok && trim($body) !== '') {
+	if (trim($body) !== '') {
 		choosology_award_achievement($db, $uname, 'scribbler');
 		choosology_clipboard_set_checklist_flag($db, $uname, 'write_note', 'completed', 1);
 	}
-	return (bool) $ok;
+	return true;
 }
 
 /** Longest to-do, in characters (the column holds 500). */
@@ -723,12 +703,8 @@ function choosology_clipboard_title_html(string $stored): string
  */
 function choosology_clipboard_last_edited_adv(mysqli $db, string $uname): ?array
 {
-	$escU = mysqli_real_escape_string($db, $uname);
-	$r = mysqli_query(
-		$db,
-		"SELECT id, title, edited FROM advs WHERE user = '$escU' ORDER BY edited DESC, id DESC LIMIT 1"
-	);
-	if (!$r || !($row = mysqli_fetch_assoc($r))) {
+	$row = choosology_db_one($db, 'SELECT id, title, edited FROM advs WHERE user = ? ORDER BY edited DESC, id DESC LIMIT 1', array($uname));
+	if ($row === null) {
 		return null;
 	}
 	return array(
@@ -806,10 +782,7 @@ function choosology_adv_record_play_start(mysqli $db, int $advid): void
 	if ($advid < 1) {
 		return;
 	}
-	@mysqli_query(
-		$db,
-		"UPDATE advs SET play_starts = play_starts + 1, last_played = NOW() WHERE id = $advid LIMIT 1"
-	);
+	choosology_db_exec($db, "UPDATE advs SET play_starts = play_starts + 1, last_played = NOW() WHERE id = $advid LIMIT 1");
 	/* Daily play DataScrip for signed-in researchers. */
 	if (!empty($_SESSION['user'])) {
 		if (!function_exists('choosology_datascrip_try_daily_play')) {
@@ -824,8 +797,7 @@ function choosology_adv_touch_edited(mysqli $db, int $advid, string $owner): voi
 	if ($advid < 1 || $owner === '') {
 		return;
 	}
-	$escU = mysqli_real_escape_string($db, $owner);
-	@mysqli_query($db, "UPDATE advs SET edited = NOW() WHERE id = $advid AND user = '$escU' LIMIT 1");
+	choosology_db_exec($db, "UPDATE advs SET edited = NOW() WHERE id = $advid AND user = ? LIMIT 1", array($owner));
 	/* Its screens just changed, so its saved word count (binder thickness, Results) does too. */
 	require_once __DIR__ . '/story-metrics.php';
 	choosology_story_words_update($db, $advid);
@@ -853,17 +825,16 @@ function choosology_clipboard_checklist_cleared(array $checklist): bool
  */
 function choosology_clipboard_in_progress(mysqli $db, string $uname, int $limit = 5): array
 {
-	$escU = mysqli_real_escape_string($db, $uname);
 	$limit = max(1, min(20, $limit));
-	$r = mysqli_query(
-		$db,
-		"SELECT id, title, edited FROM advs
-		 WHERE user = '$escU' AND avail NOT IN ('public', 'restricted', 'removed')
-		 ORDER BY edited DESC, id DESC LIMIT $limit"
-	);
 	$out = array();
 	$counts = choosology_clipboard_open_todo_counts($db, $uname);
-	while ($r && ($row = mysqli_fetch_assoc($r))) {
+	foreach (choosology_db_all(
+		$db,
+		"SELECT id, title, edited FROM advs
+		 WHERE user = ? AND avail NOT IN ('public', 'restricted', 'removed')
+		 ORDER BY edited DESC, id DESC LIMIT $limit",
+		array($uname)
+	) as $row) {
 		$out[] = array(
 			'id' => (int) $row['id'],
 			'title' => choosology_clipboard_title_html((string) ($row['title'] ?? '')),
@@ -925,8 +896,6 @@ function choosology_editor_changes_since(string $since): array
  */
 function choosology_clipboard_since_visit(mysqli $db, string $uname, string $since): array
 {
-	$escU = mysqli_real_escape_string($db, $uname);
-	$escS = mysqli_real_escape_string($db, $since);
 	$sinceTs = strtotime($since);
 	$out = array(
 		'since' => nicedatetime($since, 'date'),
@@ -936,29 +905,28 @@ function choosology_clipboard_since_visit(mysqli $db, string $uname, string $sin
 		'notes' => array(),
 		'editor' => choosology_editor_changes_since($since),
 	);
-	$r = mysqli_query(
+	foreach (choosology_db_all(
 		$db,
 		"SELECT a.id, a.title, COUNT(*) AS c FROM comments c
 		 INNER JOIN advs a ON c.whichboard = CONCAT('adv', a.id)
-		 WHERE a.user = '$escU' AND c.author <> a.user AND c.removed < 2 AND c.`date` > '$escS'
-		 GROUP BY a.id, a.title ORDER BY c DESC, a.id DESC LIMIT 5"
-	);
-	while ($r && ($row = mysqli_fetch_assoc($r))) {
+		 WHERE a.user = ? AND c.author <> a.user AND c.removed < 2 AND c.`date` > ?
+		 GROUP BY a.id, a.title ORDER BY c DESC, a.id DESC LIMIT 5",
+		array($uname, $since)
+	) as $row) {
 		$out['comments'][] = array('id' => (int) $row['id'], 'title' => choosology_clipboard_title_html((string) $row['title']), 'count' => (int) $row['c']);
 	}
 	require_once __DIR__ . '/rating-helpers.php';
-	$r = mysqli_query(
+	foreach (choosology_db_all(
 		$db,
-		"SELECT a.id, a.title, COUNT(*) AS c FROM ratings r
+		'SELECT a.id, a.title, COUNT(*) AS c FROM ratings r
 		 INNER JOIN advs a ON a.id = r.adv
-		 WHERE a.user = '$escU' AND r.who <> a.user AND r.rated_at > '$escS'
-		 GROUP BY a.id, a.title ORDER BY c DESC, a.id DESC LIMIT 5"
-	);
-	while ($r && ($row = mysqli_fetch_assoc($r))) {
+		 WHERE a.user = ? AND r.who <> a.user AND r.rated_at > ?
+		 GROUP BY a.id, a.title ORDER BY c DESC, a.id DESC LIMIT 5',
+		array($uname, $since)
+	) as $row) {
 		$out['ratings'][] = array('id' => (int) $row['id'], 'title' => choosology_clipboard_title_html((string) $row['title']), 'count' => (int) $row['c']);
 	}
-	$r = mysqli_query($db, "SELECT id, headline FROM news WHERE whenposted > '$escS' ORDER BY whenposted DESC LIMIT 3");
-	while ($r && ($row = mysqli_fetch_assoc($r))) {
+	foreach (choosology_db_all($db, 'SELECT id, headline FROM news WHERE whenposted > ? ORDER BY whenposted DESC LIMIT 3', array($since)) as $row) {
 		$out['notes'][] = array('id' => (int) $row['id'], 'headline' => trim(strip_tags(html_entity_decode((string) $row['headline'], ENT_QUOTES, 'UTF-8'))));
 	}
 	return $out;

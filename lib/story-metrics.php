@@ -320,14 +320,12 @@ function choosology_story_words_fill(mysqli $db, string $user): void
  */
 function choosology_story_metrics_for(mysqli $db, int $advid): ?array
 {
-	$res = mysqli_query($db, 'SELECT `begin` FROM advs WHERE id = ' . (int) $advid . ' LIMIT 1');
-	$adv = $res ? mysqli_fetch_assoc($res) : null;
+	$adv = choosology_db_one($db, 'SELECT `begin` FROM advs WHERE id = ' . (int) $advid . ' LIMIT 1');
 	if (!is_array($adv)) {
 		return null;
 	}
 	$rows = array();
-	$sr = mysqli_query($db, "SELECT * FROM advscreens WHERE advused = '" . (int) $advid . "'");
-	while ($sr && ($row = mysqli_fetch_assoc($sr))) {
+	foreach (choosology_db_all($db, "SELECT * FROM advscreens WHERE advused = '" . (int) $advid . "'") as $row) {
 		$rows[] = $row;
 	}
 	$begin = (string) (int) ($adv['begin'] ?? 0);
@@ -341,10 +339,13 @@ function choosology_story_metrics_update(mysqli $db, int $advid): ?array
 	if ($m === null) {
 		return null;
 	}
-	mysqli_query($db, 'UPDATE advs SET read_words_total = ' . (int) $m['words_total']
+	choosology_db_must(
+		$db,
+		'UPDATE advs SET read_words_total = ' . (int) $m['words_total']
 		. ', read_words_play = ' . (int) $m['words_play']
 		. ', read_endings = ' . (int) $m['endings']
-		. ', read_measured_at = NOW() WHERE id = ' . (int) $advid . ' LIMIT 1');
+		. ', read_measured_at = NOW() WHERE id = ' . (int) $advid . ' LIMIT 1'
+	);
 	return $m;
 }
 

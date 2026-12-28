@@ -12,8 +12,7 @@ require_once __DIR__ . '/i18n.php';
  */
 function choosology_news_table_ready(mysqli $db): array
 {
-	$chk = @mysqli_query($db, "SHOW TABLES LIKE 'news'");
-	if (!$chk || mysqli_num_rows($chk) === 0) {
+	if (choosology_db_value($db, "SHOW TABLES LIKE 'news'") === null) {
 		return array(false, 'The <code>news</code> table was not found. Run <code>choosology-schema.sql</code> or <code>sql/news_setup.sql</code> on your database.');
 	}
 	return array(true);

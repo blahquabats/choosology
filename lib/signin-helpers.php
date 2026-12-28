@@ -8,6 +8,8 @@
  * place a session becomes signed in.
  */
 
+require_once __DIR__ . '/db-helpers.php';
+
 require_once __DIR__ . '/i18n.php';
 require_once __DIR__ . '/password-helpers.php';
 
@@ -40,32 +42,28 @@ function choosology_signin_client_ip(): string
 function choosology_signin_failure_counts(mysqli $db, string $identity, string $ip): array
 {
 	$ident = choosology_signin_ident_key($identity);
-	$escIp = mysqli_real_escape_string($db, $ip);
 	$mins = (int) CHOOSOLOGY_SIGNIN_WINDOW_MINUTES;
 	$since = "failed_at > NOW() - INTERVAL $mins MINUTE";
-	$a = mysqli_query($db, "SELECT COUNT(*) AS c FROM signin_failures WHERE ident = '$ident' AND $since");
-	$i = $ip === '' ? false : mysqli_query($db, "SELECT COUNT(*) AS c FROM signin_failures WHERE ip = '$escIp' AND $since");
 	return array(
-		'account' => $a ? (int) (mysqli_fetch_assoc($a)['c'] ?? 0) : 0,
-		'ip' => $i ? (int) (mysqli_fetch_assoc($i)['c'] ?? 0) : 0,
+		'account' => (int) choosology_db_value($db, "SELECT COUNT(*) FROM signin_failures WHERE ident = ? AND $since", array($ident)),
+		'ip' => $ip === '' ? 0 : (int) choosology_db_value($db, "SELECT COUNT(*) FROM signin_failures WHERE ip = ? AND $since", array($ip)),
 	);
 }
 
 function choosology_signin_record_failure(mysqli $db, string $identity, string $ip): void
 {
 	$ident = choosology_signin_ident_key($identity);
-	$escIp = mysqli_real_escape_string($db, $ip);
-	mysqli_query($db, "INSERT INTO signin_failures (ident, ip, failed_at) VALUES ('$ident', '$escIp', NOW())");
+	choosology_db_must($db, 'INSERT INTO signin_failures (ident, ip, failed_at) VALUES (?, ?, NOW())', array($ident, $ip));
 	/* Keep the table small: anything older than a day no longer matters. */
 	if (random_int(1, 50) === 1) {
-		mysqli_query($db, "DELETE FROM signin_failures WHERE failed_at < NOW() - INTERVAL 1 DAY");
+		choosology_db_must($db, 'DELETE FROM signin_failures WHERE failed_at < NOW() - INTERVAL 1 DAY');
 	}
 }
 
 function choosology_signin_clear_failures(mysqli $db, string $identity): void
 {
 	$ident = choosology_signin_ident_key($identity);
-	mysqli_query($db, "DELETE FROM signin_failures WHERE ident = '$ident'");
+	choosology_db_must($db, 'DELETE FROM signin_failures WHERE ident = ?', array($ident));
 }
 
 /**
@@ -76,21 +74,13 @@ function choosology_signin_clear_failures(mysqli $db, string $identity): void
  */
 function choosology_signin_find_account(mysqli $db, string $identity, string $password): ?array
 {
-	$stmt = mysqli_prepare($db, 'SELECT * FROM users WHERE name = ? OR email = ? LIMIT 5');
-	if (!$stmt) {
-		return null;
-	}
-	mysqli_stmt_bind_param($stmt, 'ss', $identity, $identity);
-	mysqli_stmt_execute($stmt);
-	$res = mysqli_stmt_get_result($stmt);
 	$found = null;
-	while ($res && ($row = mysqli_fetch_assoc($res))) {
+	foreach (choosology_db_all($db, 'SELECT * FROM users WHERE name = ? OR email = ? LIMIT 5', array($identity, $identity)) as $row) {
 		if (choosology_password_verify($password, (string) ($row['pass'] ?? ''))) {
 			$found = $row;
 			break;
 		}
 	}
-	mysqli_stmt_close($stmt);
 	if ($found !== null && choosology_password_needs_upgrade((string) $found['pass'])) {
 		choosology_password_store($db, (string) $found['name'], $password);
 	}

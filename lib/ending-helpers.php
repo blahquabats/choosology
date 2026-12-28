@@ -4,6 +4,8 @@
  * Requires choosology_screen_is_ending() from lib/choosology-core.php.
  */
 
+require_once __DIR__ . '/db-helpers.php';
+
 require_once __DIR__ . '/i18n.php';
 require_once __DIR__ . '/comment-helpers.php';
 
@@ -81,8 +83,7 @@ function choosology_ending_viewer_is_author(mysqli $db, int $advid, string $user
 	if ($advid < 1 || $user === '') {
 		return false;
 	}
-	$res = mysqli_query($db, 'SELECT user FROM advs WHERE id = ' . $advid . ' LIMIT 1');
-	$row = $res ? mysqli_fetch_assoc($res) : null;
+	$row = choosology_db_one($db, 'SELECT user FROM advs WHERE id = ' . $advid . ' LIMIT 1');
 	return is_array($row) && (string) ($row['user'] ?? '') === $user;
 }
 
@@ -117,17 +118,10 @@ function choosology_record_ending_find(mysqli $db, int $advid, int $screenid): a
 	$isAuthor = $user !== '' && choosology_ending_viewer_is_author($db, $advid, $user);
 
 	if ($user !== '') {
-		$escUser = mysqli_real_escape_string($db, $user);
-		$existing = mysqli_query(
-			$db,
-			"SELECT screen FROM ending_finds WHERE uname = '$escUser' AND adv = $advid"
-		);
-		if ($existing) {
-			while ($row = mysqli_fetch_assoc($existing)) {
-				$sid = (int) ($row['screen'] ?? 0);
-				if ($sid > 0 && isset($endingSet[$sid])) {
-					$_SESSION['ending_finds'][$advid][$sid] = 1;
-				}
+		foreach (choosology_db_all($db, 'SELECT screen FROM ending_finds WHERE uname = ? AND adv = ?', array($user, $advid)) as $row) {
+			$sid = (int) ($row['screen'] ?? 0);
+			if ($sid > 0 && isset($endingSet[$sid])) {
+				$_SESSION['ending_finds'][$advid][$sid] = 1;
 			}
 		}
 	}
@@ -135,13 +129,7 @@ function choosology_record_ending_find(mysqli $db, int $advid, int $screenid): a
 	if ($screenid > 0 && isset($endingSet[$screenid])) {
 		$_SESSION['ending_finds'][$advid][$screenid] = 1;
 		if ($user !== '' && !$isAuthor) {
-			$escUser = mysqli_real_escape_string($db, $user);
-			@mysqli_query(
-				$db,
-				"INSERT IGNORE INTO ending_finds (uname, adv, screen, found_at)
-				 VALUES ('$escUser', $advid, $screenid, NOW())"
-			);
-			if (mysqli_affected_rows($db) > 0) {
+			if (choosology_db_exec($db, 'INSERT IGNORE INTO ending_finds (uname, adv, screen, found_at) VALUES (?, ?, ?, NOW())', array($user, $advid, $screenid)) > 0) {
 				if (!function_exists('choosology_datascrip_try_ending_find')) {
 					require_once __DIR__ . '/datascrip-helpers.php';
 				}
@@ -229,16 +217,10 @@ function choosology_discovered_ending_tabs(mysqli $db, int $advid, int $currentS
 		return array();
 	}
 	$in = implode(',', $ids);
-	$r = mysqli_query($db, "SELECT id, name FROM advscreens WHERE id IN ($in)");
 	$titles = array();
-	if ($r) {
-		while ($row = mysqli_fetch_assoc($r)) {
-			$name = choosology_plain_text($row['name'] ?? '');
-			if ($name === '') {
-				$name = t('reader.ending.untitled');
-			}
-			$titles[(int) ($row['id'] ?? 0)] = $name;
-		}
+	foreach (choosology_db_all($db, "SELECT id, name FROM advscreens WHERE id IN ($in)") as $row) {
+		$name = choosology_plain_text($row['name'] ?? '');
+		$titles[(int) $row['id']] = $name === '' ? t('reader.ending.untitled') : $name;
 	}
 	$out = array();
 	foreach ($ids as $sid) {

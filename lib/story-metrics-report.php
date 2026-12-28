@@ -5,6 +5,8 @@
  * Used by ajax/storymetrics.php (admins) and scripts/measure_stories.php.
  */
 
+require_once __DIR__ . '/db-helpers.php';
+
 require_once __DIR__ . '/story-metrics.php';
 
 /**
@@ -14,8 +16,7 @@ function choosology_story_metrics_report(mysqli $db, bool $save): array
 {
 	@set_time_limit(600);
 	$ids = array();
-	$res = mysqli_query($db, "SELECT id, title FROM advs WHERE avail IN ('public', 'restricted') ORDER BY id");
-	while ($res && ($row = mysqli_fetch_assoc($res))) {
+	foreach (choosology_db_all($db, "SELECT id, title FROM advs WHERE avail IN ('public', 'restricted') ORDER BY id") as $row) {
 		$ids[(int) $row['id']] = choosology_plain_text($row['title'] ?? '');
 	}
 	$length = array_fill_keys(array_keys(choosology_story_length_bands()), 0);

@@ -117,13 +117,11 @@ function choosology_bulletin_title(string $stored): string
 /** A member's stop-link token, created on first use. */
 function choosology_bulletin_token(mysqli $db, string $name): string
 {
-	$esc = mysqli_real_escape_string($db, $name);
-	$res = mysqli_query($db, "SELECT bulletin_token FROM users WHERE name = '$esc' LIMIT 1");
-	$row = $res ? mysqli_fetch_assoc($res) : null;
+	$row = choosology_db_one($db, 'SELECT bulletin_token FROM users WHERE name = ? LIMIT 1', array($name));
 	$token = (string) ($row['bulletin_token'] ?? '');
 	if (!preg_match('/^[a-f0-9]{32}$/', $token)) {
 		$token = bin2hex(random_bytes(16));
-		mysqli_query($db, "UPDATE users SET bulletin_token = '$token' WHERE name = '$esc' LIMIT 1");
+		choosology_db_must($db, "UPDATE users SET bulletin_token = '$token' WHERE name = ? LIMIT 1", array($name));
 	}
 	return $token;
 }
@@ -148,23 +146,21 @@ function choosology_bulletin_section_lines(mysqli $db, array $row, int $since, ?
 	}
 	$now = $now ?? time();
 	$name = (string) ($row['name'] ?? '');
-	$escU = mysqli_real_escape_string($db, $name);
-	$escS = mysqli_real_escape_string($db, date('Y-m-d H:i:s', $since));
 	$out = array();
 	foreach (choosology_bulletin_prefs_normalize($row['bulletin_prefs'] ?? null) as $key) {
 		$lines = array();
 		if ($key === 'activity') {
 			require_once __DIR__ . '/rating-helpers.php';
-			$res = mysqli_query(
+			foreach (choosology_db_all(
 				$db,
 				"SELECT a.id, a.title,
-				  (SELECT COUNT(*) FROM comments c WHERE c.whichboard = CONCAT('adv', a.id) AND c.author <> a.user AND c.removed < 2 AND c.`date` > '$escS') AS comments,
-				  (SELECT COUNT(*) FROM ratings r WHERE r.adv = a.id AND r.who <> a.user AND r.rated_at > '$escS') AS ratings,
-				  (SELECT COUNT(*) FROM ending_finds e WHERE e.adv = a.id AND e.uname <> a.user AND e.found_at > '$escS') AS endings
-				 FROM advs a WHERE a.user = '$escU' AND a.avail IN ('public', 'restricted')
-				 ORDER BY a.edited DESC LIMIT 50"
-			);
-			while ($res && ($r = mysqli_fetch_assoc($res))) {
+				  (SELECT COUNT(*) FROM comments c WHERE c.whichboard = CONCAT('adv', a.id) AND c.author <> a.user AND c.removed < 2 AND c.`date` > ?) AS comments,
+				  (SELECT COUNT(*) FROM ratings r WHERE r.adv = a.id AND r.who <> a.user AND r.rated_at > ?) AS ratings,
+				  (SELECT COUNT(*) FROM ending_finds e WHERE e.adv = a.id AND e.uname <> a.user AND e.found_at > ?) AS endings
+				 FROM advs a WHERE a.user = ? AND a.avail IN ('public', 'restricted')
+				 ORDER BY a.edited DESC LIMIT 50",
+				array(date('Y-m-d H:i:s', $since), date('Y-m-d H:i:s', $since), date('Y-m-d H:i:s', $since), $name)
+			) as $r) {
 				$bits = array();
 				if ((int) $r['comments'] > 0) {
 					$bits[] = t('bulletin.activity.comments', array('n' => (int) $r['comments']));
@@ -186,26 +182,23 @@ function choosology_bulletin_section_lines(mysqli $db, array $row, int $since, ?
 				}
 			}
 		} elseif ($key === 'drafts') {
-			$idle = mysqli_real_escape_string($db, date('Y-m-d H:i:s', $now - CHOOSOLOGY_BULLETIN_DRAFT_IDLE_DAYS * 86400));
-			$res = mysqli_query(
+			foreach (choosology_db_all(
 				$db,
 				"SELECT id, title, edited FROM advs
-				 WHERE user = '$escU' AND avail NOT IN ('public', 'restricted', 'removed') AND edited < '$idle'
-				 ORDER BY edited DESC LIMIT 3"
-			);
-			while ($res && ($r = mysqli_fetch_assoc($res))) {
+				 WHERE user = ? AND avail NOT IN ('public', 'restricted', 'removed') AND edited < ?
+				 ORDER BY edited DESC LIMIT 3",
+				array($name, date('Y-m-d H:i:s', $now - CHOOSOLOGY_BULLETIN_DRAFT_IDLE_DAYS * 86400))
+			) as $r) {
 				$lines[] = '* ' . t('bulletin.drafts.line', array(
 					'title' => choosology_bulletin_title((string) $r['title']),
 					'date' => date('M j, Y', (int) strtotime((string) $r['edited'])),
 				)) . "\n  " . t('bulletin.drafts.resume', array('url' => choosology_public_url('index.php#/edit/' . (int) $r['id'])));
 			}
 		} elseif ($key === 'notes') {
-			$res = mysqli_query($db, "SELECT id, headline FROM news WHERE whenposted > '$escS' ORDER BY whenposted DESC LIMIT 3");
-			while ($res && ($r = mysqli_fetch_assoc($res))) {
+			foreach (choosology_db_all($db, 'SELECT id, headline FROM news WHERE whenposted > ? ORDER BY whenposted DESC LIMIT 3', array(date('Y-m-d H:i:s', $since))) as $r) {
 				$lines[] = '* ' . trim(html_entity_decode(strip_tags((string) $r['headline']), ENT_QUOTES, 'UTF-8')) . "\n  " . choosology_public_url('lite/news.php?id=' . (int) $r['id']);
 			}
-			$res = mysqli_query($db, "SELECT `text` FROM updates WHERE whenposted > '$escS' ORDER BY whenposted DESC LIMIT 3");
-			while ($res && ($r = mysqli_fetch_assoc($res))) {
+			foreach (choosology_db_all($db, 'SELECT `text` FROM updates WHERE whenposted > ? ORDER BY whenposted DESC LIMIT 3', array(date('Y-m-d H:i:s', $since))) as $r) {
 				$lines[] = '* ' . trim(html_entity_decode(strip_tags((string) $r['text']), ENT_QUOTES, 'UTF-8'));
 			}
 		} elseif ($key === 'picks') {
@@ -215,17 +208,17 @@ function choosology_bulletin_section_lines(mysqli $db, array $row, int $since, ?
 			$listed = choosology_adventure_discovery_sql('a', (int) ($row['view_restricted'] ?? 0) === 1)
 				. choosology_label_reader_sql('a', true, choosology_label_prefs_parse($row['label_prefs'] ?? ''), '');
 			/* Stories they haven't finished, by authors they've read first, then the best rated. */
-			$res = mysqli_query(
+			foreach (choosology_db_all(
 				$db,
 				"SELECT a.id, a.title, a.user FROM advs a
-				 WHERE $listed AND a.user <> '$escU'
-				   AND NOT EXISTS (SELECT 1 FROM ending_finds f WHERE f.adv = a.id AND f.uname = '$escU')
-				 ORDER BY EXISTS (SELECT 1 FROM ending_finds g INNER JOIN advs b ON b.id = g.adv WHERE g.uname = '$escU' AND b.user = a.user) DESC,
+				 WHERE $listed AND a.user <> ?
+				   AND NOT EXISTS (SELECT 1 FROM ending_finds f WHERE f.adv = a.id AND f.uname = ?)
+				 ORDER BY EXISTS (SELECT 1 FROM ending_finds g INNER JOIN advs b ON b.id = g.adv WHERE g.uname = ? AND b.user = a.user) DESC,
 				   CAST(IF(a.rating REGEXP '^[0-9.]+$', a.rating, '0') AS DECIMAL(4,2)) DESC,
 				   COALESCE(a.published, a.created) DESC
-				 LIMIT 3"
-			);
-			while ($res && ($r = mysqli_fetch_assoc($res))) {
+				 LIMIT 3",
+				array($name, $name, $name)
+			) as $r) {
 				$lines[] = '* ' . t('bulletin.picks.line', array('title' => choosology_bulletin_title((string) $r['title']), 'author' => (string) $r['user']))
 					. "\n  " . choosology_public_url('lite/view.php?id=' . (int) $r['id']);
 			}
@@ -307,12 +300,17 @@ function choosology_bulletin_run(mysqli $db, bool $send, ?string $onlyName = nul
 {
 	$now = $now ?? time();
 	$where = 'newsletter = 1 AND suspended_at IS NULL';
+	$params = array();
 	if ($onlyName !== null && $onlyName !== '') {
-		$where .= " AND name = '" . mysqli_real_escape_string($db, $onlyName) . "'";
+		$where .= ' AND name = ?';
+		$params[] = $onlyName;
 	}
-	$res = mysqli_query($db, "SELECT name, email, newsletter, view_restricted, label_prefs, bulletin_prefs, bulletin_freq, bulletin_last_sent FROM users WHERE $where ORDER BY name");
 	$report = array();
-	while ($res && ($row = mysqli_fetch_assoc($res))) {
+	foreach (choosology_db_all(
+		$db,
+		"SELECT name, email, newsletter, view_restricted, label_prefs, bulletin_prefs, bulletin_freq, bulletin_last_sent FROM users WHERE $where ORDER BY name",
+		$params
+	) as $row) {
 		$name = (string) $row['name'];
 		if ($onlyName === null && !choosology_bulletin_is_due($row, $now)) {
 			continue;
@@ -331,8 +329,7 @@ function choosology_bulletin_run(mysqli $db, bool $send, ?string $onlyName = nul
 				. 'List-Unsubscribe: <' . $mail['stop_url'] . '>' . "\r\n"
 				. 'X-Mailer: Choosology';
 			if (choosology_send_mail((string) $row['email'], $mail['subject'], $mail['body'], $headers)) {
-				$esc = mysqli_real_escape_string($db, $name);
-				mysqli_query($db, "UPDATE users SET bulletin_last_sent = NOW() WHERE name = '$esc' LIMIT 1");
+				choosology_db_must($db, 'UPDATE users SET bulletin_last_sent = NOW() WHERE name = ? LIMIT 1', array($name));
 				$status = 'sent';
 			} else {
 				$status = 'not sent';

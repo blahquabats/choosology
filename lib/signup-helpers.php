@@ -87,10 +87,8 @@ function choosology_signup_create_account(
 	}
 
 
-	$escName = mysqli_real_escape_string($db, $name);
-	$escEmail = mysqli_real_escape_string($db, $email);
-	$dup = mysqli_query($db, "SELECT name, email FROM users WHERE name = '$escName' OR email = '$escEmail' LIMIT 1");
-	if ($dup && ($match = mysqli_fetch_assoc($dup))) {
+	$match = choosology_db_one($db, 'SELECT name, email FROM users WHERE name = ? OR email = ? LIMIT 1', array($name, $email));
+	if ($match !== null) {
 		if (strcasecmp((string) $match['email'], $email) === 0) {
 			return array('ok' => 0, 'error' => t('auth.signup.error_email_taken'));
 		}
@@ -125,7 +123,7 @@ function choosology_signup_create_account(
 	if ($wantWelcome && function_exists('choosology_send_welcome_email')) {
 		$welcomeSent = choosology_send_welcome_email($name, $email);
 		if ($welcomeSent) {
-			@mysqli_query($db, "UPDATE users SET welcome_pending = 0 WHERE id = $userId LIMIT 1");
+			choosology_db_exec($db, "UPDATE users SET welcome_pending = 0 WHERE id = $userId LIMIT 1");
 		}
 	}
 

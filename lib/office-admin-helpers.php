@@ -119,12 +119,8 @@ function choosology_office_requirement_metrics(mysqli $db, string $uname, array 
 	if ($uname === '' || $types === array()) {
 		return $out;
 	}
-	$esc = mysqli_real_escape_string($db, $uname);
-	$count = static function (string $sql) use ($db): int {
-		$r = @mysqli_query($db, $sql);
-		$row = $r ? mysqli_fetch_row($r) : null;
-		return $row ? (int) $row[0] : 0;
-	};
+	/* Each "?" is the member. */
+	$count = static fn(string $sql): int => (int) choosology_db_value($db, $sql, array_fill(0, substr_count($sql, '?'), $uname));
 	$discovery = null;
 	if (array_intersect($types, array('published', 'plays', 'ratings_received'))) {
 		if (!function_exists('choosology_adventure_discovery_sql')) {
@@ -136,46 +132,46 @@ function choosology_office_requirement_metrics(mysqli $db, string $uname, array 
 	foreach (array_unique($types) as $type) {
 		switch ($type) {
 			case 'experiments':
-				$out[$type] = $count("SELECT COUNT(*) FROM advs WHERE user = '$esc'");
+				$out[$type] = $count("SELECT COUNT(*) FROM advs WHERE user = ?");
 				break;
 			case 'screens':
 				/* Screens with words on them, in the member's own experiments. CAST keeps the advused index usable. */
 				$out[$type] = $count("SELECT COUNT(*) FROM advs a INNER JOIN advscreens s ON s.advused = CAST(a.id AS CHAR)
-					WHERE a.user = '$esc' AND s.deleted = 0 AND s.text <> ''");
+					WHERE a.user = ? AND s.deleted = 0 AND s.text <> ''");
 				break;
 			case 'todos_done':
 				require_once __DIR__ . '/clipboard-helpers.php';
-				$out[$type] = $count("SELECT COUNT(*) FROM clipboard_todos WHERE uname = '$esc' AND done = 1");
+				$out[$type] = $count("SELECT COUNT(*) FROM clipboard_todos WHERE uname = ? AND done = 1");
 				break;
 			case 'published':
-				$out[$type] = $count("SELECT COUNT(*) FROM advs a WHERE a.user = '$esc' AND $discovery");
+				$out[$type] = $count("SELECT COUNT(*) FROM advs a WHERE a.user = ? AND $discovery");
 				break;
 			case 'plays':
-				$out[$type] = $count("SELECT COALESCE(SUM(a.play_starts), 0) FROM advs a WHERE a.user = '$esc' AND $discovery");
+				$out[$type] = $count("SELECT COALESCE(SUM(a.play_starts), 0) FROM advs a WHERE a.user = ? AND $discovery");
 				break;
 			case 'ratings_received':
 				$out[$type] = $count("SELECT COUNT(*) FROM ratings r INNER JOIN advs a ON a.id = r.adv
-					WHERE a.user = '$esc' AND r.who <> a.user AND $discovery");
+					WHERE a.user = ? AND r.who <> a.user AND $discovery");
 				break;
 			case 'ratings_given':
 				$out[$type] = $count("SELECT COUNT(*) FROM ratings r INNER JOIN advs a ON a.id = r.adv
-					WHERE r.who = '$esc' AND a.user <> '$esc'");
+					WHERE r.who = ? AND a.user <> ?");
 				break;
 			case 'login_days':
 				require_once __DIR__ . '/datascrip-helpers.php';
-				$out[$type] = $count("SELECT COUNT(*) FROM datascrip_ledger WHERE uname = '$esc' AND reason_key = 'daily_login'");
+				$out[$type] = $count("SELECT COUNT(*) FROM datascrip_ledger WHERE uname = ? AND reason_key = 'daily_login'");
 				break;
 			case 'daily_stories':
 				/* Different experiments, however often each has had its turn. */
-				$out[$type] = $count("SELECT COUNT(DISTINCT a.id) FROM daily_adventures d INNER JOIN advs a ON a.id = d.adv WHERE a.user = '$esc'");
+				$out[$type] = $count("SELECT COUNT(DISTINCT a.id) FROM daily_adventures d INNER JOIN advs a ON a.id = d.adv WHERE a.user = ?");
 				break;
 			case 'endings':
 				require_once __DIR__ . '/ending-helpers.php';
-				$out[$type] = $count("SELECT COUNT(*) FROM ending_finds WHERE uname = '$esc'");
+				$out[$type] = $count("SELECT COUNT(*) FROM ending_finds WHERE uname = ?");
 				break;
 			case 'degrees':
 				require_once __DIR__ . '/clipboard-helpers.php';
-				$out[$type] = $count("SELECT COUNT(*) FROM user_achievements WHERE uname = '$esc'");
+				$out[$type] = $count("SELECT COUNT(*) FROM user_achievements WHERE uname = ?");
 				break;
 		}
 	}
@@ -657,29 +653,20 @@ function choosology_office_admin_save(mysqli $db, array $in, string $imageBytes,
 	}
 	$sort = $existing['sort'] ?? 0;
 	if ($existing === null) {
-		$r = mysqli_query($db, 'SELECT COALESCE(MAX(sort), 0) + 1 FROM office_catalog');
-		$sort = $r ? (int) mysqli_fetch_row($r)[0] : 1000;
+		$sort = (int) choosology_db_value($db, 'SELECT COALESCE(MAX(sort), 0) + 1 FROM office_catalog');
 	}
-	$e = static function ($v) use ($db): string {
-		return "'" . mysqli_real_escape_string($db, (string) $v) . "'";
-	};
-	$slotSql = $item['kind'] === 'trinket' ? 'NULL' : $e($item['slot']);
-	$ok = mysqli_query(
+	choosology_db_must(
 		$db,
 		'INSERT INTO office_catalog (item_key, kind, slot, label, blurb, price, asset_path, sort, unlock_rule, req_type, req_count, thumb_path, perch_x, perch_y, active, admin_edited)
-		 VALUES (' . implode(', ', array(
-			$e($key), $e($item['kind']), $slotSql, $e($item['label']), $e($item['blurb']), (int) $item['price'],
-			$e($assetPath), (int) $sort, $e($rule), $e($item['req_type']), (int) $item['req_count'], $e($thumbPath),
-			$perch === null ? 'NULL' : (int) $perch[0], $perch === null ? 'NULL' : (int) $perch[1],
-			$item['active'] ? 1 : 0, 1,
-		)) . ')
+		 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)
 		 ON DUPLICATE KEY UPDATE label = VALUES(label), blurb = VALUES(blurb), price = VALUES(price),
 			asset_path = VALUES(asset_path), unlock_rule = VALUES(unlock_rule), req_type = VALUES(req_type),
-			req_count = VALUES(req_count), thumb_path = VALUES(thumb_path), perch_x = VALUES(perch_x), perch_y = VALUES(perch_y), active = VALUES(active), admin_edited = 1'
+			req_count = VALUES(req_count), thumb_path = VALUES(thumb_path), perch_x = VALUES(perch_x), perch_y = VALUES(perch_y), active = VALUES(active), admin_edited = 1',
+		array(
+			$key, $item['kind'], $item['kind'] === 'trinket' ? null : (string) $item['slot'], $item['label'], $item['blurb'], (int) $item['price'],
+			$assetPath, (int) $sort, $rule, $item['req_type'], (int) $item['req_count'], $thumbPath, $perch[0] ?? null, $perch[1] ?? null, (bool) $item['active'],
+		)
 	);
-	if (!$ok) {
-		return array('ok' => false, 'error' => 'Could not save the item.');
-	}
 	return array('ok' => true, 'item_key' => $key);
 }
 
@@ -691,11 +678,8 @@ function choosology_office_admin_save(mysqli $db, array $in, string $imageBytes,
 function choosology_office_admin_list(mysqli $db): array
 {
 	$owners = array();
-	$r = mysqli_query($db, 'SELECT item_key, COUNT(*) AS n FROM office_inventory GROUP BY item_key');
-	if ($r) {
-		while ($row = mysqli_fetch_assoc($r)) {
-			$owners[(string) $row['item_key']] = (int) $row['n'];
-		}
+	foreach (choosology_db_all($db, 'SELECT item_key, COUNT(*) AS n FROM office_inventory GROUP BY item_key') as $row) {
+		$owners[(string) $row['item_key']] = (int) $row['n'];
 	}
 	$builtIn = array_fill_keys(array_column(choosology_office_catalog_defs(), 'item_key'), true);
 	$out = array();
@@ -776,19 +760,15 @@ function choosology_awards_collect(mysqli $db, string $uname): array
 	choosology_degree_sync($db, $uname);
 	choosology_office_sync_requirement_items($db, $uname);
 
-	$esc = mysqli_real_escape_string($db, $uname);
-	$r = mysqli_query($db, "SELECT awards_seen_at, NOW() AS now_at FROM users WHERE name = '$esc' LIMIT 1");
-	$row = $r ? mysqli_fetch_assoc($r) : null;
+	$row = choosology_db_one($db, 'SELECT awards_seen_at, NOW() AS now_at FROM users WHERE name = ? LIMIT 1', array($uname));
 	if (!$row) {
 		return array();
 	}
-	$now = mysqli_real_escape_string($db, (string) $row['now_at']);
 	$seen = $row['awards_seen_at'];
-	mysqli_query($db, "UPDATE users SET awards_seen_at = '$now' WHERE name = '$esc' LIMIT 1");
+	choosology_db_must($db, 'UPDATE users SET awards_seen_at = ? WHERE name = ? LIMIT 1', array((string) $row['now_at'], $uname));
 	if ($seen === null || $seen === '') {
 		return array();
 	}
-	$seenEsc = mysqli_real_escape_string($db, (string) $seen);
 
 	$out = array();
 	$degrees = choosology_achievement_catalog($db);
@@ -822,10 +802,13 @@ function choosology_awards_collect(mysqli $db, string $uname): array
 
 	$catalog = choosology_office_catalog_map($db);
 	$levels = array_map('intval', array_column($new, 'level', 'achievement_key'));
-	$r = mysqli_query($db, "SELECT item_key, source FROM office_inventory
-		WHERE uname = '$esc' AND acquired_at > '$seenEsc' AND acquired_at <= '$now'
-		AND (source IN ('requirement', 'gift') OR source LIKE 'degree:%') ORDER BY acquired_at ASC");
-	while ($r && ($g = mysqli_fetch_assoc($r))) {
+	foreach (choosology_db_all(
+		$db,
+		"SELECT item_key, source FROM office_inventory
+		WHERE uname = ? AND acquired_at > ? AND acquired_at <= ?
+		AND (source IN ('requirement', 'gift') OR source LIKE 'degree:%') ORDER BY acquired_at ASC",
+		array($uname, (string) $seen, (string) $row['now_at'])
+	) as $g) {
 		$item = $catalog[(string) $g['item_key']] ?? null;
 		if ($item === null) {
 			continue;

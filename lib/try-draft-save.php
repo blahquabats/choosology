@@ -5,6 +5,8 @@
  * which never writes to the database.
  */
 
+require_once __DIR__ . '/db-helpers.php';
+
 require_once __DIR__ . '/i18n.php';
 
 require_once __DIR__ . '/try-draft.php';
@@ -98,19 +100,15 @@ function choosology_try_draft_save_as_experiment(mysqli $db, string $user, array
 		$title = t('editor.try.default_title');
 	}
 	$now = date('Y-m-d H:i:s');
-	$escUser = mysqli_real_escape_string($db, $user);
 
 	mysqli_begin_transaction($db);
 	try {
-		$escTitle = mysqli_real_escape_string($db, $title);
-		if (!mysqli_query($db, "INSERT INTO advs (`user`, `created`, `edited`, `title`, `totalwordcount`, `avail`)
-			VALUES ('$escUser', '$now', '$now', '$escTitle', 0, 'none')")) {
-			throw new RuntimeException(mysqli_error($db));
-		}
-		$advId = (int) mysqli_insert_id($db);
-		if ($advId < 1) {
-			throw new RuntimeException('No adventure id returned.');
-		}
+		choosology_db_must(
+			$db,
+			"INSERT INTO advs (`user`, `created`, `edited`, `title`, `totalwordcount`, `avail`) VALUES (?, ?, ?, ?, 0, 'none')",
+			array($user, $now, $now, $title)
+		);
+		$advId = choosology_db_insert_id();
 
 		$idMap = array();
 		$words = array();
@@ -121,49 +119,38 @@ function choosology_try_draft_save_as_experiment(mysqli $db, string $user, array
 			}
 			$text = choosology_author_html((string) ($screen['text'] ?? ''), 'block');
 			$words[$oldId] = choosology_try_draft_word_count($text);
-			$escName = mysqli_real_escape_string($db, $name);
-			$escText = mysqli_real_escape_string($db, $text);
-			$x = (int) ($screen['xpos'] ?? 100);
-			$y = (int) ($screen['ypos'] ?? 100);
-			$wc = $words[$oldId];
-			$q = "INSERT INTO advscreens (
+			choosology_db_must(
+				$db,
+				"INSERT INTO advscreens (
 					`user`, `title`, `name`, `text`,
 					`screenbgcolor`, `screenboxcolor`, `screenbordercolor`, `screenborderwidth`,
 					`use_defaults`, `created`, `advused`, `xpos`, `ypos`, `deleted`, `wordcount`
-				) VALUES (
-					'$escUser', '', '$escName', '$escText',
-					'#ffffff', '#ccddff', '#9999cc', 2,
-					1, '$now', '$advId', $x, $y, 0, $wc
-				)";
-			if (!mysqli_query($db, $q)) {
-				throw new RuntimeException(mysqli_error($db));
-			}
-			$newId = (int) mysqli_insert_id($db);
-			if ($newId < 1) {
-				throw new RuntimeException('No screen id returned.');
-			}
-			$idMap[$oldId] = $newId;
+				) VALUES (?, '', ?, ?, '#ffffff', '#ccddff', '#9999cc', 2, 1, ?, ?, ?, ?, 0, ?)",
+				array($user, $name, $text, $now, (string) $advId, (int) ($screen['xpos'] ?? 100), (int) ($screen['ypos'] ?? 100), $words[$oldId])
+			);
+			$idMap[$oldId] = choosology_db_insert_id();
 		}
 
 		foreach ($screens as $oldId => $screen) {
-			$sets = array();
+			$choices = array();
 			for ($i = 1; $i <= 8; $i++) {
-				$choice = choosology_try_draft_remap_choice((string) ($screen['choice' . $i] ?? ''), $idMap);
-				$sets[] = "`choice$i` = '" . mysqli_real_escape_string($db, $choice) . "'";
+				$choices["`choice$i` = ?"] = choosology_try_draft_remap_choice((string) ($screen['choice' . $i] ?? ''), $idMap);
 			}
-			$sid = (int) $idMap[$oldId];
-			if (!mysqli_query($db, 'UPDATE advscreens SET ' . implode(', ', $sets) . " WHERE id = $sid LIMIT 1")) {
-				throw new RuntimeException(mysqli_error($db));
-			}
+			choosology_db_must(
+				$db,
+				'UPDATE advscreens SET ' . implode(', ', array_keys($choices)) . ' WHERE id = ?',
+				array(...array_values($choices), (int) $idMap[$oldId])
+			);
 		}
 
 		$beginOld = (string) ($draft['adv']['begin'] ?? '1');
 		$begin = $idMap[$beginOld] ?? reset($idMap);
 		$total = array_sum($words);
-		if (!mysqli_query($db, "UPDATE advs SET `begin` = '" . (int) $begin . "', `totalwordcount` = $total
-			WHERE id = $advId AND user = '$escUser' LIMIT 1")) {
-			throw new RuntimeException(mysqli_error($db));
-		}
+		choosology_db_must(
+			$db,
+			'UPDATE advs SET `begin` = ?, `totalwordcount` = ? WHERE id = ? AND user = ?',
+			array((string) (int) $begin, $total, $advId, $user)
+		);
 		mysqli_commit($db);
 	} catch (Throwable $e) {
 		mysqli_rollback($db);

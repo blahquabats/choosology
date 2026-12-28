@@ -3,6 +3,8 @@
  * Validated CRUD for mascot packs and guide interactions.
  */
 
+require_once __DIR__ . '/db-helpers.php';
+
 require_once __DIR__ . '/guide-helpers.php';
 
 function choosology_guide_admin_plain($value, int $max): string
@@ -245,17 +247,8 @@ function choosology_guide_admin_save_mascot(mysqli $db, array $input): array
 		return array('ok' => false, 'error' => implode(' ', $validated['errors']));
 	}
 	$m = $validated['value'];
-	$key = mysqli_real_escape_string($db, $m['key']);
-	$name = mysqli_real_escape_string($db, $m['display_name']);
-	$theme = mysqli_real_escape_string($db, (string) json_encode($m['theme'], JSON_UNESCAPED_SLASHES));
-	$portraits = mysqli_real_escape_string($db, (string) json_encode($m['portraits'], JSON_UNESCAPED_SLASHES));
-	$dialog = mysqli_real_escape_string($db, (string) json_encode(array(
-		'lines' => $m['lines'],
-		'choices' => $m['choices'],
-	), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
 	$enabled = $m['enabled'] ? 1 : 0;
 	$isDefault = $m['is_default'] ? 1 : 0;
-	$sort = (int) $m['sort_order'];
 	if ((!$isDefault || !$enabled) && (int) choosology_db_value($db, 'SELECT is_default FROM guide_mascots WHERE mascot_key = ?', array($m['key'])) === 1) {
 		return array('ok' => false, 'error' => 'This is the mascot that speaks. Make another one the default first.');
 	}
@@ -263,20 +256,18 @@ function choosology_guide_admin_save_mascot(mysqli $db, array $input): array
 		return array('ok' => false, 'error' => 'The default mascot has to be enabled.');
 	}
 	if ($isDefault) {
-		mysqli_query($db, 'UPDATE guide_mascots SET is_default=0');
+		choosology_db_must($db, 'UPDATE guide_mascots SET is_default=0');
 	}
-	$ok = mysqli_query(
+	$json = static fn(array $v): string => (string) json_encode($v, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+	choosology_db_must(
 		$db,
-		"INSERT INTO guide_mascots
-			(mascot_key, display_name, enabled, is_default, theme_json, lines_json, portraits_json, sort_order)
-		 VALUES ('$key', '$name', $enabled, $isDefault, '$theme', '$dialog', '$portraits', $sort)
-		 ON DUPLICATE KEY UPDATE
-			display_name='$name', enabled=$enabled, is_default=$isDefault,
-			theme_json='$theme', lines_json='$dialog', portraits_json='$portraits', sort_order=$sort"
+		'INSERT INTO guide_mascots (mascot_key, display_name, enabled, is_default, theme_json, lines_json, portraits_json, sort_order)
+		 VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+		 ON DUPLICATE KEY UPDATE display_name = VALUES(display_name), enabled = VALUES(enabled), is_default = VALUES(is_default),
+			theme_json = VALUES(theme_json), lines_json = VALUES(lines_json), portraits_json = VALUES(portraits_json), sort_order = VALUES(sort_order)',
+		array($m['key'], $m['display_name'], $enabled, $isDefault, $json($m['theme']), $json(array('lines' => $m['lines'], 'choices' => $m['choices'])), $json($m['portraits']), (int) $m['sort_order'])
 	);
-	return $ok
-		? array('ok' => true, 'mascot' => $m)
-		: array('ok' => false, 'error' => 'Mascot could not be saved.');
+	return array('ok' => true, 'mascot' => $m);
 }
 
 /**
@@ -292,30 +283,21 @@ function choosology_guide_admin_save_interaction(mysqli $db, array $input): arra
 		return array('ok' => false, 'error' => implode(' ', $validated['errors']));
 	}
 	$i = $validated['value'];
-	$key = mysqli_real_escape_string($db, $i['key']);
-	$title = mysqli_real_escape_string($db, $i['title']);
-	$event = mysqli_real_escape_string($db, $i['event_key']);
-	$feature = mysqli_real_escape_string($db, $i['feature_key']);
-	$surface = mysqli_real_escape_string($db, $i['surface']);
-	$audience = mysqli_real_escape_string($db, $i['audience']);
-	$mascot = mysqli_real_escape_string($db, $i['mascot_key']);
-	$beats = mysqli_real_escape_string($db, (string) json_encode($i['beats'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
-	$priority = (int) $i['priority'];
-	$enabled = $i['enabled'] ? 1 : 0;
-	$ok = mysqli_query(
+	choosology_db_must(
 		$db,
 		"INSERT INTO guide_interactions
 			(interaction_key, title, event_key, feature_key, surface, audience, mascot_key, frequency, priority, enabled, beats_json)
-		 VALUES ('$key', '$title', '$event', '$feature', '$surface', '$audience', '$mascot', 'once', $priority, $enabled, '$beats')
-		 ON DUPLICATE KEY UPDATE
-			title='$title', event_key='$event', feature_key='$feature', surface='$surface',
-			audience='$audience', mascot_key='$mascot', frequency='once',
-			priority=$priority, enabled=$enabled, beats_json='$beats'"
+		 VALUES (?, ?, ?, ?, ?, ?, ?, 'once', ?, ?, ?)
+		 ON DUPLICATE KEY UPDATE title = VALUES(title), event_key = VALUES(event_key), feature_key = VALUES(feature_key), surface = VALUES(surface),
+			audience = VALUES(audience), mascot_key = VALUES(mascot_key), frequency = 'once',
+			priority = VALUES(priority), enabled = VALUES(enabled), beats_json = VALUES(beats_json)",
+		array(
+			$i['key'], $i['title'], $i['event_key'], $i['feature_key'], $i['surface'], $i['audience'], $i['mascot_key'],
+			(int) $i['priority'], (bool) $i['enabled'], (string) json_encode($i['beats'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+		)
 	);
 	choosology_guide_interactions_forget();
-	return $ok
-		? array('ok' => true, 'interaction' => $i)
-		: array('ok' => false, 'error' => 'Interaction could not be saved.');
+	return array('ok' => true, 'interaction' => $i);
 }
 
 /**
@@ -332,13 +314,10 @@ function choosology_guide_admin_delete_mascot(mysqli $db, string $key): array
 	if (!choosology_guide_key_ok($key)) {
 		return array('ok' => false, 'error' => 'Invalid mascot key.');
 	}
-	$esc = mysqli_real_escape_string($db, $key);
-	$refs = mysqli_query($db, "SELECT id FROM guide_interactions WHERE mascot_key='$esc' LIMIT 1");
-	if ($refs && mysqli_fetch_assoc($refs)) {
+	if (choosology_db_value($db, 'SELECT id FROM guide_interactions WHERE mascot_key = ? LIMIT 1', array($key)) !== null) {
 		return array('ok' => false, 'error' => 'This mascot is used by an interaction.');
 	}
-	$ok = mysqli_query($db, "DELETE FROM guide_mascots WHERE mascot_key='$esc' LIMIT 1");
-	return $ok && mysqli_affected_rows($db) > 0
+	return choosology_db_must($db, 'DELETE FROM guide_mascots WHERE mascot_key = ?', array($key)) > 0
 		? array('ok' => true)
 		: array('ok' => false, 'error' => 'Mascot not found.');
 }
@@ -357,12 +336,10 @@ function choosology_guide_admin_delete_interaction(mysqli $db, string $key): arr
 	if (!choosology_guide_key_ok($key)) {
 		return array('ok' => false, 'error' => 'Invalid interaction key.');
 	}
-	$esc = mysqli_real_escape_string($db, $key);
-	$ok = mysqli_query($db, "DELETE FROM guide_interactions WHERE interaction_key='$esc' LIMIT 1");
-	if (!$ok || mysqli_affected_rows($db) < 1) {
+	if (choosology_db_must($db, 'DELETE FROM guide_interactions WHERE interaction_key = ?', array($key)) < 1) {
 		return array('ok' => false, 'error' => 'Interaction not found.');
 	}
-	mysqli_query($db, "DELETE FROM guide_progress WHERE interaction_key='$esc'");
+	choosology_db_must($db, 'DELETE FROM guide_progress WHERE interaction_key=?', array($key));
 	choosology_guide_interactions_forget();
 	return array('ok' => true);
 }

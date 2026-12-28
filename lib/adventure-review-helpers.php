@@ -61,9 +61,7 @@ function choosology_adventure_review_user_on_probation(mysqli $db, string $usern
 	if ($username === '') {
 		return false;
 	}
-	$esc = mysqli_real_escape_string($db, $username);
-	$r = mysqli_query($db, "SELECT probation FROM users WHERE name='$esc' LIMIT 1");
-	$row = $r ? mysqli_fetch_assoc($r) : null;
+	$row = choosology_db_one($db, 'SELECT probation FROM users WHERE name=? LIMIT 1', array($username));
 	return $row ? ((int) ($row['probation'] ?? 0) === 1) : false;
 }
 
@@ -81,11 +79,7 @@ function choosology_adventure_review_set_probation(
 		return array('ok' => false, 'error' => 'Unknown researcher.');
 	}
 	$bit = $onProbation ? 1 : 0;
-	$esc = mysqli_real_escape_string($db, $name);
-	$ok = mysqli_query($db, "UPDATE users SET probation=$bit WHERE name='$esc' LIMIT 1");
-	if (!$ok) {
-		return array('ok' => false, 'error' => 'Could not update probation.');
-	}
+	choosology_db_must($db, "UPDATE users SET probation=$bit WHERE name=? LIMIT 1", array($name));
 	return array('ok' => true, 'user' => $name, 'probation' => $onProbation);
 }
 
@@ -111,7 +105,6 @@ function choosology_adventure_review_on_avail_change(
 		return array('ok' => false, 'error' => 'Invalid experiment id.');
 	}
 	$flagsCsv = choosology_adventure_review_flags_csv($contentFlags);
-	$flagsEsc = mysqli_real_escape_string($db, $flagsCsv);
 	$id = (int) $advid;
 
 	$listed = ($newAvail === 'public' || $newAvail === 'restricted');
@@ -124,18 +117,16 @@ function choosology_adventure_review_on_avail_change(
 
 	if ($listed && !$wasListed) {
 		/* Fresh public/restricted listing enters the review queue. */
-		$ok = mysqli_query(
+		choosology_db_must(
 			$db,
 			"UPDATE advs
 			 SET review_status='pending',
 			     rereview_at=IF(restricted_mark=1, NOW(), NULL),
 			     review_hold=$hold,
-			     content_flags='$flagsEsc'
-			 WHERE id=$id LIMIT 1"
+			     content_flags=?
+			 WHERE id=$id LIMIT 1",
+			array($flagsCsv)
 		);
-		if (!$ok) {
-			return array('ok' => false, 'error' => 'Could not enqueue adventure for review.');
-		}
 		return array(
 			'ok' => true,
 			'review_status' => 'pending',
@@ -146,24 +137,21 @@ function choosology_adventure_review_on_avail_change(
 
 	if ($listed && $wasListed) {
 		/* Already listed: keep graduation state; only refresh flags / pending hold. */
-		$cur = mysqli_query($db, "SELECT review_status FROM advs WHERE id=$id LIMIT 1");
-		$curRow = $cur ? mysqli_fetch_assoc($cur) : null;
+		$curRow = choosology_db_one($db, "SELECT review_status FROM advs WHERE id=$id LIMIT 1");
 		$status = (string) ($curRow['review_status'] ?? 'pending');
 		if ($status === 'none' || $status === 'rejected' || ($suspect && $lookAgain)) {
 			$status = 'pending';
 		}
 		$holdSql = ($status === 'pending') ? $hold : 0;
-		$ok = mysqli_query(
+		choosology_db_must(
 			$db,
 			"UPDATE advs
 			 SET review_status='$status',
 			     review_hold=$holdSql,
-			     content_flags='$flagsEsc'
-			 WHERE id=$id LIMIT 1"
+			     content_flags=?
+			 WHERE id=$id LIMIT 1",
+			array($flagsCsv)
 		);
-		if (!$ok) {
-			return array('ok' => false, 'error' => 'Could not update review state.');
-		}
 		return array(
 			'ok' => true,
 			'review_status' => $status,
@@ -179,18 +167,16 @@ function choosology_adventure_review_on_avail_change(
 	}
 
 	/* Leaving the public/restricted shelf clears queue membership. */
-	$ok = mysqli_query(
+	choosology_db_must(
 		$db,
 		"UPDATE advs
 		 SET review_status='none',
 		     rereview_at=NULL,
 		     review_hold=0,
-		     content_flags='$flagsEsc'
-		 WHERE id=$id LIMIT 1"
+		     content_flags=?
+		 WHERE id=$id LIMIT 1",
+		array($flagsCsv)
 	);
-	if (!$ok) {
-		return array('ok' => false, 'error' => 'Could not update review state.');
-	}
 	return array(
 		'ok' => true,
 		'review_status' => 'none',
@@ -268,7 +254,7 @@ function choosology_adventure_review_pending(mysqli $db, int $limit = 100): arra
 {
 	$limit = max(1, min(250, $limit));
 	$out = array();
-	$r = mysqli_query(
+	foreach (choosology_db_all(
 		$db,
 		"SELECT a.id, a.title, a.user, a.avail, a.description, a.tags, a.content_flags, a.content_labels, a.labels_stated, a.labels_by, a.publish_check,
 		        a.review_status, a.review_hold, a.rereview_at, a.takedown_at, a.takedown_note, a.featured, a.featured_at, a.published, a.edited, a.pic,
@@ -278,11 +264,7 @@ function choosology_adventure_review_pending(mysqli $db, int $limit = 100): arra
 		 WHERE a.review_status='pending'
 		 ORDER BY COALESCE(a.published, a.edited) ASC, a.id ASC
 		 LIMIT $limit"
-	);
-	if (!$r) {
-		return $out;
-	}
-	while ($row = mysqli_fetch_assoc($r)) {
+	) as $row) {
 		$flags = choosology_adventure_review_normalize_flags((string) ($row['content_flags'] ?? ''));
 		$held = (int) ($row['review_hold'] ?? 0) === 1;
 		$holdReasons = array();
@@ -388,13 +370,12 @@ function choosology_adventure_review_moderate(
 		return array('ok' => false, 'error' => 'Invalid adventure review action.');
 	}
 
-	$idEsc = mysqli_real_escape_string($db, (string) $advid);
-	$r = mysqli_query(
+	$row = choosology_db_one(
 		$db,
-		"SELECT id, title, user, avail, review_status, labels_stated, restricted_mark, rereview_at, takedown_at
-		 FROM advs WHERE id='$idEsc' LIMIT 1"
+		'SELECT id, title, user, avail, review_status, labels_stated, restricted_mark, rereview_at, takedown_at
+		 FROM advs WHERE id=? LIMIT 1',
+		array((string) $advid)
 	);
-	$row = $r ? mysqli_fetch_assoc($r) : null;
 	if (!$row) {
 		return array('ok' => false, 'error' => 'Experiment not found.');
 	}
@@ -437,15 +418,13 @@ function choosology_adventure_review_moderate(
 	}
 
 	if ($action === 'accept') {
-		$ok = mysqli_query(
+		choosology_db_must(
 			$db,
 			"UPDATE advs
 			 SET review_status='cleared', review_hold=0, avail='public', restricted_mark=0, rereview_at=NULL, takedown_at=NULL, takedown_note=''
-			 WHERE id='$idEsc' LIMIT 1"
+			 WHERE id=? LIMIT 1",
+			array((string) $advid)
 		);
-		if (!$ok) {
-			return array('ok' => false, 'error' => 'Could not accept experiment.');
-		}
 		if ($reported) {
 			choosology_story_reports_finish($db, $advid, 'closed', $admin);
 		}
@@ -460,15 +439,13 @@ function choosology_adventure_review_moderate(
 	}
 
 	if ($action === 'accept_restricted') {
-		$ok = mysqli_query(
+		choosology_db_must(
 			$db,
 			"UPDATE advs
 			 SET review_status='restricted', review_hold=0, avail='restricted', restricted_mark=1, rereview_at=NULL, takedown_at=NULL, takedown_note=''
-			 WHERE id='$idEsc' LIMIT 1"
+			 WHERE id=? LIMIT 1",
+			array((string) $advid)
 		);
-		if (!$ok) {
-			return array('ok' => false, 'error' => 'Could not mark experiment Restricted.');
-		}
 		if ($reported) {
 			choosology_story_reports_finish($db, $advid, 'closed', $admin);
 		}

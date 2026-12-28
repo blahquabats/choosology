@@ -6,6 +6,8 @@
  * so Classic, Lite, and JSON endpoints use the same rules.
  */
 
+require_once __DIR__ . '/db-helpers.php';
+
 require_once __DIR__ . '/i18n.php';
 
 require_once __DIR__ . '/clipboard-helpers.php';
@@ -26,13 +28,10 @@ function choosology_restricted_is_admin(): bool
 function choosology_restricted_usernames(mysqli $db): array
 {
 	$names = array();
-	$r = mysqli_query($db, 'SELECT name FROM users ORDER BY name ASC');
-	if ($r) {
-		while ($row = mysqli_fetch_assoc($r)) {
-			$name = trim((string) ($row['name'] ?? ''));
-			if ($name !== '') {
-				$names[] = $name;
-			}
+	foreach (choosology_db_all($db, 'SELECT name FROM users ORDER BY name ASC') as $row) {
+		$name = trim((string) ($row['name'] ?? ''));
+		if ($name !== '') {
+			$names[] = $name;
 		}
 	}
 	return $names;
@@ -47,9 +46,7 @@ function choosology_restricted_find_user(mysqli $db, string $name): ?string
 	if ($name === '') {
 		return null;
 	}
-	$esc = mysqli_real_escape_string($db, $name);
-	$r = mysqli_query($db, "SELECT name FROM users WHERE name='$esc' LIMIT 1");
-	$row = $r ? mysqli_fetch_assoc($r) : null;
+	$row = choosology_db_one($db, 'SELECT name FROM users WHERE name=? LIMIT 1', array($name));
 	return $row ? (string) $row['name'] : null;
 }
 
@@ -61,16 +58,10 @@ function choosology_restricted_find_user(mysqli $db, string $name): ?string
 function choosology_restricted_degree_counts(mysqli $db): array
 {
 	$counts = array_fill_keys(array_keys(choosology_achievement_catalog($db)), 0);
-	$r = mysqli_query(
-		$db,
-		'SELECT achievement_key, COUNT(*) AS c FROM user_achievements GROUP BY achievement_key'
-	);
-	if ($r) {
-		while ($row = mysqli_fetch_assoc($r)) {
-			$key = (string) ($row['achievement_key'] ?? '');
-			if (isset($counts[$key])) {
-				$counts[$key] = (int) ($row['c'] ?? 0);
-			}
+	foreach (choosology_db_all($db, 'SELECT achievement_key, COUNT(*) AS c FROM user_achievements GROUP BY achievement_key') as $row) {
+		$key = (string) ($row['achievement_key'] ?? '');
+		if (isset($counts[$key])) {
+			$counts[$key] = (int) ($row['c'] ?? 0);
 		}
 	}
 	return $counts;

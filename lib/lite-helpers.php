@@ -68,9 +68,8 @@ function choosology_lite_btn_dismissed(): bool
 function choosology_ui_preferred_mode(mysqli $db): string
 {
 	if (!empty($_SESSION['user'])) {
-		$esc = mysqli_real_escape_string($db, (string) $_SESSION['user']);
-		$r = @mysqli_query($db, "SELECT ui_mode FROM users WHERE name='$esc' LIMIT 1");
-		if ($r && ($row = mysqli_fetch_assoc($r)) && isset($row['ui_mode']) && (string) $row['ui_mode'] !== '') {
+		$row = choosology_db_one($db, 'SELECT ui_mode FROM users WHERE name=? LIMIT 1', array((string) $_SESSION['user']));
+		if ($row !== null && isset($row['ui_mode']) && (string) $row['ui_mode'] !== '') {
 			return choosology_ui_normalize((string) $row['ui_mode']);
 		}
 	}
@@ -83,8 +82,7 @@ function choosology_ui_save_preference(mysqli $db, string $mode): void
 	$mode = choosology_ui_normalize($mode);
 	choosology_ui_cookie_set($mode);
 	if (!empty($_SESSION['user'])) {
-		$esc = mysqli_real_escape_string($db, (string) $_SESSION['user']);
-		@mysqli_query($db, "UPDATE users SET ui_mode='$mode' WHERE name='$esc' LIMIT 1");
+		choosology_db_exec($db, "UPDATE users SET ui_mode='$mode' WHERE name=? LIMIT 1", array((string) $_SESSION['user']));
 	}
 }
 

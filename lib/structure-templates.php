@@ -5,6 +5,8 @@
  * screen. The starting screen's name and text are never changed.
  */
 
+require_once __DIR__ . '/db-helpers.php';
+
 require_once __DIR__ . '/i18n.php';
 
 /**
@@ -146,19 +148,19 @@ function choosology_structure_apply(mysqli $db, int $advid, string $user, string
 	if (!isset(choosology_structure_options()[$key])) {
 		return array('ok' => 0, 'error' => t('editor.structure.error_choose'));
 	}
-	$escUser = mysqli_real_escape_string($db, $user);
-	$advRes = mysqli_query($db, "SELECT id, `begin` FROM advs WHERE id = $advid AND user = '$escUser' LIMIT 1");
-	$adv = $advRes ? mysqli_fetch_assoc($advRes) : null;
+	$adv = choosology_db_one($db, 'SELECT id, `begin` FROM advs WHERE id = ? AND user = ?', array($advid, $user));
 	if (!$adv) {
 		return array('ok' => 0, 'error' => t('editor.error.experiment_not_yours'));
 	}
 
 	mysqli_begin_transaction($db);
 	try {
-		$res = mysqli_query($db, "SELECT * FROM advscreens WHERE advused = '$advid'
-			AND IFNULL(deleted, 0) NOT IN (1, '1') FOR UPDATE");
 		$screens = array();
-		while ($res && ($row = mysqli_fetch_assoc($res))) {
+		foreach (choosology_db_all(
+			$db,
+			"SELECT * FROM advscreens WHERE advused = ? AND IFNULL(deleted, 0) NOT IN (1, '1') FOR UPDATE",
+			array((string) $advid)
+		) as $row) {
 			$screens[] = $row;
 		}
 		if (count($screens) !== 1) {
@@ -186,41 +188,37 @@ function choosology_structure_apply(mysqli $db, int $advid, string $user, string
 			if ($node === 'start') {
 				continue;
 			}
-			$escName = mysqli_real_escape_string($db, $info['name']);
-			$q = "INSERT INTO advscreens (
+			choosology_db_must(
+				$db,
+				"INSERT INTO advscreens (
 					`user`, `title`, `name`, `text`,
 					`screenbgcolor`, `screenboxcolor`, `screenbordercolor`, `screenborderwidth`,
 					`use_defaults`, `created`, `advused`, `xpos`, `ypos`, `deleted`, `wordcount`
-				) VALUES (
-					'$escUser', '', '$escName', '',
-					'#ffffff', '#ccddff', '#9999cc', 2,
-					1, '$now', '$advid', " . (int) $info['x'] . ", " . (int) $info['y'] . ", 0, 0
-				)";
-			if (!mysqli_query($db, $q)) {
-				throw new RuntimeException(mysqli_error($db));
-			}
-			$ids[$node] = (int) mysqli_insert_id($db);
+				) VALUES (?, '', ?, '', '#ffffff', '#ccddff', '#9999cc', 2, 1, ?, ?, ?, ?, 0, 0)",
+				array($user, $info['name'], $now, (string) $advid, (int) $info['x'], (int) $info['y'])
+			);
+			$ids[$node] = choosology_db_insert_id();
 		}
 
 		foreach ($plan as $node => $info) {
 			if (!$info['children']) {
 				continue;
 			}
-			$sets = array();
+			$choices = array();
 			$slots = $node === 'start' ? $free : range(1, 8);
 			foreach ($info['children'] as $n => $child) {
-				$choice = t('editor.structure.choice_text', array('n' => $n + 1)) . '|Q-D-|' . $ids[$child];
-				$sets[] = '`choice' . $slots[$n] . "` = '" . mysqli_real_escape_string($db, $choice) . "'";
+				$choices['`choice' . $slots[$n] . '` = ?'] = t('editor.structure.choice_text', array('n' => $n + 1)) . '|Q-D-|' . $ids[$child];
 			}
 			/* Only choice columns: the starting screen's name and text stay as they are. */
-			$q = 'UPDATE advscreens SET ' . implode(', ', $sets) . ' WHERE id = ' . $ids[$node] . " AND advused = '$advid' LIMIT 1";
-			if (!mysqli_query($db, $q)) {
-				throw new RuntimeException(mysqli_error($db));
-			}
+			choosology_db_must(
+				$db,
+				'UPDATE advscreens SET ' . implode(', ', array_keys($choices)) . ' WHERE id = ? AND advused = ?',
+				array(...array_values($choices), $ids[$node], (string) $advid)
+			);
 		}
 
 		if (trim((string) ($adv['begin'] ?? '')) === '') {
-			mysqli_query($db, "UPDATE advs SET `begin` = '$startId' WHERE id = $advid LIMIT 1");
+			choosology_db_must($db, 'UPDATE advs SET `begin` = ? WHERE id = ?', array((string) $startId, $advid));
 		}
 		mysqli_commit($db);
 	} catch (Throwable $e) {

@@ -26,33 +26,12 @@ $displayRow = null;
 if (!$tableOk[0]) {
 	$listError = (string) ($tableOk[1] ?? th('browse.lite_news.unavailable'));
 } else {
-	$listSql = choosology_news_list_query($schema);
-	$listRes = mysqli_query($db, $listSql);
-	if ($listRes) {
-		while ($row = mysqli_fetch_assoc($listRes)) {
-			$rows[] = $row;
-		}
-	} else {
-		$listError = th('browse.lite_news.load_failed');
-	}
-	if ($newsId > 0) {
-		$detailCols = choosology_news_detail_select($schema);
-		$detailSql = 'SELECT ' . $detailCols . ' FROM news WHERE id = ' . $newsId . ' LIMIT 1';
-		$dr = mysqli_query($db, $detailSql);
-		$displayRow = $dr ? mysqli_fetch_assoc($dr) : null;
-		if (!$displayRow) {
-			$newsId = 0;
-		}
-	}
-	if ($newsId === 0 && count($rows) > 0) {
-		$latestId = (int) ($rows[0]['id'] ?? 0);
-		if ($latestId > 0) {
-			$detailCols = choosology_news_detail_select($schema);
-			$detailSql = 'SELECT ' . $detailCols . ' FROM news WHERE id = ' . $latestId . ' LIMIT 1';
-			$dr = mysqli_query($db, $detailSql);
-			$displayRow = $dr ? mysqli_fetch_assoc($dr) : $rows[0];
-			$newsId = $latestId;
-		}
+	$rows = choosology_db_all($db, choosology_news_list_query($schema));
+	$one = static fn(int $id): ?array => choosology_db_one($db, 'SELECT ' . choosology_news_detail_select($schema) . ' FROM news WHERE id = ?', array($id));
+	$displayRow = $newsId > 0 ? $one($newsId) : null;
+	if ($displayRow === null) {
+		$newsId = (int) ($rows[0]['id'] ?? 0);
+		$displayRow = $newsId > 0 ? $one($newsId) : null;
 	}
 }
 

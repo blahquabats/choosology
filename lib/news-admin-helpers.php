@@ -5,6 +5,8 @@
  * Callers enforce the admin gate (ajax/restricted.php, for Classic's News Desk).
  */
 
+require_once __DIR__ . '/db-helpers.php';
+
 require_once __DIR__ . '/news-helpers.php';
 require_once __DIR__ . '/feed-helpers.php';
 
@@ -73,8 +75,7 @@ function choosology_news_admin_normalize(array $data, string $defaultByline): ar
 
 function choosology_news_admin_updates_ready(mysqli $db): bool
 {
-	$chk = @mysqli_query($db, "SHOW TABLES LIKE 'updates'");
-	return $chk && mysqli_num_rows($chk) > 0;
+	return choosology_db_value($db, "SHOW TABLES LIKE 'updates'") !== null;
 }
 
 /**
@@ -94,14 +95,7 @@ function choosology_news_admin_posts(mysqli $db, int $limit = 200): array
 	$order = !empty($schema['has_whenposted'])
 		? "COALESCE(whenposted, '1970-01-01 00:00:00') DESC, id DESC"
 		: 'id DESC';
-	$r = mysqli_query(
-		$db,
-		'SELECT ' . choosology_news_detail_select($schema) . " FROM news ORDER BY $order LIMIT $limit"
-	);
-	if (!$r) {
-		return $out;
-	}
-	while ($row = mysqli_fetch_assoc($r)) {
+	foreach (choosology_db_all($db, 'SELECT ' . choosology_news_detail_select($schema) . " FROM news ORDER BY $order LIMIT $limit") as $row) {
 		$out[] = array(
 			'id' => (int) ($row['id'] ?? 0),
 			'headline' => (string) ($row['headline'] ?? ''),
@@ -125,16 +119,12 @@ function choosology_news_admin_updates(mysqli $db, int $limit = 200): array
 		return $out;
 	}
 	$limit = max(1, min(500, $limit));
-	$r = mysqli_query(
+	foreach (choosology_db_all(
 		$db,
 		"SELECT id, `text`, whenposted FROM updates
 		 ORDER BY COALESCE(whenposted, '1970-01-01 00:00:00') DESC, id DESC
 		 LIMIT $limit"
-	);
-	if (!$r) {
-		return $out;
-	}
-	while ($row = mysqli_fetch_assoc($r)) {
+	) as $row) {
 		$out[] = array(
 			'id' => (int) ($row['id'] ?? 0),
 			'text' => (string) ($row['text'] ?? ''),
@@ -172,21 +162,15 @@ function choosology_news_admin_save_update(mysqli $db, array $item): array
 		return array('ok' => false, 'error' => 'The updates table was not found.');
 	}
 	$id = (int) $item['id'];
-	$text = mysqli_real_escape_string($db, (string) $item['headline']);
 	if ($id > 0) {
-		$exists = mysqli_query($db, "SELECT id FROM updates WHERE id = $id LIMIT 1");
-		if (!$exists || mysqli_num_rows($exists) === 0) {
+		if (choosology_db_value($db, 'SELECT id FROM updates WHERE id = ?', array($id)) === null) {
 			return array('ok' => false, 'error' => 'Update not found.');
 		}
-		if (!mysqli_query($db, "UPDATE updates SET `text` = '$text' WHERE id = $id LIMIT 1")) {
-			return array('ok' => false, 'error' => 'Could not save the update.');
-		}
+		choosology_db_must($db, 'UPDATE updates SET `text` = ? WHERE id = ?', array((string) $item['headline'], $id));
 		return array('ok' => true, 'kind' => 'update', 'id' => $id, 'created' => false);
 	}
-	if (!mysqli_query($db, "INSERT INTO updates (`text`, whenposted) VALUES ('$text', NOW())")) {
-		return array('ok' => false, 'error' => 'Could not add the update.');
-	}
-	return array('ok' => true, 'kind' => 'update', 'id' => (int) mysqli_insert_id($db), 'created' => true);
+	choosology_db_must($db, 'INSERT INTO updates (`text`, whenposted) VALUES (?, NOW())', array((string) $item['headline']));
+	return array('ok' => true, 'kind' => 'update', 'id' => choosology_db_insert_id(), 'created' => true);
 }
 
 /**
@@ -214,34 +198,23 @@ function choosology_news_admin_save_post(mysqli $db, array $item): array
 	if (!empty($schema['has_by'])) {
 		$values['by'] = (string) $item['by'];
 	}
-	$quoted = array();
-	foreach ($values as $column => $value) {
-		$quoted['`' . $column . '`'] = "'" . mysqli_real_escape_string($db, $value) . "'";
-	}
+	$columns = array_map(static fn(string $column): string => "`$column`", array_keys($values));
 
 	if ($id > 0) {
-		$exists = mysqli_query($db, "SELECT id FROM news WHERE id = $id LIMIT 1");
-		if (!$exists || mysqli_num_rows($exists) === 0) {
+		if (choosology_db_value($db, 'SELECT id FROM news WHERE id = ?', array($id)) === null) {
 			return array('ok' => false, 'error' => 'News item not found.');
 		}
-		$sets = array();
-		foreach ($quoted as $column => $value) {
-			$sets[] = "$column = $value";
-		}
-		if (!mysqli_query($db, 'UPDATE news SET ' . implode(', ', $sets) . " WHERE id = $id LIMIT 1")) {
-			return array('ok' => false, 'error' => 'Could not save the news item.');
-		}
+		choosology_db_must($db, 'UPDATE news SET ' . implode(' = ?, ', $columns) . ' = ? WHERE id = ?', array(...array_values($values), $id));
 		return array('ok' => true, 'kind' => 'news', 'id' => $id, 'created' => false);
 	}
 
+	$marks = array_fill(0, count($columns), '?');
 	if (!empty($schema['has_whenposted'])) {
-		$quoted['`whenposted`'] = 'NOW()';
+		$columns[] = '`whenposted`';
+		$marks[] = 'NOW()';
 	}
-	$sql = 'INSERT INTO news (' . implode(', ', array_keys($quoted)) . ') VALUES (' . implode(', ', $quoted) . ')';
-	if (!mysqli_query($db, $sql)) {
-		return array('ok' => false, 'error' => 'Could not add the news item.');
-	}
-	return array('ok' => true, 'kind' => 'news', 'id' => (int) mysqli_insert_id($db), 'created' => true);
+	choosology_db_must($db, 'INSERT INTO news (' . implode(', ', $columns) . ') VALUES (' . implode(', ', $marks) . ')', array_values($values));
+	return array('ok' => true, 'kind' => 'news', 'id' => choosology_db_insert_id(), 'created' => true);
 }
 
 /**
@@ -286,8 +259,7 @@ function choosology_news_admin_delete(mysqli $db, string $kind, int $id): array
 		$table = 'news';
 		$missing = 'News item not found.';
 	}
-	$ok = mysqli_query($db, "DELETE FROM `$table` WHERE id = $id LIMIT 1");
-	if (!$ok || mysqli_affected_rows($db) < 1) {
+	if (choosology_db_must($db, "DELETE FROM `$table` WHERE id = ?", array($id)) < 1) {
 		return array('ok' => false, 'error' => $missing);
 	}
 	return array('ok' => true, 'kind' => $kind, 'id' => $id);

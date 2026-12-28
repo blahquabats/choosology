@@ -782,9 +782,7 @@ function choosology_guide_seed_defaults(mysqli $db): void
 		if (!choosology_guide_key_ok($key)) {
 			continue;
 		}
-		$esc = mysqli_real_escape_string($db, $key);
-		$r = mysqli_query($db, "SELECT id FROM guide_mascots WHERE mascot_key='$esc' LIMIT 1");
-		if ($r && mysqli_fetch_assoc($r)) {
+		if (choosology_db_value($db, 'SELECT id FROM guide_mascots WHERE mascot_key = ?', array($key)) !== null) {
 			continue;
 		}
 		$dialog = json_encode(
@@ -799,18 +797,11 @@ function choosology_guide_seed_defaults(mysqli $db): void
 		if ($dialog === false || $theme === false || $portraits === false) {
 			continue;
 		}
-		$name = mysqli_real_escape_string($db, (string) $mascot['display_name']);
-		$enabled = !empty($mascot['enabled']) ? 1 : 0;
-		$isDefault = !empty($mascot['is_default']) ? 1 : 0;
-		$sort = (int) ($mascot['sort_order'] ?? 0);
-		@mysqli_query(
+		choosology_db_exec(
 			$db,
-			"INSERT INTO guide_mascots
-				(mascot_key, display_name, enabled, is_default, theme_json, lines_json, portraits_json, sort_order)
-			 VALUES
-				('$esc', '$name', $enabled, $isDefault, '" . mysqli_real_escape_string($db, $theme) . "',
-				 '" . mysqli_real_escape_string($db, $dialog) . "',
-				 '" . mysqli_real_escape_string($db, $portraits) . "', $sort)"
+			'INSERT INTO guide_mascots (mascot_key, display_name, enabled, is_default, theme_json, lines_json, portraits_json, sort_order)
+			 VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+			array($key, (string) $mascot['display_name'], !empty($mascot['enabled']), !empty($mascot['is_default']), $theme, $dialog, $portraits, (int) ($mascot['sort_order'] ?? 0))
 		);
 	}
 
@@ -819,31 +810,31 @@ function choosology_guide_seed_defaults(mysqli $db): void
 		if (!choosology_guide_key_ok($key)) {
 			continue;
 		}
-		$esc = mysqli_real_escape_string($db, $key);
-		$r = mysqli_query($db, "SELECT id FROM guide_interactions WHERE interaction_key='$esc' LIMIT 1");
-		if ($r && mysqli_fetch_assoc($r)) {
+		if (choosology_db_value($db, 'SELECT id FROM guide_interactions WHERE interaction_key = ?', array($key)) !== null) {
 			continue;
 		}
 		$beats = json_encode($interaction['beats'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
 		if ($beats === false) {
 			continue;
 		}
-		$title = mysqli_real_escape_string($db, (string) $interaction['title']);
-		$event = mysqli_real_escape_string($db, (string) $interaction['event_key']);
-		$feature = mysqli_real_escape_string($db, (string) ($interaction['feature_key'] ?? ''));
-		$surface = mysqli_real_escape_string($db, choosology_guide_surface_normalize((string) $interaction['surface']));
-		$audience = mysqli_real_escape_string($db, choosology_guide_audience_normalize((string) $interaction['audience']));
-		$mascotKey = mysqli_real_escape_string($db, (string) ($interaction['mascot_key'] ?? ''));
-		$frequency = mysqli_real_escape_string($db, (string) ($interaction['frequency'] ?? 'once'));
-		$priority = (int) ($interaction['priority'] ?? 100);
-		$enabled = !empty($interaction['enabled']) ? 1 : 0;
-		@mysqli_query(
+		choosology_db_exec(
 			$db,
-			"INSERT INTO guide_interactions
+			'INSERT INTO guide_interactions
 				(interaction_key, title, event_key, feature_key, surface, audience, mascot_key, frequency, priority, enabled, beats_json)
-			 VALUES
-				('$esc', '$title', '$event', '$feature', '$surface', '$audience', '$mascotKey', '$frequency', $priority, $enabled,
-				 '" . mysqli_real_escape_string($db, $beats) . "')"
+			 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+			array(
+				$key,
+				(string) $interaction['title'],
+				(string) $interaction['event_key'],
+				(string) ($interaction['feature_key'] ?? ''),
+				choosology_guide_surface_normalize((string) $interaction['surface']),
+				choosology_guide_audience_normalize((string) $interaction['audience']),
+				(string) ($interaction['mascot_key'] ?? ''),
+				(string) ($interaction['frequency'] ?? 'once'),
+				(int) ($interaction['priority'] ?? 100),
+				!empty($interaction['enabled']),
+				$beats,
+			)
 		);
 	}
 	choosology_guide_interactions_forget();
@@ -1593,11 +1584,7 @@ function choosology_guide_render_panel(array $offer, string $mode = 'classic', a
 function choosology_guide_load_mascots(mysqli $db): array
 {
 	$out = array();
-	$r = mysqli_query($db, 'SELECT * FROM guide_mascots ORDER BY sort_order ASC, id ASC');
-	if (!$r) {
-		return $out;
-	}
-	while ($row = mysqli_fetch_assoc($r)) {
+	foreach (choosology_db_all($db, 'SELECT * FROM guide_mascots ORDER BY sort_order ASC, id ASC') as $row) {
 		$dialog = json_decode((string) ($row['lines_json'] ?? ''), true);
 		$theme = json_decode((string) ($row['theme_json'] ?? ''), true);
 		$portraits = json_decode((string) ($row['portraits_json'] ?? ''), true);
@@ -1637,11 +1624,7 @@ function choosology_guide_load_interactions(mysqli $db): array
 		return $GLOBALS['CHOOSOLOGY_GUIDE_INTERACTIONS'];
 	}
 	$out = array();
-	$r = mysqli_query($db, 'SELECT * FROM guide_interactions ORDER BY priority ASC, id ASC');
-	if (!$r) {
-		return $out;
-	}
-	while ($row = mysqli_fetch_assoc($r)) {
+	foreach (choosology_db_all($db, 'SELECT * FROM guide_interactions ORDER BY priority ASC, id ASC') as $row) {
 		$beats = json_decode((string) ($row['beats_json'] ?? ''), true);
 		if (!is_array($beats)) {
 			continue;
@@ -1668,16 +1651,8 @@ function choosology_guide_load_interactions(mysqli $db): array
  */
 function choosology_guide_load_progress(mysqli $db, string $subject): array
 {
-	$esc = mysqli_real_escape_string($db, $subject);
 	$out = array();
-	$r = mysqli_query(
-		$db,
-		"SELECT interaction_key, status, beat_id, snooze_until FROM guide_progress WHERE subject_key='$esc'"
-	);
-	if (!$r) {
-		return $out;
-	}
-	while ($row = mysqli_fetch_assoc($r)) {
+	foreach (choosology_db_all($db, 'SELECT interaction_key, status, beat_id, snooze_until FROM guide_progress WHERE subject_key=?', array($subject)) as $row) {
 		$key = (string) ($row['interaction_key'] ?? '');
 		$out[$key] = array(
 			'status' => (string) ($row['status'] ?? ''),
@@ -1692,26 +1667,17 @@ function choosology_guide_load_progress(mysqli $db, string $subject): array
 
 function choosology_guide_has_seen(mysqli $db, string $subject, string $feature, string $surface): bool
 {
-	$escS = mysqli_real_escape_string($db, $subject);
-	$escF = mysqli_real_escape_string($db, $feature);
-	$escU = mysqli_real_escape_string($db, $surface);
-	$r = mysqli_query(
-		$db,
-		"SELECT id FROM guide_seen WHERE subject_key='$escS' AND feature_key='$escF' AND surface='$escU' LIMIT 1"
-	);
-	return (bool) ($r && mysqli_fetch_assoc($r));
+	return choosology_db_value($db, 'SELECT id FROM guide_seen WHERE subject_key = ? AND feature_key = ? AND surface = ?', array($subject, $feature, $surface)) !== null;
 }
 
 function choosology_guide_mark_seen(mysqli $db, string $subject, string $feature, string $surface): void
 {
-	$escS = mysqli_real_escape_string($db, $subject);
-	$escF = mysqli_real_escape_string($db, $feature);
-	$escU = mysqli_real_escape_string($db, $surface);
 	$now = date('Y-m-d H:i:s');
-	@mysqli_query(
+	choosology_db_exec(
 		$db,
 		"INSERT IGNORE INTO guide_seen (subject_key, feature_key, surface, first_seen_at)
-		 VALUES ('$escS', '$escF', '$escU', '$now')"
+		 VALUES (?, ?, ?, '$now')",
+		array($subject, $feature, $surface)
 	);
 }
 
@@ -1723,23 +1689,12 @@ function choosology_guide_save_progress(
 	string $beatId,
 	?string $snoozeUntil
 ): void {
-	$escS = mysqli_real_escape_string($db, $subject);
-	$escK = mysqli_real_escape_string($db, $interactionKey);
-	$escStatus = mysqli_real_escape_string($db, $status);
-	$escBeat = mysqli_real_escape_string($db, $beatId);
-	$snoozeSql = $snoozeUntil === null || $snoozeUntil === ''
-		? 'NULL'
-		: ("'" . mysqli_real_escape_string($db, $snoozeUntil) . "'");
-	$now = date('Y-m-d H:i:s');
-	@mysqli_query(
+	choosology_db_exec(
 		$db,
-		"INSERT INTO guide_progress (subject_key, interaction_key, status, beat_id, snooze_until, updated_at)
-		 VALUES ('$escS', '$escK', '$escStatus', '$escBeat', $snoozeSql, '$now')
-		 ON DUPLICATE KEY UPDATE
-			status = '$escStatus',
-			beat_id = '$escBeat',
-			snooze_until = $snoozeSql,
-			updated_at = '$now'"
+		'INSERT INTO guide_progress (subject_key, interaction_key, status, beat_id, snooze_until, updated_at)
+		 VALUES (?, ?, ?, ?, ?, ?)
+		 ON DUPLICATE KEY UPDATE status = VALUES(status), beat_id = VALUES(beat_id), snooze_until = VALUES(snooze_until), updated_at = VALUES(updated_at)',
+		array($subject, $interactionKey, $status, $beatId, $snoozeUntil === '' ? null : $snoozeUntil, date('Y-m-d H:i:s'))
 	);
 }
 

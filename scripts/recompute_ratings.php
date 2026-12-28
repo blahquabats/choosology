@@ -30,7 +30,7 @@ while ($res && ($row = mysqli_fetch_assoc($res))) {
 	$changed++;
 	fwrite(STDOUT, "#$id: " . ($prev === '' ? '(none)' : $prev) . " -> $next\n");
 	if ($save) {
-		mysqli_query($db, "UPDATE advs SET rating = '" . mysqli_real_escape_string($db, $next) . "' WHERE id = $id LIMIT 1");
+		choosology_db_must($db, 'UPDATE advs SET rating = ? WHERE id = ?', array($next, $id));
 	}
 }
 fwrite(STDOUT, ($save ? 'Updated' : 'Would update') . " $changed of $total stories\n");

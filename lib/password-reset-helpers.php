@@ -33,14 +33,13 @@ function choosology_password_reset_find_account(mysqli $db, string $identity): ?
 	if ($identity === '' || strlen($identity) > 100) {
 		return null;
 	}
-	$esc = mysqli_real_escape_string($db, $identity);
-	$r = mysqli_query(
+	$row = choosology_db_one(
 		$db,
-		"SELECT name, email FROM users
-		 WHERE name='$esc' OR LOWER(email)=LOWER('$esc')
-		 LIMIT 1"
+		'SELECT name, email FROM users
+		 WHERE name=? OR LOWER(email)=LOWER(?)
+		 LIMIT 1',
+		array($identity, $identity)
 	);
-	$row = $r ? mysqli_fetch_assoc($r) : null;
 	if (!$row) {
 		return null;
 	}
@@ -101,20 +100,16 @@ function choosology_password_reset_request(mysqli $db, string $identity): array
 
 	$token = bin2hex(random_bytes(16));
 	$tokenHash = choosology_password_reset_hash_token($token);
-	$escName = mysqli_real_escape_string($db, $account['name']);
-	$escHash = mysqli_real_escape_string($db, $tokenHash);
 	$ttl = (int) CHOOSOLOGY_RESET_TTL_SECONDS;
-	$ok = mysqli_query(
+	choosology_db_must(
 		$db,
 		"UPDATE users
-		 SET reset_token='$escHash',
+		 SET reset_token=?,
 		     reset_expires=DATE_ADD(NOW(), INTERVAL $ttl SECOND)
-		 WHERE name='$escName'
-		 LIMIT 1"
+		 WHERE name=?
+		 LIMIT 1",
+		array($tokenHash, $account['name'])
 	);
-	if (!$ok) {
-		return array('ok' => false, 'error' => t('auth.reset.error_start'));
-	}
 
 	/* A full URL: the link is opened from an email, not from the site. */
 	if (!function_exists('choosology_public_url')) {
@@ -144,16 +139,15 @@ function choosology_password_reset_validate_token(mysqli $db, string $token): ar
 		return array('ok' => false, 'error' => t('auth.reset.error_link_incomplete'));
 	}
 	$hash = choosology_password_reset_hash_token($token);
-	$esc = mysqli_real_escape_string($db, $hash);
-	$r = mysqli_query(
+	$row = choosology_db_one(
 		$db,
-		"SELECT name FROM users
-		 WHERE reset_token='$esc'
+		'SELECT name FROM users
+		 WHERE reset_token=?
 		   AND reset_expires IS NOT NULL
 		   AND reset_expires > NOW()
-		 LIMIT 1"
+		 LIMIT 1',
+		array($hash)
 	);
-	$row = $r ? mysqli_fetch_assoc($r) : null;
 	if (!$row) {
 		return array('ok' => false, 'error' => t('auth.reset.error_link_expired'));
 	}
@@ -184,19 +178,18 @@ function choosology_password_reset_confirm(
 	}
 	$name = (string) $check['name'];
 	require_once __DIR__ . '/password-helpers.php';
-	$escName = mysqli_real_escape_string($db, $name);
-	$escPass = mysqli_real_escape_string($db, choosology_password_hash($pass1));
-	$ok = mysqli_query(
+	$changed = choosology_db_must(
 		$db,
-		"UPDATE users
-		 SET pass='$escPass',
+		'UPDATE users
+		 SET pass=?,
 		     reset_token=NULL,
 		     reset_expires=NULL,
 		     chpass=NULL
-		 WHERE name='$escName'
-		 LIMIT 1"
+		 WHERE name=?
+		 LIMIT 1',
+		array(choosology_password_hash($pass1), $name)
 	);
-	if (!$ok || mysqli_affected_rows($db) < 1) {
+	if ($changed < 1) {
 		return array('ok' => false, 'error' => t('auth.reset.error_update'));
 	}
 	return array('ok' => true, 'name' => $name);
