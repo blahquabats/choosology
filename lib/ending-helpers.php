@@ -277,3 +277,54 @@ function choosology_ending_tabs_html(mysqli $db, int $advid, int $screenid, stri
 	$html .= '</div>';
 	return $html;
 }
+
+/**
+ * Lab-styled end-of-experiment panel: outcome notice, ending progress, rating, comments.
+ */
+function choosology_build_ending_panel_html(mysqli $db, int $advid, int $screenid): string
+{
+	global $name;
+
+	$progress = choosology_record_ending_find($db, $advid, $screenid);
+	$found = (int) $progress['found'];
+	$more = !empty($progress['more']);
+	$total = (int) $progress['total'];
+
+	$foundLabel = th('reader.ending.found', array('count' => $found));
+
+	$outcomeNote = choosology_ending_outcome_note($found, $total);
+	$moreHtml = $outcomeNote === ''
+		? ''
+		: '<p class="ending-panel-progress-more">' . htmlspecialchars($outcomeNote, ENT_QUOTES, 'UTF-8') . '</p>';
+
+	$viewer = (string) ($_SESSION['user'] ?? '');
+	$isAuthor = $viewer !== '' && choosology_ending_viewer_is_author($db, $advid, $viewer);
+	$ratePrompt = t($isAuthor ? 'reader.ending.rate_prompt_author' : 'reader.ending.rate_prompt');
+
+	$html = '<div class="ending-panel focus-quiet" role="group" tabindex="-1" aria-label="' . ta('reader.ending.label') . '">';
+	$html .= '<fieldset class="ending-panel-notice">';
+	$html .= '<legend class="ending-panel-legend"><span class="ending-panel-pill">' . th('reader.ending.pill') . '</span>' . choosology_hint('end_node') . '</legend>';
+	$html .= '<p class="ending-panel-lede">' . th('reader.ending.lede') . '</p>';
+	$html .= '<p class="ending-panel-progress-count">' . $foundLabel . '</p>';
+	$html .= choosology_ending_tabs_html($db, $advid, $screenid, 'classic');
+	$html .= '</fieldset>';
+	if ($moreHtml !== '') {
+		$html .= '<div class="ending-panel-progress">';
+		$html .= $moreHtml;
+		$html .= '</div>';
+	}
+	$html .= '<div class="ending-panel-rate">';
+	$html .= '<p class="ending-panel-rate-label">' . htmlspecialchars($ratePrompt, ENT_QUOTES, 'UTF-8') . '</p>';
+	$html .= assembleRating($advid, false);
+	$html .= '</div>';
+	if (!function_exists('choosology_story_end_suggestions_html')) {
+		require_once __DIR__ . '/story-suggestions.php';
+	}
+	$html .= choosology_story_end_suggestions_html($db, $advid, choosology_story_author($db, $advid), 'classic');
+	$html .= '<hr class="ending-panel-rule" />';
+	require_once __DIR__ . '/restricted-helpers.php';
+	$html .= choosology_comments_box_html($db, array('adv', $advid), $screenid, $viewer, choosology_restricted_is_admin(), t('messages.comments.heading'));
+	$html .= '</div>';
+
+	return $html;
+}

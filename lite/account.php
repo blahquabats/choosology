@@ -4,7 +4,6 @@
  * Plain form post (no JavaScript needed except for the removal confirmation).
  * Saves through choosology_account_save(), the same path as Classic's ajax/saveaccount.php.
  */
-define('CHOOSOLOGY_RAW_REQUEST', true);
 require_once __DIR__ . '/_bootstrap.php';
 choosology_lite_bootstrap();
 require_once dirname(__DIR__) . '/lib/account-helpers.php';

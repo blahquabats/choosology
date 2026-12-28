@@ -90,7 +90,7 @@ final class PlaySurfaceTest extends TestCase
 		$flag = (string) file_get_contents($root . '/buildadvflag.php');
 		$this->assertStringContainsString("<em class='expnotes-none'>\" . th('browse.card.notes_none') . \"</em>", $flag);
 		$this->assertSame('None provided', choosology_i18n_message('browse.card.notes_none', 'en'));
-		$aux = str_replace("\r\n", "\n", (string) file_get_contents($root . '/auxfuncs.php'));
+		$aux = str_replace("\r\n", "\n", (string) file_get_contents($root . '/lib/rating-helpers.php'));
 		$this->assertStringContainsString('$mine = $isAuthor ? 0 : (', $aux);
 	}
 }

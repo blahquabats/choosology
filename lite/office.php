@@ -2,7 +2,6 @@
 /**
  * My Office in 3.1: the latest experiments, a new one, and the way to what else is kept here.
  */
-define('CHOOSOLOGY_RAW_REQUEST', true);
 require_once __DIR__ . '/_bootstrap.php';
 choosology_lite_bootstrap();
 require_once dirname(__DIR__) . '/lib/shelf-helpers.php';

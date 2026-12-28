@@ -84,21 +84,17 @@ if (!isset($error))
 $result2 = null;
 if (!empty($_SESSION['user']))
 {
-	$result2 = choosology_db_one($db, 'SELECT * FROM users WHERE name = ?', array((string) $_SESSION['user']));
+	$result2 = choosology_member_known((string) $_SESSION['user']) ?? choosology_member_load($db, (string) $_SESSION['user']);
 }
 if ($result2)
 {
-	$alluserinfo = $result2;
-	$name = $alluserinfo['name'];
-	$loggedin = $name;
-	$alluserinfo['newmessages'] = getNewMessages();
+	$name = $result2['name'];
 }
 else
 {
 	/* Signed out, or the account behind this session no longer exists. */
 	$_SESSION['usertype'] = false;
 	$_SESSION['user'] = false;
-	$loggedin = false;
 	$name = '';
 }
 

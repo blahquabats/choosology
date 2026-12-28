@@ -4,7 +4,7 @@ require_once("auxfuncs.php");
 require_once __DIR__ . "/lib/try-draft.php";
 require_once __DIR__ . "/lib/structure-templates.php";
 
-$tryMode = isset($_GET['try']) && (string) $_GET['try'] === '1';
+$tryMode = choosology_get('try') === '1';
 if ($tryMode) {
 	if (choosology_try_visitor_is_logged_in()) {
 		echo "<script>location.hash='#/mystuff/experiments';</script>";
@@ -16,7 +16,6 @@ if ($tryMode) {
 } else {
 	die(th('editor.error.experiment_missing'));
 }
-//echoPre($alluserinfo);
 //<canvas class='boxcanvas' width= "1000" height="900" id='canvas'></canvas>
 
 ?>

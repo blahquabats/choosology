@@ -4,7 +4,6 @@
  * story for breaking the Terms (op=report, lib/story-reports.php). ?id=, and the screen they were
  * reading.
  */
-define('CHOOSOLOGY_RAW_REQUEST', true);
 require_once __DIR__ . '/_bootstrap.php';
 choosology_lite_bootstrap();
 require_once dirname(__DIR__) . '/lib/label-reports.php';

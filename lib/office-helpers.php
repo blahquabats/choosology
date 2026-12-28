@@ -387,13 +387,13 @@ function choosology_office_grant_item(mysqli $db, string $uname, string $itemKey
 /**
  * Grant free starter décor and equip if loadout empty.
  */
-function choosology_office_ensure_starter(mysqli $db, string $uname): void
+function choosology_office_ensure_starter(mysqli $db, string $uname, ?array $catalog = null): void
 {
 	$uname = trim($uname);
 	if ($uname === '') {
 		return;
 	}
-	$catalog = choosology_office_catalog_map($db);
+	$catalog = $catalog ?? choosology_office_catalog_map($db);
 	$owned = array_fill_keys(choosology_office_owned_keys($db, $uname), true);
 	foreach ($catalog as $item) {
 		if (($item['kind'] ?? '') === 'decor' && ($item['unlock_rule'] ?? '') === 'starter' && !isset($owned[$item['item_key']])) {
@@ -455,13 +455,13 @@ function choosology_office_ensure_starter(mysqli $db, string $uname): void
 /**
  * Grant degree / ending trinkets the user has earned but does not own yet.
  */
-function choosology_office_sync_milestone_trinkets(mysqli $db, string $uname): void
+function choosology_office_sync_milestone_trinkets(mysqli $db, string $uname, ?array $catalog = null): void
 {
 	$uname = trim($uname);
 	if ($uname === '') {
 		return;
 	}
-	$catalog = choosology_office_catalog_map($db);
+	$catalog = $catalog ?? choosology_office_catalog_map($db);
 
 	require_once __DIR__ . '/clipboard-helpers.php';
 	$escU = mysqli_real_escape_string($db, $uname);
@@ -742,22 +742,23 @@ function choosology_office_scene_html(array $layers): string
 function choosology_office_state(mysqli $db, string $uname): array
 {
 	$uname = trim($uname);
-	choosology_office_ensure_starter($db, $uname);
-	if (!function_exists('choosology_degree_sync')) {
-		require_once __DIR__ . '/clipboard-helpers.php';
-	}
-	choosology_degree_sync($db, $uname);
-	choosology_office_sync_milestone_trinkets($db, $uname);
-	if (!function_exists('choosology_office_sync_requirement_items')) {
-		require_once __DIR__ . '/office-admin-helpers.php';
-	}
-	choosology_office_sync_requirement_items($db, $uname);
-
+	require_once __DIR__ . '/clipboard-helpers.php';
+	require_once __DIR__ . '/office-admin-helpers.php';
+	/* One catalog and one count for everything below; a new Degree changes the count of Degrees. */
 	$catalog = choosology_office_catalog_map($db);
 	$degrees = choosology_achievement_catalog($db);
+	$count = static fn(): array => choosology_office_requirement_metrics($db, $uname, array_values(array_unique(array_merge(
+		array_filter(array_column($degrees, 'metric')),
+		choosology_office_requirement_types_in_use($catalog)
+	))));
+	choosology_office_ensure_starter($db, $uname, $catalog);
+	$metrics = $count();
+	if (choosology_degree_sync($db, $uname, $metrics) !== array()) {
+		$metrics = $count();
+	}
+	choosology_office_sync_milestone_trinkets($db, $uname, $catalog);
+	choosology_office_sync_requirement_items($db, $uname, $catalog, $metrics);
 	$held = choosology_degree_held($db, $uname);
-	$metrics = choosology_degree_counts($db, $uname, array_intersect_key($degrees, $held))
-		+ choosology_office_requirement_metrics($db, $uname, choosology_office_requirement_types_in_use($catalog));
 	$owned = choosology_office_owned_details($db, $uname);
 	$loadout = choosology_office_loadout($db, $uname);
 	$pedestals = choosology_office_trinket_placement($db, $uname);

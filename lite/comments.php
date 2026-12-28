@@ -5,7 +5,6 @@
  * (all of them), and from a news post's older comments (?news=). The news page shows the newest
  * itself and posts here.
  */
-define('CHOOSOLOGY_RAW_REQUEST', true);
 require_once __DIR__ . '/_bootstrap.php';
 choosology_lite_bootstrap();
 require_once dirname(__DIR__) . '/messagesfunc.php';

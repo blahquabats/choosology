@@ -5,7 +5,6 @@
  * Experiment of the Day and more to read. What is shown: lib/home-helpers.php; behaviour:
  * scripts/home.js; look: "Home" in style/choosology.css and the binders in style/shelf.css.
  */
-define('CHOOSOLOGY_RAW_REQUEST', true);
 require_once("connect.php");
 require_once("auxfuncs.php");
 require_once("labfeed.php");

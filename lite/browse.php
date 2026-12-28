@@ -4,7 +4,7 @@ choosology_lite_bootstrap();
 
 global $db;
 
-$which = strtolower(trim((string) ($_GET['which'] ?? 'rp')));
+$which = strtolower(trim(choosology_get('which', 'rp')));
 $allowed = array(
 	'rp' => t('browse.lite_browse.rp'),
 	'tr' => t('browse.lite_browse.tr'),
@@ -15,7 +15,7 @@ if (!isset($allowed[$which])) {
 	$which = 'rp';
 }
 $titleQ = trim(choosology_get('q'));
-$page = max(1, (int) ($_GET['page'] ?? 1));
+$page = max(1, choosology_get_int('page', 1));
 $perPage = 12;
 $offset = ($page - 1) * $perPage;
 
@@ -43,9 +43,7 @@ switch ($which) {
 		break;
 }
 
-$countSql = "SELECT COUNT(*) AS c FROM advs a INNER JOIN advscreens s ON s.id = a.`begin` WHERE $where";
-$countR = runquery_assoc($countSql);
-$total = is_array($countR) ? (int) ($countR[0]['c'] ?? 0) : 0;
+$total = (int) choosology_db_value($db, "SELECT COUNT(*) FROM advs a INNER JOIN advscreens s ON s.id = a.`begin` WHERE $where");
 $totalPages = max(1, (int) ceil($total / $perPage));
 if ($page > $totalPages) {
 	$page = $totalPages;
@@ -62,10 +60,7 @@ $listSql = "SELECT a.id AS aid, a.title, a.user, a.rating, a.description, a.play
 	WHERE $where
 	ORDER BY $order
 	LIMIT $perPage OFFSET $offset";
-$rows = runquery_assoc($listSql);
-if (!is_array($rows)) {
-	$rows = array();
-}
+$rows = choosology_db_all($db, $listSql);
 
 choosology_lite_header(array('title' => t('browse.lite_browse.title'), 'active' => 'browse', 'guide_feature' => 'browse', 'guide_next' => 'browse.php'));
 ?>

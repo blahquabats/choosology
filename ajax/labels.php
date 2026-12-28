@@ -7,7 +7,6 @@
  * Answers {ok}, with {said} where there is something to say.
  * See lib/content-labels.php and lib/label-reports.php.
  */
-define('CHOOSOLOGY_RAW_REQUEST', true);
 ob_start();
 require_once __DIR__ . '/../connect.php';
 require_once __DIR__ . '/../auxfuncs.php';

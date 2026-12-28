@@ -31,17 +31,9 @@ foreach ($argv as $arg) {
 	}
 }
 
-$sql = 'SELECT id, filename, user, type FROM pics ORDER BY id ASC';
-if ($userFilter !== null && $userFilter !== '') {
-	$esc = mysqli_real_escape_string($db, $userFilter);
-	$sql = "SELECT id, filename, user, type FROM pics WHERE user = '$esc' ORDER BY id ASC";
-}
-
-$rows = runquery_assoc($sql);
-if (!is_array($rows)) {
-	fwrite(STDERR, "Query failed: $rows\n");
-	exit(1);
-}
+$rows = $userFilter !== null && $userFilter !== ''
+	? choosology_db_all($db, 'SELECT id, filename, user, type FROM pics WHERE user = ? ORDER BY id', array($userFilter))
+	: choosology_db_all($db, 'SELECT id, filename, user, type FROM pics ORDER BY id');
 
 $ok = 0;
 $skip = 0;

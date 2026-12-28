@@ -18,7 +18,7 @@ $schemaEmpty = array(
 	'has_by' => false,
 );
 $schema = $tableOk[0] ? choosology_news_schema($db) : $schemaEmpty;
-$newsId = isset($_GET['id']) ? (int) $_GET['id'] : 0;
+$newsId = choosology_get_int('id');
 $listError = '';
 $rows = array();
 $displayRow = null;

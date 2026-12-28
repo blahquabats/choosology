@@ -2,7 +2,6 @@
 /**
  * Another member's office in 3.1: the same room to look at, and what is on the shelf in words.
  */
-define('CHOOSOLOGY_RAW_REQUEST', true);
 require_once __DIR__ . '/_bootstrap.php';
 choosology_lite_bootstrap();
 require_once dirname(__DIR__) . '/lib/play-surface.php';

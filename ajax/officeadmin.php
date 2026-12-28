@@ -28,7 +28,7 @@ if (!choosology_restricted_is_admin()) {
 /* GET ?template=<slot>[&item=<key>]: a PNG of the slot's area to draw over. */
 if (isset($_GET['template'])) {
 	$slot = preg_replace('/[^a-z]/', '', (string) $_GET['template']);
-	$png = choosology_office_template_png($db, $slot, preg_replace('/[^a-z0-9_]/', '', (string) ($_GET['item'] ?? '')));
+	$png = choosology_office_template_png($db, $slot, preg_replace('/[^a-z0-9_]/', '', choosology_get('item')));
 	if ($png === '') {
 		http_response_code(404);
 		exit;

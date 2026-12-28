@@ -3,7 +3,6 @@
  * Saves the graph editor's canvas. JSON body: { "advid": 12, "boxes": { ... } } (lib/graph-save.php).
  * Answers { ok, error? }, with a 4xx or 5xx status when nothing was saved.
  */
-define('CHOOSOLOGY_RAW_REQUEST', true);
 ob_start();
 require_once __DIR__ . '/../connect.php';
 require_once __DIR__ . '/../auxfuncs.php';

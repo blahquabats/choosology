@@ -207,6 +207,7 @@ function choosology_account_save(mysqli $db, string $user, array $data): array
 		$_SESSION['view_restricted'] = $v['view_restricted'];
 	}
 	if ($v['date_format'] !== null) {
+		choosology_member_forget();
 		choosology_date_format_forget();
 		choosology_date_format_cookie_set($v['date_format']);
 	}

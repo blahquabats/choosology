@@ -4,7 +4,6 @@
  * Opening the link only asks; the button stops it (so mail scanners that follow
  * links can't unsubscribe anyone). No sign-in needed: the link carries a per-member token.
  */
-define('CHOOSOLOGY_RAW_REQUEST', true);
 require_once __DIR__ . '/_bootstrap.php';
 require_once dirname(__DIR__) . '/lib/bulletin-helpers.php';
 choosology_lite_bootstrap();

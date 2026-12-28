@@ -5,7 +5,7 @@ require_once dirname(__DIR__) . '/lib/play-surface.php';
 
 global $db;
 
-$tryMode = isset($_GET['try']) && (string) $_GET['try'] === '1';
+$tryMode = choosology_get('try') === '1';
 if ($tryMode) {
 	require_once dirname(__DIR__) . '/lib/try-draft.php';
 	if (choosology_try_visitor_is_logged_in()) {
@@ -17,13 +17,14 @@ if ($tryMode) {
 	$id = 0;
 	$at = '';
 	$begin = (string) ($adv['begin'] ?? '1');
-	$sid = isset($_GET['screen']) ? (string) $_GET['screen'] : $begin;
+	$sid = choosology_get('screen', $begin);
 	if (!isset($draft['screens'][$sid])) {
 		$sid = $begin;
 	}
 	$screen = $draft['screens'][$sid];
-	$from = isset($_GET['from']) ? (string) $_GET['from'] : '';
+	$from = choosology_get('from');
 	$sessionUser = '';
+	$isAuthorPreview = false;
 } else {
 require_once dirname(__DIR__) . '/lib/adventure-review-helpers.php';
 require_once dirname(__DIR__) . '/lib/label-reports.php';
@@ -39,7 +40,7 @@ $liteUnavailable = function (int $id) use ($db, $sessionUser): void {
 	exit;
 };
 
-$idRaw = trim((string) ($_GET['id'] ?? ''));
+$idRaw = trim(choosology_get('id'));
 /* A private story's link has a key in place of the number (lib/private-link.php). */
 $key = choosology_get('key');
 $byKey = choosology_private_link_open($db, $key);
@@ -51,8 +52,7 @@ if ($idRaw === '' || !ctype_digit($idRaw) || (int) $idRaw < 1) {
 }
 $id = (int) $idRaw;
 
-$advRows = runquery_assoc("SELECT * FROM advs WHERE id = '$id' LIMIT 1");
-$adv = is_array($advRows) && $advRows ? $advRows[0] : null;
+$adv = choosology_db_one($db, 'SELECT * FROM advs WHERE id = ?', array($id));
 /* Something this reader hides or wants to know about first: a notice in place of the story. */
 $headsUp = $adv ? choosology_labels_heads_up($adv, $sessionUser) : null;
 if ($headsUp !== null && ($headsUp['explicit'] || choosology_adventure_can_view($adv, $sessionUser))) {
@@ -69,19 +69,14 @@ if (!$adv || !choosology_adventure_can_view($adv, $sessionUser)) {
 $at = $byKey > 0 && choosology_private_link_works($adv) ? 'key=' . $key : 'id=' . $id;
 
 $begin = (int) ($adv['begin'] ?? 0);
-$from = isset($_GET['from']) ? (int) $_GET['from'] : 0;
+$from = choosology_get_int('from');
 
 /* A screen that is not part of this story (or was deleted) falls back to the start. */
-$screen = null;
-$sid = isset($_GET['screen']) && ctype_digit((string) $_GET['screen']) ? (int) $_GET['screen'] : 0;
-if ($sid > 0) {
-	$screenRows = runquery_assoc("SELECT * FROM advscreens WHERE id = '$sid' AND advused = '$id' AND IFNULL(deleted,0) NOT IN (1, '1') LIMIT 1");
-	$screen = is_array($screenRows) && $screenRows ? $screenRows[0] : null;
-}
+$sid = choosology_get_int('screen');
+$screen = $sid > 0 ? choosology_db_one($db, "SELECT * FROM advscreens WHERE id = ? AND advused = ? AND IFNULL(deleted,0) NOT IN (1, '1')", array($sid, (string) $id)) : null;
 if (!$screen) {
 	$sid = $begin;
-	$screenRows = $begin > 0 ? runquery_assoc("SELECT * FROM advscreens WHERE id = '$begin' AND advused = '$id' LIMIT 1") : false;
-	$screen = is_array($screenRows) && $screenRows ? $screenRows[0] : null;
+	$screen = $begin > 0 ? choosology_db_one($db, 'SELECT * FROM advscreens WHERE id = ? AND advused = ?', array((int) $begin, (string) $id)) : null;
 	if (!$screen) {
 		$liteUnavailable($id);
 	}
@@ -92,7 +87,7 @@ if (!$screen) {
 /* Play start once per adv per session when on begin; an author's own preview never counts. */
 require_once dirname(__DIR__) . '/lib/story-preview.php';
 $isAuthorPreview = choosology_story_is_author_preview($adv, $sessionUser);
-$isBeginLoad = !isset($_GET['screen']) || (string) ($_GET['screen'] ?? '') === (string) $begin
+$isBeginLoad = !isset($_GET['screen']) || choosology_get('screen') === (string) $begin
 	|| $from === $begin; /* a choice taken on Home: its first page was read there */
 if ($isBeginLoad && !$isAuthorPreview) {
 	if (!isset($_SESSION['play_counted']) || !is_array($_SESSION['play_counted'])) {

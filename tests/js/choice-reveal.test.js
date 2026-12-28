@@ -137,7 +137,7 @@ describe("Click-to-reveal choices and ending flair", () => {
 
   test("Ending panels use an END NODE pill fieldset legend without redundant headers", () => {
     const classicPhp = fs.readFileSync(
-      path.join(__dirname, "../../auxfuncs.php"),
+      path.join(__dirname, "../../lib/ending-helpers.php"),
       "utf8"
     );
     const litePhp = fs.readFileSync(

@@ -4,7 +4,6 @@
  * JSON body: { "screen": 12, "label": "Open the door", "name": "Behind the door", "x": 400, "y": 120 }
  * (name, x and y optional). Answers { ok, screen_id, slot } or { ok: 0, error, field? }.
  */
-define('CHOOSOLOGY_RAW_REQUEST', true);
 ob_start();
 require_once __DIR__ . '/../connect.php';
 require_once __DIR__ . '/../auxfuncs.php';

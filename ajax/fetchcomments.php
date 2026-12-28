@@ -10,7 +10,6 @@
  * POST action=remove name, screen, page, cid    a story's author takes someone's comment off it
  * POST action=report name, screen, page, cid, note   tell the admins about it (lib/comment-reports.php)
  */
-define('CHOOSOLOGY_RAW_REQUEST', true);
 require_once __DIR__ . '/../connect.php';
 require_once __DIR__ . '/../messagesfunc.php';
 require_once __DIR__ . '/../lib/restricted-helpers.php';

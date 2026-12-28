@@ -29,7 +29,7 @@ $choosologyShareHtml = '';
 $choosologyFollowHtml = '';
 $choosologyDailyHtml = '';
 $choosologyCommentsHtml = '';
-$tryMode = isset($_GET['try']) && (string) $_GET['try'] === '1';
+$tryMode = choosology_get('try') === '1';
 if ($tryMode) {
 	require_once __DIR__ . '/lib/try-draft.php';
 	if (choosology_try_visitor_is_logged_in()) {
@@ -64,7 +64,7 @@ function choosology_classic_story_unavailable(int $id): void
 	exit;
 }
 
-$idRaw = trim((string) ($_GET['id'] ?? ''));
+$idRaw = trim(choosology_get('id'));
 /* A private story's link has a key where others have a number (lib/private-link.php). */
 $address = $idRaw;
 $byKey = choosology_private_link_open($db, $idRaw);
@@ -75,8 +75,7 @@ if ($idRaw === '' || !ctype_digit($idRaw) || (int) $idRaw < 1) {
 	choosology_classic_story_unavailable(0);
 }
 $id = (string) (int) $idRaw;
-$advRows = runquery_assoc("SELECT * FROM advs WHERE id = '" . (int) $id . "' LIMIT 1");
-$adv = is_array($advRows) && isset($advRows[0]) ? $advRows[0] : null;
+$adv = choosology_db_one($db, 'SELECT * FROM advs WHERE id = ?', array((int) $id));
 /* Something this reader hides or wants to know about first: a notice in place of the story. */
 $headsUp = is_array($adv) ? choosology_labels_heads_up($adv, (string) ($_SESSION['user'] ?? '')) : null;
 if ($headsUp !== null && ($headsUp['explicit'] || choosology_adventure_can_view($adv))) {
@@ -117,23 +116,19 @@ if ($isAuthorPreview) {
 /* A screen that is not part of this story (or was deleted) falls back to the start. */
 $screen = null;
 $sid = '';
-$screenParam = trim((string) ($_GET['screen'] ?? ''));
+$screenParam = trim(choosology_get('screen'));
 if ($screenParam !== '' && ctype_digit($screenParam)) {
-	$rows = runquery_assoc("SELECT * FROM advscreens WHERE id = '" . (int) $screenParam . "' AND advused = '" . (int) $id . "' AND IFNULL(deleted,0) NOT IN (1, '1') LIMIT 1");
-	if (is_array($rows) && isset($rows[0])) {
-		$screen = $rows[0];
+	$screen = choosology_db_one($db, "SELECT * FROM advscreens WHERE id = ? AND advused = ? AND IFNULL(deleted,0) NOT IN (1, '1')", array((int) $screenParam, $id));
+	if ($screen !== null) {
 		$sid = (string) (int) $screenParam;
 	}
 }
 if ($screen === null) {
 	$sid = (string) (int) ($adv['begin'] ?? 0);
-	$rows = (int) $sid > 0
-		? runquery_assoc("SELECT * FROM advscreens WHERE id = '" . (int) $sid . "' AND advused = '" . (int) $id . "' LIMIT 1")
-		: false;
-	if (!is_array($rows) || !isset($rows[0])) {
+	$screen = choosology_db_one($db, 'SELECT * FROM advscreens WHERE id = ? AND advused = ?', array((int) $sid, $id));
+	if ($screen === null) {
 		choosology_classic_story_unavailable((int) $id);
 	}
-	$screen = $rows[0];
 	unset($_GET['screen']);
 }
 }
@@ -142,12 +137,12 @@ if ($screen === null) {
 /* A choice taken on Home opens the story at its second screen: that is a start too. */
 $openedFrom = empty($tryMode) && (string) $sid !== (string) ($adv['begin'] ?? '') ? (int) $adv['begin'] : 0;
 /* Back to a story, or a refresh part-way: the screen it was reached from (scripts/view.js). */
-$cameFrom = trim((string) ($_GET['from'] ?? ''));
+$cameFrom = trim(choosology_get('from'));
 if ($openedFrom > 0 && ctype_digit($cameFrom)
 	&& choosology_db_value($db, 'SELECT id FROM advscreens WHERE id = ? AND advused = ?', array((int) $cameFrom, (string) $id)) !== null) {
 	$openedFrom = (int) $cameFrom;
 }
-$isBeginLoad = empty($_GET['screen']) || (string) ($_GET['screen'] ?? '') === (string) ($adv['begin'] ?? '') || $openedFrom > 0;
+$isBeginLoad = empty($_GET['screen']) || choosology_get('screen') === (string) ($adv['begin'] ?? '') || $openedFrom > 0;
 if ($isBeginLoad && empty($isAuthorPreview)) {
 	if (session_status() === PHP_SESSION_NONE) {
 		@session_start();

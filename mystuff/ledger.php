@@ -5,7 +5,6 @@
  * the pager's buttons ([data-ledger-page]) reload it through scripts/office.js.
  * Lite: lite/ledger.php. Both read choosology_datascrip_ledger_page().
  */
-define('CHOOSOLOGY_RAW_REQUEST', true);
 require_once __DIR__ . '/../connect.php';
 require_once __DIR__ . '/../auxfuncs.php';
 require_once __DIR__ . '/../lib/datascrip-helpers.php';

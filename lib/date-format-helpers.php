@@ -69,9 +69,8 @@ function choosology_date_format_for_user(?mysqli $db, string $uname): string
 	}
 	if ($db instanceof mysqli && $uname !== '') {
 		try {
-			$esc = mysqli_real_escape_string($db, $uname);
-			$r = mysqli_query($db, "SELECT date_format FROM users WHERE name='$esc' LIMIT 1");
-			if ($r && ($row = mysqli_fetch_assoc($r)) && isset($row['date_format']) && (string) $row['date_format'] !== '') {
+			$row = choosology_member_known($uname) ?? choosology_db_one($db, 'SELECT date_format FROM users WHERE name = ?', array($uname));
+			if ((string) ($row['date_format'] ?? '') !== '') {
 				$fmt = choosology_date_format_normalize((string) $row['date_format']);
 				$GLOBALS['CHOOSOLOGY_DATE_FORMATS'][$uname] = $fmt;
 				return $fmt;

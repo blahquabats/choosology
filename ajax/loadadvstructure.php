@@ -16,14 +16,8 @@ if (defined('JSON_INVALID_UTF8_SUBSTITUTE')) {
 	$jsonFlags |= JSON_INVALID_UTF8_SUBSTITUTE;
 }
 
-$advid = null;
-if (!empty($_GET['advid'])) {
-	$advid = $_GET['advid'];
-} elseif (!empty($_POST['advid'])) {
-	$advid = $_POST['advid'];
-}
-
-if ($advid === null || $advid === '') {
+$advid = choosology_get('advid', choosology_post('advid'));
+if ($advid === '' || $advid === '0') {
 	echo json_encode(array('0', t('editor.error.experiment_missing')), $jsonFlags);
 	exit;
 }
@@ -38,8 +32,9 @@ if (empty($_SESSION['user'])) {
 	exit;
 }
 
-$infos = getAdv($advid);
-if ($infos === false) {
+require_once __DIR__ . '/../lib/graph-save.php';
+$infos = choosology_graph_load($db, (int) $advid);
+if ($infos === null) {
 	echo json_encode(array('0', t('editor.error.experiment_not_found')), $jsonFlags);
 	exit;
 }

@@ -4,7 +4,6 @@
  * Behaviour lives in scripts/adv-settings.js (ChoosologyAdvSettings.init());
  * looks in style/editor-panels.css, shared with the screen editor.
  */
-define('CHOOSOLOGY_RAW_REQUEST', true);
 require_once __DIR__ . '/../connect.php';
 require_once __DIR__ . '/../auxfuncs.php';
 require_once __DIR__ . '/../lib/choice-blind.php';

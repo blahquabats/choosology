@@ -4,7 +4,6 @@
  * JSON body: { "sort": "hand|color|title|edited", "order": [ids] } (order only with "hand"),
  * or { "id": 12, "color": "#rrggbb" } for one binder's colour ("" = match the experiment).
  */
-define('CHOOSOLOGY_RAW_REQUEST', true);
 ob_start();
 require_once __DIR__ . '/../connect.php';
 require_once __DIR__ . '/../auxfuncs.php';

@@ -4,7 +4,6 @@
  * when the identity looks valid, so account existence is not leaked.
  */
 ob_start();
-define('CHOOSOLOGY_RAW_REQUEST', true); /* reads the request as sent (AGENTS.md "Request input") */
 require_once __DIR__ . '/../connect.php';
 require_once __DIR__ . '/../auxfuncs.php';
 require_once __DIR__ . '/../lib/password-reset-helpers.php';

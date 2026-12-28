@@ -3,9 +3,6 @@
  * Writing in Lite: your experiments and a new one, or with ?id= one story as a list of its screens.
  * lite/try.php shows a visitor's draft through this page. The work is in lib/write-helpers.php.
  */
-if (!defined('CHOOSOLOGY_RAW_REQUEST')) {
-	define('CHOOSOLOGY_RAW_REQUEST', true);
-}
 require_once __DIR__ . '/_bootstrap.php';
 choosology_lite_bootstrap();
 require_once dirname(__DIR__) . '/lib/write-helpers.php';

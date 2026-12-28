@@ -2,7 +2,6 @@
 /**
  * Another member's office (Classic fragment, #/office/<name>): the room to look at, and nothing in it to open.
  */
-define('CHOOSOLOGY_RAW_REQUEST', true);
 require_once __DIR__ . '/connect.php';
 require_once __DIR__ . '/auxfuncs.php';
 require_once __DIR__ . '/lib/play-surface.php';

@@ -147,3 +147,27 @@ function choosology_signup_create_account(
 		'welcome_sent' => $welcomeSent ? 1 : 0,
 	);
 }
+
+/**
+ * Attempt a plain-text welcome / confirmation email. Returns true if mail() accepted it.
+ */
+function choosology_send_welcome_email(string $name, string $email): bool
+{
+	if (!function_exists('mail')) {
+		return false;
+	}
+	$name = trim($name);
+	$email = trim($email);
+	if ($name === '' || $email === '' || !checkEmail($email)) {
+		return false;
+	}
+	$subject = t('auth.email.welcome_subject');
+	$body = t('auth.email.welcome_body', array('name' => $name));
+	$from = 'Choosology Lab <noreply@choosology.com>';
+	$headers = 'MIME-Version: 1.0' . "\r\n"
+		. 'Content-Type: text/plain; charset=UTF-8' . "\r\n"
+		. 'From: ' . $from . "\r\n"
+		. 'Reply-To: ' . $from . "\r\n"
+		. 'X-Mailer: Choosology';
+	return choosology_send_mail($email, $subject, $body, $headers);
+}

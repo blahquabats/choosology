@@ -205,7 +205,7 @@ $liteBtnDismissed = choosology_lite_btn_dismissed();
 	        require_once __DIR__ . '/lib/datascrip-helpers.php';
 	        $scripBal = choosology_datascrip_balance($db, (string) $_SESSION['user']);
 	        $scripFmtHtml = choosology_datascrip_format_html($scripBal);
-	        $unreadMsg = (int) getNewMessages();
+	        $unreadMsg = choosology_unread_message_count((string) $_SESSION['user']);
 	        $unreadAttr = $unreadMsg > 0 ? (string) $unreadMsg : '0';
 	        $unreadLabel = $unreadMsg > 99 ? '99+' : (string) $unreadMsg;
 	        $clipIcon = htmlspecialchars(choosology_site_url('images/icons/linecons-black/clip.png'), ENT_QUOTES, 'UTF-8');

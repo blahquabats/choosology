@@ -312,6 +312,7 @@ function choosology_guide_admin_save_interaction(mysqli $db, array $input): arra
 			audience='$audience', mascot_key='$mascot', frequency='once',
 			priority=$priority, enabled=$enabled, beats_json='$beats'"
 	);
+	choosology_guide_interactions_forget();
 	return $ok
 		? array('ok' => true, 'interaction' => $i)
 		: array('ok' => false, 'error' => 'Interaction could not be saved.');
@@ -362,6 +363,7 @@ function choosology_guide_admin_delete_interaction(mysqli $db, string $key): arr
 		return array('ok' => false, 'error' => 'Interaction not found.');
 	}
 	mysqli_query($db, "DELETE FROM guide_progress WHERE interaction_key='$esc'");
+	choosology_guide_interactions_forget();
 	return array('ok' => true);
 }
 

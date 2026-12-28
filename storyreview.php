@@ -4,7 +4,6 @@
  * beside it. Opened from Admin -> Adventure Review; ?id=, or the first in the queue without one.
  * Admins only. See lib/story-review.php.
  */
-define('CHOOSOLOGY_RAW_REQUEST', true);
 require_once __DIR__ . '/connect.php';
 require_once __DIR__ . '/auxfuncs.php';
 require_once __DIR__ . '/messagesfunc.php';

@@ -4,7 +4,6 @@
  * below it. Data and rules: lib/shelf-helpers.php; behaviour: scripts/shelf.js; look: style/shelf.css.
  * No ids: the page is put inside other pages (My Office), whose ids it must not repeat.
  */
-define('CHOOSOLOGY_RAW_REQUEST', true);
 require_once("../connect.php");
 require_once("../auxfuncs.php");
 require_once("../lib/shelf-helpers.php");

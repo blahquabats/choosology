@@ -187,13 +187,13 @@ function choosology_office_requirement_metrics(mysqli $db, string $uname, array 
  *
  * @return list<string> item keys granted now
  */
-function choosology_office_sync_requirement_items(mysqli $db, string $uname): array
+function choosology_office_sync_requirement_items(mysqli $db, string $uname, ?array $catalog = null, ?array $metrics = null): array
 {
 	$uname = trim($uname);
 	if ($uname === '') {
 		return array();
 	}
-	$catalog = choosology_office_catalog_map($db);
+	$catalog = $catalog ?? choosology_office_catalog_map($db);
 	$owned = array_fill_keys(choosology_office_owned_keys($db, $uname), true);
 	$pending = array();
 	foreach ($catalog as $key => $item) {
@@ -207,7 +207,7 @@ function choosology_office_sync_requirement_items(mysqli $db, string $uname): ar
 	if ($pending === array()) {
 		return array();
 	}
-	$metrics = choosology_office_requirement_metrics($db, $uname, choosology_office_requirement_types_in_use($pending));
+	$metrics = $metrics ?? choosology_office_requirement_metrics($db, $uname, choosology_office_requirement_types_in_use($pending));
 	$granted = array();
 	foreach ($pending as $key => $item) {
 		if (choosology_office_item_is_gift($item)) {
@@ -736,6 +736,24 @@ function choosology_awards_item_reason(array $item, string $source): string
 		return t('office.awards.reason_degree');
 	}
 	return '';
+}
+
+/** How long a member's Degrees go unchecked when nothing they did could have earned one (others play their stories). */
+const CHOOSOLOGY_AWARDS_EVERY_SECONDS = 300;
+
+/**
+ * choosology_awards_collect() for the signed-in member, as every page asks it: counting for all the
+ * Degrees takes a dozen queries, so it is done after something that can earn one
+ * (choosology_awards_expect()) and otherwise every few minutes.
+ */
+function choosology_awards_new(mysqli $db, string $uname): array
+{
+	if (time() < (int) ($_SESSION['awards_next'] ?? 0)) {
+		return array();
+	}
+	$awards = choosology_awards_collect($db, $uname);
+	$_SESSION['awards_next'] = time() + CHOOSOLOGY_AWARDS_EVERY_SECONDS;
+	return $awards;
 }
 
 /**

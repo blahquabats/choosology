@@ -4,8 +4,6 @@
  * it over. A form post, then back to the page; lite/menu.js asks with "panel" and puts what comes
  * back on the page it's on.
  */
-/* Reads the request as sent (AGENTS.md "Request input"). */
-define('CHOOSOLOGY_RAW_REQUEST', true);
 require_once __DIR__ . '/_bootstrap.php';
 choosology_lite_bootstrap();
 

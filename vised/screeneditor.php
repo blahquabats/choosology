@@ -5,7 +5,6 @@
  * Behaviour: scripts/screen-editor.js. Looks: style/editor-panels.css, shared
  * with Experiment settings.
  */
-define('CHOOSOLOGY_RAW_REQUEST', true);
 require_once __DIR__ . '/../connect.php';
 require_once __DIR__ . '/../auxfuncs.php';
 require_once dirname(__DIR__) . '/lib/try-draft.php';

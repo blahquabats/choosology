@@ -27,24 +27,21 @@ if (empty($_SESSION['user'])) {
 }
 
 $user = (string) $_SESSION['user'];
-$advid = isset($_GET['advid']) ? trim((string) $_GET['advid']) : '';
+$advid = trim(choosology_get('advid'));
 
 if ($advid === '' || !ctype_digit($advid)) {
 	echo json_encode(array('ok' => 0, 'error' => t('resources.error.advid')), $jsonFlags);
 	exit;
 }
 
-$advidInt = (int) $advid;
-$escUser = mysqli_real_escape_string($db, $user);
-$own = runquery_assoc("SELECT id FROM advs WHERE id = '$advidInt' AND user = '$escUser' LIMIT 1");
-if (!is_array($own) || count($own) === 0) {
+if (choosology_db_value($db, 'SELECT id FROM advs WHERE id = ? AND user = ?', array((int) $advid, $user)) === null) {
 	echo json_encode(array('ok' => 0, 'error' => t('resources.error.adv_not_yours')), $jsonFlags);
 	exit;
 }
 
-$q = isset($_GET['q']) ? trim((string) $_GET['q']) : '';
+$q = trim(choosology_get('q'));
 $qNorm = $q === '' ? '' : strtolower($q);
-$tagPick = isset($_GET['tag']) ? trim((string) $_GET['tag']) : '';
+$tagPick = trim(choosology_get('tag'));
 
 require_once __DIR__ . '/../lib/pic-list-helpers.php';
 

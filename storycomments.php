@@ -3,7 +3,6 @@
  * Every comment on one story (#/view/<id>/comments): where an author's "3 new comments" leads.
  * Lite's version is lite/comments.php; who may read it: choosology_comment_can_read_all().
  */
-define('CHOOSOLOGY_RAW_REQUEST', true);
 require_once __DIR__ . '/connect.php';
 require_once __DIR__ . '/auxfuncs.php';
 require_once __DIR__ . '/lib/restricted-helpers.php';

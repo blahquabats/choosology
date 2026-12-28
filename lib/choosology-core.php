@@ -129,10 +129,6 @@ function choosology_screen_html_trim_tag_newlines(string $html): string
 /**
  * Parse an urlencoded form body or query string into plain string fields.
  *
- * connect.php rewrites $_POST/$_GET with SQL and HTML escaping, which corrupts
- * multi-line text and markup. Pages that store what was typed read the
- * original request through this instead; callers must still escape for SQL/HTML.
- *
  * @return array<string,string>
  */
 function choosology_raw_form_fields(string $raw): array

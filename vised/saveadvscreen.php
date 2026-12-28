@@ -3,7 +3,6 @@
  * Save a screen's text, label and choices from the screen editor (scripts/screen-editor.js).
  * Answers "ok", or "Error: …" for the editor to show.
  */
-define('CHOOSOLOGY_RAW_REQUEST', true); /* reads the request as sent (AGENTS.md "Request input") */
 include ('../connect.php');
 include ('../auxfuncs.php');
 require_once __DIR__ . '/../lib/screen-save.php';

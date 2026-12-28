@@ -16,4 +16,4 @@ if (empty($_SESSION['user'])) {
 	echo json_encode(array('ok' => 1, 'awards' => array()));
 	exit;
 }
-echo json_encode(array('ok' => 1, 'awards' => choosology_awards_collect($db, (string) $_SESSION['user'])), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+echo json_encode(array('ok' => 1, 'awards' => choosology_awards_new($db, (string) $_SESSION['user'])), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);

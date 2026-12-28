@@ -45,25 +45,6 @@ if (!defined('CHOOSOLOGY_SKIP_SCHEMA_CHECK')) {
 	choosology_schema_check($db);
 }
 
-/* Legacy request escaping, being retired page by page (AGENTS.md "Request input").
-   The request as sent stays readable through choosology_get()/choosology_post();
-   pages that define CHOOSOLOGY_RAW_REQUEST skip the escaping altogether. Nested
-   arrays and cookies are never escaped: code that uses them escapes them itself. */
-choosology_request_capture();
-if (!choosology_request_is_raw())
-{
-	foreach ($_POST as & $post)
-	{
-		if (is_string($post)) $post = htmlspecialchars(mysqli_real_escape_string($db, $post));
-	}
-	unset($post);
-	foreach ($_GET as & $get)
-	{
-		if (is_string($get)) $get = htmlspecialchars(mysqli_real_escape_string($db, $get));
-	}
-	unset($get);
-}
-
 /* Same in every environment (PHP sets them, so php -S and Apache match). */
 if (!headers_sent()) {
 	header('X-Content-Type-Options: nosniff');

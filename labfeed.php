@@ -13,26 +13,9 @@ const CHOOSOLOGY_HOME_FEED_LIMIT = 8;
 /** News-tab updates page size. */
 const CHOOSOLOGY_UPDATES_PAGE_SIZE = 15;
 
-/**
- * @return array{0:bool,1?:string}
- */
-function choosology_updates_table_ready(mysqli $db): array
-{
-	$chk = @mysqli_query($db, "SHOW TABLES LIKE 'updates'");
-	if (!$chk || mysqli_num_rows($chk) === 0) {
-		return array(false, 'The <code>updates</code> table was not found. Run <code>choosology-schema.sql</code> or <code>sql/updates_setup.sql</code>.');
-	}
-	return array(true);
-}
-
 function choosology_count_updates(mysqli $db): int
 {
-	$r = mysqli_query($db, 'SELECT COUNT(*) AS c FROM updates');
-	if (!$r) {
-		return 0;
-	}
-	$row = mysqli_fetch_assoc($r);
-	return isset($row['c']) ? (int) $row['c'] : 0;
+	return (int) choosology_db_value($db, 'SELECT COUNT(*) FROM updates');
 }
 
 /**
@@ -42,14 +25,8 @@ function choosology_fetch_updates(mysqli $db, int $limit, int $offset = 0): arra
 {
 	$limit = max(1, min(100, $limit));
 	$offset = max(0, $offset);
-	$sql = "SELECT id, `text`, whenposted
-		FROM updates
-		ORDER BY COALESCE(whenposted, '1970-01-01 00:00:00') DESC, id DESC
-		LIMIT {$limit} OFFSET {$offset}";
-	$rows = runquery_assoc($sql);
-	if (!is_array($rows)) {
-		return array();
-	}
+	$rows = choosology_db_all($db, "SELECT id, `text`, whenposted FROM updates
+		ORDER BY COALESCE(whenposted, '1970-01-01 00:00:00') DESC, id DESC LIMIT ? OFFSET ?", array($limit, $offset));
 	$out = array();
 	foreach ($rows as $row) {
 		$out[] = array(
@@ -71,38 +48,25 @@ function choosology_build_recent_feed(mysqli $db, int $limit = CHOOSOLOGY_HOME_F
 	$limit = max(1, min(40, $limit));
 	$pool = array();
 
-	$newsChk = @mysqli_query($db, "SHOW TABLES LIKE 'news'");
-	if ($newsChk && mysqli_num_rows($newsChk) > 0) {
-		$newsRows = runquery_assoc(
-			"SELECT id, headline, whenposted
-			 FROM news
-			 ORDER BY COALESCE(whenposted, '1970-01-01 00:00:00') DESC, id DESC
-			 LIMIT {$limit}"
+	$newsRows = choosology_db_all($db, "SELECT id, headline, whenposted FROM news
+		ORDER BY COALESCE(whenposted, '1970-01-01 00:00:00') DESC, id DESC LIMIT ?", array($limit));
+	foreach ($newsRows as $row) {
+		$pool[] = array(
+			'type' => 'news',
+			'id' => (int) ($row['id'] ?? 0),
+			'text' => (string) ($row['headline'] ?? ''),
+			'whenposted' => (string) ($row['whenposted'] ?? ''),
+			'href' => '#/news/' . (int) ($row['id'] ?? 0),
 		);
-		if (is_array($newsRows)) {
-			foreach ($newsRows as $row) {
-				$pool[] = array(
-					'type' => 'news',
-					'id' => (int) ($row['id'] ?? 0),
-					'text' => (string) ($row['headline'] ?? ''),
-					'whenposted' => (string) ($row['whenposted'] ?? ''),
-					'href' => '#/news/' . (int) ($row['id'] ?? 0),
-				);
-			}
-		}
 	}
-
-	$updReady = choosology_updates_table_ready($db);
-	if ($updReady[0]) {
-		foreach (choosology_fetch_updates($db, $limit, 0) as $row) {
-			$pool[] = array(
-				'type' => 'update',
-				'id' => (int) $row['id'],
-				'text' => (string) $row['text'],
-				'whenposted' => (string) $row['whenposted'],
-				'href' => null,
-			);
-		}
+	foreach (choosology_fetch_updates($db, $limit, 0) as $row) {
+		$pool[] = array(
+			'type' => 'update',
+			'id' => (int) $row['id'],
+			'text' => (string) $row['text'],
+			'whenposted' => (string) $row['whenposted'],
+			'href' => null,
+		);
 	}
 
 	usort($pool, static function (array $a, array $b): int {
@@ -153,12 +117,6 @@ function choosology_echo_feed_item(array $item, string $extraClass = ''): void
  */
 function choosology_echo_updates_feed(mysqli $db, int $page = 1): void
 {
-	$ready = choosology_updates_table_ready($db);
-	if (!$ready[0]) {
-		echo '<p class="news-empty">' . ($ready[1] ?? th('browse.news.updates_unavailable')) . '</p>';
-		return;
-	}
-
 	$pageSize = CHOOSOLOGY_UPDATES_PAGE_SIZE;
 	$total = choosology_count_updates($db);
 	$totalPages = max(1, (int) ceil($total / $pageSize));

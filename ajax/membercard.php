@@ -1,6 +1,5 @@
 <?php
 /** The card over a member's name: GET user=. Members only; {ok: 0} when there is no card to show. */
-define('CHOOSOLOGY_RAW_REQUEST', true);
 require_once __DIR__ . '/../connect.php';
 require_once __DIR__ . '/../auxfuncs.php';
 require_once __DIR__ . '/../lib/member-card.php';

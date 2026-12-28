@@ -2,7 +2,6 @@
 /**
  * "Content and Theme Control": the reader's content label settings (Classic, #/labels). Lite: lite/labels.php.
  */
-define('CHOOSOLOGY_RAW_REQUEST', true);
 require_once __DIR__ . '/connect.php';
 require_once __DIR__ . '/auxfuncs.php';
 require_once __DIR__ . '/lib/content-labels.php';

@@ -174,10 +174,10 @@ function choosology_lite_header(array $opts = array()): void
 		/* "Degree granted": new Degrees and office items granted automatically, shown once. */
 		global $db;
 		if ($db instanceof mysqli) {
-			if (!function_exists('choosology_awards_collect')) {
+			if (!function_exists('choosology_awards_new')) {
 				require_once dirname(__DIR__) . '/lib/office-admin-helpers.php';
 			}
-			echo choosology_awards_lite_html(choosology_awards_collect($db, $user));
+			echo choosology_awards_lite_html(choosology_awards_new($db, $user));
 		}
 	}
 }
@@ -188,16 +188,16 @@ function choosology_lite_header(array $opts = array()): void
 function choosology_lite_classic_equivalent(): string
 {
 	$script = basename(str_replace('\\', '/', (string) ($_SERVER['SCRIPT_NAME'] ?? '')));
-	$id = (int) ($_GET['id'] ?? 0);
+	$id = choosology_get_int('id');
 	switch ($script) {
 		case 'view.php':
-			$at = (int) ($_GET['screen'] ?? 0);
+			$at = choosology_get_int('screen');
 			$key = choosology_get('key');
 			$story = preg_match(CHOOSOLOGY_PRIVATE_KEY, $key) ? $key : ($id > 0 ? (string) $id : '');
 			$route = $story !== '' ? '#/view/' . $story . ($at > 0 ? '/' . $at : '') : '#/browse';
 			break;
 		case 'comments.php':
-			$news = (int) ($_GET['news'] ?? 0);
+			$news = choosology_get_int('news');
 			$route = $news > 0 ? '#/news/' . $news : ($id > 0 ? '#/view/' . $id . '/comments' : '#/browse');
 			break;
 		case 'browse.php':

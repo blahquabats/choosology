@@ -771,6 +771,7 @@ function choosology_guide_refresh_lines(mysqli $db): int
 			$changed += max(0, choosology_db_exec($db, 'UPDATE guide_interactions SET beats_json = ? WHERE id = ?', array($json, (int) $row['id'])));
 		}
 	}
+	choosology_guide_interactions_forget();
 	return $changed;
 }
 
@@ -845,6 +846,7 @@ function choosology_guide_seed_defaults(mysqli $db): void
 				 '" . mysqli_real_escape_string($db, $beats) . "')"
 		);
 	}
+	choosology_guide_interactions_forget();
 }
 
 function choosology_guide_surface_normalize(string $surface): string
@@ -906,9 +908,8 @@ function choosology_guide_enabled_for_user(?mysqli $db, string $uname): bool
 {
 	$uname = trim($uname);
 	if ($db instanceof mysqli && $uname !== '') {
-		$esc = mysqli_real_escape_string($db, $uname);
-		$r = @mysqli_query($db, "SELECT guide_enabled FROM users WHERE name='$esc' LIMIT 1");
-		if ($r && ($row = mysqli_fetch_assoc($r)) && array_key_exists('guide_enabled', $row)) {
+		$row = choosology_member_known($uname) ?? choosology_db_one($db, 'SELECT guide_enabled FROM users WHERE name = ?', array($uname));
+		if ($row !== null) {
 			return choosology_guide_flag_on($row['guide_enabled']);
 		}
 	}
@@ -937,9 +938,8 @@ function choosology_guide_set_enabled(?mysqli $db, bool $on): void
 		}
 	}
 	if (!empty($_SESSION['user'])) {
-		$esc = mysqli_real_escape_string($db, (string) $_SESSION['user']);
-		$val = $on ? 1 : 0;
-		@mysqli_query($db, "UPDATE users SET guide_enabled=$val WHERE name='$esc' LIMIT 1");
+		choosology_db_exec($db, 'UPDATE users SET guide_enabled = ? WHERE name = ?', array($on ? 1 : 0, (string) $_SESSION['user']));
+		choosology_member_forget();
 	}
 }
 
@@ -1620,11 +1620,22 @@ function choosology_guide_load_mascots(mysqli $db): array
 	return $out;
 }
 
+/** After changing a tip: what was read no longer holds. */
+function choosology_guide_interactions_forget(): void
+{
+	unset($GLOBALS['CHOOSOLOGY_GUIDE_INTERACTIONS']);
+}
+
 /**
+ * Every tip, read once per request.
+ *
  * @return list<array<string, mixed>>
  */
 function choosology_guide_load_interactions(mysqli $db): array
 {
+	if (isset($GLOBALS['CHOOSOLOGY_GUIDE_INTERACTIONS'])) {
+		return $GLOBALS['CHOOSOLOGY_GUIDE_INTERACTIONS'];
+	}
 	$out = array();
 	$r = mysqli_query($db, 'SELECT * FROM guide_interactions ORDER BY priority ASC, id ASC');
 	if (!$r) {
@@ -1649,7 +1660,7 @@ function choosology_guide_load_interactions(mysqli $db): array
 			'beats' => $beats,
 		);
 	}
-	return $out;
+	return $GLOBALS['CHOOSOLOGY_GUIDE_INTERACTIONS'] = $out;
 }
 
 /**

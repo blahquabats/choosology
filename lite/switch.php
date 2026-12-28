@@ -3,8 +3,6 @@
  * Switch Classic ↔ Lite preference and redirect.
  * GET: to=lite|classic, optional next= (path or full relative URL on this host)
  */
-/* Reads the request as sent (AGENTS.md "Request input"). */
-define('CHOOSOLOGY_RAW_REQUEST', true);
 require_once __DIR__ . '/_bootstrap.php';
 choosology_lite_bootstrap();
 

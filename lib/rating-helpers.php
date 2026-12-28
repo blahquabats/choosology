@@ -206,6 +206,8 @@ function choosology_rating_save(mysqli $db, string $user, int $advid, int $scree
 		return array('ok' => 0, 'error' => t('reader.rating.error_save'));
 	}
 	mysqli_stmt_close($stmt);
+	require_once __DIR__ . '/clipboard-helpers.php';
+	choosology_awards_expect();
 	$sum = choosology_rating_store_average($db, $advid);
 	return array('ok' => 1, 'average' => $sum['average'], 'count' => $sum['count'], 'rating' => $rating);
 }
@@ -319,4 +321,98 @@ function choosology_lite_rating_form_html(mysqli $db, int $advid, int $screenid,
 		$html .= '<p class="lite-muted">' . $esc(choosology_rating_anon_note()) . ' <a href="' . $esc(choosology_lite_url('login.php')) . '">' . th('reader.rating.sign_in') . '</a></p>';
 	}
 	return $html . '</div>';
+}
+
+/** The stars for a story. $card: its row from choosology_story_cards_details(), when it is one of a list. */
+function assembleRating($which, $readonly=true, $smallrat = 0, ?array $card = null)
+{
+    global $db, $name;
+    $rat = 0;
+    $myrating = null;
+    $avg = null;
+    $count = 0;
+    if(!$which) return false;
+    $advRow = $card !== null
+        ? array('user' => $card['advuser'], 'rating' => $card['rating'])
+        : choosology_db_one($db, 'SELECT user, rating FROM advs WHERE id = ?', array((int) $which));
+    if (!$advRow) {
+        return false;
+    }
+    /* Signed-out readers may rate once they've reached an ending this visit (weighted down);
+       the author never rates their own story. */
+    $anonRater = !$name;
+    if ($anonRater && !choosology_rating_anon_eligible((int) $which)) {
+        $readonly = true;
+    }
+    $isAuthor = $name && ($advRow['user'] ?? '') === $name;
+    if ($isAuthor) {
+        $readonly = true;
+    }
+    /* Readers' composite: signed-in ratings count fully, anonymous ones for less; the author's own never count. */
+    $sumRow = $card['rating_summary'] ?? choosology_rating_summary($db, (int) $which);
+    $count = (int) $sumRow['count'];
+    $storedRating = (string) ($advRow['rating'] ?? '');
+    $nextStored = choosology_rating_stored_value($sumRow);
+    if ($storedRating !== $nextStored && !($nextStored === 'NA' && $storedRating === '')) {
+        choosology_db_exec($db, 'UPDATE advs SET rating = ? WHERE id = ?', array($nextStored, (int) $which));
+    }
+    if ($count > 0) {
+        $rat = $sumRow['average'];
+        $avg = th('reader.rating.average_stars', array('average' => $rat));
+    } else {
+        $avg = th('reader.rating.not_enough');
+        $rat = 0;
+    }
+    if(!$rat) $rat=0;
+    $countLabel = choosology_rating_count_label((int) $count);
+    if($smallrat) {
+        return makeStars($rat, 1) . ($countLabel !== '' ? "<span class='rating-count'>" . htmlspecialchars($countLabel, ENT_QUOTES, 'UTF-8') . "</span>" : '');
+    }
+    /* An author's old self-rating no longer counts, so it isn't shown to them as "Your rating" either. */
+    $mine = $isAuthor ? 0 : ($card['rating_mine'] ?? ($anonRater
+        ? choosology_rating_mine_anon($db, choosology_rating_anon_key(false), (int) $which)
+        : choosology_rating_mine($db, (string) $name, (int) $which)));
+    if ($mine > 0) {
+        $myrating = $mine;
+    }
+    if ($count > 0 && $countLabel !== '') {
+        $avg .= ' · ' . htmlspecialchars($countLabel, ENT_QUOTES, 'UTF-8');
+    }
+    $ratdesc = '';
+    if(!$myrating)
+    {
+        $myrating=0;
+        if(!$readonly) $ratdesc = th('reader.rating.not_rated_yet');
+    }
+    else {
+        $ratdesc = th('reader.rating.yours_stars', array('rating' => $myrating));
+    }
+    if(!$avg) $avg = th('reader.rating.not_enough');
+    $id=$which;
+    $output= "<div class='rateresponse$id' role='status' data-count-label='" . htmlspecialchars($countLabel, ENT_QUOTES, 'UTF-8') . "' style='margin-left:auto;margin-right:auto;width:auto;text-align:center;white-space:nowrap;font-size:8pt;'>$avg</div>";
+    $output.= "<div class='starsholder' id='starsholder$id'>
+	<input type='hidden' value='$rat' class='starsrating$id'>
+		<div class='loading starsloading$id' aria-hidden='true'>&nbsp;</div>
+		";
+    if(!$readonly) $output = str_replace("<div class='starsholder'", "<div class='starsholder' role='group' aria-label='" . ta('reader.ending.rate_prompt') . "'", $output);
+    $rateScreen = choosology_get_int('screen');
+    for($x=1; $x<=5; $x++)
+    {
+        /* Filled here, not by a script: Lite has none. showAvgStars() refills them after a rating. */
+        $filled = (int) round(100 * max(0, min(1, (float) $rat - ($x - 1))));
+        $output.="<div class='star'><div class='avgstar avgstar$x' id=\"stavg{$x}-$id\" style='width:{$filled}%'><img src=\"images/icons/ratings/greenstar-o.png\" id=\"stavgs$x\" alt=\"\"";
+        if(!$readonly) $output.=" onmouseover=\"highlightStars($x, $id)\"";
+        $output.="></div>\n      ";
+        /* The words beside the stars give the average; the stars are pictures of it, or buttons. */
+        $star = "<img src=\"images/icons/ratings/star-n.png\" id=\"st{$x}-$id\" alt=\"\"" . ($readonly ? '' : " class=\"ratingstar$x\"") . ">";
+        $output .= $readonly ? $star : "<button type='button' class='rate-star' onclick=\"sendRating($x,{$id},{$rateScreen});\" onmouseover=\"highlightStars($x, $id)\" onfocus=\"highlightStars($x, $id)\" onmouseout=\"showAvgStars($id)\" onblur=\"showAvgStars($id)\""
+            . " title=\"" . ta('reader.rating.click_to_rate') . "\" aria-label=\"" . ta('reader.rating.star', array('n' => $x)) . "\">$star</button>";
+        $output.= "</div>";
+    }
+    $output.= "</div>";
+    if ($anonRater && !$readonly) {
+        $ratdesc .= "<br/><span class='rate-anon-note'>" . htmlspecialchars(choosology_rating_anon_note(), ENT_QUOTES, 'UTF-8') . "</span>";
+    }
+    $output.= "<div class='rateyours$id' style='margin-left:auto;margin-right:auto;width:auto;text-align:center;white-space:nowrap;font-size:8pt;'>$ratdesc</div>";
+    return $output;
 }

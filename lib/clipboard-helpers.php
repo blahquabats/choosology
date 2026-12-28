@@ -147,12 +147,21 @@ function choosology_clipboard_checklist_defs(): array
 	);
 }
 
+/** Something just happened that can earn a Degree: the next page looks (choosology_awards_new()). */
+function choosology_awards_expect(): void
+{
+	if (session_status() === PHP_SESSION_ACTIVE) {
+		unset($_SESSION['awards_next']);
+	}
+}
+
 /**
  * Award a Degree at a level, or raise a held one to it (a level never goes down). Each level
  * passed pays its DataScrip once. True when something changed.
  */
 function choosology_award_achievement(mysqli $db, string $uname, string $key, int $level = 1): bool
 {
+	choosology_awards_expect(); /* also when this one is held already: the same act counts toward its next level */
 	$uname = trim($uname);
 	$key = trim($key);
 	$degree = choosology_achievement_catalog($db)[$key] ?? null;
@@ -688,6 +697,7 @@ function choosology_clipboard_set_todo_done(mysqli $db, string $uname, int $id, 
 	$sql = $done
 		? 'UPDATE clipboard_todos SET done = 1, done_at = NOW() WHERE id = ? AND uname = ? LIMIT 1'
 		: 'UPDATE clipboard_todos SET done = 0, done_at = NULL WHERE id = ? AND uname = ? LIMIT 1';
+	choosology_awards_expect();
 	return choosology_db_exec($db, $sql, array($id, $uname)) > 0;
 }
 
@@ -776,9 +786,12 @@ function choosology_clipboard_experiment_metrics(mysqli $db, string $uname): arr
 	return $rows;
 }
 
-/** Someone opened their Results, in Classic or in 3.1: the Degree for it, and its line on the checklist. */
+/** Someone opened their Results, in Classic or in 3.1: the Degree for it, and its line on the checklist. Once per sign-in. */
 function choosology_results_visited(mysqli $db, string $user): void
 {
+	if (!empty($_SESSION['clipboard_results_visited'])) {
+		return;
+	}
 	$_SESSION['clipboard_results_visited'] = 1;
 	choosology_award_achievement($db, $user, 'results_analyst');
 	choosology_clipboard_set_checklist_flag($db, $user, 'review_results', 'completed', 1);

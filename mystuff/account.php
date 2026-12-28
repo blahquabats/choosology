@@ -16,14 +16,12 @@ require_once __DIR__ . '/../lib/content-labels.php';
 require_once __DIR__ . '/../lib/resource-helpers.php';
 
 $user = (string) $_SESSION['user'];
-$escUser = mysqli_real_escape_string($db, $user);
-$rows = runquery_assoc("SELECT name, email, about, pic, view_restricted, date_format, guide_enabled, clipboard_auto, newsletter, bulletin_prefs, bulletin_freq, ui_mode FROM users WHERE name = '$escUser' LIMIT 1");
-if (!is_array($rows) || !isset($rows[0])) {
+$account = choosology_member_known($user);
+if ($account === null) {
 	echo "<div class='intabs'><p class='error'>" . th('account.error.load_failed') . "</p></div>";
 	return;
 }
 
-$account = $rows[0];
 $email = htmlspecialchars((string) ($account['email'] ?? ''), ENT_QUOTES, 'UTF-8');
 $about = htmlspecialchars((string) ($account['about'] ?? ''), ENT_QUOTES, 'UTF-8');
 $pic = trim((string) ($account['pic'] ?? ''));

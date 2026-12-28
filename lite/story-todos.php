@@ -3,7 +3,6 @@
  * A story's to-do list, in Lite's writing pages: the same list as the panel in Classic's graph
  * editor and the Clipboard (lib/clipboard-helpers.php).
  */
-define('CHOOSOLOGY_RAW_REQUEST', true);
 require_once __DIR__ . '/_bootstrap.php';
 choosology_lite_bootstrap();
 require_once dirname(__DIR__) . '/lib/write-helpers.php';

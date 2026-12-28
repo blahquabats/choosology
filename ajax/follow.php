@@ -3,7 +3,6 @@
  * Follow or stop following a member. POST JSON {"user": name, "follow": 1|0}.
  * Answers {ok, following, name} or {ok: 0, error}. See lib/follow-helpers.php.
  */
-define('CHOOSOLOGY_RAW_REQUEST', true);
 ob_start();
 require_once __DIR__ . '/../connect.php';
 require_once __DIR__ . '/../auxfuncs.php';

@@ -4,10 +4,9 @@
  * column views. Every value from the request is reduced to a known mode, a
  * clamped number or an escaped search term before it reaches SQL.
  */
-/* Reads the request as sent (AGENTS.md "Request input"). */
-define('CHOOSOLOGY_RAW_REQUEST', true);
 require_once("connect.php");
 require_once("auxfuncs.php");
+require_once __DIR__ . '/lib/browse-lists.php';
 if (!function_exists('choosology_adventure_discovery_sql')) {
     require_once __DIR__ . '/lib/adventure-review-helpers.php';
 }

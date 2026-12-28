@@ -1,7 +1,6 @@
 <?php
 
 /* Saving a rating is a POST: a link or a picture address must never be able to do it. */
-define('CHOOSOLOGY_RAW_REQUEST', true);
 header('Content-Type: text/xml');
 require_once __DIR__ . '/connect.php';
 require_once __DIR__ . '/lib/choosology-core.php';

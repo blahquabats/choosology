@@ -2,52 +2,21 @@
 /**
  * Reading the request, and refusing cross-site posts. Loaded by connect.php.
  *
- * Request escaping is being retired gradually (AGENTS.md "Request input"):
- * connect.php still HTML- and SQL-escapes every $_GET/$_POST string for older
- * pages, but keeps the values as sent. A page that defines
- * CHOOSOLOGY_RAW_REQUEST before loading connect.php gets $_GET/$_POST as sent;
- * any page can read the original values with choosology_get()/choosology_post()
- * and must then escape at the query (lib/db-helpers.php) and at output.
+ * Values come exactly as sent: nothing is escaped on the way in. Escape at the query
+ * (lib/db-helpers.php) and at output (AGENTS.md "Request input").
  */
-
-/** @var array{get:array<string,mixed>,post:array<string,mixed>}|null */
-$GLOBALS['CHOOSOLOGY_RAW_REQUEST_DATA'] = $GLOBALS['CHOOSOLOGY_RAW_REQUEST_DATA'] ?? null;
-
-/** Remember the request as sent. connect.php calls this before escaping anything. */
-function choosology_request_capture(): void
-{
-	if ($GLOBALS['CHOOSOLOGY_RAW_REQUEST_DATA'] === null) {
-		$GLOBALS['CHOOSOLOGY_RAW_REQUEST_DATA'] = array('get' => $_GET, 'post' => $_POST);
-	}
-}
-
-/** True when this page reads $_GET/$_POST unescaped (it defined CHOOSOLOGY_RAW_REQUEST). */
-function choosology_request_is_raw(): bool
-{
-	return defined('CHOOSOLOGY_RAW_REQUEST') && CHOOSOLOGY_RAW_REQUEST;
-}
-
-/** @return mixed */
-function choosology_request_value(string $source, string $key)
-{
-	$data = $GLOBALS['CHOOSOLOGY_RAW_REQUEST_DATA'];
-	if ($data === null) {
-		$data = array('get' => $_GET, 'post' => $_POST);
-	}
-	return $data[$source][$key] ?? null;
-}
 
 /** A query-string value exactly as sent; $default when missing or not a string. */
 function choosology_get(string $key, string $default = ''): string
 {
-	$v = choosology_request_value('get', $key);
+	$v = $_GET[$key] ?? null;
 	return is_string($v) ? $v : $default;
 }
 
 /** A form field exactly as sent; $default when missing or not a string. */
 function choosology_post(string $key, string $default = ''): string
 {
-	$v = choosology_request_value('post', $key);
+	$v = $_POST[$key] ?? null;
 	return is_string($v) ? $v : $default;
 }
 

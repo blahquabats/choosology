@@ -3,7 +3,6 @@
  * JSON actions for Admin → Degrees: list every Degree with its levels, and save one
  * (with optional trinket PNGs per level, sent as data URLs).
  */
-define('CHOOSOLOGY_RAW_REQUEST', true);
 ob_start();
 require_once __DIR__ . '/../connect.php';
 require_once __DIR__ . '/../auxfuncs.php';

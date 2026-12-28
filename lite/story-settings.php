@@ -3,7 +3,6 @@
  * A story's title, description and who can read it, in Lite. Everything else in Classic's
  * Experiment settings stays as it is (choosology_experiment_settings_save() with $partial).
  */
-define('CHOOSOLOGY_RAW_REQUEST', true);
 require_once __DIR__ . '/_bootstrap.php';
 choosology_lite_bootstrap();
 require_once dirname(__DIR__) . '/lib/write-helpers.php';

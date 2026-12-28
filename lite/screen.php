@@ -6,7 +6,6 @@
  *   &todos=1             with the story's to-dos open, after changing one
  * Every button on the writing form saves the words first, so nothing typed is lost on the way.
  */
-define('CHOOSOLOGY_RAW_REQUEST', true);
 require_once __DIR__ . '/_bootstrap.php';
 choosology_lite_bootstrap();
 require_once dirname(__DIR__) . '/lib/write-helpers.php';
@@ -167,9 +166,9 @@ if ($posted) {
 	/* The box sends "text" only when something in it was changed; without scripts "plain" comes instead. */
 	$typedName = choosology_text_clip(trim(choosology_post('name')), 60);
 	$text = null;
-	if (choosology_request_value('post', 'text') !== null) {
+	if (isset($_POST['text'])) {
 		$text = choosology_post('text');
-	} elseif (choosology_request_value('post', 'plain') !== null) {
+	} elseif (isset($_POST['plain'])) {
 		$was = choosology_write_as_plain((string) $screen['text']);
 		$plain = trim(str_replace("\r", '', choosology_post('plain')));
 		$text = $was !== null && $plain !== $was ? choosology_write_from_plain($plain) : null;
@@ -313,7 +312,7 @@ $outline = choosology_write_outline($story);
 $look = choosology_adv_reading_presentation($story['adv'], $screen);
 $text = $mine !== null && $mine['text'] !== null ? $mine['text'] : (string) $screen['text'];
 $plain = choosology_write_as_plain($text);
-$added = (int) ($_GET['added'] ?? 0);
+$added = choosology_get_int('added');
 
 choosology_write_header($name, $bar, $menu, true, 'write_screen', choosology_write_path($story, $sid));
 if (!$posted) {

@@ -19,7 +19,7 @@ $debugUrl = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 	/* Honeypot */
-	if (trim((string) ($_POST['lab_fax'] ?? '')) !== '') {
+	if (trim(choosology_post('lab_fax')) !== '') {
 		$info = choosology_password_reset_generic_ok();
 	} else {
 		$identity = trim(choosology_post('identity'));
@@ -53,7 +53,7 @@ choosology_lite_header(array(
 	<form class="lite-form" method="post" action="<?php echo htmlspecialchars(choosology_lite_url('forgot.php'), ENT_QUOTES, 'UTF-8'); ?>">
 		<label for="identity"><?php echo th('auth.reset.identity'); ?></label>
 		<input type="text" id="identity" name="identity" required maxlength="100" autocomplete="username"
-			value="<?php echo htmlspecialchars((string) ($_POST['identity'] ?? ''), ENT_QUOTES, 'UTF-8'); ?>">
+			value="<?php echo htmlspecialchars(choosology_post('identity'), ENT_QUOTES, 'UTF-8'); ?>">
 		<div class="signup-honeypot" aria-hidden="true" style="position:absolute;left:-9999px;height:0;overflow:hidden;">
 			<label for="lab_fax">Lab fax</label>
 			<input type="text" id="lab_fax" name="lab_fax" tabindex="-1" autocomplete="off">

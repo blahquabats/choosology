@@ -17,8 +17,8 @@ $user = (string) $_SESSION['user'];
 choosology_results_visited($db, $user);
 
 $metrics = choosology_clipboard_experiment_metrics($db, $user);
-$q = isset($_GET['q']) ? trim((string) $_GET['q']) : '';
-$availFilter = isset($_GET['avail']) ? trim((string) $_GET['avail']) : '';
+$q = trim(choosology_get('q'));
+$availFilter = trim(choosology_get('avail'));
 if ($availFilter !== '' && !in_array($availFilter, array('public', 'private', 'none', 'all'), true)) {
 	$availFilter = '';
 }

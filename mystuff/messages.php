@@ -7,7 +7,7 @@ if (empty($_SESSION['user'])) {
 	return;
 }
 
-$unread = (int) getNewMessages();
+$unread = choosology_unread_message_count((string) $_SESSION['user']);
 $userEsc = htmlspecialchars((string) $_SESSION['user'], ENT_QUOTES, 'UTF-8');
 ?>
 <div class="msg-center" id="msg_center" data-user="<?php echo $userEsc; ?>">

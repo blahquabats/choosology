@@ -200,7 +200,7 @@ function choosology_lite_ending_panel_html(mysqli $db, int $advid, int $screenid
 	if (!function_exists('choosology_lite_rating_form_html')) {
 		require_once __DIR__ . '/rating-helpers.php';
 	}
-	$html .= choosology_lite_rating_form_html($db, $advid, $screenid, isset($_GET['from']) ? (int) $_GET['from'] : 0);
+	$html .= choosology_lite_rating_form_html($db, $advid, $screenid, choosology_get_int('from'));
 	$html .= choosology_story_end_suggestions_html($db, $advid, choosology_story_author($db, $advid), 'lite');
 	require_once __DIR__ . '/comment-box.php';
 	$html .= choosology_comments_at_ending_html($db, $advid, $screenid);

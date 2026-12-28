@@ -6,9 +6,9 @@ require_once __DIR__ . '/lib/news-helpers.php';
 require_once __DIR__ . '/lib/restricted-helpers.php';
 
 /* Paginated updates fragment — exit before news queries. */
-if (!empty($_GET['fragment']) && $_GET['fragment'] === 'updates') {
+if (choosology_get('fragment') === 'updates') {
 	header('Content-Type: text/html; charset=UTF-8');
-	$page = isset($_GET['updates_page']) ? (int) $_GET['updates_page'] : 1;
+	$page = choosology_get_int('updates_page', 1);
 	if ($page < 1) {
 		$page = 1;
 	}
@@ -100,26 +100,16 @@ $schemaEmpty = array(
 
 $tableOk = choosology_news_table_ready($db);
 $schema = $tableOk[0] ? choosology_news_schema($db) : $schemaEmpty;
-$newsId = isset($_GET['id']) ? (int) $_GET['id'] : 0;
+$newsId = choosology_get_int('id');
 $rows = array();
 $single = null;
 $listError = $tableOk[0] ? '' : (string) ($tableOk[1] ?? '');
 $canManageNews = choosology_restricted_is_admin();
 
 if ($tableOk[0]) {
-	$listSql = choosology_news_list_query($schema);
-	$rows = runquery_assoc($listSql);
-	if (!is_array($rows)) {
-		$rows = array();
-	}
+	$rows = choosology_db_all($db, choosology_news_list_query($schema));
 	if ($newsId > 0) {
-		$escId = (int) $newsId;
-		$detailCols = choosology_news_detail_select($schema);
-		$detailSql = "SELECT {$detailCols} FROM news WHERE id = {$escId} LIMIT 1";
-		$one = runquery_assoc($detailSql);
-		if (is_array($one) && isset($one[0])) {
-			$single = $one[0];
-		}
+		$single = choosology_db_one($db, 'SELECT ' . choosology_news_detail_select($schema) . ' FROM news WHERE id = ?', array($newsId));
 	}
 }
 
@@ -136,12 +126,12 @@ if ($tableOk[0]) {
 }
 
 $latestId = ($tableOk[0] && count($rows) > 0) ? (int) ($rows[0]['id'] ?? 0) : 0;
-$updatesPage = isset($_GET['updates_page']) ? (int) $_GET['updates_page'] : 1;
+$updatesPage = choosology_get_int('updates_page', 1);
 if ($updatesPage < 1) {
 	$updatesPage = 1;
 }
 
-if (!empty($_GET['fragment']) && $_GET['fragment'] === 'article') {
+if (choosology_get('fragment') === 'article') {
 	header('Content-Type: text/html; charset=UTF-8');
 	choosology_news_echo_main_article_html(
 		(bool) $tableOk[0],

@@ -263,7 +263,7 @@ function choosology_degree_level_for(array $degree, int $count): int
  *
  * @return list<string> keys awarded or raised now
  */
-function choosology_degree_sync(mysqli $db, string $uname): array
+function choosology_degree_sync(mysqli $db, string $uname, ?array $counts = null): array
 {
 	$uname = trim($uname);
 	if ($uname === '') {
@@ -274,7 +274,7 @@ function choosology_degree_sync(mysqli $db, string $uname): array
 	}
 	$held = choosology_degree_held($db, $uname);
 	$open = choosology_degree_open(choosology_achievement_catalog($db), $held);
-	$counts = choosology_degree_counts($db, $uname, $open);
+	$counts = $counts ?? choosology_degree_counts($db, $uname, $open);
 	$out = array();
 	foreach ($open as $key => $degree) {
 		$level = choosology_degree_level_for($degree, (int) ($counts[$degree['metric']] ?? 0));

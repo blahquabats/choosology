@@ -9,6 +9,7 @@ declare(strict_types=1);
  */
 
 require_once __DIR__ . '/db-helpers.php';
+require_once __DIR__ . '/member-row.php';
 
 /** Pure. @param array<string,mixed> $row a users row */
 function choosology_is_suspended(array $row): bool
@@ -19,7 +20,7 @@ function choosology_is_suspended(array $row): bool
 /** A session that belongs to a suspended member becomes a visitor's (connect.php, every request). */
 function choosology_suspension_check_session(mysqli $db): void
 {
-	if (choosology_db_value($db, 'SELECT suspended_at FROM users WHERE name = ?', array((string) $_SESSION['user'])) !== null) {
+	if (choosology_is_suspended(choosology_member_load($db, (string) $_SESSION['user']) ?? array())) {
 		$_SESSION['user'] = false;
 		$_SESSION['usertype'] = false;
 		$_SESSION['view_restricted'] = 0;

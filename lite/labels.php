@@ -3,7 +3,6 @@
  * "Content and Theme Control": the reader's content label settings. Also takes "Read it" from the notice
  * before a story (op=read), and goes on to that story.
  */
-define('CHOOSOLOGY_RAW_REQUEST', true);
 require_once __DIR__ . '/_bootstrap.php';
 choosology_lite_bootstrap();
 require_once dirname(__DIR__) . '/lib/content-labels.php';

@@ -19,11 +19,7 @@ if (empty($_SESSION['user'])) {
 }
 
 $user = (string) $_SESSION['user'];
-$escUser = mysqli_real_escape_string($db, $user);
-$rows = runquery_assoc("SELECT id, filename, imagename, cat, size, uploaded, type FROM pics WHERE user = '$escUser' ORDER BY uploaded DESC, id DESC");
-if (!is_array($rows)) {
-	$rows = array();
-}
+$rows = choosology_db_all($db, 'SELECT id, filename, imagename, cat, size, uploaded, type FROM pics WHERE user = ? ORDER BY uploaded DESC, id DESC', array($user));
 
 $items = array();
 foreach ($rows as $row) {

@@ -3,7 +3,6 @@
  * Lite: follow or stop following a member, or mark the follow notices on Home read,
  * then go back to the page the form was on.
  */
-define('CHOOSOLOGY_RAW_REQUEST', true);
 require_once __DIR__ . '/_bootstrap.php';
 choosology_lite_bootstrap();
 require_once dirname(__DIR__) . '/lib/follow-helpers.php';

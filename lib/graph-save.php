@@ -24,6 +24,24 @@ const CHOOSOLOGY_GRAPH_CHOICES = 8;
 const CHOOSOLOGY_GRAPH_COORD_MAX = 1000000;
 
 /**
+ * One experiment for the graph: its row and its screens by id. Values are strings, as the editor's scripts expect.
+ *
+ * @return array{0:array<string,?string>,1:array<string,array<string,string>>|null}|null
+ */
+function choosology_graph_load(mysqli $db, int $advid): ?array
+{
+	$adv = choosology_db_one($db, 'SELECT * FROM advs WHERE id = ?', array($advid));
+	if ($adv === null) {
+		return null;
+	}
+	$screens = null;
+	foreach (choosology_db_all($db, 'SELECT * FROM advscreens WHERE advused = ?', array((string) $advid)) as $row) {
+		$screens[$row['id']] = choosology_graph_screen($row);
+	}
+	return array(array_map(static fn($v): ?string => $v === null ? null : (string) $v, $adv), $screens);
+}
+
+/**
  * Pure: a stored screen as the graph uses it: its name as plain text, its choice labels as clean HTML.
  *
  * @param array<string,mixed> $row

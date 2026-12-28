@@ -462,10 +462,6 @@
     "message": "No body text for this item yet.",
     "context": "News post without text"
   },
-  "browse.news.updates_unavailable": {
-    "message": "Updates unavailable.",
-    "context": "Patch notes failed to load"
-  },
   "browse.news.updates_none": {
     "message": "No patch notes yet. Add rows to the {table} table or run {file}.",
     "context": "No patch notes (mostly seen while setting up)"
