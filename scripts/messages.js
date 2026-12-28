@@ -59,49 +59,6 @@
 		return T("messages.compose.reply_subject", { subject: subject });
 	}
 
-	var CLIC_THEMES = (window.ChoosologyUtils && window.ChoosologyUtils.CLIC_THEMES)
-		? window.ChoosologyUtils.CLIC_THEMES.slice()
-		: ["amber", "violet", "slate"];
-
-	function getClicTheme() {
-		try {
-			var stored = localStorage.getItem("clicTheme");
-			if (window.ChoosologyUtils && window.ChoosologyUtils.normalizeClicTheme) {
-				return window.ChoosologyUtils.normalizeClicTheme(stored);
-			}
-			if (stored && CLIC_THEMES.indexOf(stored) >= 0) {
-				return stored;
-			}
-		} catch (ignore) {}
-		return "amber";
-	}
-
-	function applyClicTheme(theme) {
-		if (window.ChoosologyUtils && window.ChoosologyUtils.normalizeClicTheme) {
-			theme = window.ChoosologyUtils.normalizeClicTheme(theme);
-		} else {
-			theme = CLIC_THEMES.indexOf(theme) >= 0 ? theme : "amber";
-		}
-		try {
-			localStorage.setItem("clicTheme", theme);
-		} catch (ignore) {}
-		$("#msg_center, #msg_quick_modal, #msg_login_notify_btn").attr("data-clic-theme", theme);
-		$(".clic-theme-opt").removeClass("is-active").filter('[data-clic-theme="' + theme + '"]').addClass("is-active");
-	}
-
-	function bindClicThemePicker(root) {
-		if (!root) {
-			return;
-		}
-		root.addEventListener("click", function (e) {
-			var btn = e.target.closest(".clic-theme-opt");
-			if (!btn) {
-				return;
-			}
-			applyClicTheme(btn.getAttribute("data-clic-theme"));
-		});
-	}
-
 	function updateBadges(unread) {
 		var info = (window.ChoosologyUtils && window.ChoosologyUtils.formatUnreadBadge)
 			? window.ChoosologyUtils.formatUnreadBadge(unread)
@@ -144,8 +101,6 @@
 			return;
 		}
 		root.setAttribute("data-msg-bound", "1");
-		applyClicTheme(getClicTheme());
-		bindClicThemePicker(root);
 		var state = {
 			folder: "inbox",
 			page: 1,
@@ -662,7 +617,6 @@
 
 	function openModal() {
 		ensureModal();
-		applyClicTheme(getClicTheme());
 		syncQuickHeader();
 		$("#msg_quick_body").html("<p class='msg-hint msg-quick-empty'>" + esc(T("messages.clic.loading")) + "</p>");
 		$("#msg_quick_modal").removeClass("msg-quick--hidden").attr("aria-hidden", "false");
@@ -715,7 +669,6 @@
 				window.showAlert(T("messages.compose.sent_alert"), "success");
 			}).fail(function (xhr) { say(window.requestErrorText(xhr)); });
 		});
-		applyClicTheme(getClicTheme());
 		window.dialogOpened(panel, close, $("#msgto_title")[0]);
 	}
 
@@ -730,7 +683,6 @@
 	};
 
 	$(function () {
-		applyClicTheme(getClicTheme());
 		$(document).on("click", "#msg_unread_badge, #msg_login_notify_btn", function (e) {
 			e.preventDefault();
 			e.stopPropagation();

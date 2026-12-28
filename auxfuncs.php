@@ -4,6 +4,7 @@ require_once __DIR__ . '/paths-config.php';
 require_once __DIR__ . '/font-options.php';
 require_once __DIR__ . '/lib/choosology-core.php';
 require_once __DIR__ . '/lib/json-answer.php';
+require_once __DIR__ . '/lib/color-themes.php';
 require_once __DIR__ . '/lib/pictures.php';
 require_once __DIR__ . '/lib/pic-list-helpers.php';
 require_once __DIR__ . '/lib/ending-helpers.php';

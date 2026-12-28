@@ -27,12 +27,6 @@ describe("ChoosologyUtils", () => {
     expect(utils.urlSafe("x", (p) => "/base/" + p)).toBe("/base/x");
   });
 
-  test("normalizeClicTheme", () => {
-    expect(utils.normalizeClicTheme("violet")).toBe("violet");
-    expect(utils.normalizeClicTheme("nope")).toBe("amber");
-    expect(utils.normalizeClicTheme(null)).toBe("amber");
-  });
-
   test("formatUnreadBadge", () => {
     expect(utils.formatUnreadBadge(0)).toEqual({
       count: 0,

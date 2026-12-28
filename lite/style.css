@@ -6,6 +6,7 @@
 	--lite-ink: #000000;
 	--lite-muted: #404040;
 	--lite-navy: #000080;
+	--lite-visited: #000060;
 	--lite-hilite: #ffffff;
 	--lite-shadow: #808080;
 	--lite-darkshadow: #404040;
@@ -17,6 +18,11 @@
 	--lite-font: "MS Sans Serif", Tahoma, Verdana, sans-serif;
 	--lite-mono: "Courier New", Courier, monospace;
 }
+
+/* A member's color theme (lib/color-themes.php): title bars, links and what is chosen. */
+[data-theme="amber"] { --lite-navy: #8a3d0c; --lite-visited: #6b2f08; --lite-title: #8a3d0c; }
+[data-theme="violet"] { --lite-navy: #5b21b6; --lite-visited: #451a8a; --lite-title: #5b21b6; }
+[data-theme="slate"] { --lite-navy: #155e75; --lite-visited: #0f4557; --lite-title: #334155; }
 
 * { box-sizing: border-box; }
 
@@ -41,7 +47,7 @@ body {
 }
 
 a { color: var(--lite-navy); }
-a:visited { color: #000060; }
+a:visited { color: var(--lite-visited); }
 
 .lite-wrap {
 	max-width: 52rem;

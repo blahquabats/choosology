@@ -18,14 +18,14 @@ final class MemberCardTest extends TestCase
 		ChoosologyTestDb::resetFixtures();
 		$this->db = ChoosologyTestDb::mysqli();
 		choosology_db_exec($this->db, 'DELETE FROM signin_failures');
-		choosology_db_exec($this->db, "UPDATE users SET office_open = 0, about = '' WHERE name IN ('testuser', 'adminuser')");
+		choosology_db_exec($this->db, "UPDATE users SET office_open = 0, about = '', color_theme = '' WHERE name IN ('testuser', 'adminuser')");
 		$this->empty();
 		$this->ask('/lite/login.php', 'testuser', 'logname=testuser&logpass=testpass');
 	}
 
 	protected function tearDown(): void
 	{
-		choosology_db_exec($this->db, "UPDATE users SET office_open = 0, about = '' WHERE name IN ('testuser', 'adminuser')");
+		choosology_db_exec($this->db, "UPDATE users SET office_open = 0, about = '', color_theme = '' WHERE name IN ('testuser', 'adminuser')");
 		$this->empty();
 		ChoosologyTestDb::resetFixtures();
 	}
@@ -136,5 +136,23 @@ final class MemberCardTest extends TestCase
 		$this->assertTrue(choosology_office_is_open($this->db, 'testuser'));
 		$this->ask('/lite/office.php', 'testuser', 'office_open_form=1&token=' . $m[1]);
 		$this->assertFalse(choosology_office_is_open($this->db, 'testuser'));
+	}
+
+	/** Chosen in either version, kept on the account, and seen in both; saving something else leaves it alone. */
+	public function testAColorThemeGoesWithTheMember(): void
+	{
+		$save = fn(string $json): array => json_decode($this->ask('/ajax/saveaccount.php', 'testuser', $json, 'application/json')[1], true);
+		$this->assertStringNotContainsString('data-theme', $this->ask('/index.php?stay=1', 'testuser')[1]);
+		$this->assertSame(1, $save('{"color_theme":"violet"}')['ok']);
+		$this->assertSame(1, $save('{"date_format":"mdy"}')['ok']);
+		foreach (array('/index.php?stay=1', '/lite/index.php') as $page) {
+			$this->assertMatchesRegularExpression('/<body[^>]* data-theme="violet">/', $this->ask($page, 'testuser')[1], $page);
+			$this->assertStringNotContainsString('data-theme', $this->ask($page)[1], "$page, a visitor");
+		}
+		$page = $this->ask('/lite/account.php', 'testuser')[1];
+		$this->assertStringContainsString('name="color_theme" value="violet" checked', $page);
+		$this->assertSame(1, preg_match('/name="token" value="([^"]+)"/', $page, $m));
+		$this->ask('/lite/account.php', 'testuser', 'op=save&color_theme=&token=' . $m[1]);
+		$this->assertSame('', choosology_db_value($this->db, "SELECT color_theme FROM users WHERE name = 'testuser'"));
 	}
 }

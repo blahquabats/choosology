@@ -19,7 +19,7 @@ This file holds what every change needs. Notes about one area are in `.claude/ru
 | `database.md` | connecting, MySQL 8, character sets, changing tables, the schema file |
 | `editor.md` | the graph editor, the screen editor, Experiment settings, structure templates |
 | `experiments.md` | My Experiments, the bookshelf |
-| `front-end.md` | what a visit downloads, window motion, short messages, hints, vendored libraries |
+| `front-end.md` | what a visit downloads, color themes, window motion, short messages, hints, vendored libraries |
 | `home.md` | Home (Classic and Lite), the Experiment of the Day |
 | `labels.md` | content labels: what authors say is in a story, what readers choose to see, what is held |
 | `lite.md` | Lite and how visitors are sent there, date formats |

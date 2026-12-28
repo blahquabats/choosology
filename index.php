@@ -133,7 +133,7 @@
 
 
 </head>
-<body<?php echo !empty($_SESSION['user']) ? ' data-logged-in="1" data-user="' . htmlspecialchars((string) $_SESSION['user'], ENT_QUOTES, 'UTF-8') . '"' : ''; ?>>
+<body<?php echo !empty($_SESSION['user']) ? ' data-logged-in="1" data-user="' . htmlspecialchars((string) $_SESSION['user'], ENT_QUOTES, 'UTF-8') . '"' . choosology_color_theme_attribute() : ''; ?>>
 <?php /* Home's picture; the others are fetched when a window that shows them opens (bgcol in scripts/index.js). */ ?>
 <div class='fakebackground' id = 'fakebackground'>
 <img src='images/bg_default.jpg' id='bg-blue' class='is-shown' alt='' />

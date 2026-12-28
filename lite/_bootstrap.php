@@ -106,7 +106,7 @@ function choosology_lite_header(array $opts = array()): void
 	}
 	echo '<link rel="stylesheet" href="' . $css . '">' . "\n";
 	echo '</head>' . "\n";
-	echo '<body>' . "\n";
+	echo '<body' . choosology_color_theme_attribute() . '>' . "\n";
 	echo '<a class="lite-skip" href="#main">' . th('common.lite.skip') . '</a>' . "\n";
 	echo '<div class="lite-wrap' . (!empty($compact['wide']) ? ' lite-wrap--wide' : '') . '">' . "\n";
 	echo '<div class="lite-win">' . "\n";

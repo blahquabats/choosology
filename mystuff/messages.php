@@ -17,12 +17,6 @@ $userEsc = htmlspecialchars((string) $_SESSION['user'], ENT_QUOTES, 'UTF-8');
 			<p class="msg-center-title clic-wordmark" role="heading" aria-level="2"><?php echo th('messages.clic.wordmark'); ?></p>
 		</div>
 		<div class="msg-center-toolbar">
-			<div class="clic-theme-picker" title="<?php echo ta('messages.clic.skin_title'); ?>">
-				<span class="clic-theme-picker-label"><?php echo th('messages.clic.skin_label'); ?></span>
-				<button type="button" class="clic-theme-opt is-active" data-clic-theme="amber"><?php echo th('messages.clic.skin_amber'); ?></button>
-				<button type="button" class="clic-theme-opt" data-clic-theme="violet"><?php echo th('messages.clic.skin_violet'); ?></button>
-				<button type="button" class="clic-theme-opt" data-clic-theme="slate"><?php echo th('messages.clic.skin_slate'); ?></button>
-			</div>
 			<label class="msg-search-wrap">
 				<span class="msg-search-label"><?php echo th('messages.clic.search'); ?></span>
 				<input type="search" id="msg_search" class="msg-input" placeholder="<?php echo ta('messages.clic.search_placeholder'); ?>" autocomplete="off" />

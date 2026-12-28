@@ -32,7 +32,7 @@ describe("Classic notification dropdown", () => {
   test("choosology.css styles mark-all control including dark slate header theme", () => {
     const css = read("style/choosology.css");
     expect(css).toContain(".msg-quick-mark-all");
-    expect(css).toContain('.msg-quick[data-clic-theme="slate"] .msg-quick-mark-all');
+    expect(css).toContain('[data-theme="slate"] .msg-quick .msg-quick-mark-all');
     expect(css).toContain(".msg-quick-item.is-unread");
   });
 });

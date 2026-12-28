@@ -5,6 +5,7 @@
  * choosology_account_save() needs a database connection.
  */
 
+require_once __DIR__ . '/color-themes.php';
 require_once __DIR__ . '/db-helpers.php';
 
 require_once __DIR__ . '/choosology-core.php';
@@ -37,7 +38,7 @@ function choosology_account_sanitize_about(string $html): string
  *                                  guide_enabled, clipboard_auto, newsletter, bulletin_prefs, bulletin_freq,
  *                                  ui_mode, current_password, new_password, confirm_password)
  * @param string $storedPassHash users.pass of the signed-in account
- * @return array{ok:bool,error?:string,about:?string,pic:?string,view_restricted:?int,date_format:?string,guide_enabled:?int,clipboard_auto:?int,newsletter:?int,bulletin_prefs:?string,bulletin_freq:?string,ui_mode:?string,new_pass_hash:?string}
+ * @return array{ok:bool,error?:string,about:?string,pic:?string,view_restricted:?int,date_format:?string,color_theme:?string,guide_enabled:?int,clipboard_auto:?int,newsletter:?int,bulletin_prefs:?string,bulletin_freq:?string,ui_mode:?string,new_pass_hash:?string}
  */
 function choosology_account_validate_input(array $data, string $storedPassHash): array
 {
@@ -47,6 +48,7 @@ function choosology_account_validate_input(array $data, string $storedPassHash):
 		'pic' => null,
 		'view_restricted' => null,
 		'date_format' => null,
+		'color_theme' => null,
 		'guide_enabled' => null,
 		'clipboard_auto' => null,
 		'newsletter' => null,
@@ -84,6 +86,9 @@ function choosology_account_validate_input(array $data, string $storedPassHash):
 	}
 	if (array_key_exists('date_format', $data)) {
 		$out['date_format'] = choosology_date_format_normalize((string) $data['date_format']);
+	}
+	if (array_key_exists('color_theme', $data)) {
+		$out['color_theme'] = choosology_color_theme_normalize($data['color_theme']);
 	}
 	if (array_key_exists('guide_enabled', $data)) {
 		$out['guide_enabled'] = choosology_guide_flag_on($data['guide_enabled']) ? 1 : 0;
@@ -172,6 +177,7 @@ function choosology_account_save(mysqli $db, string $user, array $data): array
 			'pic' => $v['pic'] === null ? null : (int) $v['pic'],
 			'view_restricted' => $v['view_restricted'],
 			'date_format' => $v['date_format'],
+			'color_theme' => $v['color_theme'],
 			'guide_enabled' => $v['guide_enabled'],
 			'clipboard_auto' => $v['clipboard_auto'],
 			'newsletter' => $v['newsletter'],

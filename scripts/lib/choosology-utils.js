@@ -26,7 +26,6 @@
 })(typeof globalThis !== "undefined" ? globalThis : this, function () {
   "use strict";
 
-  var CLIC_THEMES = ["amber", "violet", "slate"];
 
   function count(array) {
     var c = 0;
@@ -68,10 +67,6 @@
     return path ? "/" + path : "/";
   }
 
-  function normalizeClicTheme(theme) {
-    return CLIC_THEMES.indexOf(theme) >= 0 ? theme : "amber";
-  }
-
   function formatUnreadBadge(unread) {
     var n = parseInt(unread, 10) || 0;
     return {
@@ -111,14 +106,12 @@
   }
 
   return {
-    CLIC_THEMES: CLIC_THEMES.slice(),
     count: count,
     stripTags: stripTags,
     strip_tags: stripTags,
     degreesToRadians: degreesToRadians,
     urlSafe: urlSafe,
     choosologyUrlSafeGlobal: urlSafe,
-    normalizeClicTheme: normalizeClicTheme,
     formatUnreadBadge: formatUnreadBadge,
     isValidExperimentTitle: isValidExperimentTitle,
     filterUnreadQuickItems: filterUnreadQuickItems,

@@ -33,6 +33,7 @@ $clipboardAutoOn = choosology_clipboard_auto_flag($account['clipboard_auto'] ?? 
 $bulletinOn = (int) ($account['newsletter'] ?? 0) === 1;
 $bulletinPrefs = choosology_bulletin_prefs_normalize($account['bulletin_prefs'] ?? null);
 $bulletinFreq = choosology_bulletin_freq_normalize((string) ($account['bulletin_freq'] ?? ''));
+$colorTheme = choosology_color_theme_normalize($account['color_theme'] ?? '');
 $uiMode = choosology_ui_normalize((string) ($account['ui_mode'] ?? 'classic'));
 ?>
 <div class="intabs ms-account-page">
@@ -114,6 +115,16 @@ $uiMode = choosology_ui_normalize((string) ($account['ui_mode'] ?? 'classic'));
 					</fieldset>
 				</div>
 				<p class="ms-account-hint"><?php echo th('account.display.ui_hint_classic'); ?></p>
+				<fieldset class="ms-account-datefmt ms-account-themes">
+					<legend class="ms-account-label"><?php echo th('account.display.theme'); ?></legend>
+<?php foreach (choosology_color_theme_names() as $themeKey => $themeName) { ?>
+					<label class="ms-account-check">
+						<input type="radio" name="acct_color_theme" value="<?php echo $themeKey; ?>"<?php echo $colorTheme === $themeKey ? ' checked' : ''; ?>>
+						<span class="ms-account-swatch" data-swatch="<?php echo $themeKey; ?>"></span>
+						<span><?php echo htmlspecialchars($themeName, ENT_QUOTES, 'UTF-8'); ?></span>
+					</label>
+<?php } ?>
+				</fieldset>
 			</section>
 
 			<section class="ms-account-note ms-account-note--help" aria-labelledby="ms-account-help-heading">
@@ -255,12 +266,31 @@ $uiMode = choosology_ui_normalize((string) ($account['ui_mode'] ?? 'classic'));
 	$(document).off("change.acctBulletin").on("change.acctBulletin", "#acct_newsletter", syncBulletinOptions);
 	syncBulletinOptions();
 
+	/* A theme shows as soon as it's chosen, and goes back to the saved one when the page is left without saving. */
+	var savedTheme = <?php echo json_encode($colorTheme); ?>;
+	function chosenTheme() {
+		return String($("input[name='acct_color_theme']:checked").val() || "");
+	}
+	function showTheme(theme) {
+		if (theme) {
+			document.body.setAttribute("data-theme", theme);
+		} else {
+			document.body.removeAttribute("data-theme");
+		}
+	}
+	$("input[name='acct_color_theme']").on("change", function () { showTheme(chosenTheme()); });
+	$(window).off("hashchange.acctTheme").on("hashchange.acctTheme", function () {
+		$(window).off("hashchange.acctTheme");
+		showTheme(savedTheme);
+	});
+
 	function accountState() {
 		return JSON.stringify({
 			pic: String($("#acct_pic").val() || ""),
 			about: accountAboutHtml(),
 			viewRestricted: $("#acct_view_restricted").is(":checked") ? "1" : "0",
 			dateFormat: String($("input[name='acct_date_format']:checked").val() || "mdy"),
+			colorTheme: chosenTheme(),
 			guideEnabled: $("#acct_guide_enabled").is(":checked") ? "1" : "0",
 			clipboardAuto: $("#acct_clipboard_auto").is(":checked") ? "1" : "0",
 			newsletter: $("#acct_newsletter").is(":checked") ? "1" : "0",
@@ -554,6 +584,7 @@ $uiMode = choosology_ui_normalize((string) ($account['ui_mode'] ?? 'classic'));
 			about: $("#acct_about").val(),
 			view_restricted: $("#acct_view_restricted").is(":checked") ? 1 : 0,
 			date_format: $("input[name='acct_date_format']:checked").val() || "mdy",
+			color_theme: chosenTheme(),
 			guide_enabled: $("#acct_guide_enabled").is(":checked") ? 1 : 0,
 			clipboard_auto: $("#acct_clipboard_auto").is(":checked") ? 1 : 0,
 			newsletter: $("#acct_newsletter").is(":checked") ? 1 : 0,
@@ -576,6 +607,7 @@ $uiMode = choosology_ui_normalize((string) ($account['ui_mode'] ?? 'classic'));
 			if (res && res.ok) {
 				$("#acct_current_password, #acct_new_password, #acct_confirm_password").val("");
 				$("#acct_status").text(i18n.t(res.passwordChanged ? "account.save.saved_password" : "account.save.saved"));
+				savedTheme = payload.color_theme;
 				if (res.date_format) {
 					window.CHOOSOLOGY_DATE_FMT = res.date_format;
 				}

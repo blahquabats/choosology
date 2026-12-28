@@ -6,11 +6,13 @@ paths:
   - "scripts/{index,routes,effects,toasts,choosology}.js"
   - "scripts/vendor/**"
   - "style/choosology.css"
+  - "lib/color-themes.php"
   - "lib/hints.php"
 ---
 
 # What a visit downloads, motion, libraries and small shared pieces
 
+- **Color themes** (`lib/color-themes.php`, `users.color_theme`: empty, `amber`, `violet`, `slate`): chosen under Reading & display in My Information and in 3.1's My Account, and nowhere else. `<body data-theme>` carries it, from the member's row the page has already read. In `style/choosology.css` a frame, heading, button or link says `var(--th-accent, #2874a6)`: the color after the comma is the site's own and is what everyone without a theme sees, so always give one. The themes are at the end of that file, each with every `--th-` color (a test checks that, and that text can be read); 3.1's are at the top of `lite/style.css` and change only title bars, links and what is chosen. Leave out of themes: the office room, bookshelf, paper notes and badge, page backgrounds and tabs, green/red that means something, story colors, the mascot's box and the editor.
 - **Icons:** every page's `<head>` prints `choosology_icon_links()` (`paths-config.php`): `favicon.ico` and the phone's home-screen picture. They, and the 16-color flask in 3.1's title bar (`images/choosology31.gif`; the larger one is for its About window), are made by `tools/icons/icons.py`.
 - **Name scripts and stylesheets with `choosology_asset('scripts/x.js')`** (`paths-config.php`): it adds a version that follows the file, and `.htaccess` lets browsers keep versioned files for a year. Never type a `?v=` (a Jest test checks). Libraries under `scripts/vendor/` have theirs in the folder name. Pictures and fonts are rechecked daily, so a changed picture can take a day to reach everyone; give it a new name if that matters.
 - Classic's `index.php` sends visitors only what they need; signed-in members also get messages, Clipboard, office, bookshelf and award scripts (signing in reloads the page). What a few windows need (the graph editor's Konva and MiniColors, the Admin tools) is listed in `$choosology_parts` there and fetched when a window whose `configmenu` entry says `needs: "editor"` first opens (`needPart()`, `scripts/index.js`). Background pictures likewise: `showBackground()` fetches one when a window with its `bgcol` opens.

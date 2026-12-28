@@ -39,7 +39,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 		$error = t('account.error.form_expired');
 	} else {
 		$data = array();
-		foreach (array('about', 'pic', 'view_restricted', 'date_format', 'guide_enabled', 'clipboard_auto', 'newsletter', 'bulletin_freq', 'ui_mode', 'current_password', 'new_password', 'confirm_password') as $k) {
+		foreach (array('about', 'pic', 'view_restricted', 'date_format', 'color_theme', 'guide_enabled', 'clipboard_auto', 'newsletter', 'bulletin_freq', 'ui_mode', 'current_password', 'new_password', 'confirm_password') as $k) {
 			if (array_key_exists($k, $form)) {
 				$data[$k] = $form[$k];
 			}
@@ -100,6 +100,7 @@ $about = (string) ($submitted['about'] ?? $account['about'] ?? '');
 $pic = trim((string) ($submitted['pic'] ?? $account['pic'] ?? ''));
 $viewRestricted = (int) ($submitted['view_restricted'] ?? $account['view_restricted'] ?? 0) === 1;
 $dateFmt = choosology_date_format_normalize((string) ($submitted['date_format'] ?? $account['date_format'] ?? CHOOSOLOGY_DATE_FMT_MDY));
+$colorTheme = choosology_color_theme_normalize($submitted['color_theme'] ?? $account['color_theme'] ?? '');
 $guideOn = choosology_guide_flag_on($submitted['guide_enabled'] ?? $account['guide_enabled'] ?? 1);
 $clipboardAutoOn = choosology_clipboard_auto_flag($submitted['clipboard_auto'] ?? $account['clipboard_auto'] ?? null);
 $bulletinOn = (int) ($submitted['newsletter'] ?? $account['newsletter'] ?? 0) === 1;
@@ -190,6 +191,11 @@ if ($error !== '') {
 	<p><?php echo th('account.display.date_format'); ?></p>
 	<label class="lite-radio"><input type="radio" name="date_format" value="mdy"<?php echo $dateFmt === 'mdy' ? ' checked' : ''; ?>> <?php echo th('account.display.date_mdy'); ?></label>
 	<label class="lite-radio"><input type="radio" name="date_format" value="dmy"<?php echo $dateFmt === 'dmy' ? ' checked' : ''; ?>> <?php echo th('account.display.date_dmy'); ?></label>
+
+	<p><?php echo th('account.display.theme'); ?></p>
+<?php foreach (choosology_color_theme_names() as $themeKey => $themeName) { ?>
+	<label class="lite-radio"><input type="radio" name="color_theme" value="<?php echo $themeKey; ?>"<?php echo $colorTheme === $themeKey ? ' checked' : ''; ?>> <?php echo htmlspecialchars($themeName, ENT_QUOTES, 'UTF-8'); ?></label>
+<?php } ?>
 
 	<input type="hidden" name="guide_enabled" value="0">
 	<label class="lite-check"><input type="checkbox" name="guide_enabled" value="1"<?php echo $guideOn ? ' checked' : ''; ?>> <?php echo th('account.help.guide'); ?></label>

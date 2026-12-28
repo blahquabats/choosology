@@ -187,6 +187,26 @@
 		"message": "dd/mm/yyyy",
 		"context": "Date format option: day first"
 	},
+	"account.display.theme": {
+		"message": "Color theme",
+		"context": "Heading above the four color themes, in My Information and in 3.1's My Account"
+	},
+	"account.display.theme_standard": {
+		"message": "Standard Issue",
+		"context": "Choice under \"Color theme\" in My Information and in 3.1's My Account: the site's own colors"
+	},
+	"account.display.theme_amber": {
+		"message": "Amber Ledger",
+		"context": "Choice under \"Color theme\" in My Information and in 3.1's My Account: amber and brown"
+	},
+	"account.display.theme_violet": {
+		"message": "Violet Wire",
+		"context": "Choice under \"Color theme\" in My Information and in 3.1's My Account: violet"
+	},
+	"account.display.theme_slate": {
+		"message": "Slate Ticker",
+		"context": "Choice under \"Color theme\" in My Information and in 3.1's My Account: gray-blue with dark title bars"
+	},
 	"account.display.interface": {
 		"message": "Interface",
 		"context": "Choice between the Classic and Lite layouts"
