@@ -18,7 +18,7 @@ Run all commands from Git Bash in the repo folder.
 
 ### 1. SSH access from this PC
 - DreamHost panel -> Websites -> Manage Websites -> choosology.com -> confirm the **SFTP/SSH user** (the one whose home holds `choosology.com/`), and make sure its type is **Shell**.
-- In Git Bash: `ssh-keygen -t ed25519 -f ~/.ssh/dreamhost -C choosology-deploy` (a passphrase is fine).
+- In Git Bash: `ssh-keygen -t ed25519 -f ~/.ssh/dreamhost -C choosology-deploy` (a passphrase is fine: `deploy.sh` asks for it once per run, and forgets the key when it ends).
 - Install the key: `cat ~/.ssh/dreamhost.pub | ssh USER@choosology.com "mkdir -p ~/.ssh && chmod 700 ~/.ssh && cat >> ~/.ssh/authorized_keys && chmod 600 ~/.ssh/authorized_keys"`
 - Add to `~/.ssh/config`:
   ```

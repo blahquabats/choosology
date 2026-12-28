@@ -21,6 +21,21 @@ source "$CONF"
 : "${DEPLOY_SSH:?set DEPLOY_SSH in $CONF}" "${PROD_DIR:?}" "${STAGING_DIR:?}" "${PHP_BIN:?}"
 SSH_CMD="${DEPLOY_SSH_COMMAND:-ssh}"
 
+# Each step is its own connection. Ask for the key's passphrase once: the first connection hands the
+# unlocked key to an agent, which the others use. An agent started here ends with the script; one that
+# is already running (SSH_AUTH_SOCK) is used instead and keeps the key. Not for another ssh program
+# (DEPLOY_SSH_COMMAND), which may not speak to this agent.
+unlock_once() {
+	[ "$SSH_CMD" = ssh ] || return 0
+	local state=0; ssh-add -l >/dev/null 2>&1 || state=$?   # 2: no agent to talk to
+	if [ "$state" -eq 2 ]; then
+		eval "$(ssh-agent -s)" >/dev/null 2>&1 || return 0
+		[ -n "${SSH_AGENT_PID:-}" ] || return 0
+		trap 'ssh-agent -k >/dev/null 2>&1 || true' EXIT
+	fi
+	SSH_CMD="ssh -o AddKeysToAgent=yes"
+}
+
 say() { printf '\n== %s\n' "$*"; }
 die() { echo "ERROR: $*" >&2; exit 1; }
 remote() { # remote <action> <env> <dir> <php> [sha] [mode]; PROTECT_EXTRA is passed last
@@ -59,6 +74,7 @@ deploy_env() { # deploy_env <env> <sha>
 }
 
 cmd="${1:-}"; shift || true
+case "$cmd" in staging|production|diff|status|rollback|refresh-staging|check) unlock_once ;; esac
 case "$cmd" in
 	staging)
 		sha="$(resolve "${1:-HEAD}")"
