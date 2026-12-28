@@ -679,18 +679,6 @@ button.lite-btn:active {
 	margin: 0.4rem 0;
 }
 
-.lite-screen {
-	border: 1px inset #808080;
-	padding: 0.65rem;
-	background: #f8f8f8;
-	margin: 0 0 0.55rem;
-}
-
-.lite-screen img {
-	max-width: 100% !important;
-	height: auto !important;
-}
-
 .lite-read {
 	margin: 0 0 0.65rem;
 	padding: 0.85rem 0.55rem 1rem;
@@ -935,10 +923,6 @@ details:not([open]) > summary > .comment-when-open, details[open] > summary > .c
 	text-decoration: none;
 }
 
-.ending-comment {
-	margin: 0 0 0.5rem;
-}
-
 .lite-choices-reveal--ending[open] .lite-ending {
 	border: 2px solid var(--lite-navy);
 	box-shadow: 0 0 0 2px #d97706;
@@ -1009,30 +993,6 @@ details:not([open]) > summary > .comment-when-open, details[open] > summary > .c
 	align-items: center;
 	margin-top: 0.55rem;
 	font-size: 0.88rem;
-}
-
-.lite-foot {
-	font-size: 0.75rem;
-	color: var(--lite-muted);
-	margin-top: 0.35rem;
-}
-
-.lite-feed-item {
-	margin: 0.4rem 0;
-	padding-bottom: 0.35rem;
-	border-bottom: 1px dotted #bbb;
-	font-size: 0.9rem;
-}
-
-.lite-feed-badge {
-	display: inline-block;
-	font-size: 0.7rem;
-	font-weight: bold;
-	background: var(--lite-face);
-	border: 1px solid var(--lite-shadow);
-	padding: 0 0.3rem;
-	margin-right: 0.35rem;
-	color: var(--lite-navy);
 }
 
 /* Classic-only suggest banner (injected on index.php) */

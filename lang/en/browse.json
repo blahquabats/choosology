@@ -586,18 +586,6 @@
     "message": "no ratings yet",
     "context": "Badge rating box with no ratings"
   },
-  "browse.stats.line": {
-    "message": "{published, plural, one {# published experiment} other {# published experiments}} · {plays, plural, one {# play} other {# plays}}",
-    "context": "Author summary line"
-  },
-  "browse.stats.rating": {
-    "message": " · average rating {average} ({count_label})",
-    "context": "Author summary line, continued. Starts with a space"
-  },
-  "browse.stats.no_ratings": {
-    "message": " · no ratings yet",
-    "context": "Author summary line, continued. Starts with a space"
-  },
   "browse.metrics.under_3": {
     "message": "< 3 min",
     "context": "Story length label: one playthrough under 3 minutes"

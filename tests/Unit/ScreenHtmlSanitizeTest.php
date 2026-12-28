@@ -20,14 +20,6 @@ final class ScreenHtmlSanitizeTest extends TestCase
 		$this->assertFalse(choosology_screen_html_img_src_allowed('https://evil.example/page'));
 	}
 
-	public function testSanitizeRemovesBadImages(): void
-	{
-		$html = '<p>Hi</p><img src="javascript:x"><img src="/ajax/pic.php?id=3">';
-		$out = choosology_sanitize_screen_html_images($html);
-		$this->assertStringNotContainsString('javascript', $out);
-		$this->assertStringContainsString('ajax/pic.php?id=3', $out);
-	}
-
 	public function testTextIsCutByCharactersNotBytes(): void
 	{
 		$this->assertSame(str_repeat('é', 5), choosology_text_clip(str_repeat('é', 9), 5));

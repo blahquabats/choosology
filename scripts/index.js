@@ -823,16 +823,9 @@ function showMenuOption(which, param)
 
         if(conf.showback) 
         {
-            if (!hideconf || hideconf.name == conf.name)
-            {
-                var backname = window.i18n.t("common.nav.home");
-                var backid= "home";
-            }
-            else
-            {
-                var backname = hideconf.name;
-                var backid= hideconf.id;   
-            }
+            var fromHome = !hideconf || hideconf.name == conf.name;
+            var backname = fromHome ? window.i18n.t("common.nav.home") : hideconf.name;
+            var backid = fromHome ? "home" : hideconf.id;
             $("#contextlink").empty().append($("<a>").attr("href", "#/" + backid).text(window.i18n.t("common.nav.back_to", { page: backname })));
             $("#contextlink").slideDown("slow");
         }

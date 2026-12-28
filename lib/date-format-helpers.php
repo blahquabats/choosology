@@ -116,15 +116,6 @@ function choosology_date_format_pattern(string $kind = 'date', ?string $fmt = nu
 }
 
 /**
- * Human label for UI (mm/dd/yyyy or dd/mm/yyyy).
- */
-function choosology_date_format_label(?string $fmt = null): string
-{
-	$code = $fmt !== null ? choosology_date_format_normalize($fmt) : choosology_date_format_preferred();
-	return ($code === CHOOSOLOGY_DATE_FMT_DMY) ? 'dd/mm/yyyy' : 'mm/dd/yyyy';
-}
-
-/**
  * Unix time for a real save, or null when the value is missing or the epoch.
  * A zero timestamp is stored as 1970-01-01 and must not be shown as a save.
  */

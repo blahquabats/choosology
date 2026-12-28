@@ -798,8 +798,7 @@ body.choosology-screen-loading #lastscreen
     margin-bottom: 0;
 }
 
-.ending-panel-progress-more,
-.ending-panel-progress-done
+.ending-panel-progress-more
 {
     margin: 0;
     font-family: Consolas, "Courier New", Courier, monospace;

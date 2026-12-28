@@ -175,10 +175,8 @@
         });
     }
 
-    //stage.scale({x:2,y:2});
     function loadAdv(advid)
     {   
-        //alert("hey"+advid);
         $("#visedloader").show();
         layers['lines'].destroyChildren();
         layers['labels'].destroyChildren();
@@ -189,9 +187,6 @@
         lines = [];
         boxes = [];
         boxgroups = [];
-        //currinfo = [];
-        //currinfo['adv'] = [];
-        //currinfo['screens'] = [];
         skip = 0;
         modename = "normal";
         mode = modes[modename];
@@ -227,7 +222,6 @@
             currinfo['adv'] = response[0];
             currinfo['screens'] = response[1];
             var begin = currinfo['adv']['begin'];
-                //showAlert(begin, "error");
             var beginscreen = currinfo['screens'][begin];
             
             buildFrom(beginscreen['id']); 
@@ -274,10 +268,8 @@
     function buildFrom(id)
     {
         var thisscreen = currinfo['screens'][id];
-        if(thisscreen['xpos']) var x = parseInt(thisscreen['xpos']);
-        else var x = 100;
-        if(thisscreen['ypos']) var y = parseInt(thisscreen['ypos']);
-        else var y = 100;
+        var x = thisscreen['xpos'] ? parseInt(thisscreen['xpos']) : 100;
+        var y = thisscreen['ypos'] ? parseInt(thisscreen['ypos']) : 100;
         var box1 = 'box_'+id;
         // check to see if this box exists yet; if not, make it
         if(!boxgroups[box1]) makeRect(box1, x, y, thisscreen['name']); 
@@ -310,7 +302,6 @@
         }
            layers['lines'].draw();
            layers['boxes'].draw();
-        //updateConnections(box1);
     }
     
     /* Card names are plain text; choice labels are HTML (choosology_graph_screen() in lib/graph-save.php). */
@@ -321,12 +312,7 @@
 
     function countConns(box)
     {
-        var c = 0;
-        for (var key in connto[box])
-        {
-            c++;
-        }
-        return c;
+        return Object.keys(connto[box] || {}).length;
     }
 
     function countMapItems(map)
@@ -382,14 +368,11 @@
         var search = [];
         search["x"] = boxgroups[box].x() + 4 * VISED_GRID;
         search["y"] = boxgroups[box].y() - 150;
-        var int = "";
         if (search["y"] < 10) search["y"] = 10;
         var beginsearchy = search["y"];
-        //alert(search["x"]+" "+search["y"]);
         var bc = 0;
         for(var c = 0; true; c++)
         {
-           // alert(bc+ " " +c+" "+search["x"]+" "+search["y"]);
             search["y"] += VISED_GRID;
             var int1 = stage.getIntersection({x: search["x"]+30,y:search["y"]+25}); // check two anchor points for a decent idea of what might be open
             if (int1.name() =="bgrect") 
@@ -414,9 +397,6 @@
 
     function makeRect(name, x, y, title)
     {
-       // layers[name] = new Konva.Layer({
-        //    name: name,
-        //});
 
         x = parseInt(x);
         y = parseInt(y);
@@ -455,11 +435,9 @@
             id: name+"_text",
             text: title
         });
-       // var bgh = text.height()+10 > 34 ? text.height()+10 : 34; 
         boxes[name] = protobox.clone({
             id: name,
             name: name
-            //height: bgh
             
         });
         boxgroups[name] = protoboxgroup.clone({
@@ -467,7 +445,6 @@
            name: name,
            x: x,
            y: y
-          // height:boxes[name].height()
         });
         boxgroups[name].title = /^box_/.test(name) ? title : given; /* a new one without a name is given its number by the server */
         boxgroups[name].stripe = cardStripe;
@@ -482,12 +459,7 @@
         });
         
 
-       // boxgroups[name].on('dragstart', function() {
-            //this.cache();
-         //   });
 
-            //this.clearCache();
-            //layers['labels'].draw();
 
 
         
@@ -495,10 +467,6 @@
         connfrom[name] = [];
         lines[name] = [];
 
-        //boxes[name] = nc.getLayer(name);
-        //cs[name] = nc;
-        //$("#visedcontainer").append(nc);
-        //nc.drawLayers();
         boxgroups[name].add(cardShadow);
         boxgroups[name].add(boxes[name]);
         boxgroups[name].add(cardStripe);
@@ -514,7 +482,6 @@
   height: 200,
   drawBorder: true
 }).offset({x: x, y: y});*/
-        //stage.add(layers[name]);
     }
     
     function createChild(box)
@@ -528,7 +495,6 @@
             newcoords["y"] = snappedNew.y;
         }
         var existing = countConns(box1);
-        //alert(existing);
         if(existing==8) 
         {
             showAlert(i18n.t("editor.graph.too_many_children"), "warning");
@@ -552,13 +518,11 @@
         makeRect(newname, box.x(), box.y(), newtitle);    
         boxgroups[newname].opacity(.5);
 
-        //alert(newcoords["x"]+" "+newcoords["y"]);
         var newtween = new Konva.Tween({
             node: boxgroups[newname],
             x: newcoords["x"],
             y: newcoords["y"],
             duration: .5,
-            //opacity: 0,
             easing: Konva.Easings.EaseOut,
             onFinish: function(){
                 connto[box1][box2] = [box2, linktext];
@@ -567,7 +531,6 @@
                 updateConnectionDots(box2);
                 layers['boxes'].draw();
                         saveAdventure();
-                //layers['lines'].draw();
                 
             }
         });
@@ -769,7 +732,6 @@
         boxgroups[bn].opacity(.5);
         resetView();
         
-        //updateConnections(bn);
         
         delete connfrom[bn];
         delete connto[bn];
@@ -785,29 +747,15 @@
             if(connfrom[b][bn])
             {
                 deleteLine(bn, b, 1)
-                /*
-                delete connfrom[b][bn];
-                //if(connfrom[b].length === 0) delete connfrom[b];
-                //layers['lines'].remove(lines[b][bn]);
-                if(lines[bn][b]) 
-                {   
-                    lines[bn][b].destroy();
-                    delete lines[bn][b];
-                }
-                updateConnections(b);*/
             }
         }
 
 
-        //for(var a in lines[bn])
-//        layers['lines'].remove
         delete lines[bn];
         refreshAllConnectionDots();
         visedRefreshStats();
         saveAdventure();
         
-        //layers['lines'].draw();
-        //updateConnections(bn);
 
         
     }
@@ -1011,18 +959,6 @@
         var h = (el && el.clientHeight) || stage.height();
         return { w: Math.min(w, stage.width()), h: Math.min(h, stage.height()) };
     }
-
-    /* Whether a screen's card is (at least partly) inside the visible graph. */
-    window.visedScreenOnView = function (sid) {
-        var bg = boxgroups["box_" + sid];
-        if (!bg || typeof stage === "undefined" || typeof graphPan === "undefined") return false;
-        var x = graphPan.x() + bg.x();
-        var y = graphPan.y() + bg.y();
-        var w = (boxes["box_" + sid] && boxes["box_" + sid].width()) || VISED_CARD_W;
-        var h = (boxes["box_" + sid] && boxes["box_" + sid].height()) || 54;
-        var view = visedViewSize();
-        return x + w > 0 && x < view.w && y + h > 0 && y < view.h;
-    };
 
     /* A to-do's screen, open to write in. */
     window.visedOpenScreen = function (sid) {
@@ -1271,11 +1207,9 @@
     function figureConnectToClick(e)
     {
         var targ = e.target.id();
-        //alert(targ);
         if (targ.substr(0,4) !== "box_") return false;
         // check that box isn't already in connto
         connectTo(menubox.name(), targ);
-        //boxgroups[targ].on("mouseout", resetBox);
         stopmenuonce = 1;
         resetView();
     }
@@ -1283,11 +1217,9 @@
     function figureDisconnectClick(e)
     {
         var targ = e.target.id();
-        //alert(targ);
         if (targ.substr(0,4) !== "box_") return false;
         // check that box isn't already in connto
         disconnectFrom(menubox.name(), targ);
-        //boxgroups[targ].on("mouseout", resetBox);
         stopmenuonce = 1;
         resetView();
     }
@@ -1318,17 +1250,13 @@
             showAlert(i18n.t("editor.screen.back_to_start"), "warning");
         }
         return false;
-        // add to connto/connfrom
-        
     }
     
     function disconnectFrom(b1, b2)
     {
         if (b1 == b2) return false;
-        var c = 0;
         if(!connto[b1][b2] && !connfrom[b1][b2]) 
         {
-                //showAlert("These screens aren't connected!", "warning");
                 return false;
         }
         var removed = [];
@@ -1351,16 +1279,12 @@
         layers['boxes'].draw();
         visedSaveQuietly();
         return true;
-        // add to connto/connfrom
-        
     }
     // function to do everything necessary to destroy a particular connection. optional redrawing.
     function deleteLine(b1, b2, update)
     {
         
         if (connto[b1] && connto[b1][b2]) delete connto[b1][b2];
-        //if(connto[b].length === 0) delete connto[b];
-        //layers['lines'].remove(lines[b][bn]);
         if (lines[b1][b2])
         {
             lines[b1][b2].destroy();
@@ -1380,7 +1304,6 @@
     
     function resetBox(e)
     {
-        //e.target.off("mouseout", resetBox);
         resetView();
     }
     
@@ -1421,10 +1344,7 @@
         } else {
             stage.batchDraw();
         }
-        //var d = new Date();
         menuup = 3;
-        //d.getMilliseconds();
-        //alert(xmid);
         visedMakeRoomForRing(xmid, ymid);
     }
 
@@ -1474,8 +1394,6 @@
         } else {
             stage.batchDraw();
         }
-       // alert(menuup);
-        //menuup.setDraggable(true);
         menuup = false;
     }
     
@@ -1500,28 +1418,22 @@
 
         if(menuup && modename !== "connect_to") return false;
         layers['labels'].clearCache();
-        //bg = e.target;
         boxid = bg.name();
         dirtyboxes[boxid] = 1;
         if(boxid.substr(-5,5) == "_text") boxid = boxid.slice(0,-5);
-        //$(bg).css('cursor', 'move');
         boxes[boxid].stroke(config.box_border_highlight);
-        //boxes[boxid].fill(config.box_color_highlight);
         boxes[boxid].fillPatternImage(config.box_bg_highlight);
         boxgroups[boxid].draw();
-        //});   
         if(modename != "normal")
         {
             return false;
         }
         $('html').css("cursor", "pointer");
         
-        //c.drawLayer(name);
         if(connto[boxid])
         {
 
             var toname = "";
-            var linename = "";
             var thisline = "";
             var tocolor, tobg;
             for (var i in connto[boxid])
@@ -1531,7 +1443,6 @@
 
                 thisline = lines[boxid][toname];
                 thisline.stroke(config.to_color);
-                //boxes[toname].stroke(config.to_color).fill(config.to_box_color);
                 var center = lineCenter(thisline);
                 if(connto[toname][boxid])
                 {
@@ -1564,7 +1475,6 @@
         {
 
             var fromname = "";
-            var linename = "";
             var thisline = "";
             for (var i in connfrom[boxid])
             {
@@ -1573,7 +1483,6 @@
 
                 thisline = lines[fromname][boxid];
                 thisline.stroke(config.from_color);
-                //boxes[fromname].stroke(config.from_color).fill(config.from_box_color);
                 var center = lineCenter(thisline);
                 if(connfrom[fromname][boxid])
                 {
@@ -1587,7 +1496,6 @@
                     frombg = config.from_box_bg;
                 }
                 boxes[fromname].stroke(fromcolor).fillPatternImage(frombg);
-                //boxgroups[fromname].draw();
                 
                 
                 var label = protolabel.clone({
@@ -1605,7 +1513,6 @@
         }
         layers['lines'].draw()
         layers['boxes'].draw()
-       // layers['labels'].moveToTop();
         layers['labels'].draw();
         
     }
@@ -1614,17 +1521,13 @@
     {
         if(menuup!==false && modename !== "connect_to") return false;
         
-        //bg = e.target;
         boxid = bg.name();
         delete dirtyboxes[boxid];
         if(boxid.substr(-5,5) == "_text") boxid = boxid.slice(0,-5);
-       // alert(boxid);
-        //$(bg).css('cursor', 'default');
         boxes[boxid].stroke(modename !== "normal" && menubox && menubox.name() === boxid
             ? (modename === "connect_to" ? config.to_color : config.from_color)
             : config.box_border);
         boxes[boxid].strokeWidth(modename !== "normal" && menubox && menubox.name() === boxid ? 3 : 2);
-        //boxes[boxid].fill(config.box_color);
         boxes[boxid].fillPatternImage(config.box_bg);
         boxgroups[boxid].draw();
 
@@ -1633,28 +1536,22 @@
         if(connto[boxid])
         {
             var toname = "";
-            var linename = "";
             for (var i in connto[boxid])
             {
                 toname = connto[boxid][i][0];
                 lines[boxid][toname].stroke(config.std_color);
-                //boxes[toname].stroke(config.box_border).fill(config.box_color);
                 boxes[toname].stroke(config.box_border).fillPatternImage(config.box_bg);
-                //boxgroups[toname].draw();
                 
             }
         }
         if(connfrom[boxid])
         {
             var fromname = "";
-            var linename = "";
             for (var i in connfrom[boxid])
             {
                 fromname = connfrom[boxid][i][0];
                 lines[fromname][boxid].stroke(config.std_color);
-                //boxes[fromname].stroke(config.box_border).fill(config.box_color);
                 boxes[fromname].stroke(config.box_border).fillPatternImage(config.box_bg);
-                //boxgroups[fromname].draw();
             }
         }
         layers['lines'].draw();
@@ -1684,8 +1581,6 @@
             lp[2] = thisline.getAttr("xend");
             lp[3] = thisline.getAttr("yend");
         }
-          //  centerx = parseInt((lp[0]+lp[2])/2) - 30;
-          //  centery = parseInt((lp[1]+lp[3])/2) - 10;
         return findCenter(lp);
     }
     
@@ -1711,7 +1606,6 @@
         }
         for (var i in connto[box1])
         {
-            //alert(i);
             lineOrPath(box1, i);
         }
 
@@ -1722,10 +1616,6 @@
         layers['lines'].draw();
         layers['labels'].draw();
         
-        //skip++;
-        //if (skip < 10) return true;
-        //skip = 0;
-        //layers['lines'].draw();
         return true;
     }
     
@@ -1734,7 +1624,6 @@
         
         box1 = boxgroups[box1];
         box2 = boxgroups[box2];
-        //alert("lineorpath "+box1.name()+" "+box2.name());
         var b1x=parseInt(box1.x());
         var b2x=parseInt(box2.x());
         var b1w=parseInt(box1.width());
@@ -1787,7 +1676,6 @@
         lines[box1.name()][box2.name()] = new Konva.Line({
             x: 0,
             y: 0,
-          //  dash: [8,4],
             points: [r[0], r[1], r[2], r[3]],
             id: linename,
             name: linename,
@@ -1798,10 +1686,7 @@
         });
         layers['lines'].add(lines[box1.name()][box2.name()]);
         
-        //line.draw();
         
-        //c.moveLayer(linename, 0);
-        //return true;
         
       }
     
@@ -1816,14 +1701,12 @@ function drawPath(box1, box2)
         b1n = b1.name(),
         b2x = parseInt(b2.x()),
         b2y = parseInt(b2.y()),
-        b2w = parseInt(b2.width()),
         b2h = parseInt(b2.height()),
         b2n = b2.name();
     var stroke = config.std_color,
         diff=(b1x+b1w)-(b2x+3);
     var hdiff=diff*.5;
         if(hdiff>66) hdiff=66;
-        //hdiff = parseInt(hdiff/2);
         if(b1y<b2y)
         {
             var newyc1 = b1y+b1h+hdiff;
@@ -1846,7 +1729,6 @@ function drawPath(box1, box2)
     var newd="M"+newxs+","+newys+" C"+newxc1+","+newyc1+" "+newxc2+","+newyc2+" "+newxe+","+newye;
         
     var linename = b1n+"to"+b2n;
-        //if(lines[b1n][b2n]) ;
         
         if(lines[b1n][b2n]) 
         {          
@@ -1880,7 +1762,6 @@ function drawPath(box1, box2)
             lines[b1n][b2n] = new Konva.Path({
             x: 0,
             y: 0,
-          //  dash: [8,4],
             data: newd,
             id: linename,
             name: linename,
@@ -2154,12 +2035,10 @@ function drawPath(box1, box2)
             }
         });
 
-      // $('#newswindow').css('background-image', 'url(images/tex-teal.png)');
 
         /*var patt = c.createPattern({
           source: $("#heximg")[0],
           repeat: 'repeat'
-         // load: drawBack
         });*/
         
     loadAdv(advid);
@@ -2215,17 +2094,7 @@ function drawPath(box1, box2)
             /* Storage can be unavailable; manual settings button remains available. */
         }
     }
-   // doStuff();
-    // c.drawLayers();
     
     });
 
-// c.drawBezier({
-//  strokeStyle: '#000',
-//  strokeWidth: 5,
- // x1: 25, y1: 50, // Start point
- // cx1: 175, cy1: 50, // Control point
- // cx2: 25, cy2: 150, // Control point
- // x2: 375, y2: 150 // Start/end point
-//});
     

@@ -178,23 +178,6 @@ function choosology_author_public_profile(mysqli $db, string $name): ?array
 	);
 }
 
-function choosology_author_stats_line(array $profile): string
-{
-	$n = (int) ($profile['published_count'] ?? 0);
-	$plays = (int) ($profile['play_starts'] ?? 0);
-	$line = t('browse.stats.line', array('published' => $n, 'plays' => $plays));
-	$count = (int) ($profile['rating_count'] ?? 0);
-	if ($count > 0 && isset($profile['rating_avg']) && $profile['rating_avg'] !== null) {
-		$line .= t('browse.stats.rating', array(
-			'average' => number_format((float) $profile['rating_avg'], 1),
-			'count_label' => choosology_rating_count_label($count),
-		));
-	} else {
-		$line .= t('browse.stats.no_ratings');
-	}
-	return $line;
-}
-
 /**
  * Badge number printed on the public profile badge, from the account's id.
  */

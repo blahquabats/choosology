@@ -105,8 +105,7 @@ function sendRating(stid,id,sid)
         var id = xml.find("advid"),
         success = xml.find("success"),
         rating = xml.find("rating"),
-        myrating = xml.find("myrating"),
-        num = xml.find("number");
+        myrating = xml.find("myrating");
         id = id.text();
         $(".starsrating"+id).val(rating.text());
         if (xml.find("countlabel").length) {

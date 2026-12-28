@@ -23,12 +23,4 @@ final class RatingCountTest extends TestCase
 		$this->assertSame(5, CHOOSOLOGY_TOP_RATED_MIN_RATINGS);
 		$this->assertSame("(SELECT COUNT(*) FROM ratings rc WHERE rc.adv = a.id AND rc.who <> '' AND rc.who <> a.user) >= 5", choosology_top_rated_min_sql('a'));
 	}
-
-	public function testAuthorLineUsesRoundedCount(): void
-	{
-		require_once dirname(__DIR__, 2) . '/lib/play-surface.php';
-		$line = choosology_author_stats_line(array('published_count' => 2, 'play_starts' => 40, 'rating_count' => 12, 'rating_avg' => 4.25));
-		$this->assertStringContainsString('average rating 4.3 (10–50 ratings)', $line);
-		$this->assertStringNotContainsString('12', $line);
-	}
 }

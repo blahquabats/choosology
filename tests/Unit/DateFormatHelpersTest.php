@@ -20,12 +20,10 @@ final class DateFormatHelpersTest extends TestCase
 		$this->assertSame('dmy', choosology_date_format_normalize('dd/mm/yyyy'));
 	}
 
-	public function testFormatPatternsAndLabels(): void
+	public function testFormatPatterns(): void
 	{
 		$this->assertSame('m/d/Y', choosology_date_format_pattern('date', 'mdy'));
 		$this->assertSame('d/m/Y', choosology_date_format_pattern('date', 'dmy'));
-		$this->assertSame('mm/dd/yyyy', choosology_date_format_label('mdy'));
-		$this->assertSame('dd/mm/yyyy', choosology_date_format_label('dmy'));
 	}
 
 	public function testFormatUserDateRespectsPreference(): void

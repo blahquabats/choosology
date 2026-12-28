@@ -182,22 +182,6 @@ function choosology_screen_html_img_src_allowed(string $src): bool
 	return (bool) preg_match('/\.(jpe?g|png|gif|webp|svg|avif|bmp|tiff?)(?:$|[?#])/i', $pathForExt);
 }
 
-/** Remove <img> tags whose src fails {@see choosology_screen_html_img_src_allowed}. */
-function choosology_sanitize_screen_html_images(string $html): string
-{
-	return (string) preg_replace_callback('/<img\b[^>]*>/i', function (array $m): string {
-		$tag = $m[0];
-		if (preg_match('/\bsrc\s*=\s*"([^"]*)"/i', $tag, $sm)) {
-			$src = $sm[1];
-		} elseif (preg_match("/\bsrc\s*=\s*'([^']*)'/i", $tag, $sm)) {
-			$src = $sm[1];
-		} else {
-			return '';
-		}
-		return choosology_screen_html_img_src_allowed($src) ? $tag : '';
-	}, $html);
-}
-
 function makeStars($rating, $tiny = 0)
 {
 	if ($rating == 0) {

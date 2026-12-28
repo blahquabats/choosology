@@ -65,7 +65,7 @@ function choosology_record_visit(mysqli $db, array $userRow): void
 	}
 	$prev = choosology_visit_time(isset($userRow['lastlogin']) ? (string) $userRow['lastlogin'] : null);
 	choosology_db_exec($db, "UPDATE users SET prev_login = IF(lastlogin > '1971-01-01', lastlogin, NULL), lastlogin = NOW() WHERE name = ? LIMIT 1", array($name));
-	$away = $prev === null ? null : max(0.0, (time() - $prev) / 86400);
+	$away = choosology_visit_away_days($userRow['lastlogin'] ?? null);
 	$_SESSION['visit_prev'] = $prev === null ? '' : date('Y-m-d H:i:s', $prev);
 	$_SESSION['visit_away_days'] = $away;
 	$enabled = choosology_clipboard_auto_flag($userRow['clipboard_auto'] ?? null);

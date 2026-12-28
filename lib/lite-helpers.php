@@ -7,29 +7,12 @@ require_once __DIR__ . '/db-helpers.php';
 require_once __DIR__ . '/choosology-core.php';
 
 const CHOOSOLOGY_UI_COOKIE = 'choosology_ui';
-const CHOOSOLOGY_UI_SUGGEST_DISMISS = 'choosology_ui_suggest_dismiss';
 const CHOOSOLOGY_LITE_BTN_DISMISS = 'choosology_lite_btn_dismiss';
 
 function choosology_ui_normalize(?string $mode): string
 {
 	$mode = strtolower(trim((string) $mode));
 	return ($mode === 'lite') ? 'lite' : 'classic';
-}
-
-function choosology_is_lite_host(): bool
-{
-	$host = strtolower((string) ($_SERVER['HTTP_HOST'] ?? ''));
-	$host = preg_replace('/:\d+$/', '', $host);
-	if ($host === '') {
-		return false;
-	}
-	return (bool) preg_match('/^lite(\.|$)/', $host);
-}
-
-function choosology_is_lite_path(): bool
-{
-	$sn = str_replace('\\', '/', (string) ($_SERVER['SCRIPT_NAME'] ?? ''));
-	return strpos($sn, '/lite/') !== false || preg_match('#/lite$#', rtrim($sn, '/')) === 1;
 }
 
 function choosology_ui_cookie_get(): string

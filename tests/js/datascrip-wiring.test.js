@@ -85,7 +85,6 @@ describe("DataScrip UI wiring", () => {
     expect(css).toContain("#loginbox-inner.loginbox-drop");
     expect(css).toMatch(/\.loginbox-inner #loginsubmit[\s\S]*?text-transform:\s*uppercase;/);
     expect(css).toContain(".loginbox-spinner");
-    expect(css).toContain(".loginbox-inner--pending");
   });
 
   test("Classic Lite switch sits beside the logo, outside #topbox", () => {
