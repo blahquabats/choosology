@@ -11,22 +11,17 @@ require_once __DIR__ . '/../lib/restricted-helpers.php';
 require_once __DIR__ . '/../lib/story-metrics-report.php';
 ob_end_clean();
 
-header('Content-Type: application/json; charset=utf-8');
-header('Cache-Control: no-store');
-header('X-Content-Type-Options: nosniff');
+choosology_json_start();
 
 if (!choosology_restricted_is_admin()) {
-	http_response_code(403);
-	echo json_encode(array('ok' => 0, 'error' => 'Admins only.'));
-	exit;
+	choosology_json_answer(array('ok' => 0, 'error' => 'Admins only.'), 403);
 }
 $save = false;
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
-	$data = json_decode((string) file_get_contents('php://input'), true);
-	$save = is_array($data) && ($data['op'] ?? '') === 'measure_all';
+	$save = (choosology_json_body()['op'] ?? '') === 'measure_all';
 }
 $report = choosology_story_metrics_report($db, $save);
 if (empty($_GET['stories'])) {
 	unset($report['stories']);
 }
-echo json_encode(array('ok' => 1, 'saved' => $save ? 1 : 0) + $report, JSON_UNESCAPED_UNICODE);
+choosology_json_answer(array('ok' => 1, 'saved' => $save ? 1 : 0) + $report);

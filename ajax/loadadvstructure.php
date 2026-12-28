@@ -7,36 +7,25 @@ require_once __DIR__ . '/../connect.php';
 require_once __DIR__ . '/../auxfuncs.php';
 ob_end_clean();
 
-header('Content-Type: application/json; charset=utf-8');
-header('Cache-Control: no-store');
-header('X-Content-Type-Options: nosniff');
-
-$jsonFlags = JSON_UNESCAPED_UNICODE;
-if (defined('JSON_INVALID_UTF8_SUBSTITUTE')) {
-	$jsonFlags |= JSON_INVALID_UTF8_SUBSTITUTE;
-}
+choosology_json_start();
 
 $advid = choosology_get('advid', choosology_post('advid'));
 if ($advid === '' || $advid === '0') {
-	echo json_encode(array('0', t('editor.error.experiment_missing')), $jsonFlags);
-	exit;
+	choosology_json_answer(array('0', t('editor.error.experiment_missing')));
 }
 
 if (!is_numeric($advid)) {
-	echo json_encode(array('0', t('editor.error.experiment_id')), $jsonFlags);
-	exit;
+	choosology_json_answer(array('0', t('editor.error.experiment_id')));
 }
 
 if (empty($_SESSION['user'])) {
-	echo json_encode(array('0', t('common.not_signed_in')), $jsonFlags);
-	exit;
+	choosology_json_answer(array('0', t('common.not_signed_in')));
 }
 
 require_once __DIR__ . '/../lib/graph-save.php';
 $infos = choosology_graph_load($db, (int) $advid);
 if ($infos === null) {
-	echo json_encode(array('0', t('editor.error.experiment_not_found')), $jsonFlags);
-	exit;
+	choosology_json_answer(array('0', t('editor.error.experiment_not_found')));
 }
 
 $adv = $infos[0];
@@ -45,14 +34,7 @@ $owner = (string) ($adv['user'] ?? '');
 $sessionUser = (string) $_SESSION['user'];
 $isAdmin = !empty($_SESSION['usertype']) && (int) $_SESSION['usertype'] >= 1;
 if ($owner !== $sessionUser && !$isAdmin) {
-	echo json_encode(array('0', t('editor.error.not_allowed')), $jsonFlags);
-	exit;
+	choosology_json_answer(array('0', t('editor.error.not_allowed')));
 }
 
-$payload = json_encode(array($adv, $screens), $jsonFlags);
-if ($payload === false) {
-	echo json_encode(array('0', t('editor.error.encode', array('reason' => json_last_error_msg()))), $jsonFlags);
-	exit;
-}
-
-echo $payload;
+choosology_json_answer(array($adv, $screens));

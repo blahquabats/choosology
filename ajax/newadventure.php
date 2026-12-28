@@ -9,26 +9,12 @@ require_once __DIR__ . '/../auxfuncs.php';
 require_once __DIR__ . '/../lib/experiment-save.php';
 ob_end_clean();
 
-header('Content-Type: application/json; charset=utf-8');
-header('Cache-Control: no-store');
-header('X-Content-Type-Options: nosniff');
+choosology_json_start();
 
-$jsonFlags = JSON_UNESCAPED_UNICODE;
-if (defined('JSON_INVALID_UTF8_SUBSTITUTE')) {
-	$jsonFlags |= JSON_INVALID_UTF8_SUBSTITUTE;
+$user = choosology_json_user();
+$data = choosology_json_body();
+if ($data === null) {
+	choosology_json_answer(array('ok' => 0, 'error' => t('common.invalid_json')));
 }
 
-if (empty($_SESSION['user'])) {
-	echo json_encode(array('ok' => 0, 'error' => t('common.not_signed_in')), $jsonFlags);
-	exit;
-}
-
-$user = (string) $_SESSION['user'];
-$raw = file_get_contents('php://input');
-$data = json_decode($raw, true);
-if (!is_array($data)) {
-	echo json_encode(array('ok' => 0, 'error' => t('common.invalid_json')), $jsonFlags);
-	exit;
-}
-
-echo json_encode(choosology_experiment_create($db, $user, (string) ($data['title'] ?? '')), $jsonFlags);
+choosology_json_answer(choosology_experiment_create($db, $user, (string) ($data['title'] ?? '')));

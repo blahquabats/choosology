@@ -4,28 +4,14 @@ require_once __DIR__ . '/../connect.php';
 require_once __DIR__ . '/../auxfuncs.php';
 ob_end_clean();
 
-header('Content-Type: application/json; charset=utf-8');
-header('Cache-Control: no-store');
-header('X-Content-Type-Options: nosniff');
-
-$jsonFlags = JSON_UNESCAPED_UNICODE;
-if (defined('JSON_INVALID_UTF8_SUBSTITUTE')) {
-	$jsonFlags |= JSON_INVALID_UTF8_SUBSTITUTE;
-}
-
-function choosology_resource_upload_json(array $payload): void
-{
-	global $jsonFlags;
-	echo json_encode($payload, $jsonFlags);
-	exit;
-}
+choosology_json_start();
 
 require_once __DIR__ . '/../lib/resource-helpers.php';
 
 /* A picture pasted into a screen. A visitor trying the editor may do that too. */
 $pasted = choosology_post('use') === 'screen';
 if (empty($_SESSION['user']) && !$pasted) {
-	choosology_resource_upload_json(array('ok' => 0, 'error' => t('common.not_signed_in')));
+	choosology_json_answer(array('ok' => 0, 'error' => t('common.not_signed_in')));
 }
 
 $user = (string) ($_SESSION['user'] ?? '');
@@ -51,7 +37,7 @@ if (!empty($_FILES['images']) && is_array($_FILES['images']) && is_array($_FILES
 if (count($files) === 0) {
 	/* More than the server takes arrives as nothing at all. */
 	$tooMuch = (int) ($_SERVER['CONTENT_LENGTH'] ?? 0) > choosology_ini_bytes((string) ini_get('post_max_size'));
-	choosology_resource_upload_json(array('ok' => 0, 'error' => $tooMuch ? t('account.picture.too_large', array('mb' => choosology_profile_picture_max_mb())) : t('resources.error.no_image')));
+	choosology_json_answer(array('ok' => 0, 'error' => $tooMuch ? t('account.picture.too_large', array('mb' => choosology_profile_picture_max_mb())) : t('resources.error.no_image')));
 }
 
 $names = isset($_POST['imagename']) && is_array($_POST['imagename']) ? $_POST['imagename'] : array($_POST['imagename'] ?? '');
@@ -73,9 +59,9 @@ foreach ($files as $idx => $file) {
 		$stored = choosology_picture_store($db, $user, $file, $redraw, (string) ($names[$idx] ?? ''), (string) ($cats[$idx] ?? ''));
 	}
 	if (!$stored['ok']) {
-		choosology_resource_upload_json(array('ok' => 0, 'error' => $stored['error']));
+		choosology_json_answer(array('ok' => 0, 'error' => $stored['error']));
 	}
 	$ids[] = $stored['id'];
 }
 
-choosology_resource_upload_json(array('ok' => 1, 'id' => $ids[0] ?? 0, 'ids' => $ids, 'thumbUrl' => getPicUrl($ids[0] ?? 0, true), 'imageUrl' => getPicUrl($ids[0] ?? 0, false)));
+choosology_json_answer(array('ok' => 1, 'id' => $ids[0] ?? 0, 'ids' => $ids, 'thumbUrl' => getPicUrl($ids[0] ?? 0, true), 'imageUrl' => getPicUrl($ids[0] ?? 0, false)));

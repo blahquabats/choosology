@@ -17,38 +17,13 @@ require_once __DIR__ . '/../lib/suspension.php';
 require_once __DIR__ . '/../lib/daily-adventure.php';
 ob_end_clean();
 
-header('Content-Type: application/json; charset=utf-8');
-header('Cache-Control: no-store');
-header('X-Content-Type-Options: nosniff');
-
-$jsonFlags = JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES;
-if (defined('JSON_INVALID_UTF8_SUBSTITUTE')) {
-	$jsonFlags |= JSON_INVALID_UTF8_SUBSTITUTE;
-}
-
-/**
- * @param array<string,mixed> $payload
- */
-function choosology_restricted_json(array $payload, int $status = 200): void
-{
-	global $jsonFlags;
-	http_response_code($status);
-	echo json_encode($payload, $jsonFlags);
-	exit;
-}
+choosology_json_start();
 
 if (!choosology_restricted_is_admin()) {
-	choosology_restricted_json(array('ok' => 0, 'error' => 'Admin access required.'), 403);
+	choosology_json_answer(array('ok' => 0, 'error' => 'Admin access required.'), 403);
 }
 
-$raw = file_get_contents('php://input');
-$data = json_decode($raw === false ? '' : $raw, true);
-if (!is_array($data)) {
-	$data = $_POST;
-}
-if (!is_array($data)) {
-	choosology_restricted_json(array('ok' => 0, 'error' => 'Invalid request.'), 400);
-}
+$data = choosology_json_body() ?? $_POST;
 
 $action = trim((string) ($data['action'] ?? 'state'));
 $admin = (string) $_SESSION['user'];
@@ -62,7 +37,7 @@ if ($action === 'state') {
 		$mascots[$index]['pose_missing'] = $inventory['missing'];
 		$mascots[$index]['shop'] = choosology_guide_admin_shop_note($db, $mascot);
 	}
-	choosology_restricted_json(array(
+	choosology_json_answer(array(
 		'ok' => 1,
 		'admin' => $admin,
 		'users' => choosology_restricted_usernames($db),
@@ -93,7 +68,7 @@ if ($action === 'scan_poses') {
 	$key = strtolower(trim((string) ($data['key'] ?? '')));
 	$poses = choosology_guide_admin_expected_poses($db);
 	$inventory = choosology_guide_pose_inventory($key, $poses);
-	choosology_restricted_json(array(
+	choosology_json_answer(array(
 		'ok' => 1,
 		'poses' => $inventory['poses'],
 		'found' => $inventory['found'],
@@ -102,7 +77,7 @@ if ($action === 'scan_poses') {
 }
 
 if ($action === 'award_degree') {
-	choosology_restricted_json(choosology_restricted_grant_degree(
+	choosology_json_answer(choosology_restricted_grant_degree(
 		$db,
 		$admin,
 		(string) ($data['to'] ?? ''),
@@ -112,14 +87,14 @@ if ($action === 'award_degree') {
 }
 
 if ($action === 'degree_record') {
-	choosology_restricted_json(choosology_restricted_degree_record(
+	choosology_json_answer(choosology_restricted_degree_record(
 		$db,
 		(string) ($data['user'] ?? '')
 	));
 }
 
 if ($action === 'save_news') {
-	choosology_restricted_json(choosology_news_admin_save(
+	choosology_json_answer(choosology_news_admin_save(
 		$db,
 		is_array($data['item'] ?? null) ? $data['item'] : array(),
 		$admin
@@ -127,7 +102,7 @@ if ($action === 'save_news') {
 }
 
 if ($action === 'delete_news') {
-	choosology_restricted_json(choosology_news_admin_delete(
+	choosology_json_answer(choosology_news_admin_delete(
 		$db,
 		(string) ($data['kind'] ?? ''),
 		(int) ($data['id'] ?? 0)
@@ -147,11 +122,11 @@ if ($action === 'award_scrip') {
 	if (!empty($result['ok'])) {
 		$result['formatted'] = choosology_datascrip_format((int) $result['amount']);
 	}
-	choosology_restricted_json($result);
+	choosology_json_answer($result);
 }
 
 if ($action === 'moderate_comment') {
-	choosology_restricted_json(choosology_restricted_moderate_comment(
+	choosology_json_answer(choosology_restricted_moderate_comment(
 		$db,
 		(string) ($data['mode'] ?? ''),
 		(int) ($data['comment_id'] ?? 0),
@@ -162,7 +137,7 @@ if ($action === 'moderate_comment') {
 
 /* The Experiment of the Day: its approved list, and finding stories to approve (scripts/daily-admin.js). */
 if ($action === 'daily') {
-	choosology_restricted_json(array(
+	choosology_json_answer(array(
 		'ok' => 1,
 		'today' => choosology_daily_today($db),
 		'approved' => choosology_daily_approved($db),
@@ -170,22 +145,22 @@ if ($action === 'daily') {
 	));
 }
 if ($action === 'daily_approve') {
-	choosology_restricted_json(choosology_daily_approve($db, (int) ($data['adventure_id'] ?? 0), !empty($data['on'])));
+	choosology_json_answer(choosology_daily_approve($db, (int) ($data['adventure_id'] ?? 0), !empty($data['on'])));
 }
 if ($action === 'daily_today') {
-	choosology_restricted_json(choosology_daily_use_today($db, (int) ($data['adventure_id'] ?? 0)));
+	choosology_json_answer(choosology_daily_use_today($db, (int) ($data['adventure_id'] ?? 0)));
 }
 
 if ($action === 'settle_report') {
-	choosology_restricted_json(choosology_story_report_settle($db, $admin, (int) ($data['adventure_id'] ?? 0), (string) ($data['answer'] ?? '')));
+	choosology_json_answer(choosology_story_report_settle($db, $admin, (int) ($data['adventure_id'] ?? 0), (string) ($data['answer'] ?? '')));
 }
 
 if ($action === 'settle_label') {
-	choosology_restricted_json(choosology_label_report_settle($db, $admin, (int) ($data['adventure_id'] ?? 0), (string) ($data['label'] ?? ''), !empty($data['applies'])));
+	choosology_json_answer(choosology_label_report_settle($db, $admin, (int) ($data['adventure_id'] ?? 0), (string) ($data['label'] ?? ''), !empty($data['applies'])));
 }
 
 if ($action === 'moderate_adventure') {
-	choosology_restricted_json(choosology_adventure_review_moderate(
+	choosology_json_answer(choosology_adventure_review_moderate(
 		$db,
 		$admin,
 		(string) ($data['mode'] ?? ''),
@@ -195,15 +170,15 @@ if ($action === 'moderate_adventure') {
 }
 
 if ($action === 'suspend') {
-	choosology_restricted_json(choosology_suspend($db, $admin, (string) ($data['user'] ?? ''), (string) ($data['reason'] ?? '')));
+	choosology_json_answer(choosology_suspend($db, $admin, (string) ($data['user'] ?? ''), (string) ($data['reason'] ?? '')));
 }
 
 if ($action === 'unsuspend') {
-	choosology_restricted_json(choosology_unsuspend($db, (string) ($data['user'] ?? '')));
+	choosology_json_answer(choosology_unsuspend($db, (string) ($data['user'] ?? '')));
 }
 
 if ($action === 'set_probation') {
-	choosology_restricted_json(choosology_adventure_review_set_probation(
+	choosology_json_answer(choosology_adventure_review_set_probation(
 		$db,
 		(string) ($data['user'] ?? ''),
 		!empty($data['probation'])
@@ -211,43 +186,43 @@ if ($action === 'set_probation') {
 }
 
 if ($action === 'save_mascot') {
-	choosology_restricted_json(choosology_guide_admin_save_mascot(
+	choosology_json_answer(choosology_guide_admin_save_mascot(
 		$db,
 		is_array($data['mascot'] ?? null) ? $data['mascot'] : array()
 	));
 }
 if ($action === 'save_interaction') {
-	choosology_restricted_json(choosology_guide_admin_save_interaction(
+	choosology_json_answer(choosology_guide_admin_save_interaction(
 		$db,
 		is_array($data['interaction'] ?? null) ? $data['interaction'] : array()
 	));
 }
 if ($action === 'delete_mascot') {
-	choosology_restricted_json(choosology_guide_admin_delete_mascot(
+	choosology_json_answer(choosology_guide_admin_delete_mascot(
 		$db,
 		(string) ($data['key'] ?? '')
 	));
 }
 if ($action === 'delete_interaction') {
-	choosology_restricted_json(choosology_guide_admin_delete_interaction(
+	choosology_json_answer(choosology_guide_admin_delete_interaction(
 		$db,
 		(string) ($data['key'] ?? '')
 	));
 }
 if ($action === 'reset_mascot') {
-	choosology_restricted_json(choosology_guide_admin_reset_mascot(
+	choosology_json_answer(choosology_guide_admin_reset_mascot(
 		$db,
 		(string) ($data['key'] ?? '')
 	));
 }
 if ($action === 'reset_interaction') {
-	choosology_restricted_json(choosology_guide_admin_reset_interaction(
+	choosology_json_answer(choosology_guide_admin_reset_interaction(
 		$db,
 		(string) ($data['key'] ?? '')
 	));
 }
 if ($action === 'preview_interaction') {
-	choosology_restricted_json(choosology_guide_admin_preview(
+	choosology_json_answer(choosology_guide_admin_preview(
 		$db,
 		is_array($data['interaction'] ?? null) ? $data['interaction'] : array(),
 		(string) ($data['beat_id'] ?? ''),
@@ -260,7 +235,7 @@ if ($action === 'reset_my_guide_progress') {
 	choosology_db_exec($db, 'DELETE FROM guide_seen WHERE subject_key = ?', array($subject));
 	/* The tour of the side buttons too, from the next visit to Home. */
 	$_SESSION['choosology_first_login'] = 1;
-	choosology_restricted_json(array('ok' => 1));
+	choosology_json_answer(array('ok' => 1));
 }
 
-choosology_restricted_json(array('ok' => 0, 'error' => 'Unknown action.'), 400);
+choosology_json_answer(array('ok' => 0, 'error' => 'Unknown action.'), 400);

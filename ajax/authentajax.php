@@ -28,8 +28,7 @@ if (isset($_POST['loginsubmit']))
         if ($attempt['status'] === 'suspended') {
             http_response_code(403);
             header('Content-Type: application/json; charset=utf-8');
-            echo json_encode(array('ok' => 0, 'suspended' => 1, 'error' => $attempt['message']), JSON_UNESCAPED_UNICODE);
-            exit;
+            choosology_json_answer(array('ok' => 0, 'suspended' => 1, 'error' => $attempt['message']));
         }
         echo $attempt['status'] === 'throttled' ? "3" : "2";
     }

@@ -10,19 +10,10 @@ require_once __DIR__ . '/../lib/restricted-helpers.php';
 require_once __DIR__ . '/../lib/office-admin-helpers.php';
 ob_end_clean();
 
-header('Content-Type: application/json; charset=utf-8');
-header('Cache-Control: no-store');
-header('X-Content-Type-Options: nosniff');
-
-function choosology_officeadmin_json(array $payload, int $status = 200): void
-{
-	http_response_code($status);
-	echo json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
-	exit;
-}
+choosology_json_start();
 
 if (!choosology_restricted_is_admin()) {
-	choosology_officeadmin_json(array('ok' => 0, 'error' => 'Admin access required.'), 403);
+	choosology_json_answer(array('ok' => 0, 'error' => 'Admin access required.'), 403);
 }
 
 /* GET ?template=<slot>[&item=<key>]: a PNG of the slot's area to draw over. */
@@ -39,10 +30,9 @@ if (isset($_GET['template'])) {
 	exit;
 }
 
-$raw = file_get_contents('php://input');
-$data = json_decode($raw === false ? '' : $raw, true);
-if (!is_array($data)) {
-	choosology_officeadmin_json(array('ok' => 0, 'error' => 'Invalid request.'), 400);
+$data = choosology_json_body();
+if ($data === null) {
+	choosology_json_answer(array('ok' => 0, 'error' => 'Invalid request.'), 400);
 }
 $action = (string) ($data['action'] ?? 'list');
 
@@ -66,20 +56,20 @@ $listing = static function () use ($db): array {
 };
 
 if ($action === 'list') {
-	choosology_officeadmin_json($listing());
+	choosology_json_answer($listing());
 }
 
 if ($action === 'save') {
 	$item = is_array($data['item'] ?? null) ? $data['item'] : array();
 	$bytes = choosology_office_decode_image_data((string) ($data['image_data'] ?? ''));
 	if (($data['image_data'] ?? '') !== '' && $bytes === '') {
-		choosology_officeadmin_json(array('ok' => 0, 'error' => 'The image could not be read.'), 400);
+		choosology_json_answer(array('ok' => 0, 'error' => 'The image could not be read.'), 400);
 	}
 	$res = choosology_office_admin_save($db, $item, $bytes);
 	if (!$res['ok']) {
-		choosology_officeadmin_json(array('ok' => 0, 'error' => $res['error'] ?? 'Could not save.'), 400);
+		choosology_json_answer(array('ok' => 0, 'error' => $res['error'] ?? 'Could not save.'), 400);
 	}
-	choosology_officeadmin_json(array('item_key' => $res['item_key']) + $listing());
+	choosology_json_answer(array('item_key' => $res['item_key']) + $listing());
 }
 
-choosology_officeadmin_json(array('ok' => 0, 'error' => 'Unknown action.'), 400);
+choosology_json_answer(array('ok' => 0, 'error' => 'Unknown action.'), 400);

@@ -9,11 +9,9 @@ require_once __DIR__ . '/../auxfuncs.php';
 require_once __DIR__ . '/../lib/office-admin-helpers.php';
 ob_end_clean();
 
-header('Content-Type: application/json; charset=utf-8');
-header('Cache-Control: no-store');
+choosology_json_start();
 
 if (empty($_SESSION['user'])) {
-	echo json_encode(array('ok' => 1, 'awards' => array()));
-	exit;
+	choosology_json_answer(array('ok' => 1, 'awards' => array()));
 }
-echo json_encode(array('ok' => 1, 'awards' => choosology_awards_new($db, (string) $_SESSION['user'])), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+choosology_json_answer(array('ok' => 1, 'awards' => choosology_awards_new($db, (string) $_SESSION['user'])));

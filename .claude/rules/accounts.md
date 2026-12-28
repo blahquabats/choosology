@@ -9,7 +9,7 @@ paths:
   - "ajax/{authentajax,signup,signupchallenge,passwordreset,saveaccount,removeaccount}.php"
   - "lib/{account,signin,signup,session,password,password-reset,visit}-helpers.php"
   - "lib/account-removal.php"
-  - "lib/suspension.php"
+  - "lib/{suspension,member-row}.php"
   - "lib/play-surface.php"
   - "lib/signin-strip.php"
   - "mystuff/account.php"
@@ -18,6 +18,7 @@ paths:
 
 # Accounts, signing in and profiles
 
+- **The signed-in member's row** is read once per request: `choosology_member_load($db, $name)` (`lib/member-row.php`) for the suspension check, the header, dates and settings. Anything that saves to the member's own row calls `choosology_member_forget()`, so what is shown next is the new value.
 - **Account settings:** Classic My Information (`mystuff/account.php`, JSON to `ajax/saveaccount.php`) and Lite **My Account** (`lite/account.php`, plain form post with a session token) both save through `choosology_account_save()` in `lib/account-helpers.php`; validation is the pure `choosology_account_validate_input()` (a missing key leaves that setting unchanged). Lite My Account carries account facts, profile image + bio, every setting, password change and account removal. Both take an image upload right there (`choosology_picture_store()`, see `pictures.md`).
 - **Profiles are for members.** Signed-out visitors see names as plain text and can't open a profile or an office by its address: names are printed with `choosology_author_byline_html()` (or check `choosology_profiles_open()`), Classic's routes go Home, 3.1 asks them to sign in.
 - **The card over a name** (Classic, `scripts/member-card.js`, `lib/member-card.php`): resting the mouse on any `a[href^="#/author/"]` but your own asks `ajax/membercard.php` once per name and page. Nothing is asked for before that. Not for touch or the keyboard: the name goes to the profile, which has everything the card has. 3.1 has no card.

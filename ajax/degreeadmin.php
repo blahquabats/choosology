@@ -10,23 +10,14 @@ require_once __DIR__ . '/../lib/restricted-helpers.php';
 require_once __DIR__ . '/../lib/degree-admin-helpers.php';
 ob_end_clean();
 
-header('Content-Type: application/json; charset=utf-8');
-header('Cache-Control: no-store');
-header('X-Content-Type-Options: nosniff');
-
-function choosology_degreeadmin_json(array $payload, int $status = 200): void
-{
-	http_response_code($status);
-	echo json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
-	exit;
-}
+choosology_json_start();
 
 if (!choosology_restricted_is_admin()) {
-	choosology_degreeadmin_json(array('ok' => 0, 'error' => 'Admin access required.'), 403);
+	choosology_json_answer(array('ok' => 0, 'error' => 'Admin access required.'), 403);
 }
-$data = json_decode((string) file_get_contents('php://input'), true);
-if (!is_array($data)) {
-	choosology_degreeadmin_json(array('ok' => 0, 'error' => 'Invalid request.'), 400);
+$data = choosology_json_body();
+if ($data === null) {
+	choosology_json_answer(array('ok' => 0, 'error' => 'Invalid request.'), 400);
 }
 
 $listing = static function () use ($db): array {
@@ -49,14 +40,14 @@ $listing = static function () use ($db): array {
 
 $action = (string) ($data['action'] ?? 'list');
 if ($action === 'list') {
-	choosology_degreeadmin_json($listing());
+	choosology_json_answer($listing());
 }
 if ($action === 'save') {
 	$images = array();
 	foreach (is_array($data['images'] ?? null) ? $data['images'] : array() as $level => $url) {
 		$bytes = choosology_office_decode_image_data((string) $url);
 		if ($bytes === '') {
-			choosology_degreeadmin_json(array('ok' => 0, 'error' => 'A picture could not be read.'), 400);
+			choosology_json_answer(array('ok' => 0, 'error' => 'A picture could not be read.'), 400);
 		}
 		$images[(int) $level] = $bytes;
 	}
@@ -67,8 +58,8 @@ if ($action === 'save') {
 		array_map('intval', is_array($data['reset_images'] ?? null) ? $data['reset_images'] : array())
 	);
 	if (!$res['ok']) {
-		choosology_degreeadmin_json(array('ok' => 0, 'error' => $res['error'] ?? 'Could not save.'), 400);
+		choosology_json_answer(array('ok' => 0, 'error' => $res['error'] ?? 'Could not save.'), 400);
 	}
-	choosology_degreeadmin_json(array('key' => $res['key']) + $listing());
+	choosology_json_answer(array('key' => $res['key']) + $listing());
 }
-choosology_degreeadmin_json(array('ok' => 0, 'error' => 'Unknown action.'), 400);
+choosology_json_answer(array('ok' => 0, 'error' => 'Unknown action.'), 400);

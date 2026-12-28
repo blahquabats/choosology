@@ -10,27 +10,19 @@ require_once __DIR__ . '/../auxfuncs.php';
 require_once __DIR__ . '/../lib/screen-choice-add.php';
 ob_end_clean();
 
-header('Content-Type: application/json; charset=utf-8');
-header('Cache-Control: no-store');
+choosology_json_start();
 
-if (empty($_SESSION['user'])) {
-	echo json_encode(array('ok' => 0, 'error' => t('common.not_signed_in')));
-	exit;
-}
+$user = choosology_json_user();
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-	http_response_code(405);
-	echo json_encode(array('ok' => 0, 'error' => t('editor.error.post_only')));
-	exit;
+	choosology_json_answer(array('ok' => 0, 'error' => t('editor.error.post_only')), 405);
 }
-$raw = file_get_contents('php://input');
-$data = json_decode($raw === false ? '' : $raw, true);
-if (!is_array($data)) {
-	echo json_encode(array('ok' => 0, 'error' => t('common.invalid_request')));
-	exit;
+$data = choosology_json_body();
+if ($data === null) {
+	choosology_json_answer(array('ok' => 0, 'error' => t('common.invalid_request')));
 }
 $res = choosology_add_choice_screen(
 	$db,
-	(string) $_SESSION['user'],
+	$user,
 	(int) ($data['screen'] ?? 0),
 	(string) ($data['label'] ?? ''),
 	(string) ($data['name'] ?? ''),
@@ -38,4 +30,4 @@ $res = choosology_add_choice_screen(
 	$data['y'] ?? null
 );
 $res['ok'] = $res['ok'] ? 1 : 0;
-echo json_encode($res, JSON_UNESCAPED_UNICODE);
+choosology_json_answer($res);

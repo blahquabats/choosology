@@ -9,24 +9,15 @@ require_once __DIR__ . '/../auxfuncs.php';
 require_once __DIR__ . '/../lib/structure-templates.php';
 ob_end_clean();
 
-header('Content-Type: application/json; charset=utf-8');
-header('Cache-Control: no-store');
-header('X-Content-Type-Options: nosniff');
+choosology_json_start();
 
-if (empty($_SESSION['user'])) {
-	echo json_encode(array('ok' => 0, 'error' => t('common.not_signed_in')));
-	exit;
-}
-$raw = file_get_contents('php://input');
-$data = json_decode($raw === false ? '' : $raw, true);
-if (!is_array($data)) {
-	echo json_encode(array('ok' => 0, 'error' => t('common.invalid_request')));
-	exit;
+$user = choosology_json_user();
+$data = choosology_json_body();
+if ($data === null) {
+	choosology_json_answer(array('ok' => 0, 'error' => t('common.invalid_request')));
 }
 $advid = (int) ($data['advid'] ?? 0);
 if ($advid < 1) {
-	echo json_encode(array('ok' => 0, 'error' => t('editor.error.invalid_experiment')));
-	exit;
+	choosology_json_answer(array('ok' => 0, 'error' => t('editor.error.invalid_experiment')));
 }
-echo json_encode(choosology_structure_apply($db, $advid, (string) $_SESSION['user'], (string) ($data['structure'] ?? '')));
-exit;
+choosology_json_answer(choosology_structure_apply($db, $advid, $user, (string) ($data['structure'] ?? '')));

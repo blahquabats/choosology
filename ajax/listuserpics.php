@@ -12,31 +12,17 @@ require_once __DIR__ . '/../connect.php';
 require_once __DIR__ . '/../auxfuncs.php';
 ob_end_clean();
 
-header('Content-Type: application/json; charset=utf-8');
-header('Cache-Control: no-store');
-header('X-Content-Type-Options: nosniff');
+choosology_json_start();
 
-$jsonFlags = JSON_UNESCAPED_UNICODE;
-if (defined('JSON_INVALID_UTF8_SUBSTITUTE')) {
-	$jsonFlags |= JSON_INVALID_UTF8_SUBSTITUTE;
-}
-
-if (empty($_SESSION['user'])) {
-	echo json_encode(array('ok' => 0, 'error' => t('common.not_signed_in')), $jsonFlags);
-	exit;
-}
-
-$user = (string) $_SESSION['user'];
+$user = choosology_json_user();
 $advid = trim(choosology_get('advid'));
 
 if ($advid === '' || !ctype_digit($advid)) {
-	echo json_encode(array('ok' => 0, 'error' => t('resources.error.advid')), $jsonFlags);
-	exit;
+	choosology_json_answer(array('ok' => 0, 'error' => t('resources.error.advid')));
 }
 
 if (choosology_db_value($db, 'SELECT id FROM advs WHERE id = ? AND user = ?', array((int) $advid, $user)) === null) {
-	echo json_encode(array('ok' => 0, 'error' => t('resources.error.adv_not_yours')), $jsonFlags);
-	exit;
+	choosology_json_answer(array('ok' => 0, 'error' => t('resources.error.adv_not_yours')));
 }
 
 $q = trim(choosology_get('q'));
@@ -115,10 +101,9 @@ $notice = '';
 if ($libraryRows > 0 && $libraryOnDisk === 0) {
 	$notice = t('resources.missing_files');
 }
-echo json_encode(array(
+choosology_json_answer(array(
 	'ok' => 1,
 	'items' => $items,
 	'tagOptions' => $tagList,
 	'notice' => $notice,
-), $jsonFlags);
-exit;
+));

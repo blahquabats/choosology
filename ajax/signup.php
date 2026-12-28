@@ -9,65 +9,50 @@ require_once __DIR__ . '/../lib/signup-helpers.php';
 require_once __DIR__ . '/../lib/try-draft-save.php';
 ob_end_clean();
 
-header('Content-Type: application/json; charset=utf-8');
-header('Cache-Control: no-store');
-header('X-Content-Type-Options: nosniff');
-
-$jsonFlags = JSON_UNESCAPED_UNICODE;
-if (defined('JSON_INVALID_UTF8_SUBSTITUTE')) {
-	$jsonFlags |= JSON_INVALID_UTF8_SUBSTITUTE;
-}
-
-function choosology_signup_json(array $payload): void
-{
-	global $jsonFlags;
-	echo json_encode($payload, $jsonFlags);
-	exit;
-}
+choosology_json_start();
 
 if (!empty($_SESSION['user'])) {
-	choosology_signup_json(array('ok' => 0, 'error' => t('auth.error.already_signed_in')));
+	choosology_json_answer(array('ok' => 0, 'error' => t('auth.error.already_signed_in')));
 }
 
-$raw = file_get_contents('php://input');
-$data = json_decode($raw, true);
-if (!is_array($data)) {
-	choosology_signup_json(array('ok' => 0, 'error' => t('auth.signup.error_payload')));
+$data = choosology_json_body();
+if ($data === null) {
+	choosology_json_answer(array('ok' => 0, 'error' => t('auth.signup.error_payload')));
 }
 
 /* Age is checked before any account lookup or insert, and is not stored. */
 $ageBlock = choosology_signup_age_block_message($data['age'] ?? '');
 if ($ageBlock !== null) {
 	$code = choosology_signup_age_status($data['age'] ?? '') === 'under13' ? 'under13' : 'age';
-	choosology_signup_json(array('ok' => 0, 'error' => $ageBlock, 'code' => $code));
+	choosology_json_answer(array('ok' => 0, 'error' => $ageBlock, 'code' => $code));
 }
 
 /* ---- Anti-spam: honeypot ---- */
 $honeypot = trim((string) ($data['lab_fax'] ?? $data['website'] ?? ''));
 if ($honeypot !== '') {
-	choosology_signup_json(array('ok' => 0, 'error' => t('auth.signup.rejected')));
+	choosology_json_answer(array('ok' => 0, 'error' => t('auth.signup.rejected')));
 }
 
 /* ---- Anti-spam: time trap + math challenge ---- */
 $challenge = $_SESSION['signup_challenge'] ?? null;
 if (!is_array($challenge) || empty($challenge['opened']) || !isset($challenge['answer'])) {
-	choosology_signup_json(array('ok' => 0, 'error' => t('auth.signup.error_expired_classic')));
+	choosology_json_answer(array('ok' => 0, 'error' => t('auth.signup.error_expired_classic')));
 }
 $elapsed = time() - (int) $challenge['opened'];
 if ($elapsed < 2) {
-	choosology_signup_json(array('ok' => 0, 'error' => t('auth.signup.error_too_fast')));
+	choosology_json_answer(array('ok' => 0, 'error' => t('auth.signup.error_too_fast')));
 }
 if ($elapsed > 7200) {
 	unset($_SESSION['signup_challenge']);
-	choosology_signup_json(array('ok' => 0, 'error' => t('auth.signup.error_expired_classic')));
+	choosology_json_answer(array('ok' => 0, 'error' => t('auth.signup.error_expired_classic')));
 }
 $nonce = (string) ($data['nonce'] ?? '');
 if ($nonce === '' || !hash_equals((string) ($challenge['nonce'] ?? ''), $nonce)) {
-	choosology_signup_json(array('ok' => 0, 'error' => t('auth.signup.error_expired_classic')));
+	choosology_json_answer(array('ok' => 0, 'error' => t('auth.signup.error_expired_classic')));
 }
 $humanAnswer = trim((string) ($data['human_check'] ?? ''));
 if ($humanAnswer === '' || (int) $humanAnswer !== (int) $challenge['answer']) {
-	choosology_signup_json(array('ok' => 0, 'error' => t('auth.signup.error_human')));
+	choosology_json_answer(array('ok' => 0, 'error' => t('auth.signup.error_human')));
 }
 
 unset($_SESSION['signup_challenge']);
@@ -88,4 +73,4 @@ if (!empty($result['ok'])) {
 		$result['draft_id'] = $draftId;
 	}
 }
-choosology_signup_json($result);
+choosology_json_answer($result);

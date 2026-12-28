@@ -7,23 +7,13 @@ require_once __DIR__ . '/../connect.php';
 require_once __DIR__ . '/../auxfuncs.php';
 ob_end_clean();
 
-header('Content-Type: application/json; charset=utf-8');
-header('Cache-Control: no-store');
-header('X-Content-Type-Options: nosniff');
+choosology_json_start();
 
-$jsonFlags = JSON_UNESCAPED_UNICODE;
-if (defined('JSON_INVALID_UTF8_SUBSTITUTE')) {
-	$jsonFlags |= JSON_INVALID_UTF8_SUBSTITUTE;
-}
-
-if (empty($_SESSION['user'])) {
-	echo json_encode(array('ok' => 0, 'error' => t('common.not_signed_in')), $jsonFlags);
-	exit;
-}
+$user = choosology_json_user();
 
 require_once __DIR__ . '/../lib/pic-list-helpers.php';
 
-$pics = getUserPics((string) $_SESSION['user']);
+$pics = getUserPics($user);
 $tagMap = array();
 $items = array();
 foreach ($pics as $pic) {
@@ -53,9 +43,8 @@ $tagOptions = array_keys($tagMap);
 natcasesort($tagOptions);
 $tagOptions = array_values($tagOptions);
 
-echo json_encode(array(
+choosology_json_answer(array(
 	'ok' => 1,
 	'items' => $items,
 	'tagOptions' => $tagOptions,
-), $jsonFlags);
-exit;
+));

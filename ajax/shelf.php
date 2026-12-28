@@ -10,20 +10,14 @@ require_once __DIR__ . '/../auxfuncs.php';
 require_once __DIR__ . '/../lib/shelf-helpers.php';
 ob_end_clean();
 
-header('Content-Type: application/json; charset=utf-8');
-header('Cache-Control: no-store');
-header('X-Content-Type-Options: nosniff');
+choosology_json_start();
 
-if (empty($_SESSION['user'])) {
-	echo json_encode(array('ok' => 0, 'error' => t('common.not_signed_in')), JSON_UNESCAPED_UNICODE);
-	exit;
-}
-$data = json_decode((string) file_get_contents('php://input'), true);
+$user = choosology_json_user();
+$data = choosology_json_body();
 if (is_array($data) && isset($data['id'], $data['color'])) {
-	$look = is_string($data['color']) ? choosology_shelf_save_color($db, (string) $_SESSION['user'], (int) $data['id'], $data['color']) : null;
-	echo json_encode($look !== null ? array('ok' => 1) + $look : array('ok' => 0, 'error' => t('editor.shelf.save_failed')), JSON_UNESCAPED_UNICODE);
-	exit;
+	$look = is_string($data['color']) ? choosology_shelf_save_color($db, $user, (int) $data['id'], $data['color']) : null;
+	choosology_json_answer($look !== null ? array('ok' => 1) + $look : array('ok' => 0, 'error' => t('editor.shelf.save_failed')));
 }
 $order = is_array($data) && is_array($data['order'] ?? null) ? $data['order'] : array();
-$ok = is_array($data) && choosology_shelf_save($db, (string) $_SESSION['user'], (string) ($data['sort'] ?? ''), $order);
-echo json_encode($ok ? array('ok' => 1) : array('ok' => 0, 'error' => t('editor.shelf.save_failed')), JSON_UNESCAPED_UNICODE);
+$ok = is_array($data) && choosology_shelf_save($db, $user, (string) ($data['sort'] ?? ''), $order);
+choosology_json_answer($ok ? array('ok' => 1) : array('ok' => 0, 'error' => t('editor.shelf.save_failed')));

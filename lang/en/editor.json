@@ -1519,10 +1519,6 @@
     "message": "Invalid experiment.",
     "context": "Server error"
   },
-  "editor.error.encode": {
-    "message": "Could not encode experiment data: {reason}",
-    "context": "Server error (rare)"
-  },
   "editor.error.post_only": {
     "message": "POST only.",
     "context": "Server error for a wrong request type (rarely seen)"

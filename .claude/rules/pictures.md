@@ -2,7 +2,7 @@
 paths:
   - "ajax/{uploadresource,saveresource,deleteresource,listresources,pic}.php"
   - "lib/{resource,pic-list}-helpers.php"
-  - "lib/visitor-pictures.php"
+  - "lib/{pictures,visitor-pictures}.php"
   - "mystuff/{resources,account}.php"
   - "lite/account.php"
   - "scripts/regenerate_thumbs.php"
@@ -11,6 +11,7 @@ paths:
 # Pictures and uploads
 
 **PHP GD is required for image uploads.** Without it, `ajax/uploadresource.php` refuses uploads (older builds fell back to copying the full image into `thumbs/`, which made UI icons enormous). If thumbs were already created without GD, rebuild them with `php scripts/regenerate_thumbs.php` (optional `--user=SomeName`).
+- `lib/pictures.php` turns a picture's id into its address or a tag. `ajax/pic.php` sends the file itself, and lets go of the session first: otherwise the browser would get a page's pictures one at a time.
 - Uploaded pictures/resources are written to the filesystem under `storage/pics` (configured via `pics_root` in `connect.local.php`); this dir is git-ignored.
 - **One way to save an upload:** `choosology_picture_store()` (`lib/resource-helpers.php`), for Resources (1 MB, kept as sent) and the **profile image** (My Information and 3.1 My Account; up to 12 MB or the server's own limit). A profile image is redrawn at 1000 px at most, upright, without the camera's hidden data such as the location; a GIF within 1 MB stays as it is. Either way it joins the member's pictures. 3.1 uses it at once; Classic when the page is saved, like one from the library.
 - **Pasted into a screen** (Classic's screen editor; `use=screen`): redrawn like a profile image, named "Pasted image" unless the file has a name of its own, in the category "Pasted". A large PNG with nothing see-through becomes a JPEG (browsers copy photos as PNG). 3.1's writing box can't add pictures.

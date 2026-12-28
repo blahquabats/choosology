@@ -9,32 +9,10 @@ require_once __DIR__ . '/../auxfuncs.php';
 require_once __DIR__ . '/../messagesfunc.php';
 ob_end_clean();
 
-header('Content-Type: application/json; charset=utf-8');
-header('Cache-Control: no-store');
-header('X-Content-Type-Options: nosniff');
+choosology_json_start();
 
-$jsonFlags = JSON_UNESCAPED_UNICODE;
-if (defined('JSON_INVALID_UTF8_SUBSTITUTE')) {
-	$jsonFlags |= JSON_INVALID_UTF8_SUBSTITUTE;
-}
-
-function choosology_messages_json($payload, int $flags): void
-{
-	echo json_encode($payload, $flags);
-	exit;
-}
-
-if (empty($_SESSION['user'])) {
-	choosology_messages_json(array('ok' => 0, 'error' => t('common.not_signed_in')), $jsonFlags);
-}
-
-$user = (string) $_SESSION['user'];
-
-$raw = file_get_contents('php://input');
-$data = json_decode((string) $raw, true);
-if (!is_array($data)) {
-	$data = $_POST;
-}
+$user = choosology_json_user();
+$data = choosology_json_body() ?? $_POST;
 
 $action = isset($data['action']) ? trim((string) $data['action']) : '';
 if ($action === '' && isset($_GET['action'])) {
@@ -47,10 +25,10 @@ if ($action === 'unread' || $action === 'recent' || $action === 'list') {
 }
 
 if ($action === 'unread') {
-	choosology_messages_json(array(
+	choosology_json_answer(array(
 		'ok' => 1,
 		'unread' => choosology_unread_message_count($user),
-	), $jsonFlags);
+	));
 }
 
 if ($action === 'recent') {
@@ -62,11 +40,11 @@ if ($action === 'recent') {
 		$limit = 50;
 	}
 	$unreadOnly = !empty($data['unread_only']);
-	choosology_messages_json(array(
+	choosology_json_answer(array(
 		'ok' => 1,
 		'unread' => choosology_unread_message_count($user),
 		'items' => choosology_recent_messages($user, $limit, $unreadOnly),
-	), $jsonFlags);
+	));
 }
 
 if ($action === 'list') {
@@ -112,20 +90,20 @@ if ($action === 'list') {
 			'type' => (string) $row['message_type'],
 		);
 	}
-	choosology_messages_json(array(
+	choosology_json_answer(array(
 		'ok' => 1,
 		'folder' => $folder,
 		'page' => $page,
 		'total' => $total,
 		'unread' => choosology_unread_message_count($user),
 		'items' => $items,
-	), $jsonFlags);
+	));
 }
 
 if ($action === 'get') {
 	$id = isset($data['id']) ? (int) $data['id'] : 0;
 	if ($id < 1) {
-		choosology_messages_json(array('ok' => 0, 'error' => t('messages.error.invalid_id')), $jsonFlags);
+		choosology_json_answer(array('ok' => 0, 'error' => t('messages.error.invalid_id')));
 	}
 	$row = choosology_db_one(
 		$db,
@@ -134,13 +112,13 @@ if ($action === 'get') {
 		array($id, $user, $user)
 	);
 	if ($row === null) {
-		choosology_messages_json(array('ok' => 0, 'error' => t('messages.error.not_found')), $jsonFlags);
+		choosology_json_answer(array('ok' => 0, 'error' => t('messages.error.not_found')));
 	}
 	if ((string) $row['to_user'] === $user && (int) $row['seen'] === 0) {
 		choosology_mark_message_seen($user, $id);
 		$row['seen'] = 1;
 	}
-	choosology_messages_json(array(
+	choosology_json_answer(array(
 		'ok' => 1,
 		'unread' => choosology_unread_message_count($user),
 		'message' => array(
@@ -155,17 +133,17 @@ if ($action === 'get') {
 			'can_reply' => (string) $row['to_user'] === $user && choosology_message_can_reply((string) $row['message_type'], (string) $row['from_user']),
 			'can_report' => ((string) $row['to_user'] === $user && (string) $row['from_user'] !== $user),
 		),
-	), $jsonFlags);
+	));
 }
 
 if ($action === 'mark_seen') {
 	$id = isset($data['id']) ? (int) $data['id'] : 0;
 	$marked = choosology_mark_message_seen($user, $id);
-	choosology_messages_json(array(
+	choosology_json_answer(array(
 		'ok' => 1,
 		'marked' => $marked,
 		'unread' => choosology_unread_message_count($user),
-	), $jsonFlags);
+	));
 }
 
 if ($action === 'send') {
@@ -174,7 +152,7 @@ if ($action === 'send') {
 	$body = isset($data['body']) ? trim((string) $data['body']) : '';
 	$replyTo = isset($data['reply_to']) ? (int) $data['reply_to'] : 0;
 	if ($to === '' || $body === '') {
-		choosology_messages_json(array('ok' => 0, 'error' => t('messages.error.recipient_body')), $jsonFlags);
+		choosology_json_answer(array('ok' => 0, 'error' => t('messages.error.recipient_body')));
 	}
 	/* No subject is stored as '' and shown as "(no subject)" in the reader's language. */
 	// Strip tags from user-composed body for safety; allow simple newlines
@@ -191,30 +169,30 @@ if ($action === 'send') {
 	}
 	$id = choosology_send_message($to, $user, $title, $bodySafe, 'normal');
 	if ($id < 1) {
-		choosology_messages_json(array('ok' => 0, 'error' => t('messages.error.unknown_recipient')), $jsonFlags);
+		choosology_json_answer(array('ok' => 0, 'error' => t('messages.error.unknown_recipient')));
 	}
-	choosology_messages_json(array('ok' => 1, 'id' => $id, 'unread' => choosology_unread_message_count($user)), $jsonFlags);
+	choosology_json_answer(array('ok' => 1, 'id' => $id, 'unread' => choosology_unread_message_count($user)));
 }
 
 if ($action === 'report') {
 	$id = isset($data['id']) ? (int) $data['id'] : 0;
 	$note = isset($data['note']) ? trim((string) $data['note']) : '';
 	if ($id < 1) {
-		choosology_messages_json(array('ok' => 0, 'error' => t('messages.error.invalid_id')), $jsonFlags);
+		choosology_json_answer(array('ok' => 0, 'error' => t('messages.error.invalid_id')));
 	}
 	if (choosology_db_value($db, 'SELECT id FROM messages WHERE id = ? AND to_user = ?', array($id, $user)) === null) {
-		choosology_messages_json(array('ok' => 0, 'error' => t('messages.error.not_found')), $jsonFlags);
+		choosology_json_answer(array('ok' => 0, 'error' => t('messages.error.not_found')));
 	}
 	$n = choosology_report_message($id, $user, $note);
 	if ($n < 1) {
-		choosology_messages_json(array('ok' => 0, 'error' => t('messages.error.no_admins')), $jsonFlags);
+		choosology_json_answer(array('ok' => 0, 'error' => t('messages.error.no_admins')));
 	}
-	choosology_messages_json(array('ok' => 1, 'reported_to' => $n), $jsonFlags);
+	choosology_json_answer(array('ok' => 1, 'reported_to' => $n));
 }
 
 if ($action === 'award_scrip') {
 	if (empty($_SESSION['usertype']) || (int) $_SESSION['usertype'] < 1) {
-		choosology_messages_json(array('ok' => 0, 'error' => 'Admin access required.'), $jsonFlags);
+		choosology_json_answer(array('ok' => 0, 'error' => 'Admin access required.'));
 	}
 	require_once __DIR__ . '/../lib/datascrip-helpers.php';
 	$amount = (int) ($data['amount'] ?? 0);
@@ -224,19 +202,19 @@ if ($action === 'award_scrip') {
 	$all = ($scope === 'all');
 	$result = choosology_datascrip_admin_grant($db, $user, $to, $amount, $memo, $all);
 	if (empty($result['ok'])) {
-		choosology_messages_json(array(
+		choosology_json_answer(array(
 			'ok' => 0,
 			'error' => $result['error'] ?? 'Award failed.',
 			'granted' => (int) ($result['granted'] ?? 0),
-		), $jsonFlags);
+		));
 	}
-	choosology_messages_json(array(
+	choosology_json_answer(array(
 		'ok' => 1,
 		'granted' => (int) $result['granted'],
 		'targets' => (int) $result['targets'],
 		'amount' => (int) $result['amount'],
 		'formatted' => choosology_datascrip_format((int) $result['amount']),
-	), $jsonFlags);
+	));
 }
 
-choosology_messages_json(array('ok' => 0, 'error' => t('messages.error.unknown_action')), $jsonFlags);
+choosology_json_answer(array('ok' => 0, 'error' => t('messages.error.unknown_action')));

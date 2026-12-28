@@ -65,11 +65,11 @@ No credentials live in the repository. `lib/site-config.php` merges a per-site c
 
 - Production runs MySQL 8, which is stricter than the MariaDB used locally. The tests on GitHub run on both.
 - Tables, columns, indexes and existing rows are changed only in `lib/schema-upgrade.php`; page code never creates, alters or inspects them. New tables say `DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci`. Read `database.md` first.
-- Query with prepared statements: `choosology_db_one()` / `choosology_db_all()` / `choosology_db_value()` / `choosology_db_exec()` (`lib/db-helpers.php`). A list costs a fixed number of queries, not some per row.
+- Query with prepared statements: `choosology_db_one()` / `choosology_db_all()` / `choosology_db_value()` / `choosology_db_exec()` (`lib/db-helpers.php`), never a hand-built string with a value in it. A list costs a fixed number of queries, not some per row. The signed-in member's own row is `choosology_member_load()` (`lib/member-row.php`), read once per request.
 
 ### Rules for every change
 
-- **Request input:** new pages, and any page you change substantially, start with `define('CHOOSOLOGY_RAW_REQUEST', true);` before the first `require`, read input with `choosology_get()` / `choosology_post()` (and `_int()`), and escape at output. Older pages still get every value pre-escaped by `connect.php`. See `requests-and-content.md`.
+- **Request input** arrives exactly as it was sent: read it with `choosology_get()` / `choosology_post()` (and `_int()`), query with prepared statements, and escape at output. A page under `ajax/` that answers in JSON uses `lib/json-answer.php`. See `requests-and-content.md`.
 - **Author text** (titles, notes, screens, choices, bios) is cleaned on save and again on display, through the helpers in `lib/html-sanitizer.php`. Never print it raw.
 - **Changes are POSTs, never links.** Redirects to a `next` value go through `choosology_safe_redirect_path()`. Admin-only means `choosology_restricted_is_admin()`, never a username.
 - **Scripts and stylesheets** are named with `choosology_asset('scripts/x.js')`, never a hand-typed `?v=`. Nothing loads from a CDN, and there is no jQuery UI.

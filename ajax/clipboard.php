@@ -10,36 +10,11 @@ require_once __DIR__ . '/../lib/datascrip-helpers.php';
 require_once __DIR__ . '/../lib/visit-helpers.php';
 ob_end_clean();
 
-header('Content-Type: application/json; charset=utf-8');
-header('Cache-Control: no-store');
-header('X-Content-Type-Options: nosniff');
+choosology_json_start();
 
-$jsonFlags = JSON_UNESCAPED_UNICODE;
-if (defined('JSON_INVALID_UTF8_SUBSTITUTE')) {
-	$jsonFlags |= JSON_INVALID_UTF8_SUBSTITUTE;
-}
+$user = choosology_json_user();
 
-function choosology_clipboard_json(array $payload): void
-{
-	global $jsonFlags;
-	echo json_encode($payload, $jsonFlags);
-	exit;
-}
-
-if (empty($_SESSION['user'])) {
-	choosology_clipboard_json(array('ok' => 0, 'error' => t('common.not_signed_in')));
-}
-
-$user = (string) $_SESSION['user'];
-
-$raw = file_get_contents('php://input');
-$data = json_decode($raw, true);
-if (!is_array($data)) {
-	$data = $_POST;
-}
-if (!is_array($data)) {
-	$data = array();
-}
+$data = choosology_json_body() ?? $_POST;
 $action = (string) ($data['action'] ?? $_GET['action'] ?? 'summary');
 
 /*
@@ -76,7 +51,7 @@ if ($action === 'visit_clipboard') {
 	choosology_clipboard_sync_checklist($db, $user, $sessionFlags);
 	choosology_award_achievement($db, $user, 'clipboard_clerk');
 	choosology_clipboard_set_checklist_flag($db, $user, 'open_clipboard', 'completed', 1);
-	choosology_clipboard_json(array('ok' => 1));
+	choosology_json_answer(array('ok' => 1));
 }
 
 if ($action === 'visit_results') {
@@ -85,19 +60,19 @@ if ($action === 'visit_results') {
 	choosology_clipboard_sync_checklist($db, $user, $sessionFlags);
 	choosology_award_achievement($db, $user, 'results_analyst');
 	choosology_clipboard_set_checklist_flag($db, $user, 'review_results', 'completed', 1);
-	choosology_clipboard_json(array('ok' => 1, 'metrics' => choosology_clipboard_experiment_metrics($db, $user)));
+	choosology_json_answer(array('ok' => 1, 'metrics' => choosology_clipboard_experiment_metrics($db, $user)));
 }
 
 if ($action === 'save_pad') {
 	$body = (string) ($data['body'] ?? '');
 	$ok = choosology_clipboard_save_pad($db, $user, $body);
 	choosology_clipboard_sync_checklist($db, $user, $sessionFlags);
-	choosology_clipboard_json(array('ok' => $ok ? 1 : 0, 'pad' => choosology_clipboard_get_pad($db, $user)));
+	choosology_json_answer(array('ok' => $ok ? 1 : 0, 'pad' => choosology_clipboard_get_pad($db, $user)));
 }
 
 /* Just the to-dos (the graph editor's small panel). */
 if ($action === 'todos') {
-	choosology_clipboard_json(array('ok' => 1) + choosology_clipboard_todo_payload($db, $user, $contextAdv, $contextTitle));
+	choosology_json_answer(array('ok' => 1) + choosology_clipboard_todo_payload($db, $user, $contextAdv, $contextTitle));
 }
 
 if ($action === 'add_todo') {
@@ -105,7 +80,7 @@ if ($action === 'add_todo') {
 	$screenId = max(0, (int) ($data['screen_id'] ?? 0));
 	$id = choosology_clipboard_add_todo($db, $user, (string) ($data['body'] ?? ''), $advId, $screenId);
 	choosology_clipboard_sync_checklist($db, $user, $sessionFlags);
-	choosology_clipboard_json(array(
+	choosology_json_answer(array(
 		'ok' => $id > 0 ? 1 : 0,
 		'id' => $id,
 		'error' => $id > 0 ? null : t('office.clip.error_todo'),
@@ -117,7 +92,7 @@ if ($action === 'edit_todo') {
 	$id = (int) ($data['id'] ?? 0);
 	$screenId = array_key_exists('screen_id', $data) ? max(0, (int) $data['screen_id']) : null;
 	$ok = choosology_clipboard_edit_todo($db, $user, $id, (string) ($data['body'] ?? ''), $screenId);
-	choosology_clipboard_json(array(
+	choosology_json_answer(array(
 		'ok' => $ok ? 1 : 0,
 		'error' => $ok ? null : t('office.clip.error_todo'),
 	) + choosology_clipboard_todo_payload($db, $user, $contextAdv, $contextTitle));
@@ -127,13 +102,13 @@ if ($action === 'toggle_todo') {
 	$id = (int) ($data['id'] ?? 0);
 	$done = !empty($data['done']);
 	$ok = choosology_clipboard_set_todo_done($db, $user, $id, $done);
-	choosology_clipboard_json(array('ok' => $ok ? 1 : 0) + choosology_clipboard_todo_payload($db, $user, $contextAdv, $contextTitle));
+	choosology_json_answer(array('ok' => $ok ? 1 : 0) + choosology_clipboard_todo_payload($db, $user, $contextAdv, $contextTitle));
 }
 
 if ($action === 'delete_todo') {
 	$id = (int) ($data['id'] ?? 0);
 	$ok = choosology_clipboard_delete_todo($db, $user, $id);
-	choosology_clipboard_json(array('ok' => $ok ? 1 : 0) + choosology_clipboard_todo_payload($db, $user, $contextAdv, $contextTitle));
+	choosology_json_answer(array('ok' => $ok ? 1 : 0) + choosology_clipboard_todo_payload($db, $user, $contextAdv, $contextTitle));
 }
 
 if ($action === 'dismiss_checklist') {
@@ -146,7 +121,7 @@ if ($action === 'dismiss_checklist') {
 		}
 	}
 	if (!$valid) {
-		choosology_clipboard_json(array('ok' => 0, 'error' => t('office.clip.error_check')));
+		choosology_json_answer(array('ok' => 0, 'error' => t('office.clip.error_check')));
 	}
 	choosology_clipboard_set_checklist_flag($db, $user, $key, 'dismissed', 1);
 	/* Dismissing the last item clears the checklist for good and earns an introductory Degree. */
@@ -157,7 +132,7 @@ if ($action === 'dismiss_checklist') {
 	}
 	$cleared = choosology_clipboard_checklist_cleared($items);
 	$awarded = $cleared && choosology_award_achievement($db, $user, 'orientation_complete');
-	choosology_clipboard_json(array(
+	choosology_json_answer(array(
 		'ok' => 1,
 		'cleared' => $cleared ? 1 : 0,
 		'awarded' => $awarded ? choosology_achievement_catalog($db)['orientation_complete']['label'] : null,
@@ -174,20 +149,20 @@ if ($action === 'complete_checklist') {
 		}
 	}
 	if ($found === null) {
-		choosology_clipboard_json(array('ok' => 0, 'error' => t('office.clip.error_check')));
+		choosology_json_answer(array('ok' => 0, 'error' => t('office.clip.error_check')));
 	}
 	/* Require the auto-condition so Done cannot grant Degrees/DataScrip without the task. */
 	$autoMap = choosology_clipboard_eval_auto($db, $user, $sessionFlags);
 	$autoKey = (string) ($found['auto'] ?? '');
 	if ($autoKey === '' || empty($autoMap[$autoKey])) {
-		choosology_clipboard_json(array(
+		choosology_json_answer(array(
 			'ok' => 0,
 			'error' => t('office.clip.error_finish'),
 		));
 	}
 	choosology_clipboard_set_checklist_flag($db, $user, $key, 'completed', 1);
 	choosology_award_achievement($db, $user, (string) $found['achievement']);
-	choosology_clipboard_json(array('ok' => 1));
+	choosology_json_answer(array('ok' => 1));
 }
 
 /* Default: summary for office UI */
@@ -225,7 +200,7 @@ if ($checklistCleared) {
 }
 $since = choosology_visit_since();
 
-choosology_clipboard_json(array(
+choosology_json_answer(array(
 	'ok' => 1,
 	'pad' => choosology_clipboard_get_pad($db, $user),
 	'todo_targets' => choosology_clipboard_todo_targets($db, $user),

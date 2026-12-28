@@ -14,9 +14,7 @@ require_once __DIR__ . '/../lib/content-labels.php';
 require_once __DIR__ . '/../lib/label-reports.php';
 ob_end_clean();
 
-header('Content-Type: application/json; charset=utf-8');
-header('Cache-Control: no-store');
-header('X-Content-Type-Options: nosniff');
+choosology_json_start();
 
 $op = ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' ? choosology_post('op') : '';
 if ($op === 'save') {
@@ -34,4 +32,4 @@ if ($op === 'save') {
 } else {
 	$out = array('ok' => 0, 'error' => t('common.invalid_request'));
 }
-echo json_encode($out, JSON_UNESCAPED_UNICODE);
+choosology_json_answer($out);
